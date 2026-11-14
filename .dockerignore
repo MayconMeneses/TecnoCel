@@ -1,0 +1,10 @@
+.git
+.env
+.env.db
+.env.owner
+node_modules
+vendor
+storage/logs
+storage/framework
+bootstrap/cache/*.php
+.phpunit.cache

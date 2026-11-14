@@ -1,0 +1,259 @@
+# Registro de decisões (ADR curto) — Tecnocel
+
+Registro de decisões do projeto. Cada entrada tem contexto, decisão, motivo, consequências e requisitos afetados (IDs de [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) e dos arquivos TRACE_*.md em docs/requirements/). Lacunas relacionadas: [GAPS_AND_QUESTIONS.md](requirements/GAPS_AND_QUESTIONS.md).
+
+Convenções:
+
+- **Status**: DECIDIDO (tomada pelo dono, vale como requisito), PROPOSTA (sugerida, aguarda o dono), SUBSTITUÍDA (trocada por outra, com referência).
+- **Marcas de evidência**: CONFIRMADO, PROVÁVEL, DESCONHECIDO. Em D-01 a D-12 o fato central é a decisão do dono (CONFIRMADO pela mensagem de 2026-11-13); as consequências listadas são a leitura do analista (PROVÁVEL até validação técnica).
+- Uma decisão aceita não é editada: se mudar, cria-se nova entrada e a antiga recebe SUBSTITUÍDA.
+- Decisões D-xx são do dono (produto e negócio). Decisões T-xx são técnicas (arquitetura), registradas depois (ver final do arquivo).
+
+## Índice
+
+| ID | Tema | Status |
+|---|---|---|
+| D-01 | Multiempresa com dados isolados por loja | DECIDIDO |
+| D-02 | Recusa de orçamento: botão único e devolução sem conserto | DECIDIDO |
+| D-03 | Retorno em garantia sem custo ao cliente | DECIDIDO |
+| D-04 | Faturamento por regime de caixa | DECIDIDO |
+| D-05 | Aprovação de orçamento registrada por funcionário | DECIDIDO |
+| D-06 | Senha ou padrão do aparelho nunca armazenado | DECIDIDO |
+| D-07 | Um usuário, uma loja; administrador da plataforma sem dados de clientes | DECIDIDO |
+| D-08 | RLS do PostgreSQL na v1 | DECIDIDO |
+| D-09 | Pós-venda por WhatsApp previsto, com custo confirmado antes | DECIDIDO |
+| D-10 | Desenvolvimento local em Docker | DECIDIDO |
+| D-11 | Hospedagem fica para o final do projeto | DECIDIDO |
+| D-12 | Nome do produto Tecnocel em configuração central | DECIDIDO |
+| D-13 | Administração da plataforma por comandos artisan | DECIDIDO |
+| D-14 | Recusa registra só ator e hora, em um clique | DECIDIDO |
+| D-15 | Devolver sem conserto (defeito irreparável ou desistência) | DECIDIDO |
+| D-16 | Voltar para conserto antes da entrega | DECIDIDO |
+| D-17 | "A receber" nasce na entrega; garantia em linha própria | DECIDIDO |
+| D-18 | Repositório na pasta atual; vendor e node_modules em volumes | DECIDIDO |
+| D-19 | Permissões em matriz no código | DECIDIDO |
+| D-20 | Dinheiro: NUMERIC(14,2) e classe Money em centavos | DECIDIDO |
+| D-21 | Desfazer recusa = nova OS; sem taxa de diagnóstico; métodos de pagamento | DECIDIDO |
+| D-22 | Pagamento só após orçamento aprovado | DECIDIDO |`n| D-23 | Sem tabela platform_admins na v1; plataforma só por artisan | DECIDIDO |
+
+## D-01 — Multiempresa com dados isolados por loja
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O prompt mestre (§1, §2) descreve uma loja e deixa "novas unidades" para o futuro (§2.2). O dono quer vender o sistema a várias lojas.
+- **Decisão:** Sistema único hospedado atende várias lojas; os dados de cada loja são isolados dos demais.
+- **Motivo:** Modelo comercial do dono (produto vendido a várias lojas).
+- **Consequências:** Entidade loja; store_id em toda linha operacional; autorização e consultas com escopo de loja; relatórios, numeração de OS, WhatsApp, anexos, jobs, logs e backups passam a considerar a loja; a loja é a controladora e o Tecnocel o operador na LGPD (enquadramento jurídico pendente). Subpontos em aberto: G-01c (WhatsApp por loja), G-01e (fuso e moeda).
+- **Requisitos afetados:** REQ-002, REQ-M01 a REQ-M08, DB-M01 a DB-M06, SEC-M01 a SEC-M07, FIN-M01, FIN-M02, OS-M01, QA-M01 a QA-M03. Lacunas: G-01, G-10.
+
+## D-02 — Recusa de orçamento: botão único e devolução sem conserto
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O prompt (§13) manda registrar recusas, mas não define o destino da OS (G-02b: Cancelado ou Pronto para retirada).
+- **Decisão:** Na tela do orçamento aparece só o botão "Recusar". Ao clicar, o sistema registra automaticamente que o aparelho NÃO ficou para conserto e leva a OS ao estado de devolução (pronto para retirada sem conserto), sem passos extras.
+- **Motivo:** Fluxo mais curto para o funcionário e destino único e previsível da OS.
+- **Consequências:** Uma única operação transacional: registra a recusa na versão do orçamento, marca a OS como "sem conserto" e muda o status para Pronto para retirada (os 8 status do §12 permanecem; "sem conserto" é marca, não status novo; PROVÁVEL). Sem campos obrigatórios extras; quem recusou e quando são gravados pelo sistema. Valor cobrado zero; recusa não é faturamento (FIN-010); sem garantia, pois nada foi consertado. A entrega registra devolução sem conserto. Pontos em aberto: se o cliente pode voltar atrás depois (G-21); se a loja cobra o diagnóstico (G-22).
+- **Requisitos afetados:** OS-008 a OS-010, OS-014, FIN-010, REQ-001; derivados OS-D01 a OS-D03, FIN-D07. Lacuna: G-02.
+
+## D-03 — Retorno em garantia sem custo ao cliente
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O prompt (§15, §40.12) pede retornos vinculados à OS original, sem dizer quem paga (G-02c).
+- **Decisão:** Se o defeito reclamado é sobre o que foi consertado e está no prazo da garantia, a loja conserta de graça: nova OS vinculada à original, valor ao cliente zero, custos registrados como custo de garantia da loja. Defeito sem relação com o serviço feito = OS normal paga.
+- **Motivo:** Regra comercial do dono e coerência com a garantia do serviço.
+- **Consequências:** A OS original entregue permanece imutável. A nova OS tem tipo "garantia", não aceita cobrança nem pagamento e guarda a classificação (relacionado ou não, dentro do prazo ou não) com justificativa e responsável. O prazo vem do parâmetro jurídico de [WARRANTY_RULES.md](WARRANTY_RULES.md), ainda pendente de parecer; até lá a decisão é humana e registrada. O custo de garantia aparece à parte e reduz o resultado bruto ([FINANCIAL_RULES.md](FINANCIAL_RULES.md)).
+- **Requisitos afetados:** OS-016 a OS-018, OS-021, QA-011, QA-012, FIN-001, FIN-003, REQ-030; derivados OS-D04, OS-D05, FIN-D05, FIN-D06. Lacunas: G-02, G-13.
+
+## D-04 — Faturamento por regime de caixa
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O prompt (§14.2) fala em "regra documentada" de faturamento sem defini-la (G-07).
+- **Decisão:** Faturamento = valor efetivamente RECEBIDO (regime de caixa), pela data de cada pagamento; estorno abate na data do estorno. "A receber" (cobrado e ainda não pago) aparece separado. Dinheiro sempre sem ponto flutuante.
+- **Motivo:** Reflete o dinheiro que entrou e evita reescrever meses passados.
+- **Consequências:** Cada indicador tem uma data de evento própria; meses fechados não mudam por estorno posterior. Pagamentos e estornos são lançamentos imutáveis. Valores em NUMERIC no banco e inteiros em centavos (ou biblioteca decimal) no PHP; teste automatizado barra float em dinheiro. Detalhes em [FINANCIAL_RULES.md](FINANCIAL_RULES.md). Pontos em aberto: G-19 (quando o valor cobrado nasce), G-20 (métodos de pagamento).
+- **Requisitos afetados:** FIN-001 a FIN-009, FIN-012, DB-006, DB-007, REQ-029 a REQ-031; derivados FIN-D01 a FIN-D04, FIN-D08. Lacunas: G-06, G-07, G-09.
+
+## D-05 — Aprovação de orçamento registrada por funcionário
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O prompt não diz quem aprova nem por qual canal (G-03).
+- **Decisão:** Um funcionário registra a aprovação com canal (presencial, telefone ou WhatsApp), quem aprovou e a versão aprovada. O técnico não aprova. Na v1 o cliente não aprova sozinho por link ou portal.
+- **Motivo:** Menor escopo e menor risco de fraude; evita depender de resposta recebida pelo WhatsApp.
+- **Consequências:** Campos obrigatórios na aprovação: canal, nome de quem aprovou (cliente ou terceiro autorizado), funcionário que registrou, data/hora e versão. A permissão de aprovar não fica com o perfil Técnico. Sem códigos de verificação nem portal do cliente na v1.
+- **Requisitos afetados:** OS-012, OS-013, OS-015, QA-007, REQ-019, REQ-022, SEC-026. Lacuna: G-03.
+
+## D-06 — Senha ou padrão do aparelho nunca armazenado
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O prompt (§10, §11) proíbe guardar senha; o técnico precisa testar o aparelho (G-04).
+- **Decisão:** O sistema nunca armazena senha nem padrão; registra apenas que o cliente desbloqueou ou informou.
+- **Motivo:** Reduz o risco de vazamento e atende o princípio da necessidade da LGPD.
+- **Consequências:** Sem campo de senha, nem temporário nem criptografado. Um indicador (informou/desbloqueou) na OS. Teste que falha se surgir coluna ou campo com esse fim.
+- **Requisitos afetados:** OS-001, OS-003, SEC-009, SEC-028. Lacuna: G-04.
+
+## D-07 — Um usuário, uma loja; administrador da plataforma sem dados de clientes
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** Com D-01, faltava definir o vínculo usuário-loja e o papel de quem opera a plataforma (G-01a, G-01b).
+- **Decisão:** Na v1 cada usuário pertence a uma única loja. O administrador da plataforma apenas cria, suspende e reativa lojas, sem acesso a dados de clientes.
+- **Motivo:** Simplicidade e menor exposição de dados pessoais.
+- **Consequências:** E-mail de login único globalmente (PROVÁVEL, a confirmar na arquitetura); sem seletor de loja. O painel da plataforma não lê OS, clientes, financeiro nem anexos. Suporte a dados de uma loja passa pelo administrador da própria loja. O operador da plataforma exige MFA e auditoria (SEC-M04). A recuperação de MFA de administrador de loja não pode depender do operador (ponto aberto em G-05). Cobrança e planos continuam fora do escopo.
+- **Requisitos afetados:** REQ-M03, REQ-M04, SEC-003, SEC-M01, SEC-M04, DB-M05. Lacunas: G-01a, G-01b, G-05, G-10.
+
+## D-08 — RLS do PostgreSQL na v1
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O prompt (§23) manda avaliar RLS; com D-01 ela protege contra vazamento entre lojas (G-08).
+- **Decisão:** RLS entra já na v1, como defesa adicional às Policies do Laravel.
+- **Motivo:** Segunda barreira caso uma Policy ou consulta falhe.
+- **Consequências:** Papel da aplicação sem BYPASSRLS e sem ser dono das tabelas; FORCE ROW LEVEL SECURITY; contexto da loja definido por transação (requisições, jobs, webhooks); política que nega quando não há contexto. Papéis separados para migração e backup. Testes dedicados (QA-M02). As Policies seguem como controle principal.
+- **Requisitos afetados:** SEC-017 a SEC-019, SEC-M01, DB-M01, DB-M03, QA-M01, QA-M02. Lacuna: G-08.
+
+## D-09 — Pós-venda por WhatsApp previsto, com custo confirmado antes
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O prompt (§17.1) prevê pós-venda 7 dias após a entrega; custo e regras da Meta estavam por verificar (G-14).
+- **Decisão:** O pós-venda por WhatsApp está previsto; o custo é confirmado antes de ativar.
+- **Motivo:** Evitar custo inesperado com mensagens iniciadas pela empresa.
+- **Consequências:** O recurso só é ligado depois da confirmação de custo (PROVÁVEL: desligado por padrão até lá). A pesquisa de preços e regras da Meta está em [WHATSAPP_INTEGRATION.md](WHATSAPP_INTEGRATION.md). Consentimento e opt-out continuam obrigatórios.
+- **Requisitos afetados:** REQ-032 a REQ-037, REQ-M05, OS-022, SEC-030, SEC-M02, SEC-M06. Lacunas: G-01c, G-14.
+
+## D-10 — Desenvolvimento local em Docker
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O ambiente de desenvolvimento ainda não estava definido ([evidence/ENV_CHECK.md](evidence/ENV_CHECK.md)).
+- **Decisão:** O desenvolvimento local usa Docker; o dono liga o Docker Desktop. As instalações necessárias estão autorizadas.
+- **Motivo:** Ambiente reproduzível, com PHP e PostgreSQL nas versões do projeto.
+- **Consequências:** Imagens e compose ficam para a arquitetura (T-03). A autorização cobre instalar o necessário no ambiente de desenvolvimento; não cobre produção nem publicação. Nenhum segredo real em imagens ou compose.
+- **Requisitos afetados:** REQ-009, REQ-011, REQ-048, SEC-016, SEC-023, SEC-031.
+
+## D-11 — Hospedagem fica para o final do projeto
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** O prompt (§24, §25) pede avaliar Hostinger e alternativas na Fase 0.
+- **Decisão:** A escolha de hospedagem (Hostinger e alternativas) fica para o final do projeto; não pesquisar agora.
+- **Motivo:** O dono prioriza o produto; a hospedagem depende do que for construído.
+- **Consequências:** Os documentos de hospedagem existentes ficam como estão e não são atualizados agora. Itens de VPS, backup e custo ficam pendentes sem bloquear F1 a F5. Nenhuma decisão de arquitetura pode depender de um provedor específico.
+- **Requisitos afetados:** REQ-040, REQ-041, SEC-020, SEC-021, SEC-M07, DB-M06. Lacuna: G-18(d).
+
+## D-12 — Nome do produto Tecnocel em configuração central
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Contexto:** Nome e marca aparecem em views, e-mails, templates e documentos (G-11).
+- **Decisão:** O produto se chama Tecnocel, centralizado em configuração.
+- **Motivo:** Trocar o nome em um só lugar e evitar texto espalhado.
+- **Consequências:** Os textos leem o nome da configuração; dados de cada loja vêm das configurações da loja. O nome antigo é proibido no repositório, verificável por comando.
+- **Requisitos afetados:** REQ-M07, DB-M04. Lacuna: G-11.
+
+## D-13 — Administração da plataforma por comandos artisan
+
+- **Status / data:** DECIDIDO, 2026-11-13 (coordenador, autorizado pelo dono). Concretiza D-07.
+- **Contexto:** D-07 criou o operador da plataforma sem definir a interface (pergunta do parecer de arquitetura).
+- **Decisão:** Na v1 a administração é feita só por comandos artisan: criar, suspender e reativar loja, e criar o primeiro administrador da loja. A senha temporária aparece uma única vez na saída do comando; a troca de senha e o cadastro de MFA são obrigatórios no primeiro acesso. Sem painel web da plataforma.
+- **Motivo:** Menor superfície de ataque e menor escopo (§3 do prompt); cumpre D-07 sem tela nova.
+- **Alternativas descartadas:** painel web com guard e cookie separados (mais código e mais risco; reavaliar se o dono pedir); envio da senha por e-mail (não há e-mail transacional no escopo).
+- **Consequências:** Comandos exigem acesso ao servidor e geram evento de auditoria (security_events). Perda de MFA do dono único exige procedimento documentado com o operador, auditado (risco de tomada de conta, PROVÁVEL). Lacuna G-05 segue parcial.
+- **Requisitos afetados:** REQ-M03, REQ-M04, SEC-M04; derivado OS-D06.
+
+## D-14 — Recusa registra só ator e hora, em um clique
+
+- **Status / data:** DECIDIDO, 2026-11-13. Refina D-02.
+- **Decisão:** O botão "Recusar" grava apenas quem recusou e quando, sem canal, sem justificativa e sem confirmação extra. A causa se lê da versão do orçamento (situação recusada) e do evento.
+- **Motivo:** Pedido do dono de fluxo curto; o canal só importa na aprovação (D-05).
+- **Alternativas descartadas:** registrar o canal da recusa (passo extra); exigir motivo (contraria "um clique").
+- **Consequências:** Evento de recusa com ator e hora do servidor; recusa vai a Pronto para retirada com outcome = not_repaired (T-08).
+- **Requisitos afetados:** OS-014; derivado OS-D07. Lacuna: G-02.
+
+## D-15 — Devolver sem conserto (defeito irreparável ou desistência)
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Decisão:** Existe a ação "Devolver sem conserto" a partir de Em diagnóstico, Aguardando peça ou Em conserto, levando a OS a Pronto para retirada com outcome = not_repaired. Motivo obrigatório.
+- **Motivo:** Cobrir o caso em que o aparelho não tem conserto ou o cliente desiste depois da aprovação, sem usar Cancelado como atalho.
+- **Alternativas descartadas:** Cancelar a partir de Aguardando aprovação ou depois (o aparelho está na loja; contornaria D-02); novo status "Sem conserto" (quebra os 8 status do §12).
+- **Consequências:** Valor cobrado zero, sem garantia, custos já lançados permanecem como custo direto. Pagamento confirmado na OS bloqueia a transição até o estorno (PROPOSTA).
+- **Requisitos afetados:** OS-008, OS-009; derivados OS-D08, FIN-D09.
+
+## D-16 — Voltar para conserto antes da entrega
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Decisão:** De Pronto para retirada com outcome = repaired, a OS pode voltar a Em conserto antes da entrega, com motivo obrigatório (por exemplo, falha no teste final).
+- **Alternativas descartadas:** abrir nova OS (duplicaria o aparelho em duas OS abertas, contra o §11); proibir a volta.
+- **Consequências:** A data de conclusão é regravada na nova conclusão; o histórico guarda a volta. O valor cobrado só se fixa na entrega (D-17), então não há reversão financeira.
+- **Requisitos afetados:** OS-009, OS-010; derivado OS-D09.
+
+## D-17 — "A receber" nasce na entrega; garantia em linha própria
+
+- **Status / data:** DECIDIDO, 2026-11-13. Fecha G-19; refina D-04.
+- **Decisão:** O valor cobrado se fixa na entrega do aparelho, e é aí que nasce o "a receber". O resultado bruto mostra o custo de garantia em linha própria.
+- **Alternativas descartadas:** fixar ao ir a Pronto para retirada (proposta anterior em FINANCIAL_RULES.md; permitiria divergência se a OS voltar a conserto, D-16).
+- **Consequências:** Entre a aprovação e a entrega só existe valor aprovado e sinal; o sinal conta como faturamento no mês do pagamento (D-04). Entrega com saldo é permitida (OS-006).
+- **Requisitos afetados:** FIN-001, FIN-005; derivados FIN-D10 a FIN-D12.
+
+## D-18 — Repositório na pasta atual; vendor e node_modules em volumes
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Decisão:** O repositório permanece em "Loja de celular" (OneDrive). vendor e node_modules ficam em volumes nomeados do Docker; reavaliar mover para C:\dev ou WSL2 se houver lentidão ou corrupção.
+- **Alternativas descartadas:** mover já para fora do OneDrive (recomendação do parecer, adiada pelo dono).
+- **Consequências:** Risco PROVÁVEL de lentidão do bind mount e de conflito de sincronização do OneDrive; .gitignore e pasta de armazenamento fora da sincronização. Nenhum segredo na pasta sincronizada.
+- **Requisitos afetados:** REQ-009, REQ-011 (ver T-03).
+
+## D-19 — Permissões em matriz no código
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Decisão:** Enums Role e Permission com o mapa papel para permissões em código, e tabela user_roles(user_id, role) para acúmulo de funções (permissão efetiva = união). Sem tabelas roles e permissions.
+- **Motivo e desvio:** Os 3 perfis são fixos (G-18a). Desvio documentado do §19 do prompt, que lista roles/permissions.
+- **Alternativas descartadas:** spatie/laravel-permission com teams (ver T-07).
+- **Requisitos afetados:** REQ-022, SEC-003 a SEC-006. Lacunas: G-05, G-17, G-18.
+
+## D-20 — Dinheiro: NUMERIC(14,2) e Money em centavos
+
+- **Status / data:** DECIDIDO, 2026-11-13. Fecha G-06; ajusta o NUMERIC(12,2) de FINANCIAL_RULES.md.
+- **Decisão:** NUMERIC(14,2) no banco; classe Money própria em centavos inteiros no PHP; float proibido em código de dinheiro, verificado por teste. Detalhes em T-01.
+- **Requisitos afetados:** FIN-007, DB-006; derivado FIN-D13.
+
+## D-21 — Desfazer recusa = nova OS; sem taxa de diagnóstico; métodos de pagamento
+
+- **Status / data:** DECIDIDO, 2026-11-13. Fecha G-20, G-21 e G-22.
+- **Decisão:** Cliente que muda de ideia depois de recusar gera nova OS. Não há taxa de diagnóstico na v1. Métodos de pagamento: dinheiro, Pix, cartão de débito e cartão de crédito.
+- **Consequências:** Nenhum fornecedor de maquininha, taxa ou conciliação é considerado. Taxa de diagnóstico, se a loja quiser, entra como novo requisito.
+- **Requisitos afetados:** FIN-008; derivados OS-D10, FIN-D14, FIN-D15.
+
+## D-22 — Pagamento só após orçamento aprovado
+
+- **Status / data:** DECIDIDO, 2026-11-13. Fecha parte de G-19.
+- **Decisão:** Só se aceita pagamento depois de existir versão aprovada do orçamento. O sinal depois da aprovação é um pagamento parcial comum. Antes da aprovação, não.
+- **Alternativas descartadas:** sinal antes da aprovação (reabre a questão do valor sem versão aprovada).
+- **Requisitos afetados:** FIN-008, FIN-012; derivado FIN-D16.
+
+## D-23 — Sem tabela platform_admins na v1
+
+- **Status / data:** DECIDIDO, 2026-11-13 (coordenador). Fecha a inconsistência entre D-13 e a menção a tabela própria.
+- **Decisão:** Na v1 não existe a tabela platform_admins. A administração da plataforma é feita só por comandos artisan executados por quem tem acesso ao servidor (D-13), e cada comando é registrado em security_events. Painel web da plataforma fica fora do escopo até pedido do dono.
+- **Motivo:** Sem conta de plataforma no banco, não há credencial a roubar nem tela a proteger; o controle é o acesso ao servidor (menor superfície, §3 do prompt).
+- **Consequências:** ARCHITECTURE.md seção 8 e T-06 alinhados; DATABASE_SCHEMA.md permanece sem a tabela. Reavaliar se o dono pedir painel.
+
+## D-24 — Aviso de nova versão ao abrir o sistema
+
+- **Status / data:** DECIDIDO, 2026-11-14 (pedido do dono, interpretação do coordenador). Pedido literal: "quero que sempre que sair uma atualização ele apareça a opção de atualizar para o usuário assim que abrir o sistema."
+- **Contexto:** o Tecnocel é um sistema web único hospedado (D-01); a atualização é feita por implantação no servidor e o usuário não instala nada. Quem está com a aba aberta continua rodando o código antigo no navegador até recarregar.
+- **Decisão:** quando uma nova versão é publicada, quem abre o sistema, ou está com a aba aberta numa versão antiga, vê um aviso discreto "Nova versão do Tecnocel disponível" com o botão "Atualizar agora", que recarrega a página com a versão nova. O aviso não aparece a quem já está na versão atual. Se houver formulário com alteração não salva, o botão pede confirmação antes de recarregar. A checagem da versão não exige login e não expõe nada além do número da versão. A versão vem de uma configuração central gerada na implantação (por exemplo APP_VERSION ou tag de release), nunca digitada pelo usuário. Ver [ARCHITECTURE.md](ARCHITECTURE.md) seção 12a.
+- **Motivo:** evitar que o usuário trabalhe com telas antigas incompatíveis com o servidor, sem obrigar instalação nem recarga cega que perca dados.
+- **Alternativas consideradas:** atualização automática sem clique (descartada: perde formulário em edição); instalador ou PWA com service worker (fora do escopo, REQ-018 não pedido); notas longas de versão (fora do escopo; uma linha opcional "o que mudou" por versão fica em aberto, G-23).
+- **Consequências:** o script do aviso depende da estratégia de CSP e do Alpine (T-12); a implantação precisa gerar e publicar a versão (G-23); o endpoint de versão entra na revisão de segurança (SECURITY_BASELINE.md seção 7a). Encaixe no lote 1.6a.
+- **Requisitos afetados:** REQ-D01 a REQ-D05 (DERIVADO: decisão D-24); QA-D01 a QA-D06; REQ-015 e REQ-016 (layout e celular); T-12.
+
+## Decisões técnicas (T-xx)
+
+As decisões técnicas estão em [decisions/TECHNICAL.md](decisions/TECHNICAL.md), no mesmo formato (T-01 a T-12). A numeração T-01 a T-04 mantém os candidatos reservados antes.
+
+Modelo para nova entrada:
+
+~~~
+## D-xx / T-xx — Título
+- **Status / data:** PROPOSTA | DECIDIDO, AAAA-MM-DD.
+- **Contexto:**
+- **Decisão:**
+- **Motivo:**
+- **Alternativas consideradas:**
+- **Consequências:**
+- **Requisitos afetados:** (IDs)
+~~~

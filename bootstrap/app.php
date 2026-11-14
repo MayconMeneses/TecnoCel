@@ -1,0 +1,37 @@
+<?php
+
+use App\Http\Middleware\PrepareLoginRequest;
+use App\Http\Middleware\RequirePasswordChange;
+use App\Http\Middleware\SecurityHeaders;
+use App\Support\Tenancy\NoStoreContextException;
+use App\Support\Tenancy\SetStoreContext;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        // Contexto de loja depois da sessao (grupo web); abre a transacao da requisicao (T-02).
+        $middleware->web(append: [PrepareLoginRequest::class, SetStoreContext::class, SecurityHeaders::class]);
+        $middleware->alias(['password.change' => RequirePasswordChange::class]);
+        // A autenticacao (Authenticate) carrega o usuario: o contexto da loja precisa existir antes dela.
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, SetStoreContext::class);
+        $middleware->prependToPriorityList(SetStoreContext::class, PrepareLoginRequest::class);
+        $middleware->validateCsrfTokens(except: ['csp-report']);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        // Sem loja no contexto a sessao nao vale (falha fechado): volta ao login, ou 401 em JSON.
+        $exceptions->render(fn (NoStoreContextException $e, Request $request) => $request->expectsJson()
+            ? response()->json(['message' => 'Não autenticado.'], 401)
+            : redirect()->route('login'));
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+    })->create();

@@ -1,0 +1,149 @@
+# Estado do projeto Tecnocel
+
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-14 (fim do lote 1.3).
+
+Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
+
+## 1. Resumo
+
+- **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
+- **Código: lotes 1.1, 1.2a, 1.2b e 1.3.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`) e comandos artisan de plataforma; 219 testes passando (2 ignorados).
+- **Repositório Git preparado (EV-GIT-01, 2026-11-14):** `git init -b main`, identidade local do dono, origin https://github.com/MayconMeneses/TecnoCel.git (remoto vazio), gitleaks sem vazamentos, `.env*` fora do índice. O primeiro envio ao GitHub foi pedido pelo dono; commit e push seguem só com ordem explícita.
+- **Testes executados:** EV-2026-11-13-01 (lote 1.1), EV-1.2a (Money), EV-1.2b (184 passed, 2 skipped) e EV-L1.3-01 (suíte completa 219 passed, 2 skipped, 589 asserções; Pint 96 arquivos e PHPStan sem erros) em [TEST_EVIDENCE.md](TEST_EVIDENCE.md); saídas em docs/evidence/. RLS-10 e RLS-11 NOT_RUN. Os demais gates seguem em NOT_RUN.
+- **Em andamento:** lote 1.4 (autenticação). Spike T-12 concluído: T-12 DECIDIDO (EV-T12-CSP). D-24 (aviso de nova versão) registrada em documentação (EV-D24); implementação no lote 1.6a, gates QA-D01 a QA-D06 NOT_RUN.
+
+| Fase | Estado |
+| --- | --- |
+| 0 — Análise e planejamento | Concluída em documentação (ressalvas na seção 6) |
+| 1 — Fundação | Em andamento: 1.1, 1.2a, 1.2b e 1.3 concluídos; 1.4 em andamento; 1.6a (D-24) planejado |
+| 2 — Assistência | Não iniciada |
+| 3 — Financeiro e garantias | Não iniciada |
+| 4 — WhatsApp | Não iniciada |
+| 5 — Relatórios | Não iniciada |
+| 6 — Auditoria e produção | Não iniciada |
+
+## 2. Documentos produzidos
+
+Cobertura da lista do §38. Todos nasceram na Fase 0 e descrevem o que será construído, não o que existe.
+
+| Documento | Conteúdo | Situação |
+| --- | --- | --- |
+| [AGENTS.md](../AGENTS.md) | Instruções centrais para agentes | Criado |
+| README.md | Instalação e visão geral | Criado no lote 1.1 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Arquitetura, módulos, tenancy, RLS, fila, uploads, Docker | Criado |
+| [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) e [database/](database/) | Inventário de tabelas, padrões P1 a P4, detalhes 01 a 07 | Criado |
+| [SECURITY_BASELINE.md](SECURITY_BASELINE.md) | Linha de base de segurança | Criado |
+| [THREAT_MODEL.md](THREAT_MODEL.md) | 19 cenários, todos NOT_RUN | Criado |
+| [PERMISSIONS_MATRIX.md](PERMISSIONS_MATRIX.md) | 36 permissões, transições, regras de teste | Criado |
+| [FINANCIAL_RULES.md](FINANCIAL_RULES.md) | Regras e exemplos EX-01 a EX-09 | Criado |
+| [WARRANTY_RULES.md](WARRANTY_RULES.md) | Garantia e CDC | Criado, pendente de validação jurídica |
+| [WHATSAPP_INTEGRATION.md](WHATSAPP_INTEGRATION.md) | Integração oficial, webhook, fila | Criado, preços e regras da Meta PROVÁVEIS |
+| INCIDENT_RESPONSE.md | Resposta a incidentes | A criar na Fase 6 (lote 6.5) |
+| BACKUP_RECOVERY.md | Backup e recuperação | A criar na Fase 6 (lote 6.4) |
+| [HOSTING_EVALUATION.md](HOSTING_EVALUATION.md) | Comparação de hospedagens | Criado antes de D-11; reavaliar no final |
+| [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) e [requirements/](requirements/) | Índice e TRACE_REQ/SEC/DB/FIN/OS/QA | Criado, contagens do índice desatualizadas |
+| [TEST_EVIDENCE.md](TEST_EVIDENCE.md) | Modelo de evidências | Criado, sem evidência |
+| [DECISIONS.md](DECISIONS.md) e [decisions/TECHNICAL.md](decisions/TECHNICAL.md) | D-01 a D-22 e T-01 a T-12 | Criado |
+| DEPLOYMENT.md | Implantação | A criar na Fase 6 (lote 6.5) |
+| [TEST_PLAN.md](TEST_PLAN.md) e [testing/ACCEPTANCE_MATRIX.md](testing/ACCEPTANCE_MATRIX.md) | Estratégia, gates e 30 critérios | Criado |
+| [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) e [plan/PHASE_1.md](plan/PHASE_1.md) | Lotes por fase | Criado |
+| [research/VERSIONS.md](research/VERSIONS.md), [research/LGPD_ANPD.md](research/LGPD_ANPD.md), [evidence/ENV_CHECK.md](evidence/ENV_CHECK.md) | Pesquisa e ambiente | Criado, com lacunas |
+
+## 3. Decisões (uma linha por decisão)
+
+Detalhes em [DECISIONS.md](DECISIONS.md) e [decisions/TECHNICAL.md](decisions/TECHNICAL.md).
+
+- D-01 sistema único multiempresa, dados isolados por loja. D-02 recusa em um clique leva a pronto para retirada sem conserto. D-03 retorno em garantia sem custo ao cliente, nova OS vinculada.
+- D-04 faturamento é o valor recebido. D-05 funcionário registra a aprovação (canal, quem aprovou, versão). D-06 senha do aparelho nunca armazenada.
+- D-07 um usuário, uma loja; plataforma sem dados de clientes. D-08 RLS na v1. D-09 pós-venda no WhatsApp previsto, custo confirmado antes. D-10 desenvolvimento em Docker.
+- D-11 hospedagem no final. D-12 nome do produto em configuração central. D-13 plataforma só por comandos artisan. D-14 recusa registra só ator e hora.
+- D-15 devolver sem conserto. D-16 voltar para conserto antes da entrega. D-17 "a receber" nasce na entrega. D-18 repositório na pasta atual, `vendor` e `node_modules` em volumes.
+- D-19 permissões em matriz de código. D-20 NUMERIC(14,2) e `Money` em centavos. D-21 desfazer recusa é nova OS, sem taxa de diagnóstico, quatro métodos de pagamento. D-22 pagamento só após aprovação.
+- D-24 aviso de nova versão do sistema (implementação no lote 1.6a).
+- T-01 Money. T-02 tenancy e RLS. T-03 Docker próprio. T-04 fila no PostgreSQL. T-05 módulos por domínio. T-06 Fortify e MFA por permissão efetiva. T-07 permissões em código.
+- T-08 máquina de estados com `outcome`. T-09 uploads com GD. T-10 ferramentas de qualidade. T-11 lançamentos imutáveis. T-12 CSP e Alpine (DECIDIDO: csp_safe=true, nonce, Report-Only até a Fase 6).
+
+## 4. Implementações, alterações, testes, correções e vulnerabilidades (§41)
+
+- **Implementações:** lote 1.1 (Laravel 13.42.0, PHP 8.5.12, compose com app/web/db/node/worker/scheduler, papéis do banco, Pest, Larastan nível 6, Pint, gitleaks, testes de arquitetura e higiene); lote 1.2a (Money em centavos e teste de float); lote 1.2b (StoreContext, `BelongsToStore`, RLS com FORCE e testes RLS na tabela-sonda).
+- **Alterações:** só documentação em `docs/` e este `AGENTS.md`. Em `TRACE_SEC.md` entraram SEC-D01 a SEC-D11 (derivados de D-13, D-19 e T-12).
+- **Testes:** 22 de 22 PASS no lote 1.1; /up responde 200; banco sem porta no host; composer audit e npm audit sem advisories; Pint e Larastan sem erros. O plano está em TEST_PLAN.md.
+- **Correções:** no 1.2b, a suíte passou a usar o banco `tecnocel_test` de fato (`DB_DATABASE` via `<server force>` e TestDatabaseGuardTest); antes rodava no banco de desenvolvimento (nota no TEST_EVIDENCE.md).
+- **Vulnerabilidades:** nenhuma encontrada no lote 1.1 pelas auditorias de dependências e pelo gitleaks (sem histórico git); ausência de achado não prova ausência de falha. Advisories conhecidos das dependências estão em VERSIONS.md: usar Laravel 13.41.0 ou superior e Livewire 4.4.8 ou superior; rodar `composer audit` e `npm audit` no lote 1.1.
+- **Ambiente:** Node 24.20.0, npm 11.19.0, Git 2.55.0 e Docker CLI 29.8.2 presentes; PHP, Composer e psql ausentes; motor do Docker parado (ENV_CHECK.md, 2026-11-13).
+
+## 5. Pendências abertas
+
+### Do dono
+
+| Item | Efeito |
+| --- | --- |
+| Ligar o Docker Desktop | Lote 1.1 BLOCKED até ligar |
+| Parecer jurídico: início e prazo da garantia (G-13), papéis LGPD e prazo de incidente (G-15), retenção de dados e fotos (G-16) | G3-09 BLOCKED; textos legais e política de retenção pendentes |
+| Preços e regras oficiais da Meta; conta, verificação de negócio, modelo Tech Provider (G-14, G-01c) | Lote 4.5 BLOCKED; pós-venda desligado (D-09) |
+| Catálogo de indicadores dos relatórios (G-09) | Lote 5.1 |
+| Confirmar que o produto segue sem cobrança, planos e painel comercial (G-10) | Escopo |
+| Entrega parcial das fases 1 a 3 antes do restante? (G-12) | Ponto de uso real |
+| Segregação de funções de quem acumula aprovar, entregar e receber (G-05) | Lote 1.5 |
+| Hospedagem e RPO de 1 h com custo (D-11, G-18c e d) | Lote 6.6 |
+| Confirmar as suposições da seção 9 de PERMISSIONS_MATRIX.md e se a loja pode ficar sem administrador | Lote 1.5 |
+
+### Técnicas (DESCONHECIDO, verificar no lote indicado)
+
+1. Compatibilidade de Fortify, Pest 5, Larastan 3, Pint e Livewire 4 com Laravel 13 e PHP 8.5 (lote 1.1 e 1.4).
+2. Extensões PHP exigidas pelo Laravel 13 e imagem `php:8.5-fpm` (lote 1.1).
+3. Build do Alpine compatível com CSP e Livewire 4 (T-12, lote 1.4).
+4. Se o Fortify bloqueia o reuso do mesmo código TOTP na janela (lote 1.4).
+5. Comportamento de `after_commit` com fila `database` no Laravel 13 (lote 4.4).
+6. Fatos de PostgreSQL usados pela RLS (`set_config` local, `security_invoker`, `SECURITY DEFINER`) e de GD/HEIC: PROVÁVEIS até rodar (lotes 1.2 e 2.3).
+7. Requisito de Node do Tailwind 4.3.5 e se o Livewire 4 embute o Alpine (lote 1.1).
+8. Advisories de PHP, PostgreSQL, Node, Tailwind e Pest (lote 1.1, com as auditorias).
+
+### Pendências do lote 1.1
+
+- setup.sh (Linux/macOS) não foi testado; só o setup.ps1 rodou.
+- Subida limpa (docker compose down -v seguido de nova subida) não foi testada.
+- O gitleaks varreu o diretório sem histórico; no repositório preparado foi repetido com --no-git (EV-GIT-01).
+- Fortify, Livewire e Tailwind/Alpine ainda não exercitados (lotes 1.3 e 1.4); o ignoreErrors do Larastan para User some no lote 1.3.
+
+## 6. Ressalvas da Fase 0
+
+- **Pesquisa externa incompleta.** Executores falharam por limite de requisições e a busca atingiu o limite no meio do trabalho. VERSIONS.md foi refeito com APIs públicas em 2026-11-13. Não foram lidos em texto oficial: CDC arts. 20 a 26 e 50 completos, LGPD arts. 6, 7, 9, 16, 18, 37 a 42 e 46 a 48, Resolução CD/ANPD 15/2024 (só resumos), tabela oficial de preços da Meta, limites e códigos de erro do WhatsApp. Tudo isso está PROVÁVEL ou POSSÍVEL nos arquivos.
+- **WARRANTY_RULES.md e LGPD_ANPD.md** não foram reescritos com as decisões D-03 e posteriores depois da segunda rodada; revisar ao entrar na Fase 3 e antes de qualquer texto legal.
+- **Hospedagem:** HOSTING_EVALUATION.md foi escrito antes de D-11 e não será atualizado até o final.
+
+### Inconsistências conhecidas entre documentos
+
+1. RESOLVIDA: VERSIONS.md agora usa `store_id` (D-01) e registra que brick/money não será usado (D-20, T-01: Money próprio em centavos).
+2. RESOLVIDA: cenários de THREAT_MODEL.md renomeados para TM-01 a TM-19; referências atualizadas em TEST_PLAN.md e SECURITY_BASELINE.md (TEST_EVIDENCE.md e ACCEPTANCE_MATRIX.md não citavam cenários).
+3. RESOLVIDA: REQUIREMENTS_TRACEABILITY.md traz total, itens -M e itens -D por categoria (233 itens no total, contados com rg nos TRACE_*.md).
+4. RESOLVIDA: VERSIONS.md prevalece sobre ARCHITECTURE.md quanto ao Livewire 4 (regra mantida; CONFIRMADO em 2026-11-13).
+5. RESOLVIDA: decisão D-23 em DECISIONS.md; ARCHITECTURE.md seção 8 e TECHNICAL.md T-06 alinhados: sem tabela `platform_admins` na v1, plataforma só por artisan, registrada em `security_events`.
+
+## 7. Riscos
+
+1. Isolamento entre lojas depende de contexto por transação; erro de implementação vaza dados. Mitigação: lote 1.2 feito antes de qualquer tabela de negócio e testes RLS-01 a RLS-10. Pontos abertos: o contexto da loja só é aberto após o login do lote 1.4; PgBouncer não foi testado; chamada HTTP dentro de `StoreContext::run` é convenção sem teste; RLS-10 e RLS-11 NOT_RUN.
+2. Testes rodando como dono ou superusuário dão falsa segurança. Mitigação: suíte com `tecnocel_app` e RLS-04.
+3. Compatibilidade dos pacotes com Laravel 13 e PHP 8.5 pode forçar recuo de versão. Mitigação: verificação no lote 1.1.
+4. Pasta no OneDrive (acento, espaço, sincronização) pode degradar o Docker (D-18). Mitigação: volumes nomeados; reavaliar se houver lentidão.
+5. CSP versus Alpine obriga a escrever uma instrução por atributo Alpine (T-12 DECIDIDO, EV-T12-CSP). Mitigação: seguir a regra desde o lote 1.4; itens não verificados no spike (wire:navigate, uploads, Tailwind compilado) reabrem a decisão se falharem.
+6. Garantia e LGPD sem parecer jurídico. Mitigação: sistema guarda datas separadas e a decisão de cobertura é humana e auditada.
+7. Custo e aprovação da Meta para o WhatsApp multiempresa incertos. Mitigação: gateway fake e pós-venda desligado por padrão.
+8. Operador da plataforma pode redefinir credenciais do dono único. Mitigação: auditoria e aviso (risco residual aceito, THREAT_MODEL.md).
+9. Escopo: o parecer levantou itens não pedidos (reabrir OS pronta, painel web da plataforma). Mitigação: ficam fora até decisão do dono (§3).
+
+## 8. Lotes 1.1 a 1.3 (concluídos) e próximos lotes
+
+Detalhe em [plan/PHASE_1.md](plan/PHASE_1.md). Lote 1.1 concluído em 2026-11-13 (EV-2026-11-13-01); 1.2a (EV-1.2a) e 1.2b (EV-1.2b) concluídos na mesma data; 1.3 concluído em 2026-11-14 (EV-L1.3-01); em andamento: 1.4. Pré-requisitos originais: o dono liga o Docker Desktop; a instalação de imagens e pacotes de desenvolvimento já está autorizada (D-10); nada de commit, push, deploy ou `git init` sem pedido.
+
+Entregas esperadas do 1.1: projeto Laravel rodando em contêineres (app, web, db, node, worker, scheduler); papéis `tecnocel_owner`, `tecnocel_app` e `tecnocel_backup` criados na inicialização do banco; `.env.example` sem segredo; Pest, Larastan e Pint configurados; testes de arquitetura e de higiene (300 linhas, nome antigo, float, `.env`); `composer audit` e `npm audit`; README mínimo; evidência registrada em TEST_EVIDENCE.md.
+
+## 9. Resumo de continuidade (para nova conversa)
+
+O Tecnocel é um sistema comercial multiempresa para lojas de celular (venda e conserto), baseado em ideias do Reparo360. Todo o planejamento da Fase 0 está em `docs/` e as regras de trabalho em `AGENTS.md`. As decisões D-01 a D-24 e T-01 a T-12 estão fechadas. Os lotes 1.1 a 1.3 estão concluídos; continuar no lote 1.4, conferindo antes se o Docker está ligado e lendo PLAN, TEST_PLAN e as decisões. Não repetir a análise da Fase 0.
+
+## 10. Pendências do lote 1.3
+
+- Comando de criação do 1º administrador da loja: lote 1.5.
+- A migration de lojas de teste (seed_test_stores) deve rodar só no banco `tecnocel_test`.
+- Evento `suspended_store_blocked` só no log em arquivo; `--operator` é texto livre sem autenticação própria; FK de `security_events` para `users` fica para o 1.4.

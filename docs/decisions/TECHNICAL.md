@@ -1,0 +1,143 @@
+# Decisões técnicas (T-xx) — Tecnocel
+
+Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador com as decisões D-13 a D-23 de [../DECISIONS.md](../DECISIONS.md). Convenções iguais às de DECISIONS.md. Fatos sobre PostgreSQL, Laravel e pacotes **não foram conferidos em fonte oficial hoje**: ficam PROVÁVEL ou DESCONHECIDO até a verificação na Fase 1 (ver [../research/VERSIONS.md](../research/VERSIONS.md)). Identificador de loja: `store_id` em todo o projeto (não `company_id`).
+
+## Índice
+
+| ID | Tema | Status |
+|---|---|---|
+| T-01 | Dinheiro: classe Money em centavos | DECIDIDO |
+| T-02 | Tenancy e RLS: contexto por transação e papéis do banco | DECIDIDO |
+| T-03 | Ambiente Docker próprio | DECIDIDO |
+| T-04 | Fila no PostgreSQL (driver database) | DECIDIDO |
+| T-05 | Estrutura de módulos por domínio | DECIDIDO |
+| T-06 | Autenticação com Fortify e MFA por permissão efetiva | DECIDIDO |
+| T-07 | Permissões em matriz de código | DECIDIDO |
+| T-08 | Máquina de estados da OS com coluna outcome | DECIDIDO |
+| T-09 | Uploads de fotos com reprocessamento por GD | DECIDIDO |
+| T-10 | Ferramentas de qualidade e testes | DECIDIDO |
+| T-11 | Lançamentos imutáveis e trilhas de auditoria | DECIDIDO |
+| T-12 | CSP e Alpine | DECIDIDO |
+
+## T-01 — Dinheiro: classe Money em centavos
+
+- **Status / data:** DECIDIDO, 2026-11-13 (D-20).
+- **Contexto:** O prompt exige DECIMAL no banco e proíbe float (§14.2), sem dizer como calcular em PHP (G-06).
+- **Decisão:** Coluna NUMERIC(14,2). No PHP, classe própria Money sobre inteiros em centavos (cerca de 60 a 80 linhas). Cast do Eloquent lê a string do banco ("123.45") por texto, sem passar por float. Operações: soma, subtração, multiplicação por inteiro, percentual com arredondamento explícito (meio para cima, uma só vez) e rateio. Entrada pt-BR ("1.234,56") convertida por função testada; valores em Livewire trafegam como string. Somas no SQL com SUM(numeric) e volta como string.
+- **Motivo:** Exatidão, zero dependência, regra de arredondamento única e testável.
+- **Alternativas descartadas:** brick/money (traz moedas, câmbio e modos que não usamos; reavaliar se surgirem frações ou impostos); BCMath (trunca e depende de escala global); float (proibido).
+- **Consequências:** Regra de PHPStan ou teste que falha se float, floatval ou round( aparecerem em app/Domain/Finance e app/Domain/Quotes. NUMERIC(14,2) substitui o (12,2) de [../FINANCIAL_RULES.md](../FINANCIAL_RULES.md).
+- **Requisitos afetados:** FIN-007, DB-006, FIN-012; derivado FIN-D13.
+
+## T-02 — Tenancy e RLS: contexto por transação e papéis do banco
+
+- **Status / data:** DECIDIDO, 2026-11-13 (D-01, D-08).
+- **Contexto:** Isolar lojas na aplicação e no banco (SEC-017 a SEC-019).
+- **Decisão:**
+  - **Aplicação:** store_id NOT NULL em toda tabela de dado de loja; UNIQUE (store_id, id) nas tabelas-pai e chaves estrangeiras compostas (store_id, pai_id); índices começam por store_id. Singleton CurrentStore preenchido pela sessão (nunca por URL, corpo ou propriedade Livewire). Trait BelongsToStore com escopo global que falha fechado sem contexto. Livewire: #[Locked] nos IDs e reautorização por Policy em cada ação. Jobs recebem store_id e IDs, nunca o modelo; middleware de job abre a transação e o contexto e se recusa a rodar sem eles.
+  - **RLS:** set_config('app.store_id', id, true) (equivale a SET LOCAL) dentro de uma transação por requisição autenticada e por job. Política com USING e WITH CHECK em store_id = (SELECT NULLIF(current_setting('app.store_id', true), '')::bigint). FORCE ROW LEVEL SECURITY em todas as tabelas de loja. Chamada HTTP externa nunca dentro dessa transação (WhatsApp vai por fila, em duas transações curtas).
+  - **Papéis:** tecnocel_owner (migrations, dono das tabelas, sem BYPASSRLS, nunca usado pela aplicação); tecnocel_app (login, não superusuário, sem BYPASSRLS, não dono, só DML, sem UPDATE e DELETE nas tabelas imutáveis); tecnocel_backup (único com acesso total, só para pg_dump).
+  - **Exceções controladas (SECURITY DEFINER, search_path fixo, REVOKE de PUBLIC, GRANT só ao app):** find_login_by_email, resolve_store_by_phone_number_id (depois de validar a assinatura) e list_active_store_ids (scheduler). Tabela stores sem RLS e sem dado de cliente.
+  - **Views financeiras** com security_invoker = on (exige PostgreSQL 15 ou mais novo, PROVÁVEL).
+- **Alternativas descartadas:** set_config de sessão (terceiro argumento false: pode vazar a loja entre requisições com conexão reaproveitada); pacote de tenancy (dependência extra, ver VERSIONS.md); papel com acesso cruzado para o scheduler.
+- **Consequências:** Testes e Postgres local precisam rodar como tecnocel_app (como dono, tudo passa sem RLS). RefreshDatabase mistura SET LOCAL: usar DatabaseTruncation ou conexão dedicada nos testes de RLS. Teste de catálogo: tabela com store_id sem RLS ativa e forçada quebra o CI. Backfill em migration precisa do contexto; preferir migrations só de esquema. Mantém só três funções SECURITY DEFINER.
+- **Requisitos afetados:** SEC-017 a SEC-019, SEC-M01, DB-M01 a DB-M03, QA-M01, QA-M02.
+
+## T-03 — Ambiente Docker próprio
+
+- **Status / data:** DECIDIDO, 2026-11-13 (D-10, D-18).
+- **Decisão:** docker compose próprio, partindo do sail:publish, com serviços app (php-fpm 8.5), web (nginx), db (PostgreSQL, versão a fixar), node (Vite), worker e scheduler. Script de inicialização do banco cria tecnocel_owner, tecnocel_app e o banco de teste. vendor e node_modules em volumes nomeados.
+- **Motivo:** O comportamento de conexão e contexto a testar é o do PHP-FPM; o Sail cria o usuário do banco como superusuário, o que anula a RLS nos testes.
+- **Alternativas descartadas:** Sail puro (artisan serve; PHP 8.5 com Laravel 13 DESCONHECIDO); instalação nativa (faltam PHP, Composer e psql, ver [../evidence/ENV_CHECK.md](../evidence/ENV_CHECK.md)).
+- **Consequências:** Pasta no OneDrive com acento e espaço: risco PROVÁVEL de lentidão e conflito de sincronização (D-18). Nenhum segredo real em imagem ou compose.
+- **Requisitos afetados:** REQ-009, REQ-011, REQ-048, SEC-016.
+
+### T-03 — Complemento do lote 1.1 (implementação, 2026-11-13)
+
+- **Arquivos de ambiente separados:** .env (app), .env.db (inicialização do banco) e .env.owner (credenciais do dono). Todos fora do versionamento; só os .example entram.
+- **Credenciais do dono invisíveis ao app:** no compose, .env.db e .env.owner são sobrepostos por /dev/null nos serviços da aplicação, que os veem como arquivos vazios e sem DB_OWNER no ambiente (verificado em ev-1.1-ambiente.txt).
+- **Conexão pgsql_owner:** existe só para migrations (serviço migrate). A aplicação e os testes usam pgsql como tecnocel_app.
+- **Rede:** web publicado só em 127.0.0.1:8080; db sem porta no host (5432 interno).
+- **Volumes:** vendor e node_modules em volumes nomeados (D-18).
+- **Larastan nível 6** com ignoreErrors restrito por caminho e mensagem: User ausente em config/auth.php (some no lote 1.3) e falsos positivos do Pest em tests/. O nível não foi baixado.
+- **gitleaks:** .gitleaks.toml com allowlist só dos .env locais não versionados e de pastas geradas; não cobre código.
+- **Limites:** sem git, o gitleaks varre o diretório e não o histórico; setup.sh e subida limpa com down -v não testados.
+
+## T-04 — Fila no PostgreSQL (driver database)
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Decisão:** Fila `database`, sem Redis. Worker supervisionado (systemd ou supervisor) e schedule:run por cron a cada minuto; em dev, serviços worker e scheduler. Tabela jobs é de plataforma, sem RLS e sem dado pessoal. O scheduler despacha um job por loja e por mensagem; cada job define o próprio contexto. Chave de idempotência da mensagem e wamid únicos; trava condicional com UPDATE ... WHERE status = 'enfileirada'. Gateway fake por padrão fora de produção; o pós-venda (D-09) é uma chave por loja, desligada até confirmar o custo.
+- **Motivo:** Menos peças para operar; fila e dados no mesmo banco permitem criar o job na mesma transação da entrega.
+- **Alternativas descartadas:** Redis (serviço a mais sem necessidade comprovada).
+- **Consequências:** Comportamento de after_commit com driver database no Laravel 13: DESCONHECIDO, verificar. Ver [../WHATSAPP_INTEGRATION.md](../WHATSAPP_INTEGRATION.md).
+- **Requisitos afetados:** REQ-038, OS-022, SEC-M05, SEC-M06.
+
+## T-05 — Estrutura de módulos por domínio
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Decisão:** app/Domain/<Dominio>/{Models,Actions,Policies,Enums,Data,Jobs}, interface em app/Livewire/<Dominio>/ e utilitários em app/Support/{Money,Tenancy,Security}. Domínios: Stores, Identity, Customers, ServiceOrders, Quotes, Finance, Warranty, Attachments, WhatsApp, Reports, Audit. Uma Action por caso de uso que muda estado, dentro de transação (25 a 30 na v1). Service só para o que fala com o mundo externo ou leitura (Reports). Componente Livewire só valida, chama a Action e mostra o resultado (meta de cerca de 150 linhas).
+- **Motivo:** Evita God Files e fragmentação (regra do dono de um arquivo por assunto e limite de 300 linhas).
+- **Alternativas descartadas:** repositórios genéricos e interfaces antecipadas; eventos do Laravel para efeitos dentro da transação (acoplamento escondido; eventos só para efeitos pós-commit).
+- **Consequências:** Teste de arquitetura Pest arch() barra Domain importando Livewire ou Http, e uso de withoutGlobalScopes e DB::raw fora de Reports.
+- **Requisitos afetados:** REQ-005 a REQ-008, QA (arquitetura).
+
+## T-06 — Autenticação com Fortify e MFA por permissão efetiva
+
+- **Status / data:** DECIDIDO, 2026-11-13 (D-07, D-13).
+- **Decisão:** Laravel Fortify com telas próprias em Blade e Livewire, mais middleware EnsureMfaForAdmins. MFA TOTP com códigos de recuperação obrigatório para quem tem qualquer permissão administrativa, avaliada pela permissão efetiva e não pelo nome do perfil (resolve G-05). Cadastro do TOTP forçado no primeiro acesso; ações sensíveis (usuários, estorno, ajuste) pedem senha recente. Sessão em banco, regenerada no login e invalidada quando o papel muda; limite de tentativas por usuário e IP. Redefinição de MFA por outro administrador da loja, com auditoria. Sem tabela de administrador da plataforma (D-23): a administração é só por comandos artisan, com acesso ao servidor (D-13), cada comando registrado em security_events.
+- **Alternativas descartadas:** Breeze (telas de registro desnecessárias, sem MFA); Jetstream (equipes e opinião demais); TOTP próprio (erros de janela, reuso e comparação).
+- **Consequências:** Compatibilidade do Fortify com Laravel 13 e PHP 8.5: DESCONHECIDA (verificar no Packagist). Verificar se o reuso do mesmo código TOTP na janela é bloqueado; se não, guardar o último passo em cache.
+- **Requisitos afetados:** SEC-001 a SEC-008, SEC-M04.
+
+## T-07 — Permissões em matriz de código
+
+- **Status / data:** DECIDIDO, 2026-11-13 (D-19).
+- **Decisão:** enum Permission e enum Role com o mapa em um arquivo; user_roles(user_id, role) permite acúmulo. Matriz documentada em PERMISSIONS_MATRIX.md (a criar) e comparada ao código por teste. Negar por padrão, sem Gate::before liberando tudo. Técnico só vê OS atribuídas e não vê valores (G-17). Mudança de papel invalida sessões. Policies só chamam can(Permission).
+- **Motivo:** Perfis fixos; o modo teams do Spatie duplica o store_id e tem cache de permissões por equipe, ponto clássico de vazamento em fila.
+- **Alternativas descartadas:** spatie/laravel-permission (cinco tabelas e uma dependência a mais).
+- **Consequências:** Papéis editáveis exigem trocar a implementação, mas a troca fica localizada. Cada linha da matriz gera um teste positivo e um negativo por papel.
+- **Requisitos afetados:** REQ-022, SEC-003 a SEC-006.
+
+## T-08 — Máquina de estados da OS com coluna outcome
+
+- **Status / data:** DECIDIDO, 2026-11-13 (D-02, D-14 a D-16).
+- **Decisão:** Mantêm-se os 8 status do §12 e acrescenta-se a coluna outcome (repaired ou not_repaired), nula até Pronto para retirada. Um CHECK exige outcome em pronto_para_retirada e entregue. Tabela de transições é constante PHP (ação, de, para, permissão, motivo, evento), executada por um único motor TransitionServiceOrder: trava, valida permissão e estado, checa pré-condições, grava status e evento. Concorrência com lockForUpdate() mais coluna version (409 amigável). Idempotência por request_key único por (store_id, service_order_id, request_key).
+- **Transições:** iniciar diagnóstico; enviar orçamento; aprovar (aguardando_peca ou em_conserto); recusar (D-14); revisar orçamento; peça recebida; peça faltante; novo defeito; concluir serviço (outcome repaired); devolver sem conserto (D-15); voltar para conserto (D-16); registrar entrega (cria a garantia na mesma transação se repaired); cancelar (somente de recebido ou em_diagnostico, com motivo e sem pagamento confirmado).
+- **Retorno em garantia (D-03):** nova OS com origin_service_order_id e kind = warranty_return; só se a original está entregue com outcome repaired e dentro do prazo. A cobertura é decisão humana registrada (covered ou not_covered, autor, data, motivo), imutável quando o conserto começa. Coberto pula orçamento e aprovação (transição extra em_diagnostico para em_conserto) e tem valor zero.
+- **Alternativas descartadas:** 9º status "Sem conserto" (quebra o §12 e o espelho físico do aparelho); cancelar a partir de Aguardando aprovação (contornaria D-02).
+- **Consequências:** Só o motor escreve status (teste de arquitetura); teste compara a constante com o fluxo documentado.
+- **Requisitos afetados:** OS-008 a OS-010, OS-014, OS-021; derivados OS-D01 a OS-D12.
+
+## T-09 — Uploads de fotos com reprocessamento por GD
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Decisão:** Validação image e mimes, conferência de dimensões antes de decodificar (limite de largura × altura contra bomba de descompressão) e limites de tamanho e quantidade por OS. Decodificar e recodificar com GD (JPEG ou WebP), aplicando a orientação EXIF antes de apagá-la, o que remove EXIF e GPS e neutraliza arquivos poliglotas. Disco privado fora da raiz pública, caminho stores/{store_id}/os/{os_id}/{uuid}.jpg, nome original nunca no caminho. Download por rota autenticada e Policy ou URL assinada de 5 minutos, com Cache-Control private, no-store, e registro em security_events.
+- **Alternativas descartadas:** ClamAV (fora do escopo; o reprocessamento cobre imagens); aceitar HEIC (GD não lê; accept limitado a JPEG, PNG e WebP, testar em iOS).
+- **Consequências:** Retenção por job com prazo pendente (G-16).
+- **Requisitos afetados:** OS-007, SEC-011 a SEC-015, SEC-M03.
+
+## T-10 — Ferramentas de qualidade e testes
+
+- **Status / data:** DECIDIDO, 2026-11-13.
+- **Decisão:** Pest sobre PHPUnit (unitário, funcionalidade e arch()), Livewire::test(), teste de navegador só para fluxos críticos (Pest browser ou Dusk; compatibilidade com PHP 8.5 DESCONHECIDA), Larastan começando no nível 6, Pint com --test, composer audit e npm audit, gitleaks, teste de limite de 300 linhas por arquivo (exceções justificadas: migrations e arquivos gerados) e teste que proíbe o nome antigo da loja no repositório. Trivy e ZAP baseline na Fase 6. CI só quando o dono pedir, com o Postgres usando tecnocel_app.
+- **Alternativas descartadas:** SonarQube e SBOM agora (peso); PHPUnit puro.
+- **Consequências:** Compatibilidade de Pest, Larastan e Pint com Laravel 13: DESCONHECIDA (verificar antes de fixar versões).
+- **Requisitos afetados:** QA-001 a QA-010, REQ-044 a REQ-047.
+
+## T-11 — Lançamentos imutáveis e trilhas de auditoria
+
+- **Status / data:** DECIDIDO, 2026-11-13 (D-04, D-17, D-22).
+- **Decisão:** Tabelas somente inserção: service_order_events, payments (pagamento e estorno), financial_adjustments, service_order_costs (anulação por colunas voided_*) e security_events. Imutabilidade por REVOKE UPDATE, DELETE ao papel da aplicação mais gatilho que lança erro (três gatilhos recomendados: eventos, pagamentos e versões de orçamento congeladas). Pagamento exige idempotency_key único e versão aprovada (D-22). Estorno trava o pagamento original e não excede o saldo estornável. Relatórios leem os livros-razão; view service_order_financials com security_invoker = on; nenhuma coluna de saldo mantida à mão.
+- **Alternativas descartadas:** pacote de activity log (dependência a mais, sem ganho).
+- **Consequências:** Fuso fixo America/Fortaleza na v1 (G-01e), tudo em timestamptz UTC; teste de 23h30 virando o dia. Logs em canal JSON separado, sem senha nem token.
+- **Requisitos afetados:** FIN-009, FIN-012, SEC-026; derivados FIN-D01 a FIN-D16.
+
+## T-12 — CSP e Alpine
+
+- **Status / data:** DECIDIDO, 2026-11-14 (spike em docs/research/CSP_SPIKE.md; EV-T12-CSP).
+- **Contexto:** O Alpine padrão usa new Function e exige unsafe-eval; o prompt manda não afrouxar a CSP.
+- **Decisão:** Livewire 4 com csp_safe=true (build do Alpine compatível com CSP). script-src 'self' 'nonce-X' e style-src 'self' 'nonce-X', sem unsafe-eval e sem unsafe-inline; nonce por requisição. Content-Security-Policy-Report-Only até a Fase 6, quando passa a bloquear (Report-Only mantido em paralelo por um tempo).
+- **Regras de escrita das views:** uma instrução por atributo Alpine; lógica maior vai em Alpine.data registrado com nonce ou em PHP (Livewire).
+- **Evidência:** G3 PASS (0 violações com csp_safe=true), G4 PASS (8 violações script-src|eval com csp_safe=false), style-src PASS só com nonce ('self' puro gera violações). Chromium via Playwright.
+- **Não verificado:** wire:navigate, uploads, plugins do Alpine, Tailwind 4 compilado, style="" inline, outros navegadores; reabrir a decisão se algum falhar nos lotes que os introduzirem.
+- **Requisitos afetados:** SEC-010.

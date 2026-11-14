@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Domain\Audit\Enums;
+
+/** Catalogo de tipos de security_events (cresce a cada lote; formato ^[a-z_.]+$ garantido por CHECK). */
+enum SecurityEventType: string
+{
+    case StoreCreated = 'store_created';
+    case StoreSuspended = 'store_suspended';
+    case StoreReactivated = 'store_reactivated';
+    case StoreListed = 'store_listed';
+    case SuspendedStoreBlocked = 'suspended_store_blocked';
+    case LoginSucceeded = 'login_succeeded';
+    case LoginFailed = 'login_failed';
+    case LoginThrottled = 'login_throttled';
+    case Logout = 'logout';
+    case MfaChallenged = 'mfa_challenged';
+    case MfaFailed = 'mfa_failed';
+    case MfaEnabled = 'mfa_enabled';
+    case MfaConfirmed = 'mfa_confirmed';
+    case MfaDisabled = 'mfa_disabled';
+    case MfaRecoveryCodeUsed = 'mfa_recovery_code_used';
+    case MfaRecoveryCodesGenerated = 'mfa_recovery_codes_generated';
+    case PasswordChanged = 'password_changed';
+    case CspViolation = 'csp_violation';
+}

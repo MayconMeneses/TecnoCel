@@ -1,0 +1,22 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - app
+        - config
+        - routes
+        - database
+        - tests
+    excludePaths:
+        - tests/Pest.php
+    ignoreErrors:
+        # Fechamentos do Pest: o PHPStan nao enxerga o binding de $this nem os metodos dinamicos de expect()/arch().
+        -
+            message: '#Pest\\(PendingCalls\\TestCall|Mixins\\Expectation)#'
+            path: tests
+        # Genericos do Pest: expect()->and() em valores mistos nao resolve TValue/TAndValue (mesmo limite acima).
+        -
+            message: '#Unable to resolve the template type (TValue|TAndValue) in call to (function expect|method Pest.Expectation)#'
+            path: tests

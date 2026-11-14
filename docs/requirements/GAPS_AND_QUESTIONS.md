@@ -1,0 +1,268 @@
+# Lacunas, ambiguidades e contradições do prompt
+
+Análise da Fase 0 sobre o [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Data da análise: 2026-11-13. Legenda de evidência: CONFIRMADO (visto no texto do prompt ou nos documentos locais citados), PROVÁVEL, DESCONHECIDO. Nada de fonte externa foi verificado nesta tarefa; itens que dependem de lei ou da Meta estão marcados.
+
+Regra de escopo (§3): cada recomendação abaixo é a opção mais simples; nada aqui cria funcionalidade nova sem decisão.
+
+## Índice
+
+| ID | Tema | Decisão do dono |
+|---|---|---|
+| G-01 | DECIDIDO: sistema único multiempresa | Não (decidido). Subpontos G-01a a G-01c sim. |
+| G-02 | Status do item 12 x fluxo do item 2.1 | Sim |
+| G-03 | Quem aprova o orçamento e como | Sim |
+| G-04 | "Não armazenar senha do aparelho" x necessidade do técnico | Sim |
+| G-05 | Acumulação de funções x MFA | Sim |
+| G-06 | DECIMAL no banco x aritmética em PHP | Não (técnica; informar o dono) |
+| G-07 | O que conta como faturamento | Sim |
+| G-08 | RLS para uma loja x várias | Sim (aprovar o custo de complexidade) |
+| G-09 | Relatórios por data de evento | Sim (aprovar o catálogo) |
+| G-10 | "Sistema comercial" x prompt de uma loja | Sim (confirmar fora de escopo) |
+| G-11 | Nome do sistema centralizado em configuração | Não |
+| G-12 | Definição de MVP e prioridades | Sim |
+| G-13 | Garantia legal (CDC) x campos do prompt | Sim (jurídico) |
+| G-14 | Meta/WhatsApp: regras e custos | Sim (após pesquisa) |
+| G-15 | LGPD: prazo de comunicação de incidente | Sim (jurídico) |
+| G-16 | Retenção e fotos | Sim |
+| G-17 | Papel do técnico e visibilidade | Sim |
+| G-18 | Outras inconsistências menores | Parcial |
+
+## Situação atual (atualizada em 2026-11-13 após D-13 a D-22 e T-01 a T-12)
+
+Resolvido: G-01 (com subpontos), G-02, G-03, G-04, G-06, G-07, G-08, G-11, G-17 e G-18(a). Também resolvidas as lacunas financeiras G-19 a G-22 (ver FINANCIAL_RULES.md): G-19 por D-17 e D-22, G-20, G-21 e G-22 por D-21.
+
+Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e regras da Meta (G-14, G-01c), hospedagem (G-18d, D-11), catálogo de relatórios (G-09), confirmação de escopo comercial (G-10), escopo do MVP (G-12), segregação de funções (G-05) e RPO (G-18c). As decisões estão em [../DECISIONS.md](../DECISIONS.md) e [../decisions/TECHNICAL.md](../decisions/TECHNICAL.md).
+
+### Lacunas financeiras G-19 a G-22
+
+| ID | Pergunta | Situação |
+|---|---|---|
+| G-19 | Quando nasce o valor cobrado | DECIDIDO: na entrega (D-17); pagamento só após orçamento aprovado (D-22) |
+| G-20 | Métodos de pagamento | DECIDIDO (D-21): dinheiro, Pix, cartão de débito e cartão de crédito |
+| G-21 | Desfazer recusa | DECIDIDO (D-21): nova OS |
+| G-22 | Diagnóstico cobrado na recusa | DECIDIDO (D-21): sem taxa de diagnóstico na v1 |
+## Itens
+
+### G-01 — DECIDIDO: sistema único multiempresa
+
+- **Situação:** DECIDIDO (D-01, D-07, D-13, T-02). Subpontos: G-01a e G-01b DECIDIDOS (D-07, D-13); G-01c ABERTO (WhatsApp por loja, ver WHATSAPP_INTEGRATION.md); G-01d fora do escopo; G-01e DECIDIDO provisoriamente: fixos America/Fortaleza e BRL na v1 (T-11).
+
+- **Onde no prompt:** Prompt: §1/§2 ("uma loja", "único ponto físico"), §2.2 ("novas unidades"), §19 (company_settings), §17, §23, §29. O prompt foi escrito para uma loja e chama o produto de sistema de gestão de uma empresa.
+- **Problema/opções:** O dono decidiu: Tecnocel é um sistema único hospedado que atende várias lojas, com dados isolados por loja. Isso contradiz §2 (uma loja) e antecipa o que §2.2 deixava para o futuro ("novas unidades"); a regra de escopo §3 não impede, pois agora é requisito aprovado.
+- **Recomendação:** DECIDIDO. Registrar em docs/DECISIONS.md e ajustar o prompt na próxima versão. Impactos detalhados na seção "Impacto da decisão multiempresa" abaixo. Itens abertos derivados: G-01a (modelo de usuário em várias lojas), G-01b (operador da plataforma), G-01c (WhatsApp por loja), G-01d (cobrança/planos: fora do escopo, não criar sem pedido).
+- **Precisa de decisão do dono:** Não (decidido). Subpontos G-01a a G-01c sim.
+
+### G-02 — Status do item 12 x fluxo do item 2.1
+
+- **Situação:** DECIDIDO (D-02, D-14, D-15, D-16, D-21, T-08). (a) finalização é evento; (b) recusa vai a Pronto para retirada com outcome not_repaired; (c) retorno em garantia = nova OS vinculada (D-03); (d) status fixos; (e) sem validade de orçamento na v1.
+
+- **Onde no prompt:** §2.1 lista Recebimento, Cadastro, Diagnóstico, Orçamento, Aprovação, Conserto, Finalização, Entrega, Garantia, Pós-venda. §12 lista 8 status: Recebido, Em diagnóstico, Aguardando aprovação, Aguardando peça, Em conserto, Pronto para retirada, Entregue, Cancelado.
+- **Problema/opções:** (a) Falta etapa de "Finalização"/teste: nenhum status separa fim do conserto de pronto para retirada; "Pronto para retirada" pode cumprir esse papel. (b) Após recusa do orçamento não há destino definido: Cancelado? Pronto para retirada sem reparo? (c) "Garantia" e "Pós-venda" não são status, mas retorno em garantia (§15, §16, §40.12) não tem fluxo: reabrir a OS entregue ou criar nova OS vinculada? (d) Status é um conjunto fixo ou configurável? (e) Orçamento expirado sem resposta.
+- **Recomendação:** (a) Manter 8 status e tratar "finalização" como evento (data de conclusão, §11 Execução) na transição Em conserto → Pronto para retirada; evita escopo novo. (b) Recusa leva a "Pronto para retirada" com marca sem reparo (cobrança só de diagnóstico, se a loja cobrar) ou a Cancelado com justificativa obrigatória; escolher uma. (c) Retorno em garantia = nova OS vinculada à original (OS entregue é imutável, §12 proíbe apagar; §40.12 pede vínculo). (d) Fixo no MVP. Reparo360 usa estado EM_TESTE, PRONTA_RETIRADA_SEM_REPARO, ENCERRADA e nova OS com origem (RN-007).
+- **Precisa de decisão do dono:** Sim
+
+### G-03 — Quem aprova o orçamento e como
+
+- **Situação:** DECIDIDO (D-05).
+
+- **Onde no prompt:** §9 (perfis), §13 ("Aprovação", "Registrar recusas"), §40.7. Não diz quem registra, nem se o cliente aprova sozinho.
+- **Problema/opções:** Aprovação é presencial (atendente registra), por telefone/WhatsApp (remota) ou por link? Quem comunica é o cliente titular ou terceiro autorizado? Que prova guardar (nome, canal, data, versão aprovada)? Técnico pode aprovar? Aprovação por WhatsApp exigiria resposta inbound e conflita com consentimento/templates (§17).
+- **Recomendação:** MVP: aprovação registrada por funcionário (atendente/admin) com canal (presencial, telefone, WhatsApp), nome de quem aprovou, data/hora e versão exata do orçamento; técnico não aprova. Aprovação remota autônoma pelo cliente fica fora do escopo até pedido. Reparo360 (RN-040/041/042) exige verificação do consumidor para remota e rotula a presencial; reaproveitar o rótulo e não simular código.
+- **Precisa de decisão do dono:** Sim
+
+### G-04 — "Não armazenar senha do aparelho" x necessidade do técnico
+
+- **Situação:** DECIDIDO (D-06).
+
+- **Onde no prompt:** §10 e §11 proíbem guardar senhas ou padrões; técnico precisa testar o aparelho desbloqueado.
+- **Problema/opções:** Sem senha o técnico não testa funções internas. Opções: (1) cliente desbloqueia na presença do técnico; (2) campo temporário apagado na entrega/cancelamento; (3) só um indicador "senha informada / cliente presente". A opção 2 viola a letra do prompt.
+- **Recomendação:** Opção 3 + opção 1: registrar apenas que o cliente informou ou desbloqueou, sem valor. Se o dono quiser campo temporário, alterar o prompt explicitamente e definir criptografia, apagamento automático e auditoria. Reparo360: RN-011 (não armazena em cadastro comum, campo temporário em pendência P-08) e checklist com "senha informada".
+- **Precisa de decisão do dono:** Sim
+
+### G-05 — Acumulação de funções x MFA
+
+- **Situação:** DECIDIDO NO MÉTODO (T-06: TOTP por permissão efetiva, redefinição por outro administrador da loja, auditada; D-13 para o dono único). ABERTO: segregação de funções de quem acumula aprovar, entregar e receber.
+
+- **Onde no prompt:** §9: perfis cumuláveis; MFA obrigatório para "administradores".
+- **Problema/opções:** Quem acumula Atendente+Administrador é administrador? A permissão decide ou o rótulo? Dono sem celular compatível? Como recuperar MFA perdido sem criar backdoor? Qual segundo fator (TOTP, WhatsApp)?
+- **Recomendação:** MFA obrigatório para quem tem qualquer permissão administrativa (por permissão efetiva, não por nome do perfil); TOTP; códigos de recuperação de uso único; recuperação por outro admin da loja ou pelo operador da plataforma com auditoria. Decisão do método com o dono. Conflito de segregação: quem aprova e entrega e registra pagamento pode ser a mesma pessoa; avaliar impacto na auditoria.
+- **Precisa de decisão do dono:** Sim
+
+### G-06 — DECIMAL no banco x aritmética em PHP
+
+- **Situação:** DECIDIDO (D-20, T-01).
+
+- **Onde no prompt:** §14.2: DECIMAL/NUMERIC no banco, nunca float. Não diz como calcular no PHP.
+- **Problema/opções:** PDO/Eloquent devolvem DECIMAL como string, mas casts "decimal" e somas em PHP podem virar float. Arredondamento, rateio de desconto e comparação não estão especificados.
+- **Recomendação:** Calcular em PHP com inteiros em centavos ou com BCMath/biblioteca decimal (um value object Money), nunca float; casts explícitos; arredondamento definido (ex.: meio para cima, 2 casas) e testado; coluna NUMERIC(12,2) ou superior. Reparo360 usa centavos inteiros (RN-030) e total sempre calculado no servidor (RN-031). Teste automatizado que falha se float aparecer em dinheiro (rg/regra de lint). Decisão técnica registrada em DECISIONS.md.
+- **Precisa de decisão do dono:** Não (técnica; informar o dono)
+
+### G-07 — O que conta como faturamento
+
+- **Situação:** DECIDIDO (D-04, D-17, D-22). Faturamento = recebido; A receber nasce na entrega. Ver FINANCIAL_RULES.md.
+
+- **Onde no prompt:** §14.2 "valores cobrados segundo a regra documentada"; "Diferenciar regime de realização e recebimento"; §16 "data real do evento"; §13 recusas não contam.
+- **Problema/opções:** A regra documentada não existe. Faturamento nasce na aprovação, na conclusão ou na entrega? Entra o valor cobrado integral mesmo pendente (competência)? Estorno e desconto pós-entrega reduzem o mês original ou o corrente? Pagamento antecipado/sinal antes da entrega? Garantia (retrabalho sem cobrança)?
+- **Recomendação:** Definir: Faturamento (realização) = valor cobrado da OS na data de entrega; Recebimento (caixa) = soma de pagamentos pela data do pagamento; A receber = faturado - recebido - ajustes. Relatórios mostram as duas visões rotuladas, nunca misturadas. Estorno aparece na data do estorno, sem reescrever o mês passado. Reparo360 só tem RN-070 (orçado nunca vira faturamento); recebimento é V2 lá, sem regra reaproveitável.
+- **Precisa de decisão do dono:** Sim
+
+### G-08 — RLS para uma loja x várias
+
+- **Situação:** DECIDIDO (D-08, T-02).
+
+- **Onde no prompt:** §23: "Avaliar RLS conforme necessidade"; RLS não substitui Policies.
+- **Problema/opções:** Com uma loja, RLS pouco acrescentaria. Com multiempresa (G-01), é defesa em profundidade contra vazamento entre lojas, mas exige contexto por conexão/transação, cuidado com pooling, jobs e migrações (dono da tabela, BYPASSRLS, FORCE).
+- **Recomendação:** Com G-01 decidido, RLS por store_id passa de "avaliar" para recomendado: papel da aplicação sem BYPASSRLS e sem ser dono das tabelas, FORCE ROW LEVEL SECURITY, contexto definido por SET LOCAL a cada transação/job, política fail-closed (sem contexto = sem linhas). Policies do Laravel seguem como controle principal. Papel de migração e papel de backup separados. Testes dedicados (QA-M02).
+- **Precisa de decisão do dono:** Sim (aprovar o custo de complexidade)
+
+### G-09 — Relatórios por data de evento
+
+- **Situação:** ABERTO: catálogo de indicadores a aprovar pelo dono na Fase 5. Fonte de datas definida em T-11 (UTC no banco, agrupamento no fuso da loja).
+
+- **Onde no prompt:** §16: relatórios usam data real do evento; mensais/anuais/por período.
+- **Problema/opções:** Faltam definições: "concluída" = data de conclusão do serviço ou status pronto? "Entregue" = data/hora da entrega. Fuso: um evento às 23h30 de Fortaleza cai no dia seguinte em UTC. Cancelada após entrega? Reabertura muda o mês? Cada indicador sem fonte/fórmula definida.
+- **Recomendação:** Catálogo de indicadores com fonte, data de evento, fórmula, inclusões e exclusões (modelo da tabela de indicadores do Reparo360, RN-070/071: cada OS conta uma vez por indicador). Eventos em UTC no banco, agrupamento por mês no fuso da loja (America/Fortaleza, §19). Eventos imutáveis (service_order_events) como fonte.
+- **Precisa de decisão do dono:** Sim (aprovar o catálogo)
+
+### G-10 — "Sistema comercial" x prompt de uma loja
+
+- **Situação:** PARCIAL: cobrança, planos e painel comercial seguem fora do escopo (D-13 mantém só comandos de plataforma). ABERTO: confirmação explícita do dono.
+
+- **Onde no prompt:** Prompt §1, §2 e §19 (uma empresa); instrução do dono: sistema "comercial".
+- **Problema/opções:** Resolvido em parte por G-01. Restam: cobrança e planos, onboarding de lojas, suporte, contrato, limites por loja. O prompt não pede nada disso e §3 proíbe criar além do solicitado.
+- **Recomendação:** Não criar cobrança, planos nem painel de vendas. Prever só o mínimo para operar várias lojas (cadastro de loja, primeiro administrador, suspensão). Qualquer outra necessidade comercial entra como novo requisito aprovado.
+- **Precisa de decisão do dono:** Sim (confirmar fora de escopo)
+
+### G-11 — Nome do sistema centralizado em configuração
+
+- **Situação:** DECIDIDO (D-12).
+
+- **Onde no prompt:** Instrução do dono; prompt cita o nome em título, docs e textos.
+- **Problema/opções:** Nome/marca espalhados em views, e-mails, templates WhatsApp e docs geram inconsistência e dificultam white label por loja.
+- **Recomendação:** Constante/config central (config/app.name e uma configuração de marca); textos usam essa fonte; dados da loja (nome fantasia, contato, logotipo) vêm de configurações da loja. Teste que falha se o nome antigo aparecer no repositório (rg).
+- **Precisa de decisão do dono:** Não
+
+### G-12 — Definição de MVP e prioridades
+
+- **Situação:** ABERTO: confirmar entrega parcial (F1 a F3) antes do MVP completo. Ordem das fases proposta no parecer de arquitetura.
+
+- **Onde no prompt:** §14.1 e 40 citam MVP/primeira versão sem listar; §39 define 6 fases.
+- **Problema/opções:** Qual fase fecha o MVP? WhatsApp (F4) e relatórios (F5) estão nos critérios de aceitação da primeira versão (§40.13 a 40.17).
+- **Recomendação:** Tratar a primeira versão como F1 a F5 mais o hardening de F6, conforme §40. Confirmar com o dono se pode haver entrega parcial (F1 a F3) para uso real antes.
+- **Precisa de decisão do dono:** Sim
+
+### G-13 — Garantia legal (CDC) x campos do prompt
+
+- **Situação:** ABERTO: validação jurídica (WARRANTY_RULES.md). Sistema guarda as datas separadas; início da garantia depende de advogado.
+
+- **Onde no prompt:** §15: arts. 24, 25, 26 e 50; início da garantia diferente de conclusão, disponibilização e retirada.
+- **Problema/opções:** Art. 26 do CDC (CONFIRMADO em memória, não reconsultado nesta sessão: fonte Lei 8.078/1990, planalto.gov.br, a verificar): 90 dias para serviço e produto duráveis, contados do término da execução do serviço (§1º). O prompt exige distinguir datas; a data inicial a adotar não está definida. Peças trocadas e serviço podem ter prazos distintos.
+- **Recomendação:** Encaminhar à validação jurídica (§15, §40.11). Armazenar as datas separadas (conclusão, disponível para retirada, retirada) e deixar o início da garantia como regra configurada por advogado, com piso legal travado. Marcar PROVÁVEL até conferir o texto vigente.
+- **Precisa de decisão do dono:** Sim (jurídico)
+
+### G-14 — Meta/WhatsApp: regras e custos
+
+- **Situação:** ABERTO: preços e regras oficiais da Meta (D-09 mantém o recurso desligado até confirmar).
+
+- **Onde no prompt:** §17 e §17.1: janelas, templates, categorias, mensagem iniciada pela empresa; sete dias após entrega.
+- **Problema/opções:** Mensagem de pós-venda iniciada pela empresa exige template aprovado e opt-in; categoria (utility vs marketing) altera custo. As regras da Meta mudam. Não foram verificadas nesta tarefa.
+- **Recomendação:** DESCONHECIDO até consultar developers.facebook.com/docs/whatsapp (E-outros). Não assumir preço nem categoria. Com multiempresa: ver G-01c.
+- **Precisa de decisão do dono:** Sim (após pesquisa)
+
+### G-15 — LGPD: prazo de comunicação de incidente
+
+- **Situação:** ABERTO: validação jurídica de incidente e papéis LGPD (LGPD_ANPD.md).
+
+- **Onde no prompt:** §29.1 manda consultar a Res. CD/ANPD 15/2024 e não fixar prazo sem verificar.
+- **Problema/opções:** Pesquisa feita nesta sessão não retornou texto verificável; nenhum prazo foi aferido.
+- **Recomendação:** DESCONHECIDO. Não registrar prazo. Consultar gov.br/anpd e a resolução antes de redigir INCIDENT_RESPONSE.md. Com multiempresa, quem comunica é a loja (controladora); o Tecnocel (operador) deve avisá-la, prazo contratual a definir.
+- **Precisa de decisão do dono:** Sim (jurídico)
+
+### G-16 — Retenção e fotos
+
+- **Situação:** ABERTO: retenção de dados e fotos, depende de assessoria.
+
+- **Onde no prompt:** §22 "retenção definida", §29 política de retenção por categoria, sem prazos.
+- **Problema/opções:** Nenhum prazo informado. Prazos legais fiscais/consumeristas dependem de enquadramento.
+- **Recomendação:** Não inventar prazos; levantar com assessoria jurídica/contábil. Registrar como pendência para SECURITY_BASELINE e política LGPD.
+- **Precisa de decisão do dono:** Sim
+
+### G-17 — Papel do técnico e visibilidade
+
+- **Situação:** DECIDIDO NA PROPOSTA (T-07: técnico vê só OS atribuídas e não vê valores). Confirmar em PERMISSIONS_MATRIX.md.
+
+- **Onde no prompt:** §9: técnico vê OS "atribuídas ou autorizadas". Quem autoriza? Vê dados financeiros e telefone do cliente?
+- **Problema/opções:** Princípio da necessidade (§29) sugere ocultar valores e dados pessoais não necessários.
+- **Recomendação:** Matriz: técnico vê aparelho, defeito, notas técnicas, peças; não vê pagamentos nem valores. Atendente vê financeiro da OS mas não relatórios. Definir em PERMISSIONS_MATRIX.md. Reparo360: técnico limitado ao rascunho do orçamento (P-13).
+- **Precisa de decisão do dono:** Sim
+
+### G-18 — Outras inconsistências menores
+
+- **Situação:** PARCIAL: (a) DECIDIDO (D-19, T-07); (b) tabelas do §19 são sugestão; (c) ABERTO: RPO de 1 h e custo; (d) ABERTO: hospedagem fica para o final (D-11).
+
+- **Onde no prompt:** §9 "Administrador/Proprietário" (um só perfil) x §19 roles/permissions; §19 tabelas "a avaliar" x §3; §30 PITR e RPO 1 h x custo de §25; §24 plano Hostinger não escolhido.
+- **Problema/opções:** (a) Papéis fixos ou editáveis? (b) lista de tabelas é sugestão, não obrigação. (c) RPO 1 h exige WAL archiving contínuo; backup diário não cumpre. (d) Hostinger e preços DESCONHECIDOS aqui.
+- **Recomendação:** (a) 3 perfis semeados e permissões fixas no MVP; (c) já previsto na própria §30: documentar risco residual se o orçamento não permitir.
+- **Precisa de decisão do dono:** Parcial
+
+### G-23 — Notas de versão e geração da versão (D-24)
+
+- **Situação:** ABERTO. Origem: D-24 (aviso de nova versão).
+- **Problema/opções:** (a) notas de versão: mostrar ou não uma linha opcional "o que mudou" no aviso (sim/não, a decidir pelo dono; padrão da v1: não); (b) docs/DEPLOYMENT.md ainda não existe: a implantação deve gerar e publicar a versão (APP_VERSION/tag de release) a cada release, e o documento deve registrar esse passo quando for criado (hospedagem só no final, D-11).
+- **Recomendação:** (a) começar sem notas; (b) incluir a geração da versão no roteiro de implantação.
+- **Precisa de decisão do dono:** Sim (item a)
+
+## Impacto da decisão multiempresa (G-01)
+
+
+Status: DECIDIDO pelo dono em 2026-11-13. Conteúdo abaixo é análise (PROVÁVEL até validação técnica e jurídica).
+
+| Área | O que muda | Requisitos |
+|---|---|---|
+| company_settings (§19) | Vira configuração por loja (store_settings) com FK para a loja; a tabela `stores` nova é necessária por decisão do dono (não consta de §19). Configurações globais da plataforma (nome do produto, G-11) ficam separadas. Fuso e moeda: fixos ou por loja (G-01e). | DB-M01, DB-M04, REQ-M07 |
+| users/roles (§9, §19) | Usuário pertence a uma loja (recomendado no MVP: um usuário, uma loja; e-mail único global ou por loja? G-01a). Perfis e matriz valem por loja; catálogo de permissões global. Falta papel do operador da plataforma (cadastrar lojas, suporte): fora do §9, exige decisão (G-01b) e MFA obrigatório. | REQ-M03, REQ-M04, DB-M05, SEC-M04 |
+| RLS (§23) | Passa a ser recomendada (G-08). Policies continuam obrigatórias. | SEC-M01, DB-M03, QA-M02 |
+| Relatórios (§16) | Sempre dentro da loja; fuso por loja; sem relatório consolidado entre lojas sem pedido (não criar). | REQ-M06, FIN-M01 |
+| WhatsApp (§17) | Provável: um número e credenciais por loja (cada loja é a empresa que fala com seu cliente e que responde perante a Meta). Alternativa: um número único da plataforma enviando em nome das lojas (confunde o cliente, risco de bloqueio compartilhado). Cada loja precisa de conta Meta/WABA própria? DESCONHECIDO até consulta ao Meta Developers. Tokens por loja, criptografados; webhook identifica a loja pelo número só após validar assinatura; fila e limites por loja. | REQ-M05, SEC-M02, SEC-M05, SEC-M06 |
+| Backups (§24.3, §30) | Backup único cobre todas as lojas: chave e acesso mais críticos; restauração granular de uma loja exige procedimento próprio (restaurar em ambiente isolado e extrair); retenção/eliminação ao encerrar contrato de uma loja. RPO/RTO valem para todas ao mesmo tempo. | SEC-M07, DB-M06, QA-M03 |
+| LGPD (§29) | Loja = controladora; Tecnocel = operador (art. 5º, VI e VII da Lei 13.709/2018, a confirmar). Necessário: contrato/termos de operação com cada loja, política de privacidade e termos por loja, base legal e retenção definidas pela loja, canal para direitos dos titulares encaminhado à loja, procedimento de incidente que avisa a loja. Suporte do operador a dados da loja só com autorização e auditoria. Enquadramento final: jurídico. | REQ-M08, SEC-M04, G-15, G-16 |
+| Armazenamento/jobs/logs | Caminho de anexos, chaves de cache, filas, jobs e logs carregam o identificador da loja. | SEC-M03, SEC-M05 |
+| Escopo (§2.2/§3) | A decisão antecipa "novas unidades", mas o prompt trata unidade física como sub-loja; distinguir loja (empresa/dado isolado) de unidade física dentro da loja continua não resolvido. | G-01 |
+
+Subperguntas abertas de G-01:
+
+- **G-01a:** o mesmo e-mail/usuário pode operar em duas lojas (seletor de loja) ou um usuário por loja? Recomendação: um usuário, uma loja no MVP.
+- **G-01b:** quem é o operador da plataforma e quais ações ele pode fazer sobre dados de loja? Recomendação: apenas ciclo de vida da loja e suporte com consentimento e auditoria.
+- **G-01c:** número de WhatsApp e conta Meta por loja (recomendado) ou compartilhados?
+- **G-01d:** cobrança, planos e onboarding automatizado: fora do escopo até pedido.
+- **G-01e:** fuso e moeda: fixos (America/Fortaleza, BRL) ou configuráveis por loja?
+
+## Comparação com as regras do Reparo360
+
+Fontes locais (somente leitura, CONFIRMADO): Reparo360/docs/product/REGRAS_NEGOCIO.md e FLUXOS.md. Stack e modelo (Node/TS, centavos, tenants) diferem; reaproveitar só como regra. Aderência ao prompt do Tecnocel não foi validada pelo dono.
+
+| Regra do Reparo360 | Vale reaproveitar? | Observação para o Tecnocel |
+|---|---|---|
+| RN-001/002 protocolo único por tenant, UUID interno, protocolo não é credencial | Sim | Alinha com §19 (IDs não autorizam) e DB-M02 |
+| RN-003/005/006 transição validada no servidor, evento na mesma transação, controle otimista e idempotência | Sim | Responde a §12 e §20.2 (concorrência, duplicidade) |
+| RN-004 motivo obrigatório em cancelamento/reversão | Sim | §12 pede justificativa "quando pertinente"; tornar obrigatória nesses casos (decidir) |
+| RN-007 OS encerrada imutável; retorno = nova OS com origem | Sim | Resolve G-02(c) e §40.12 |
+| RN-010 a 013 checklist de 4 valores, sem senha, fotos opcionais | Parcial | Checklist não consta do prompt (condições físicas e acessórios sim); não criar sem pedido |
+| RN-020/021 natureza do diagnóstico e revisões | Parcial | Não está no prompt; só o histórico de diagnóstico é necessário |
+| RN-030/031 centavos inteiros, total calculado no servidor | Sim | Ver G-06; no PostgreSQL usar NUMERIC |
+| RN-032 desconto não excede subtotal; limite por papel | Sim | Limite por papel exige decisão |
+| RN-033/034/037 orçamento enviado imutável, decisão referencia versão exata | Sim | Responde a §13 |
+| RN-035/036 estados do orçamento independentes, validade e expiração | Parcial | Validade/expiração não estão no prompt; decidir (G-02) |
+| RN-040 a 042 aprovação remota exige verificação; presencial rotulada | Parcial | Ver G-03; portal do cliente não está no prompt |
+| RN-050 a 055 entrega só de pronta, registro de entrega completo, sem documento do cliente | Sim | §11 e §10 (não exigir CPF); RN-052 (testes) não consta no prompt |
+| RN-060 a 062 tenant em toda linha, FK composta, tenant da sessão, suspensão sem exclusão | Sim, núcleo da multiempresa | REQ-M01/M02, DB-M01, REQ-M04 |
+| RN-070/071 orçado não é faturamento; cada OS conta uma vez | Sim | FIN-010 e G-09 |
+| Máquina de estados (11 estados, matriz papel x ação) | Referência | Prompt tem 8 estados; o dono decide se adota estados extras (G-02) |
+| Reparo360 não define recebimento nem garantia | Lacuna | Regras financeiras e garantia do Tecnocel precisam ser escritas do zero (G-07, G-13) |
+
+## O que não foi verificado
+
+- Texto vigente do CDC, da Lei 13.709/2018 e da Res. CD/ANPD 15/2024 (nenhum fato legal foi confirmado em fonte oficial nesta tarefa).
+- Regras, categorias e preços da Meta/WhatsApp Business Platform.
+- Planos e preços da Hostinger e alternativas.
+- Aderência do código do Reparo360 às regras citadas (lidos só os documentos, não o código).

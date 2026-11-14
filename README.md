@@ -1,0 +1,80 @@
+# Tecnocel
+
+Sistema comercial multiempresa de loja de celular (venda e conserto), com foco inicial na assistência técnica: ordens de serviço, orçamento, aprovação, entrega, financeiro, garantia, WhatsApp e relatórios. Cada loja tem os dados isolados das demais.
+
+Estado do projeto: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). Regras para quem trabalha no código: [AGENTS.md](AGENTS.md).
+
+## Stack
+
+PHP 8.5, Laravel 13, PostgreSQL 18, Node 24 LTS (só ferramentas de frontend), Pest, Larastan e Pint. Tudo roda em contêineres (Docker Desktop); não é preciso instalar PHP, Composer nem PostgreSQL na máquina.
+
+## Subir o ambiente do zero (um comando)
+
+Pré-requisito: Docker Desktop ligado.
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
+~~~
+
+No Linux ou macOS: `sh scripts/setup.sh`.
+
+O script cria `.env`, `.env.db` e `.env.owner` a partir dos modelos `*.example`, com segredos aleatórios (se algum deles já existir, mantém os atuais), e executa `docker compose up -d --build --wait`. Na primeira subida o contêiner `app` instala as dependências do Composer, o banco cria os papéis e os bancos `tecnocel` e `tecnocel_test`, e o serviço `migrate` aplica as migrations nos dois bancos. Ao final, a aplicação responde em <http://localhost:8080> e a rota de saúde em <http://localhost:8080/up>.
+
+Para instalar as dependências do frontend e gerar o build:
+
+~~~powershell
+docker compose exec node sh -c "npm install && npm run build"
+~~~
+
+### Serviços
+
+| Serviço | Função |
+| --- | --- |
+| `app` | PHP-FPM 8.5; conecta ao banco como `tecnocel_app` |
+| `web` | nginx; única porta publicada: `127.0.0.1:8080` |
+| `db` | PostgreSQL 18, SCRAM-SHA-256, sem porta publicada (só a rede interna do compose) |
+| `worker` | fila (driver `database`) |
+| `scheduler` | tarefas agendadas |
+| `migrate` | migrations como `tecnocel_owner`; roda e termina |
+| `node` | ferramentas de frontend |
+
+`vendor` e `node_modules` ficam em volumes nomeados do Docker; as pastas de mesmo nome na pasta do projeto são só pontos de montagem vazios.
+
+### Papéis do banco
+
+- `tecnocel_owner`: dono dos objetos e das migrations. A credencial só existe no serviço `migrate`.
+- `tecnocel_app`: usado pela aplicação e pelos testes; sem superusuário, sem BYPASSRLS e sem ser dono de nada.
+- `tecnocel_backup`: leitura para backup, fora da aplicação.
+
+Detalhes em [docs/database/07-papeis-rls-funcoes.md](docs/database/07-papeis-rls-funcoes.md).
+
+## Rodar os testes e as verificações
+
+Os comandos abaixo rodam no contêiner `app` (a suíte conecta ao banco `tecnocel_test` como `tecnocel_app`).
+
+~~~powershell
+docker compose exec app php artisan test              # suíte completa (Pest)
+docker compose exec app vendor/bin/pint --test        # estilo
+docker compose exec app vendor/bin/phpstan analyse    # Larastan
+docker compose exec app composer audit                # vulnerabilidades PHP
+docker compose exec node npm audit                    # vulnerabilidades JS
+docker run --rm -v "${PWD}:/repo" zricethezav/gitleaks:latest dir /repo --config /repo/.gitleaks.toml --no-banner
+~~~
+
+Resultados registrados em [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md).
+
+## Migrations
+
+~~~powershell
+docker compose run --rm migrate
+~~~
+
+## Segurança do ambiente
+
+- `.env`, `.env.db` e `.env.owner` nunca são versionados (`.gitignore` e `.dockerignore`) e os contêineres `app`, `worker` e `scheduler` enxergam esses dois últimos como arquivos vazios.
+- `APP_DEBUG=false` por padrão. Nenhum segredo real fica nos modelos `*.example`.
+- O nome do produto vem de `config/tecnocel.php`; o nome da loja é dado cadastrado no banco.
+
+## Documentação
+
+Prompt e rastreabilidade em `docs/requirements/`, decisões em `docs/DECISIONS.md` e `docs/decisions/TECHNICAL.md`, arquitetura em `docs/ARCHITECTURE.md`, plano em `docs/IMPLEMENTATION_PLAN.md` e `docs/plan/`.

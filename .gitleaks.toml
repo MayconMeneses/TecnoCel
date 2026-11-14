@@ -1,0 +1,17 @@
+# Configuracao do gitleaks em modo diretorio (ainda nao ha repositorio git).
+# Ignora apenas o que nunca e versionado: segredos locais gerados pelo setup, dependencias e saidas geradas.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Arquivos locais fora do versionamento (.gitignore) e dependencias"
+paths = [
+  '''/repo/\.env$''',
+  '''/repo/\.env\.db$''',
+  '''/repo/\.env\.owner$''',
+  '''/repo/vendor/''',
+  '''/repo/node_modules/''',
+  '''/repo/storage/''',
+  '''/repo/public/build/''',
+]
+regexes = ['''Outra-Senha-Forte-99''']
