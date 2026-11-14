@@ -9,7 +9,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Base: D-08, T- (parecer do
 | `tecnocel_owner` | LOGIN, dono de todos os objetos; **sem** SUPERUSER, **sem** BYPASSRLS | Migrations, CI de deploy e comandos de plataforma (`platform`: criar/suspender/reativar loja, 1º administrador, parâmetros legais). Credencial **ausente** do ambiente do PHP-FPM e do worker. |
 | `tecnocel_app` | LOGIN; sem SUPERUSER, CREATEDB, CREATEROLE, BYPASSRLS, REPLICATION; **não é dono** de nada | PHP-FPM, fila e scheduler. Só DML conforme a seção 2. SCRAM-SHA-256 (SEC-017). |
 | `tecnocel_backup` | LOGIN; **BYPASSRLS**; SELECT em tudo | `pg_dump`; só no job de backup, fora da aplicação (SEC-021, DB-M06). |
-| `tecnocel_lookup` | NOLOGIN; sem BYPASSRLS | Dono das 3 funções SECURITY DEFINER (seção 4). |
+| `tecnocel_lookup` | NOLOGIN; sem BYPASSRLS | **Não criado no lote 1.4 (desvio documentado, seção 4).** Previsto como dono das 3 funções SECURITY DEFINER. |
 
 - **Criação:** pelo script de inicialização do banco, executado por superusuário só no provisionamento (BYPASSRLS exige superusuário). Os testes e o Postgres local usam **`tecnocel_app`**, nunca o superusuário do container: rodando como dono ou superusuário, tudo passa sem a RLS valer (armadilha principal do advisor).
 - **Rede:** PostgreSQL só em rede privada, sem porta pública (SEC-016).
@@ -51,6 +51,8 @@ CREATE POLICY store_isolation ON customers
 - **Testes de dados:** `RefreshDatabase` envolve cada teste numa transação e mistura os contextos locais; os testes de RLS usam `DatabaseTruncation` ou conexão dedicada.
 
 ## 4. Funções SECURITY DEFINER (exatamente três)
+
+**Desvio no lote 1.4 (T-06):** o papel `tecnocel_lookup` não foi criado. `find_login_by_email` roda como `tecnocel_owner`, com a política `lookup_read TO tecnocel_owner` em `users`, que lhe permite ler sob `FORCE ROW LEVEL SECURITY`. Valem como escritas as demais regras: `search_path` fixo, sem EXECUTE público, EXECUTE só ao `tecnocel_app`, retorno mínimo (`user_id` e `store_id`). Onde o texto abaixo cita `tecnocel_lookup` como dono ou destinatário de política e GRANT, leia `tecnocel_owner` para o que já existe. `resolve_store_by_phone_number_id` ainda não existe (Fase 4).
 
 Esquema `app_private`. Dono: `tecnocel_lookup`. Todas com `SET search_path = pg_catalog, pg_temp` (objetos sempre qualificados com `public.`), `REVOKE ALL ... FROM PUBLIC` e `GRANT EXECUTE` somente a `tecnocel_app`. O dono lê as tabelas por **política dedicada** e SELECT por coluna, sem BYPASSRLS:
 

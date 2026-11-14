@@ -1,6 +1,9 @@
 @extends('auth.layout')
 @section('titulo', 'Segurança da conta')
 @section('conteudo')
+    @if ($obrigatorio)
+        <p role="alert">Seu acesso exige verificação em duas etapas. Ative abaixo para continuar usando o sistema.</p>
+    @endif
     @if ($codigos !== [])
         <h2>Códigos de recuperação</h2>
         <p>Guarde estes códigos em lugar seguro. Cada um vale uma vez e não será mostrado de novo.</p>

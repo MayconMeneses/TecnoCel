@@ -23,4 +23,11 @@ enum SecurityEventType: string
     case MfaRecoveryCodesGenerated = 'mfa_recovery_codes_generated';
     case PasswordChanged = 'password_changed';
     case CspViolation = 'csp_violation';
+    case RoleGranted = 'role_granted';
+    case RoleRevoked = 'role_revoked';
+    case UserCreated = 'user_created';
+    case UserDeactivated = 'user_deactivated';
+    case UserMfaReset = 'user_mfa_reset';
+    case UserPasswordReset = 'user_password_reset';
+    case StoreAdminCreated = 'store_admin_created';
 }

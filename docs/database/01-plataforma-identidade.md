@@ -70,6 +70,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Padrões P1 a P4 e conven�
 - **CHECK:** `email = lower(email)`. A regra "administrador precisa de MFA" fica no middleware `EnsureMfaForAdmins`, por permissão efetiva, e não em CHECK, porque o Fortify grava o segredo antes de confirmar (G-05).
 - **RLS:** P1. Antes do contexto, só a função `find_login_by_email` lê (ver [07](07-papeis-rls-funcoes.md)). A aplicação nunca lista usuários de outra loja.
 - **Sem exclusão:** usuário com histórico vira `inactive`; FKs de autoria usam RESTRICT.
+- **Implementado no lote 1.4 (EV-L1.4-01):** tabela com `store_id`, e-mail único global, RLS forçada e privilégios SELECT, INSERT e UPDATE ao app, sem DELETE. A busca antes do contexto usa `app_private.find_login_by_email`, executada como `tecnocel_owner` com a política `lookup_read` (desvio do papel `tecnocel_lookup`, ver [07](07-papeis-rls-funcoes.md)). `remember_token` não é usado ("lembrar-me" descartado). `security_events` referencia o usuário por FK composta (store_id, user_id).
 - **Requisitos:** SEC-003, REQ-M03, D-13. Senhas e segredos nunca aparecem em log.
 
 ## user_roles (P1)

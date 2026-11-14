@@ -78,3 +78,13 @@ docker compose run --rm migrate
 ## Documentação
 
 Prompt e rastreabilidade em `docs/requirements/`, decisões em `docs/DECISIONS.md` e `docs/decisions/TECHNICAL.md`, arquitetura em `docs/ARCHITECTURE.md`, plano em `docs/IMPLEMENTATION_PLAN.md` e `docs/plan/`.
+## Primeiro administrador de uma loja (D-13)
+
+Depois de criar a loja com `platform:store-create`, o operador cria o primeiro administrador (senha temporária exibida uma única vez; o sistema exige troca de senha e cadastro do TOTP no primeiro acesso):
+
+~~~powershell
+docker compose run --rm platform php artisan platform:store-create-admin <id-da-loja> "Nome" email@exemplo.com --operator=<identificador>
+~~~
+
+Os demais usuários são criados pelo administrador na tela Usuários (`/usuarios`).
+

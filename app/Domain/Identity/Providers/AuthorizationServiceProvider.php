@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Domain\Identity\Providers;
+
+use App\Domain\Identity\Enums\Permission;
+use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Policies\UserPolicy;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Autorizacao (D-19): uma habilidade do Gate por Permission e as Policies. Negar por padrao: habilidade nao
+ * definida e usuario sem a permissao efetiva recebem false. Nenhum gancho global libera tudo: ninguem e superusuario.
+ */
+final class AuthorizationServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        foreach (Permission::cases() as $permissao) {
+            Gate::define($permissao->value, fn (?User $user): bool => $user instanceof User && $user->hasPermission($permissao));
+        }
+        Gate::policy(User::class, UserPolicy::class);
+    }
+}

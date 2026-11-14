@@ -18,7 +18,7 @@ final class StoreCreate extends PlatformCommand
             $operador = PlatformInput::operator($this->option('operator'));
             $r = $action->handle($nome, $operador);
             $this->info($r->changed ? "Loja criada (id {$r->store->getKey()})." : "Loja ja existe (id {$r->store->getKey()}); nada foi alterado.");
-            $this->line('O primeiro administrador da loja e criado em outro comando, previsto no lote 1.5.');
+            $this->line('O primeiro administrador da loja e criado com platform:store-create-admin.');
 
             return self::SUCCESS;
         });

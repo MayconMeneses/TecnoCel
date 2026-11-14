@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureMfaForAdmins;
 use App\Http\Middleware\PrepareLoginRequest;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SecurityHeaders;
@@ -19,11 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Contexto de loja depois da sessao (grupo web); abre a transacao da requisicao (T-02).
-        $middleware->web(append: [PrepareLoginRequest::class, SetStoreContext::class, SecurityHeaders::class]);
+        $middleware->web(append: [PrepareLoginRequest::class, SetStoreContext::class, EnsureMfaForAdmins::class, SecurityHeaders::class]);
         $middleware->alias(['password.change' => RequirePasswordChange::class]);
         // A autenticacao (Authenticate) carrega o usuario: o contexto da loja precisa existir antes dela.
         $middleware->prependToPriorityList(AuthenticatesRequests::class, SetStoreContext::class);
         $middleware->prependToPriorityList(SetStoreContext::class, PrepareLoginRequest::class);
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureMfaForAdmins::class);
         $middleware->validateCsrfTokens(except: ['csp-report']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

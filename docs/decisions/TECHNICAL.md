@@ -89,6 +89,20 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Consequências:** Compatibilidade do Fortify com Laravel 13 e PHP 8.5: DESCONHECIDA (verificar no Packagist). Verificar se o reuso do mesmo código TOTP na janela é bloqueado; se não, guardar o último passo em cache.
 - **Requisitos afetados:** SEC-001 a SEC-008, SEC-M04.
 
+### T-06 — Complemento do lote 1.4 (implementação, 2026-11-14)
+
+- **Pacote:** laravel/fortify v1.42.0 (compatível com Laravel 13 e PHP 8.5, CONFIRMADO pela suíte). Ele puxou laravel/passkeys como dependência; os recursos de passkey ficam desligados.
+- **Recursos ligados:** só login, logout, TOTP e confirmação de senha. Sem cadastro, redefinição por e-mail, verificação de e-mail nem passkeys. As telas do 1.4 são Blade com controllers; Livewire entra no lote 1.5 (T-12 decidido).
+- **Limites de tentativa:** 5 por minuto por usuário e 20 por minuto por IP. "Lembrar-me" descartado (sem remember_token em uso).
+- **Senha temporária:** força /senha/trocar (RequirePasswordChange); a troca derruba as outras sessões do usuário.
+- **Reuso de TOTP:** o cache do Fortify bloqueia o reuso do mesmo código na janela (chave global por código). A pergunta aberta em T-06 está respondida (CONFIRMADO).
+- **Defeito corrigido:** Authenticate rodava antes de SetStoreContext e o usuário não era achado sob RLS. Resolvido com prependToPriorityList em bootstrap/app.php; teste com sessão real.
+- **Busca de login:** app_private.find_login_by_email (SECURITY DEFINER, search_path fixo, sem EXECUTE público) devolve só user_id e store_id. O papel tecnocel_lookup previsto em 07-papeis-rls-funcoes.md NÃO foi criado: a função roda como tecnocel_owner com a política lookup_read TO tecnocel_owner em users. Desvio documentado; o limite de três funções SECURITY DEFINER se mantém.
+- **Auditoria:** security_events ganhou FK composta (store_id, user_id) e hashes HMAC (subject_hash, ip_hash) no lugar de e-mail e IP em claro.
+- **Cabeçalhos:** SecurityHeaders com CSP em Report-Only e endpoint /csp-report (T-12).
+- **Pendência técnica (a investigar, não corrigida):** a suíte roda com cache.default=database e CSRF ativo porque o ambiente de teste não é "testing". Não invalida os testes, mas foge do esperado.
+- **Ainda não feito:** EnsureMfaForAdmins e cadastro forçado do TOTP (lote 1.5, dependem das permissões).
+
 ## T-07 — Permissões em matriz de código
 
 - **Status / data:** DECIDIDO, 2026-11-13 (D-19).

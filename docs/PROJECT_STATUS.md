@@ -1,21 +1,24 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-14 (fim do lote 1.3).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-14 (fim do lote 1.5).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
 ## 1. Resumo
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
-- **Código: lotes 1.1, 1.2a, 1.2b e 1.3.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`) e comandos artisan de plataforma; 219 testes passando (2 ignorados).
+- **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.
+- **Lotes 1.1 a 1.4 enviados ao GitHub no commit 9584ac8** (repositório privado MayconMeneses/TecnoCel, branch main). **Lote 1.5 concluído (EV-L1.5-01)**, enviado em commit seguinte por pedido do dono. Próximo: lote 1.6.
+- **Lote 1.5 (EV-L1.5-01):** suíte 304 passed, 2 skipped; Pint 160 arquivos; Larastan 0 erros; composer audit e npm audit limpos. Entregue: matriz de permissões em código (Role, Permission, tabela user_roles, teste contra PERMISSIONS_MATRIX.md), Policies negando por padrão, MFA obrigatório para permissões administrativas com senha recente, gestão de usuários da loja em Livewire, comando platform:store-create-admin, Livewire 4.4.8 com csp_safe=true e nonce por requisição na CSP Report-Only.
+- **Pendências do lote 1.5:** JavaScript do Livewire não executado em navegador real; telas a 375 px sem teste visual; concorrência da guarda do último administrador sem teste; recuperação de MFA do dono único sem procedimento (decisão do dono); G-05 e seção 9 da matriz aguardando o dono; colisão de e-mail entre lojas revela a existência do e-mail (inerente a D-07).
 - **Repositório Git preparado (EV-GIT-01, 2026-11-14):** `git init -b main`, identidade local do dono, origin https://github.com/MayconMeneses/TecnoCel.git (remoto vazio), gitleaks sem vazamentos, `.env*` fora do índice. O primeiro envio ao GitHub foi pedido pelo dono; commit e push seguem só com ordem explícita.
 - **Testes executados:** EV-2026-11-13-01 (lote 1.1), EV-1.2a (Money), EV-1.2b (184 passed, 2 skipped) e EV-L1.3-01 (suíte completa 219 passed, 2 skipped, 589 asserções; Pint 96 arquivos e PHPStan sem erros) em [TEST_EVIDENCE.md](TEST_EVIDENCE.md); saídas em docs/evidence/. RLS-10 e RLS-11 NOT_RUN. Os demais gates seguem em NOT_RUN.
-- **Em andamento:** lote 1.4 (autenticação). Spike T-12 concluído: T-12 DECIDIDO (EV-T12-CSP). D-24 (aviso de nova versão) registrada em documentação (EV-D24); implementação no lote 1.6a, gates QA-D01 a QA-D06 NOT_RUN.
+- **Em andamento:** lote 1.5 (papéis, permissões, MFA obrigatório para administradores, Livewire). Evidência do 1.4 (EV-L1.4-01) será registrada em TEST_EVIDENCE.md pelo lote 1.5. T-12 DECIDIDO (EV-T12-CSP). D-24 (aviso de nova versão) registrada em documentação (EV-D24); implementação no lote 1.6a, gates QA-D01 a QA-D06 NOT_RUN.
 
 | Fase | Estado |
 | --- | --- |
 | 0 — Análise e planejamento | Concluída em documentação (ressalvas na seção 6) |
-| 1 — Fundação | Em andamento: 1.1, 1.2a, 1.2b e 1.3 concluídos; 1.4 em andamento; 1.6a (D-24) planejado |
+| 1 — Fundação | Em andamento: 1.1, 1.2a, 1.2b, 1.3 e 1.4 concluídos; 1.5 em andamento; 1.6a (D-24) planejado |
 | 2 — Assistência | Não iniciada |
 | 3 — Financeiro e garantias | Não iniciada |
 | 4 — WhatsApp | Não iniciada |
@@ -132,7 +135,7 @@ Detalhes em [DECISIONS.md](DECISIONS.md) e [decisions/TECHNICAL.md](decisions/TE
 8. Operador da plataforma pode redefinir credenciais do dono único. Mitigação: auditoria e aviso (risco residual aceito, THREAT_MODEL.md).
 9. Escopo: o parecer levantou itens não pedidos (reabrir OS pronta, painel web da plataforma). Mitigação: ficam fora até decisão do dono (§3).
 
-## 8. Lotes 1.1 a 1.3 (concluídos) e próximos lotes
+## 8. Lotes 1.1 a 1.4 (concluídos) e próximos lotes
 
 Detalhe em [plan/PHASE_1.md](plan/PHASE_1.md). Lote 1.1 concluído em 2026-11-13 (EV-2026-11-13-01); 1.2a (EV-1.2a) e 1.2b (EV-1.2b) concluídos na mesma data; 1.3 concluído em 2026-11-14 (EV-L1.3-01); em andamento: 1.4. Pré-requisitos originais: o dono liga o Docker Desktop; a instalação de imagens e pacotes de desenvolvimento já está autorizada (D-10); nada de commit, push, deploy ou `git init` sem pedido.
 
@@ -140,10 +143,21 @@ Entregas esperadas do 1.1: projeto Laravel rodando em contêineres (app, web, db
 
 ## 9. Resumo de continuidade (para nova conversa)
 
-O Tecnocel é um sistema comercial multiempresa para lojas de celular (venda e conserto), baseado em ideias do Reparo360. Todo o planejamento da Fase 0 está em `docs/` e as regras de trabalho em `AGENTS.md`. As decisões D-01 a D-24 e T-01 a T-12 estão fechadas. Os lotes 1.1 a 1.3 estão concluídos; continuar no lote 1.4, conferindo antes se o Docker está ligado e lendo PLAN, TEST_PLAN e as decisões. Não repetir a análise da Fase 0.
+O Tecnocel é um sistema comercial multiempresa para lojas de celular (venda e conserto), baseado em ideias do Reparo360. Todo o planejamento da Fase 0 está em `docs/` e as regras de trabalho em `AGENTS.md`. As decisões D-01 a D-24 e T-01 a T-12 estão fechadas. Os lotes 1.1 a 1.4 estão concluídos e enviados ao GitHub (commit 9584ac8); continuar no lote 1.5, conferindo antes se o Docker está ligado e lendo PLAN, TEST_PLAN e as decisões. Não repetir a análise da Fase 0.
 
 ## 10. Pendências do lote 1.3
 
 - Comando de criação do 1º administrador da loja: lote 1.5.
 - A migration de lojas de teste (seed_test_stores) deve rodar só no banco `tecnocel_test`.
 - Evento `suspended_store_blocked` só no log em arquivo; `--operator` é texto livre sem autenticação própria; FK de `security_events` para `users` fica para o 1.4.
+- Atualização do 1.4: a FK composta de `security_events` para `users` foi criada.
+
+## 11. Lote 1.4 — autenticação (concluído)
+
+- **Entregue:** `users` com `store_id`, e-mail único global, RLS e privilégios SELECT, INSERT e UPDATE sem DELETE; `app_private.find_login_by_email` (SECURITY DEFINER, `search_path` fixo, sem EXECUTE público, devolve só `user_id` e `store_id`); `security_events` com FK composta (store_id, user_id) e hashes HMAC (`subject_hash`, `ip_hash`) no lugar de e-mail e IP em claro.
+- **Fortify** só com login, logout, TOTP e confirmação de senha; sem cadastro, e-mail ou passkeys (o pacote puxou laravel/passkeys, recursos desligados). Limites de 5 por minuto por usuário e 20 por minuto por IP; "lembrar-me" descartado; senha temporária força /senha/trocar e a troca derruba as outras sessões. Reuso de TOTP bloqueado pelo cache do Fortify.
+- **Defeito corrigido:** Authenticate rodava antes de SetStoreContext; resolvido com `prependToPriorityList` em bootstrap/app.php, com teste de sessão real.
+- **Cabeçalhos:** SecurityHeaders com CSP Report-Only e endpoint /csp-report. Telas do 1.4 em Blade com controllers; Livewire entra no 1.5.
+- **Desvio documentado:** o papel `tecnocel_lookup` não foi criado; a função de login roda como `tecnocel_owner` com a política `lookup_read TO tecnocel_owner` em `users` (ver [database/07-papeis-rls-funcoes.md](database/07-papeis-rls-funcoes.md) e T-06).
+- **Pendência técnica (investigar, não corrigida):** a suíte roda com `cache.default=database` e CSRF ativo porque o ambiente de teste não é "testing".
+- **Pendências para o 1.5:** EnsureMfaForAdmins e cadastro forçado do TOTP, exibição única da senha temporária, invalidação de sessão por mudança de papel, senha recente em ações sensíveis, comando do 1º administrador, RLS-10 e RLS-11 (NOT_RUN).

@@ -24,6 +24,7 @@ final class TwoFactorSetupController extends Controller
 
         return view('auth.two-factor-setup', [
             'ativo' => $user->hasConfirmedTwoFactor(),
+            'obrigatorio' => $user->requiresMfa() && ! $user->hasConfirmedTwoFactor(),
             'pendente' => $pendente,
             'qr' => $pendente ? 'data:image/svg+xml;base64,'.base64_encode($user->twoFactorQrCodeSvg()) : null,
             'chave' => $pendente ? Fortify::currentEncrypter()->decrypt((string) $user->two_factor_secret) : null,
