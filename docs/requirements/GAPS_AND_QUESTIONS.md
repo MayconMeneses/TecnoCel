@@ -12,7 +12,7 @@ Regra de escopo (§3): cada recomendação abaixo é a opção mais simples; nad
 | G-02 | Status do item 12 x fluxo do item 2.1 | Sim |
 | G-03 | Quem aprova o orçamento e como | Sim |
 | G-04 | "Não armazenar senha do aparelho" x necessidade do técnico | Sim |
-| G-05 | Acumulação de funções x MFA | Sim |
+| G-05 | DECIDIDO: acumulação de funções x MFA (D-26, D-27) | Não (decidido) |
 | G-06 | DECIMAL no banco x aritmética em PHP | Não (técnica; informar o dono) |
 | G-07 | O que conta como faturamento | Sim |
 | G-08 | RLS para uma loja x várias | Sim (aprovar o custo de complexidade) |
@@ -31,7 +31,7 @@ Regra de escopo (§3): cada recomendação abaixo é a opção mais simples; nad
 
 Resolvido: G-01 (com subpontos), G-02, G-03, G-04, G-06, G-07, G-08, G-11, G-17 e G-18(a). Também resolvidas as lacunas financeiras G-19 a G-22 (ver FINANCIAL_RULES.md): G-19 por D-17 e D-22, G-20, G-21 e G-22 por D-21.
 
-Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e regras da Meta (G-14, G-01c), hospedagem (G-18d, D-11), catálogo de relatórios (G-09), confirmação de escopo comercial (G-10), escopo do MVP (G-12), segregação de funções (G-05) e RPO (G-18c). As decisões estão em [../DECISIONS.md](../DECISIONS.md) e [../decisions/TECHNICAL.md](../decisions/TECHNICAL.md).
+Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e regras da Meta (G-14, G-01c), hospedagem (G-18d, D-11), catálogo de relatórios (G-09), confirmação de escopo comercial (G-10), escopo do MVP (G-12) e RPO (G-18c). As decisões estão em [../DECISIONS.md](../DECISIONS.md) e [../decisions/TECHNICAL.md](../decisions/TECHNICAL.md). Resolvidos em 2026-11-14: G-05 (D-26 e D-27) e G-23(a) (D-25).
 
 ### Lacunas financeiras G-19 a G-22
 
@@ -81,12 +81,12 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-05 — Acumulação de funções x MFA
 
-- **Situação:** DECIDIDO NO MÉTODO (T-06: TOTP por permissão efetiva, redefinição por outro administrador da loja, auditada; D-13 para o dono único). ABERTO: segregação de funções de quem acumula aprovar, entregar e receber.
+- **Situação:** DECIDIDO pelo dono em 2026-11-14. Método (T-06): TOTP por permissão efetiva; redefinição por outro administrador da loja, auditada. Dono único sem MFA: o operador redefine por comando artisan, auditado (D-26). Segregação: a mesma pessoa pode aprovar, entregar e receber, com autor registrado (D-27).
 
 - **Onde no prompt:** §9: perfis cumuláveis; MFA obrigatório para "administradores".
 - **Problema/opções:** Quem acumula Atendente+Administrador é administrador? A permissão decide ou o rótulo? Dono sem celular compatível? Como recuperar MFA perdido sem criar backdoor? Qual segundo fator (TOTP, WhatsApp)?
 - **Recomendação:** MFA obrigatório para quem tem qualquer permissão administrativa (por permissão efetiva, não por nome do perfil); TOTP; códigos de recuperação de uso único; recuperação por outro admin da loja ou pelo operador da plataforma com auditoria. Decisão do método com o dono. Conflito de segregação: quem aprova e entrega e registra pagamento pode ser a mesma pessoa; avaliar impacto na auditoria.
-- **Precisa de decisão do dono:** Sim
+- **Precisa de decisão do dono:** Não (decidido, D-26 e D-27)
 
 ### G-06 — DECIMAL no banco x aritmética em PHP
 
@@ -207,10 +207,10 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-23 — Notas de versão e geração da versão (D-24)
 
-- **Situação:** ABERTO. Origem: D-24 (aviso de nova versão).
+- **Situação:** (a) DECIDIDO pela D-25 em 2026-11-14: só o botão "Atualizar agora", sem notas de versão. (b) ABERTO, de implantação (G-23b): o aviso foi implementado no lote 1.6a, mas a geração de APP_VERSION na implantação ainda não existe e o valor hoje é 'dev'. Origem: D-24 (aviso de nova versão).
 - **Problema/opções:** (a) notas de versão: mostrar ou não uma linha opcional "o que mudou" no aviso (sim/não, a decidir pelo dono; padrão da v1: não); (b) docs/DEPLOYMENT.md ainda não existe: a implantação deve gerar e publicar a versão (APP_VERSION/tag de release) a cada release, e o documento deve registrar esse passo quando for criado (hospedagem só no final, D-11).
 - **Recomendação:** (a) começar sem notas; (b) incluir a geração da versão no roteiro de implantação.
-- **Precisa de decisão do dono:** Sim (item a)
+- **Precisa de decisão do dono:** Não (item a decidido pela D-25; item b é de implantação)
 
 ## Impacto da decisão multiempresa (G-01)
 

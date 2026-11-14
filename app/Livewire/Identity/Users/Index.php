@@ -14,7 +14,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('identity.layout')]
+#[Layout('layouts.app')]
 #[Title('Usuários')]
 final class Index extends Component
 {

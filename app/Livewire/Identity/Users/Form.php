@@ -24,7 +24,7 @@ use Livewire\Component;
  * Criar usuario (sem id) ou alterar papeis e redefinir senha e MFA (com id). A senha temporaria fica numa
  * propriedade protegida: aparece so na resposta da acao que a gerou e nunca volta ao navegador no estado do componente.
  */
-#[Layout('identity.layout')]
+#[Layout('layouts.app')]
 #[Title('Usuário')]
 final class Form extends Component
 {

@@ -34,7 +34,12 @@ Convenções:
 | D-19 | Permissões em matriz no código | DECIDIDO |
 | D-20 | Dinheiro: NUMERIC(14,2) e classe Money em centavos | DECIDIDO |
 | D-21 | Desfazer recusa = nova OS; sem taxa de diagnóstico; métodos de pagamento | DECIDIDO |
-| D-22 | Pagamento só após orçamento aprovado | DECIDIDO |`n| D-23 | Sem tabela platform_admins na v1; plataforma só por artisan | DECIDIDO |
+| D-22 | Pagamento só após orçamento aprovado | DECIDIDO |
+| D-23 | Sem tabela platform_admins na v1; plataforma só por artisan | DECIDIDO |
+| D-24 | Aviso de nova versão ao abrir o sistema | DECIDIDO |
+| D-25 | Aviso de nova versão só com o botão "Atualizar agora", sem notas de versão | DECIDIDO |
+| D-26 | Recuperação de MFA do administrador único por comando artisan do operador | DECIDIDO |
+| D-27 | Sem segregação de funções: a mesma pessoa aprova, entrega e recebe, tudo auditado | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -240,6 +245,36 @@ Convenções:
 - **Alternativas consideradas:** atualização automática sem clique (descartada: perde formulário em edição); instalador ou PWA com service worker (fora do escopo, REQ-018 não pedido); notas longas de versão (fora do escopo; uma linha opcional "o que mudou" por versão fica em aberto, G-23).
 - **Consequências:** o script do aviso depende da estratégia de CSP e do Alpine (T-12); a implantação precisa gerar e publicar a versão (G-23); o endpoint de versão entra na revisão de segurança (SECURITY_BASELINE.md seção 7a). Encaixe no lote 1.6a.
 - **Requisitos afetados:** REQ-D01 a REQ-D05 (DERIVADO: decisão D-24); QA-D01 a QA-D06; REQ-015 e REQ-016 (layout e celular); T-12.
+
+## D-25 — Aviso de nova versão sem notas de versão
+
+- **Status / data:** DECIDIDO, 2026-11-14 (dono). Resolve G-23(a).
+- **Contexto:** a D-24 deixou em aberto se o aviso teria uma linha "o que mudou".
+- **Decisão:** o aviso de nova versão mostra só o botão "Atualizar agora", sem notas de versão e sem texto de novidades.
+- **Motivo:** aviso mínimo, sem conteúdo a redigir, revisar e proteger a cada release.
+- **Alternativas consideradas:** linha opcional "o que mudou" por versão (descartada pelo dono).
+- **Consequências:** nenhuma tabela, campo ou endpoint de notas; o endpoint de versão continua devolvendo só o número. Fica aberto apenas o G-23(b), geração da versão na implantação.
+- **Requisitos afetados:** REQ-D01 a REQ-D05 (DERIVADO: decisão D-25, sem notas); QA-D01 a QA-D06.
+
+## D-26 — Recuperação de MFA do administrador único
+
+- **Status / data:** DECIDIDO, 2026-11-14 (dono). Complementa D-13 e fecha o item "dono único sem MFA" do G-05.
+- **Contexto:** quando o único administrador de uma loja perde o dispositivo do MFA, nenhum outro administrador pode redefini-lo.
+- **Decisão:** o operador da plataforma redefine o MFA desse usuário por comando artisan no servidor (por exemplo `platform:user-reset-mfa`, com `--operator`), que grava o evento em `security_events`. No próximo acesso o usuário cadastra um novo TOTP. Sem tela web, sem backdoor e sem desativar a exigência de MFA.
+- **Motivo:** o controle é o acesso ao servidor (D-13, D-23), sem nova credencial nem superfície de ataque.
+- **Alternativas consideradas:** painel web da plataforma (fora do escopo, D-23); permitir loja sem MFA (descartado).
+- **Consequências:** comando novo e testes (comando auditado, MFA zerado, sessões do usuário invalidadas, novo cadastro de TOTP exigido). Implementação no lote 1.6c (ver [plan/PHASE_1.md](plan/PHASE_1.md)). O risco residual de tomada de conta por quem controla o servidor segue em THREAT_MODEL.md.
+- **Requisitos afetados:** SEC-D04 e SEC-D12 (DERIVADO: decisão D-26); SEC-M04; OS-D06.
+
+## D-27 — Sem segregação de funções entre aprovar, entregar e receber
+
+- **Status / data:** DECIDIDO, 2026-11-14 (dono). Resolve G-05 (segregação).
+- **Contexto:** a loja pequena costuma ter uma pessoa só no balcão; exigir pessoas diferentes travaria a operação.
+- **Decisão:** a mesma pessoa pode aprovar o orçamento, entregar o aparelho e registrar o pagamento. Cada ação grava o autor em `service_order_events` (e em `security_events` quando sensível), sem bloqueio por acúmulo.
+- **Motivo:** operação de balcão real; o controle é a trilha de auditoria e não a separação de pessoas.
+- **Alternativas consideradas:** exigir segunda pessoa para aprovar, entregar ou receber (descartada).
+- **Consequências:** nenhuma regra de impedimento nas Policies; a auditoria deve sempre registrar o autor de cada ação. Não muda D-22 (pagamento só após orçamento aprovado) nem D-17.
+- **Requisitos afetados:** SEC-D13 (DERIVADO: decisão D-27); OS-D06; PERMISSIONS_MATRIX seção 9.
 
 ## Decisões técnicas (T-xx)
 

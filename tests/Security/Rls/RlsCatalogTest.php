@@ -96,5 +96,5 @@ it('RLS-08: o banco barra filho da loja A ligado a pai da loja B', function () {
     });
 });
 
-it('RLS-10: IDOR por rota, Livewire, download, relatorio e fila')->skip('NOT_RUN: depende de rotas e tabelas de negocio dos lotes 1.5 em diante.');
+it('RLS-10: IDOR por rota, Livewire, download, relatorio e fila')->skip('PARCIAL: rota e Livewire de clientes cobertos em tests/Security/Isolation/CustomerIdorTest e tests/Security/Rls/CustomerRlsTest (lote 1.6b); download, relatorio e fila NOT_RUN (nao existem ainda).');
 it('RLS-11: backup restaurado mantem a RLS ativa')->skip('NOT_RUN: restauracao de backup e da Fase 6.');

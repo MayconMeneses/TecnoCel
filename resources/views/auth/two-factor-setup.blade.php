@@ -1,4 +1,4 @@
-@extends('auth.layout')
+@extends('layouts.app')
 @section('titulo', 'Segurança da conta')
 @section('conteudo')
     @if ($obrigatorio)
@@ -31,7 +31,7 @@
         <form method="POST" action="{{ url('/user/confirmed-two-factor-authentication') }}">
             @csrf
             <p>
-                <label for="code">Código do aplicativo</label><br>
+                <label for="code">Código do aplicativo</label>
                 <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required>
             </p>
             @if ($errors->hasBag('confirmTwoFactorAuthentication'))

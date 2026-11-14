@@ -2,6 +2,8 @@
 
 namespace App\Domain\Identity\Providers;
 
+use App\Domain\Customers\Models\Customer;
+use App\Domain\Customers\Policies\CustomerPolicy;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Policies\UserPolicy;
@@ -20,5 +22,6 @@ final class AuthorizationServiceProvider extends ServiceProvider
             Gate::define($permissao->value, fn (?User $user): bool => $user instanceof User && $user->hasPermission($permissao));
         }
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Customer::class, CustomerPolicy::class);
     }
 }

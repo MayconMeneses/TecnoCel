@@ -24,6 +24,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md).
   - UNIQUE (store_id, phone_digits) WHERE anonymized_at IS NULL — evita duplicidade (§10, DB-M02). **PROVÁVEL / decisão de produto:** duas pessoas com o mesmo telefone (família) passam a ser um só cadastro; se o dono recusar, trocar por índice comum e alerta na tela.
   - UNIQUE (public_id).
   - INDEX (store_id, lower(name) varchar_pattern_ops) para busca por prefixo. Busca por trecho no meio do nome (pg_trgm) fica fora da v1 (proporcionalidade; reavaliar com volume real).
+- **Implementado no lote 1.6b:** o índice de telefone é comum (`customers_store_phone_idx`), não único: a aplicação avisa "possível cliente repetido" e não bloqueia. A regra "telefone único por loja" segue pendente de decisão do dono. `communication_consents` não foi criada neste lote (entra com o WhatsApp). O app não tem DELETE em `customers`.
 - **Sem exclusão física** enquanto houver OS (FK RESTRICT). Eliminação = anonimização.
 - **RLS:** P1.
 - **Requisitos:** OS-003, REQ-014, DB-M02, LGPD (minimização).

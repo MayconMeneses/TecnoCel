@@ -29,7 +29,7 @@ Papéis da v1 (G-18a): `admin` (administrador/proprietário), `attendant` (atend
 - Como `attendant` e `technician` não recebem permissão MFA=S, só `admin` (ou quem acumular `admin`) exige MFA por padrão. Se alguém ganhar uma permissão MFA=S por outro caminho, o MFA passa a ser exigido automaticamente.
 - O cadastro do TOTP é forçado no primeiro acesso. Sem MFA ativo, o middleware `EnsureMfaForAdmins` só deixa acessar a tela de cadastro e o logout.
 - Marca **REAUTH=S**: a ação pede confirmação de senha recente (janela proposta de 10 minutos, PROVÁVEL, a confirmar), mesmo com MFA ativo.
-- Perda de dispositivo: outro `admin` da loja redefine o MFA, com evento de segurança. Para o dono único, o procedimento é documentado e usa o operador da plataforma (risco residual em THREAT_MODEL.md, T-01).
+- Perda de dispositivo: outro `admin` da loja redefine o MFA, com evento de segurança. Para o administrador único, o operador da plataforma redefine o MFA por comando artisan auditado (D-26, lote 1.6c) (risco residual em THREAT_MODEL.md, T-01).
 
 ## 4. Lista de permissões (formato comparável por teste)
 
@@ -191,3 +191,4 @@ Detalhes:
 | Janela de "senha recente" | 10 minutos. |
 | Pagamento retroativo | Fora da v1 (hora do servidor). A permissão existe, a tela não. |
 | Atendente e cancelamento de OS | Não cancela. Só ADM. |
+| Segregação de funções (aprovar orçamento, entregar, registrar pagamento) | DECIDIDO (D-27, 2026-11-14): a mesma pessoa pode fazer as três; o autor fica em service_order_events/security_events. |

@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Domain\Settings\Models;
+
+use App\Support\Tenancy\BelongsToStore;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * Configuracao da loja (DB-M04): uma linha por loja, chave primaria store_id. Escopo global + RLS.
+ *
+ * @property int $store_id
+ * @property ?string $trade_name
+ * @property ?string $legal_name
+ * @property ?string $tax_id
+ * @property ?string $phone
+ * @property ?string $address
+ * @property ?Carbon $updated_at
+ */
+final class StoreSettings extends Model
+{
+    use BelongsToStore;
+
+    protected $table = 'store_settings';
+
+    protected $primaryKey = 'store_id';
+
+    public $incrementing = false;
+
+    public const CREATED_AT = null;
+
+    protected $guarded = ['*'];
+
+    protected $dateFormat = 'Y-m-d H:i:sP';
+}

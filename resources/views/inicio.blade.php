@@ -1,14 +1,6 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('tecnocel.name') }}</title>
-</head>
-<body>
-    <main>
-        <h1>{{ config('tecnocel.name') }}</h1>
-        <p>Ambiente em preparação.</p>
-    </main>
-</body>
-</html>
+@extends('layouts.app')
+@section('titulo', config('tecnocel.name'))
+@section('conteudo')
+    <p>Ambiente em preparação.</p>
+    <p><a class="botao principal" href="{{ route('login') }}">Entrar</a></p>
+@endsection

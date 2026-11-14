@@ -69,7 +69,7 @@ Dividido em dois sublotes sem arquivos em comum, que podem rodar em paralelo.
 - **Testes:** login com sucesso e falha com mensagem genérica (sem enumerar usuário); bloqueio por tentativas; sessão regenerada no login e invalidada no logout; cadastro e desafio de TOTP, códigos de recuperação, reuso de código na janela; confirmação de senha recente; loja suspensa não loga; troca de senha obrigatória no primeiro acesso; CSRF em rotas que mudam estado; cabeçalhos presentes; logs sem senha, token nem telefone; eventos de login e MFA em `security_events`; RLS-07 para `find_login_by_email`.
 - **Gate:** G1-03 parcial (a obrigatoriedade por permissão efetiva fecha no 1.5); G1-11.
 - **Dependências:** 1.3 (users referenciam stores; eventos).
-- **Riscos:** Fortify atende um guard só (administrador de plataforma é por artisan, D-13); perda de MFA do dono único (procedimento do 1.5); CSP e Alpine DESCONHECIDOS.
+- **Riscos:** Fortify atende um guard só (administrador de plataforma é por artisan, D-13); perda de MFA do administrador único (comando do operador, D-26, lote 1.6c); CSP e Alpine DESCONHECIDOS.
 
 ## Lote 1.5 — Matriz de permissões e usuários
 
@@ -80,7 +80,7 @@ Dividido em dois sublotes sem arquivos em comum, que podem rodar em paralelo.
 - **Gate:** G1-03 completo; G1-04; G1-09 completo.
 - **Dependências:** 1.4.
 - **Paralelo:** o layout (1.6a) pode andar junto, pois 1.5 usa `app/Domain/Identity`, `app/Livewire/Identity`, `app/Console` e `tests/Feature/Permissions`, e 1.6a usa `resources/views/layouts`, `resources/css` e `config/tecnocel.php`.
-- **Pontos para o dono (sem implementar até decidir):** impedir que a loja fique sem administrador; segregação de funções de quem acumula aprovar, entregar e receber (G-05); confirmação das suposições da seção 9 de PERMISSIONS_MATRIX.md.
+- **Pontos para o dono (sem implementar até decidir):** impedir que a loja fique sem administrador; confirmação das suposições da seção 9 de PERMISSIONS_MATRIX.md. Segregação de funções decidida (D-27): sem bloqueio por acúmulo, só auditoria do autor. Recuperação de MFA do administrador único decidida (D-26): lote 1.6c.
 
 ## Lote 1.6 — Clientes, store_settings, layout responsivo e nome em configuração
 
@@ -102,6 +102,14 @@ Dividido em dois sublotes.
 - **Testes:** criar, editar, pesquisar; duplicidade conforme [../database/02-clientes-comunicacao.md](../database/02-clientes-comunicacao.md); sem CPF ou endereço obrigatórios; IDOR por HTTP e Livewire (propriedade adulterada, ID de outra loja responde 404); escape de saída em campos livres; técnico sem acesso (matriz).
 - **Gate:** G1-02, G1-07, G1-08.
 - **Dependências:** 1.5 e 1.6a.
+
+### 1.6c — Recuperação de MFA do administrador único (D-26)
+
+- **Objetivo:** o operador redefine o MFA do único administrador de uma loja que perdeu o dispositivo, sem tela web e sem backdoor.
+- **Arquivos:** comando pp/Console/Commands/Platform/UserResetMfa.php (platform:user-reset-mfa, --operator obrigatório) usando a Action ResetUserMfa do 1.5; 	ests/Feature/Platform/UserResetMfaTest.
+- **Requisitos:** SEC-D04, SEC-D12, SEC-M04.
+- **Testes:** zera o MFA e grava evento em security_events com operador, hora e loja; invalida as sessões do usuário; próximo acesso exige novo TOTP; recusa usuário inexistente; sem rota HTTP.
+- **Dependências:** 1.5. **Observação:** pode ser antecipado ao lote seguinte cabível se o 1.6 já estiver fechado.
 
 ## Gate da Fase 1 (1.G)
 

@@ -88,3 +88,19 @@ docker compose run --rm platform php artisan platform:store-create-admin <id-da-
 
 Os demais usuários são criados pelo administrador na tela Usuários (`/usuarios`).
 
+Se o único administrador perder o dispositivo do MFA (D-26), o operador redefine o TOTP dele no servidor (pede confirmação; `--force` dispensa; sem terminal interativo exige `--force`). As sessões do usuário são encerradas e, no próximo acesso, ele cadastra um novo TOTP:
+
+~~~powershell
+docker compose run --rm platform php artisan platform:user-reset-mfa <id-da-loja> email@exemplo.com --operator=<identificador>
+~~~
+
+## Testes de navegador (lote 1.6a)
+
+Chromium headless com Playwright, em contêineres descartáveis, contra o banco temporário `tecnocel_browser` (os bancos `tecnocel` e `tecnocel_test` não são tocados). Precisa do Docker ligado e do build do frontend (`docker compose exec node sh -c "npm install && npm run build"`). Não fazem parte do `php artisan test`.
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File tests/Browser/run.ps1
+~~~
+
+O script cria o banco, aplica as migrations, cria uma loja e um administrador de teste, sobe duas versões da aplicação (1.0.0 e 2.0.0, para simular uma implantação nova), roda os testes e remove tudo ao fim. Cobre telas em 320, 375, 768, 1280 e 1920 px (sem rolagem horizontal, alvos de 44 px), teclado e foco visível, componentes Livewire de usuários e o aviso de nova versão. Qualquer violação da CSP (inclusive Report-Only) reprova o teste. Opções: `-Manter` (não remove o ambiente) e `-Filtro <texto>`. Relatório em `tests/Browser/out/relatorio.json`.
+

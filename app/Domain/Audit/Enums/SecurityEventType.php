@@ -28,6 +28,7 @@ enum SecurityEventType: string
     case UserCreated = 'user_created';
     case UserDeactivated = 'user_deactivated';
     case UserMfaReset = 'user_mfa_reset';
+    case UserMfaResetByOperator = 'user_mfa_reset_by_operator';
     case UserPasswordReset = 'user_password_reset';
     case StoreAdminCreated = 'store_admin_created';
 }

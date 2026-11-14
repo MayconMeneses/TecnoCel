@@ -9,7 +9,8 @@
 | DB | [TRACE_DB.md](requirements/TRACE_DB.md) | 17 | 6 | 0 |
 | FIN | [TRACE_FIN.md](requirements/TRACE_FIN.md) | 30 | 2 | 16 |
 | OS | [TRACE_OS.md](requirements/TRACE_OS.md) | 35 | 1 | 12 |
-| QA | [TRACE_QA.md](requirements/TRACE_QA.md) | 41 | 3 | 0 |`n| Total | | 233 | 27 | 39 |
+| QA | [TRACE_QA.md](requirements/TRACE_QA.md) | 41 | 3 | 0 |
+| Total | | 233 | 27 | 39 |
 
 ## Legenda
 

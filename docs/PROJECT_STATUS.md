@@ -1,6 +1,6 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-14 (fim do lote 1.5).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-14 (gate da Fase 1 concluído; lotes 1.6a, 1.6b e 1.6c entregues).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
@@ -8,9 +8,11 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.
-- **Lotes 1.1 a 1.4 enviados ao GitHub no commit 9584ac8** (repositório privado MayconMeneses/TecnoCel, branch main). **Lote 1.5 concluído (EV-L1.5-01)**, enviado em commit seguinte por pedido do dono. Próximo: lote 1.6.
+- **Lotes 1.1 a 1.4 enviados ao GitHub no commit 9584ac8** (repositório privado MayconMeneses/TecnoCel, branch main). **Lote 1.5 concluído (EV-L1.5-01)**, enviado em commit seguinte por pedido do dono. Próximo: Fase 2 (assistência técnica), depois das decisões pendentes da seção 12.
 - **Lote 1.5 (EV-L1.5-01):** suíte 304 passed, 2 skipped; Pint 160 arquivos; Larastan 0 erros; composer audit e npm audit limpos. Entregue: matriz de permissões em código (Role, Permission, tabela user_roles, teste contra PERMISSIONS_MATRIX.md), Policies negando por padrão, MFA obrigatório para permissões administrativas com senha recente, gestão de usuários da loja em Livewire, comando platform:store-create-admin, Livewire 4.4.8 com csp_safe=true e nonce por requisição na CSP Report-Only.
-- **Pendências do lote 1.5:** JavaScript do Livewire não executado em navegador real; telas a 375 px sem teste visual; concorrência da guarda do último administrador sem teste; recuperação de MFA do dono único sem procedimento (decisão do dono); G-05 e seção 9 da matriz aguardando o dono; colisão de e-mail entre lojas revela a existência do e-mail (inerente a D-07).
+- **Lotes 1.6a e 1.6c concluídos (2026-11-14):** 1.6a (layout único D-12 e aviso de nova versão D-24/D-25, EV-L1.6a-01): suíte 321 passed, 2 skipped, 1342 asserções; Pint 167 arquivos; Larastan 0 erros; composer e npm audit limpos; navegador Playwright/Chromium 39/39 PASS. 1.6c (recuperação de MFA por comando do operador, D-26, EV-1.6c): UserResetMfaTest 7 testes PASS; suíte reconferida 321 passed, 2 skipped. 1.6b (clientes e dados da loja) concluído em seguida (EV-1.6b-01).
+- **Pendências do lote 1.5 FECHADAS pelo 1.6a:** JavaScript do Livewire executado em navegador real (Chromium); telas a 375 px testadas. **FECHADA pelo 1.6c:** recuperação de MFA do dono único (D-26). Seguem abertas: concorrência da guarda do último administrador sem teste; seção 9 da matriz (demais suposições); colisão de e-mail entre lojas revela a existência do e-mail (inerente a D-07); só Chromium coberto.
+- **Pendências abertas do 1.6a:** G-23b — a implantação deve gerar APP_VERSION a cada release (hoje 'dev'); o build do frontend (npm run build) é pré-requisito dos testes que renderizam telas.
 - **Repositório Git preparado (EV-GIT-01, 2026-11-14):** `git init -b main`, identidade local do dono, origin https://github.com/MayconMeneses/TecnoCel.git (remoto vazio), gitleaks sem vazamentos, `.env*` fora do índice. O primeiro envio ao GitHub foi pedido pelo dono; commit e push seguem só com ordem explícita.
 - **Testes executados:** EV-2026-11-13-01 (lote 1.1), EV-1.2a (Money), EV-1.2b (184 passed, 2 skipped) e EV-L1.3-01 (suíte completa 219 passed, 2 skipped, 589 asserções; Pint 96 arquivos e PHPStan sem erros) em [TEST_EVIDENCE.md](TEST_EVIDENCE.md); saídas em docs/evidence/. RLS-10 e RLS-11 NOT_RUN. Os demais gates seguem em NOT_RUN.
 - **Em andamento:** lote 1.5 (papéis, permissões, MFA obrigatório para administradores, Livewire). Evidência do 1.4 (EV-L1.4-01) será registrada em TEST_EVIDENCE.md pelo lote 1.5. T-12 DECIDIDO (EV-T12-CSP). D-24 (aviso de nova versão) registrada em documentação (EV-D24); implementação no lote 1.6a, gates QA-D01 a QA-D06 NOT_RUN.
@@ -18,7 +20,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 | Fase | Estado |
 | --- | --- |
 | 0 — Análise e planejamento | Concluída em documentação (ressalvas na seção 6) |
-| 1 — Fundação | Em andamento: 1.1, 1.2a, 1.2b, 1.3 e 1.4 concluídos; 1.5 em andamento; 1.6a (D-24) planejado |
+| 1 — Fundação | **Concluída em 2026-11-14**: lotes 1.1 a 1.6 e gate 1.G com G1-01 a G1-12 em PASS (EV-GATE-1; ressalva: RLS-10 parcial, seção 12) |
 | 2 — Assistência | Não iniciada |
 | 3 — Financeiro e garantias | Não iniciada |
 | 4 — WhatsApp | Não iniciada |
@@ -87,9 +89,11 @@ Detalhes em [DECISIONS.md](DECISIONS.md) e [decisions/TECHNICAL.md](decisions/TE
 | Catálogo de indicadores dos relatórios (G-09) | Lote 5.1 |
 | Confirmar que o produto segue sem cobrança, planos e painel comercial (G-10) | Escopo |
 | Entrega parcial das fases 1 a 3 antes do restante? (G-12) | Ponto de uso real |
-| Segregação de funções de quem acumula aprovar, entregar e receber (G-05) | Lote 1.5 |
+| ~~Segregação de funções (G-05)~~ RESOLVIDO em 2026-11-14 pela D-27: a mesma pessoa aprova, entrega e recebe, com autor registrado | Sem bloqueio; auditoria do autor |
+| ~~Notas de versão no aviso (G-23a)~~ RESOLVIDO pela D-25: só o botão Atualizar agora | Lote 1.6a |
+| ~~Recuperação de MFA do administrador único~~ RESOLVIDO pela D-26: comando artisan do operador | Lote 1.6c |
 | Hospedagem e RPO de 1 h com custo (D-11, G-18c e d) | Lote 6.6 |
-| Confirmar as suposições da seção 9 de PERMISSIONS_MATRIX.md e se a loja pode ficar sem administrador | Lote 1.5 |
+| Confirmar as demais suposições da seção 9 de PERMISSIONS_MATRIX.md (segregação já decidida, D-27) e se a loja pode ficar sem administrador | Lote 1.5 |
 
 ### Técnicas (DESCONHECIDO, verificar no lote indicado)
 
@@ -161,3 +165,25 @@ O Tecnocel é um sistema comercial multiempresa para lojas de celular (venda e c
 - **Desvio documentado:** o papel `tecnocel_lookup` não foi criado; a função de login roda como `tecnocel_owner` com a política `lookup_read TO tecnocel_owner` em `users` (ver [database/07-papeis-rls-funcoes.md](database/07-papeis-rls-funcoes.md) e T-06).
 - **Pendência técnica (investigar, não corrigida):** a suíte roda com `cache.default=database` e CSRF ativo porque o ambiente de teste não é "testing".
 - **Pendências para o 1.5:** EnsureMfaForAdmins e cadastro forçado do TOTP, exibição única da senha temporária, invalidação de sessão por mudança de papel, senha recente em ações sensíveis, comando do 1º administrador, RLS-10 e RLS-11 (NOT_RUN).
+
+## 12. Gate da Fase 1 (1.G, EV-GATE-1, 2026-11-14)
+
+Resultado: G1-01 a G1-12 em PASS, sem crítico em FAIL ou BLOCKED. Rodado em ambiente isolado construído do zero (projeto tecnocel-gate, removido ao fim; o banco de demonstração não foi tocado). Saídas em docs/evidence/gate-1-*.txt.
+
+| Gate | Estado | Observação |
+| --- | --- | --- |
+| G1-01 (C) RLS-01 a RLS-10 | PASS (RLS-10 parcial) | RLS-10 cobre rota e Livewire de clientes; download, relatório e fila NOT_RUN porque ainda não existem |
+| G1-02 (C) IDOR em clientes | PASS | HTTP e Livewire |
+| G1-03 (C) MFA forçado | PASS | testes e onboarding no navegador |
+| G1-04 (C) matriz = código | PASS | PermissionsMatrixTest |
+| G1-05 (C) audits | PASS | composer audit e npm audit sem vulnerabilidades |
+| G1-06 arquitetura | PASS | |
+| G1-07 higiene | PASS | |
+| G1-08 telas 320 a 1920 px | PASS | Chromium, 43 testes |
+| G1-09 (C) plataforma auditada | PASS | |
+| G1-10 (C) banco sem porta | PASS | SCRAM-SHA-256, sem porta no host |
+| G1-11 CSP | PASS | Report-Only, zero violações no navegador |
+| G1-12 (C) gitleaks | PASS | diretório e histórico |
+
+Pendências levadas para as próximas fases: RLS-10 (download, relatório, fila) e RLS-11 (Fase 6); regra de telefone único de clientes (decisão do dono; hoje só aviso); communication_consents (Fase 4); concorrência da guarda do último administrador e do primeiro salvamento de store_settings sem teste; pesquisa ILIKE sem teste de volume; só Chromium; setup.sh não testado; APP_VERSION a gerar por release (G-23b); seção 9 da matriz de permissões.
+

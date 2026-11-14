@@ -1,9 +1,82 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* Tokens do Tecnocel (REQ-016). Contraste AA: texto #1c2430 sobre #f5f7f9 (15:1), branco sobre marca-700 (8,6:1),
+   perigo-700 sobre branco (8,1:1), foco #b45309 sobre branco (5,0:1). */
+@theme static {
+    --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+    --color-tinta: #1c2430;
+    --color-fundo: #f5f7f9;
+    --color-borda: #8a94a3;
+    --color-borda-suave: #d3d9e0;
+    --color-marca-50: #eef5ff;
+    --color-marca-700: #0b4f9c;
+    --color-marca-900: #0a2f5c;
+    --color-perigo-700: #9c1c1c;
+    --color-foco: #b45309;
+    --color-sucesso-50: #edf8ef;
+    --color-sucesso-700: #1b6b2f;
+    --spacing-toque: 2.75rem;
+}
+
+@layer base {
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; color: var(--color-tinta); background: var(--color-fundo); }
+    [hidden] { display: none !important; }
+    h1 { font-size: 1.5rem; line-height: 1.3; font-weight: 600; margin: 0.5rem 0 1rem; }
+    h2 { font-size: 1.125rem; font-weight: 600; margin: 0 0 0.5rem; }
+    a { color: var(--color-marca-700); text-underline-offset: 2px; }
+    a:not(.botao) { display: inline-flex; align-items: center; justify-content: center; min-height: var(--spacing-toque); min-width: var(--spacing-toque); }
+    :focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
+    label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+    input:not([type='checkbox']):not([type='radio']) { display: block; width: 100%; max-width: 28rem; min-height: var(--spacing-toque); padding: 0 0.75rem; font: inherit; color: inherit; background: #fff; border: 1px solid var(--color-borda); border-radius: 0.375rem; }
+    input[type='checkbox'] { width: 1.5rem; height: 1.5rem; flex: none; }
+textarea { display: block; width: 100%; max-width: 28rem; padding: 0.5rem 0.75rem; font: inherit; color: inherit; background: #fff; border: 1px solid var(--color-borda); border-radius: 0.375rem; }
+    fieldset { border: 1px solid var(--color-borda); border-radius: 0.375rem; margin: 1rem 0; padding: 0.5rem 1rem; }
+    legend { font-weight: 600; padding: 0 0.25rem; }
+    fieldset label { display: flex; align-items: center; gap: 0.5rem; min-height: var(--spacing-toque); font-weight: 400; margin: 0; }
+    code { font-size: 1.1rem; overflow-wrap: anywhere; }
+    img { max-width: 100%; height: auto; }
+}
+
+@layer components {
+    button, .botao { display: inline-flex; align-items: center; justify-content: center; min-height: var(--spacing-toque); padding: 0 1rem; font: inherit; color: var(--color-tinta); background: #fff; border: 1px solid var(--color-tinta); border-radius: 0.375rem; cursor: pointer; text-decoration: none; }
+    button:hover, .botao:hover { background: var(--color-marca-50); }
+    .principal { color: #fff; background: var(--color-marca-700); border-color: var(--color-marca-700); }
+    .principal:hover { background: var(--color-marca-900); }
+    .perigo { color: var(--color-perigo-700); border-color: var(--color-perigo-700); }
+    .lista { list-style: none; padding: 0; margin: 0; }
+    .cartao { background: #fff; border: 1px solid var(--color-borda-suave); border-radius: 0.5rem; padding: 1rem; margin: 0 0 0.75rem; overflow-wrap: anywhere; }
+    .cartao h2 { margin: 0; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .aviso { border: 2px solid var(--color-marca-700); background: var(--color-marca-50); border-radius: 0.5rem; padding: 0.75rem 1rem; margin: 0 0 1rem; }
+    .sucesso { border-color: var(--color-sucesso-700); background: var(--color-sucesso-50); }
+    .erro { color: var(--color-perigo-700); margin: 0.25rem 0; }
+    .pular { position: absolute; left: -999px; }
+    .pular:focus { left: 0.5rem; top: 0.5rem; z-index: 50; background: #fff; padding: 0.5rem 1rem; }
+
+    .topo { color: #fff; background: var(--color-marca-900); }
+    .topo-faixa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; max-width: 64rem; margin: 0 auto; padding: 0.5rem 1rem; }
+    .topo a, .topo button { color: #fff; }
+    .topo :focus-visible { outline-color: #fff; }
+    .topo-marca { font-weight: 600; font-size: 1.125rem; }
+    .topo-loja { font-size: 0.875rem; }
+    .menu-toggle { background: transparent; border-color: #fff; }
+    .menu-toggle:hover, .menu-principal button:hover { background: var(--color-marca-700); }
+    .menu-principal { max-width: 64rem; margin: 0 auto; padding: 0 1rem 0.5rem; }
+    .menu-principal ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; list-style: none; margin: 0; padding: 0; }
+    .menu-principal a[aria-current='page'] { font-weight: 600; text-decoration: underline; }
+    .menu-principal button { background: transparent; border-color: #fff; }
+    .conteudo { max-width: 52rem; margin: 0 auto; padding: 1rem; }
+
+    .aviso-versao { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem; color: var(--color-tinta); background: #fff3cd; border-bottom: 2px solid var(--color-foco); }
+}
+
+/* Menu recolhido no celular; o JS marca <html class="js">. Sem JS o menu fica sempre aberto. */
+@media (max-width: 47.9375rem) {
+    .js .menu-principal:not([data-aberto]) { display: none; }
+}
+@media (min-width: 48rem) {
+    .menu-toggle { display: none; }
 }

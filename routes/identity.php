@@ -3,8 +3,12 @@
 use App\Http\Controllers\Auth\CspReportController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
+use App\Livewire\Customers\Form as CustomerForm;
+use App\Livewire\Customers\Index as CustomerIndex;
+use App\Livewire\Customers\Show as CustomerShow;
 use App\Livewire\Identity\Users\Form as UserForm;
 use App\Livewire\Identity\Users\Index as UserIndex;
+use App\Livewire\Settings\StoreSettingsForm;
 use Illuminate\Support\Facades\Route;
 
 // Rotas de login, logout, TOTP e senha recente vem do Fortify (config/fortify.php). Aqui ficam as telas proprias.
@@ -14,6 +18,11 @@ Route::middleware(['auth', 'password.change'])->group(function () {
     Route::livewire('/usuarios', UserIndex::class)->middleware('can:users.view')->name('usuarios.index');
     Route::livewire('/usuarios/novo', UserForm::class)->middleware(['can:users.manage', 'password.confirm'])->name('usuarios.novo');
     Route::livewire('/usuarios/{user}/editar', UserForm::class)->middleware(['can:users.manage', 'password.confirm'])->name('usuarios.editar');
+    Route::livewire('/clientes', CustomerIndex::class)->middleware('can:customers.view')->name('clientes.index');
+    Route::livewire('/clientes/novo', CustomerForm::class)->middleware('can:customers.manage')->name('clientes.novo');
+    Route::livewire('/clientes/{customer}/editar', CustomerForm::class)->whereUuid('customer')->middleware('can:customers.manage')->name('clientes.editar');
+    Route::livewire('/clientes/{customer}', CustomerShow::class)->whereUuid('customer')->middleware('can:customers.view')->name('clientes.show');
+    Route::livewire('/loja/dados', StoreSettingsForm::class)->middleware(['can:store.settings.manage', 'password.confirm'])->name('loja.dados');
 });
 
 Route::middleware('auth')->group(function () {

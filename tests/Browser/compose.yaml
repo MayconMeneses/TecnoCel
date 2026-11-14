@@ -1,0 +1,66 @@
+# Ambiente descartavel dos testes de navegador (lote 1.6a). Usado SEMPRE junto do compose.yaml:
+#   docker compose -f compose.yaml -f tests/Browser/compose.yaml ...
+# Roda a aplicacao contra o banco tecnocel_browser (criado e removido por tests/Browser/run.ps1); o banco
+# tecnocel (loja de demonstracao) e o tecnocel_test (suite) nao sao tocados. Todos os servicos usam o profile "browser".
+x-fpm: &fpm
+  profiles: ["browser"]
+  image: tecnocel-php:dev
+  working_dir: /var/www/html
+  env_file: [.env]
+  volumes:
+    - .:/var/www/html
+    - vendor:/var/www/html/vendor
+    - /dev/null:/var/www/html/.env.db:ro
+    - /dev/null:/var/www/html/.env.owner:ro
+  networks: [interna]
+  healthcheck:
+    test: ["CMD-SHELL", "php -r '$$s = @fsockopen(\"127.0.0.1\", 9000); exit($$s ? 0 : 1);'"]
+    interval: 3s
+    timeout: 5s
+    retries: 40
+    start_period: 10s
+  depends_on:
+    db: {condition: service_healthy}
+
+services:
+  # Versao 1 (a que o navegador carrega) e versao 2 (a "implantacao nova"); o nginx escolhe pelo cabecalho X-Teste-Deploy.
+  app-browser:
+    <<: *fpm
+    environment:
+      DB_DATABASE: tecnocel_browser
+      APP_VERSION: 1.0.0-browser
+
+  app-browser-v2:
+    <<: *fpm
+    environment:
+      DB_DATABASE: tecnocel_browser
+      APP_VERSION: 2.0.0-browser
+
+  web-browser:
+    profiles: ["browser"]
+    image: nginx:stable-alpine
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./tests/Browser/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [interna]
+    depends_on:
+      app-browser: {condition: service_healthy}
+      app-browser-v2: {condition: service_healthy}
+
+  playwright:
+    profiles: ["browser"]
+    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    working_dir: /work
+    init: true
+    ipc: host
+    environment:
+      BASE_URL: http://web-browser
+    volumes:
+      - ./tests/Browser:/work
+      - browser_node_modules:/work/node_modules
+    networks: [interna]
+    depends_on:
+      web-browser: {condition: service_started}
+
+volumes:
+  browser_node_modules:

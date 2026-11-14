@@ -1,14 +1,14 @@
-@extends('auth.layout')
+@extends('layouts.app')
 @section('titulo', 'Confirmar acesso')
 @section('conteudo')
     <form method="POST" action="{{ route('two-factor.login') }}">
         @csrf
         <p>
-            <label for="code">Código do aplicativo autenticador</label><br>
+            <label for="code">Código do aplicativo autenticador</label>
             <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" autofocus>
         </p>
         <p>
-            <label for="recovery_code">Ou um código de recuperação</label><br>
+            <label for="recovery_code">Ou um código de recuperação</label>
             <input id="recovery_code" name="recovery_code" type="text" autocomplete="off">
         </p>
         @if ($errors->any())
