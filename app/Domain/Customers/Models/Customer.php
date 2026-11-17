@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string $phone_digits
  * @property ?string $whatsapp_phone
  * @property ?string $notes
+ * @property ?Carbon $anonymized_at
  * @property ?int $created_by_user_id
  * @property Carbon $created_at
  */

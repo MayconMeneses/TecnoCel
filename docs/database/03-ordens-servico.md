@@ -78,7 +78,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Fluxo de estados: decisõe
 | store_id | bigint | não | |
 | service_order_id | bigint | não | FK composta → service_orders |
 | type | text | não | CHECK IN ('created','assigned','status_changed','diagnosis_saved','quote_sent','quote_approved','quote_refused','quote_revised','payment_recorded','refund_recorded','adjustment_recorded','cost_recorded','cost_voided','delivered','attachment_added','attachment_removed','warranty_claim_opened') |
-| action | varchar(40) | sim | nome da transição quando type='status_changed' (ex.: refuse_quote, return_unrepaired, back_to_repair, cancel) |
+| action | varchar(40) | sim | nome da transição, igual à coluna ação da TRANSITION-MATRIX e à constante PHP (ex.: recusar_orcamento, devolver_sem_conserto, voltar_para_conserto, cancelar); todo evento de transição (status_changed, quote_*, delivered) preenche action, from_status e to_status |
 | from_status | text | sim | mesmos valores do status da OS |
 | to_status | text | sim | |
 | actor_user_id | bigint | sim | FK composta; nulo só para eventos de sistema (ver CHECK) |
@@ -87,8 +87,8 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Fluxo de estados: decisõe
 | payload | jsonb | não | `'{}'`; CHECK jsonb_typeof = 'object' e octet_length(payload::text) ≤ 4000. Sem dados pessoais, sem token |
 | request_key | varchar(64) | sim | idempotência do formulário |
 
-- **CHECKs:** `type <> 'status_changed' OR (from_status IS NOT NULL AND to_status IS NOT NULL AND action IS NOT NULL)`; `actor_user_id IS NOT NULL OR type IN ('warranty_claim_opened') OR payload ? 'system'` (evento de sistema precisa se declarar; PROVÁVEL); `action NOT IN ('cancel','return_unrepaired','back_to_repair','missing_part','new_defect') OR reason IS NOT NULL` (motivo obrigatório: D-15, D-16).
-- **Índices:** (store_id, service_order_id, occurred_at, id) para a linha do tempo; UNIQUE (store_id, service_order_id, request_key) WHERE request_key IS NOT NULL (duplo clique devolve o resultado já gravado); parcial (store_id, to_status, occurred_at) WHERE type='status_changed' para contagens de recebidas/entregues/canceladas por data do evento (§16).
+- **CHECKs:** `type <> 'status_changed' OR (from_status IS NOT NULL AND to_status IS NOT NULL AND action IS NOT NULL)`; `actor_user_id IS NOT NULL OR type IN ('warranty_claim_opened') OR payload ? 'system'` (evento de sistema precisa se declarar; PROVÁVEL); `action NOT IN ('cancelar','devolver_sem_conserto','voltar_para_conserto','peca_faltante','novo_defeito') OR reason IS NOT NULL` (motivo obrigatório: D-15, D-16).
+- **Índices:** (store_id, service_order_id, occurred_at, id) para a linha do tempo; UNIQUE (store_id, service_order_id, request_key) WHERE request_key IS NOT NULL (duplo clique devolve o resultado já gravado); parcial (store_id, to_status, occurred_at) WHERE to_status IS NOT NULL (lote 2.2: todo evento de transição carrega to_status) para contagens de recebidas/entregues/canceladas por data do evento (§16).
 - **Imutabilidade:** P2. Correção = novo evento. **RLS:** P1 (política única).
 - **Requisitos:** OS-009, OS-010, OS-015, DB-008, SEC-026 (auditoria §28).
 

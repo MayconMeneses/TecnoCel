@@ -83,6 +83,7 @@ Mapeamento dos nomes de status do WhatsApp: o documento de integração usa valo
 | status | text | não | `'connecting'`; CHECK IN ('connecting','active','reconnection_required','suspended') |
 | quality_rating | text | não | `'unknown'`; CHECK IN ('green','yellow','red','unknown') |
 | messaging_limit | varchar(30) | sim | |
+| real_sending_enabled | boolean | não | `false`; segunda chave do envio real por loja (D-09): só vale com driver=cloud e cloud_enabled no ambiente (config/whatsapp.php) |
 | created_at / updated_at | timestamptz | não | now() |
 
 - **Acesso sem contexto:** só a função `resolve_store_by_phone_number_id` lê `phone_number_id` (ver [07](07-papeis-rls-funcoes.md)). A coluna do token fica fora do GRANT de qualquer papel que não seja a aplicação em contexto de loja.
@@ -137,6 +138,7 @@ Mapeamento dos nomes de status do WhatsApp: o documento de integração usa valo
 - **CHECKs:** `status <> 'cancelled' OR cancel_reason IS NOT NULL`; `status NOT IN ('sent','delivered','read') OR wamid IS NOT NULL`; `status <> 'failed' OR failed_at IS NOT NULL`.
 - **Índices:** parcial (store_id, next_attempt_at) WHERE status IN ('pending','queued'); (store_id, customer_id, created_at DESC); (store_id, service_order_id).
 - **Trava de envio:** `UPDATE ... SET status='sending' WHERE id=? AND status='queued'` (linha afetada = 1 assume a mensagem). Política para mensagem presa em `sending` é pendência P do dono.
+- **Lote 4.3:** a tabela nasce aqui (o webhook de status precisa dela) sem `follow_up_id` e sem o UNIQUE (store_id, follow_up_id); o lote 4.4 acrescenta a coluna e a FK junto com `customer_follow_ups`.
 - **RLS:** P1. Mudança de status é monotônica na aplicação (não volta de `delivered` para `sent`); webhook fora de ordem não retrocede.
 
 ## whatsapp_webhook_events (P4)

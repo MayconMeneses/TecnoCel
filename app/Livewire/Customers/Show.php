@@ -6,6 +6,8 @@ use App\Domain\Customers\Actions\FindPossibleDuplicates;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
+use App\Domain\ServiceOrders\Actions\SearchServiceOrders;
+use App\Domain\ServiceOrders\Models\ServiceOrder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
@@ -27,17 +29,21 @@ final class Show extends Component
         $this->customerId = $c->id;
     }
 
-    public function render(FindPossibleDuplicates $duplicados): View
+    public function render(FindPossibleDuplicates $duplicados, SearchServiceOrders $ordens): View
     {
         $ator = auth()->user();
         abort_unless($ator instanceof User, 403);
         $c = Customer::query()->findOrFail($this->customerId);
         Gate::authorize('view', $c);
+        $podeVerOrdens = $ator->can('viewAny', ServiceOrder::class);
 
         return view('livewire.customers.show', [
             'customer' => $c,
             'duplicates' => $duplicados->handle($ator, $c->phone, $c->id),
             'canManage' => $ator->hasPermission(Permission::CustomersManage),
+            'canSeeOrders' => $podeVerOrdens,
+            'canOpenOrder' => $ator->can('create', ServiceOrder::class),
+            'orders' => $podeVerOrdens ? $ordens->handle($ator, customerId: $c->id, porPagina: 10) : null,
         ]);
     }
 }

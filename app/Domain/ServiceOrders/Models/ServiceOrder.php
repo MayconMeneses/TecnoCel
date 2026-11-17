@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Domain\ServiceOrders\Models;
+
+use App\Domain\Customers\Models\Customer;
+use App\Domain\Identity\Models\User;
+use App\Domain\ServiceOrders\Enums\LockAccessStatus;
+use App\Domain\ServiceOrders\Enums\ServiceOrderOutcome;
+use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
+use App\Support\Tenancy\BelongsToStore;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * Ordem de servico (secao 11): uma por aparelho. Escopo global + RLS; sem mass assignment. O status so muda pelo
+ * motor de transicoes do lote 2.2. Nao existe atributo de senha ou padrao do aparelho (D-06).
+ *
+ * @property int $id
+ * @property int $store_id
+ * @property string $public_id
+ * @property int $number
+ * @property string $creation_key
+ * @property int $customer_id
+ * @property string $device_brand
+ * @property string $device_model
+ * @property ?string $device_imei
+ * @property ?string $device_color
+ * @property ?string $physical_condition
+ * @property ?string $accessories
+ * @property LockAccessStatus $lock_access_status
+ * @property string $reported_defect
+ * @property ServiceOrderStatus $status
+ * @property ?ServiceOrderOutcome $outcome
+ * @property string $kind
+ * @property int $version
+ * @property ?int $assigned_technician_id
+ * @property int $received_by_user_id
+ * @property Carbon $received_at
+ * @property ?Carbon $expected_at
+ * @property ?Carbon $completed_at
+ * @property ?Carbon $made_available_at
+ * @property ?Carbon $delivered_at
+ * @property ?string $delivered_to_name
+ * @property ?string $charged_base_amount
+ * @property Carbon $created_at
+ */
+final class ServiceOrder extends Model
+{
+    use BelongsToStore;
+
+    protected $table = 'service_orders';
+
+    protected $guarded = ['*'];
+
+    protected $dateFormat = 'Y-m-d H:i:sP';
+
+    /** @return array<string, mixed> */
+    protected function casts(): array
+    {
+        return [
+            'status' => ServiceOrderStatus::class,
+            'outcome' => ServiceOrderOutcome::class,
+            'version' => 'integer',
+            'lock_access_status' => LockAccessStatus::class,
+            'received_at' => 'datetime',
+            'expected_at' => 'datetime',
+        ];
+    }
+
+    /** URLs usam o identificador publico (uuid), nao o sequencial. */
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
+    }
+
+    /** @return BelongsTo<Customer, $this> */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function receivedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'received_by_user_id');
+    }
+
+    /** Protocolo exibido ao cliente e ao balcao (numero sequencial da loja). */
+    public function protocol(): string
+    {
+        return self::formatProtocol($this->number);
+    }
+
+    public static function formatProtocol(int $numero): string
+    {
+        return 'OS-'.str_pad((string) $numero, 4, '0', STR_PAD_LEFT);
+    }
+}

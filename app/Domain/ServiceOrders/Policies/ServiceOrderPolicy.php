@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Domain\ServiceOrders\Policies;
+
+use App\Domain\Identity\Enums\Permission;
+use App\Domain\Identity\Models\User;
+use App\Domain\ServiceOrders\Models\ServiceOrder;
+
+/**
+ * OS da propria loja (PERMISSIONS_MATRIX secao 5). Ver tudo vale para quem tem view_all; so quem tem view_assigned
+ * ve apenas as OS atribuidas a si (a atribuicao chega no lote 2.4: ate la o tecnico nao ve OS sem tecnico).
+ * Consulta so Permission, nunca o nome do papel.
+ */
+final class ServiceOrderPolicy
+{
+    public function viewAny(User $ator): bool
+    {
+        return $ator->hasPermission(Permission::ServiceOrderViewAll) || $ator->hasPermission(Permission::ServiceOrderViewAssigned);
+    }
+
+    public function view(User $ator, ServiceOrder $alvo): bool
+    {
+        if ($ator->store_id !== $alvo->store_id) {
+            return false;
+        }
+        if ($ator->hasPermission(Permission::ServiceOrderViewAll)) {
+            return true;
+        }
+
+        return $ator->hasPermission(Permission::ServiceOrderViewAssigned)
+            && $alvo->assigned_technician_id !== null
+            && $alvo->assigned_technician_id === $ator->id;
+    }
+
+    public function create(User $ator): bool
+    {
+        return $ator->hasPermission(Permission::ServiceOrderCreate);
+    }
+}

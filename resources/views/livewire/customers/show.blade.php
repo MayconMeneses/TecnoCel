@@ -26,7 +26,24 @@
     </section>
     <section class="cartao">
         <h2>Histórico de ordens de serviço</h2>
-        <p>Nenhuma ordem de serviço ainda.</p>
+        @if (! $canSeeOrders)
+            <p>Você não tem acesso às ordens de serviço.</p>
+        @elseif ($orders->isEmpty())
+            <p>Nenhuma ordem de serviço ainda.</p>
+        @else
+            <ul class="lista">
+                @foreach ($orders as $o)
+                    <li wire:key="os-{{ $o->id }}">
+                        <a href="{{ route('ordens.show', ['order' => $o->public_id]) }}">{{ $o->protocol() }}</a>
+                        · {{ $o->device_brand }} {{ $o->device_model }} · {{ $o->status->label() }}
+                        · {{ $o->received_at->timezone('America/Fortaleza')->format('d/m/Y') }}
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+        @if ($canOpenOrder)
+            <p><a class="botao principal" href="{{ route('ordens.abrir', ['customer' => $customer->public_id]) }}">Abrir ordem de serviço</a></p>
+        @endif
     </section>
     <div class="acoes">
         @if ($canManage)

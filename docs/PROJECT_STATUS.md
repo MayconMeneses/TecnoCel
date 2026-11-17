@@ -1,6 +1,6 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-14 (gate da Fase 1 concluído; lotes 1.6a, 1.6b e 1.6c entregues).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-17 (Fase 2: lotes 2.1 e 2.2; Fase 4: lotes 4.2 e 4.3; correção do worker).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
@@ -21,9 +21,9 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 | --- | --- |
 | 0 — Análise e planejamento | Concluída em documentação (ressalvas na seção 6) |
 | 1 — Fundação | **Concluída em 2026-11-14**: lotes 1.1 a 1.6 e gate 1.G com G1-01 a G1-12 em PASS (EV-GATE-1; ressalva: RLS-10 parcial, seção 12) |
-| 2 — Assistência | Não iniciada |
+| 2 — Assistência | **Em andamento**: lotes 2.1 (abertura e listagem de OS) e 2.2 (motor de estados) concluídos; 2.3 em diante a seguir (seção 13) |
 | 3 — Financeiro e garantias | Não iniciada |
-| 4 — WhatsApp | Não iniciada |
+| 4 — WhatsApp | **Em andamento**: lotes 4.2 (contas, templates, gateways) e 4.3 (webhook) concluídos; 4.4 em diante a seguir (seção 13) |
 | 5 — Relatórios | Não iniciada |
 | 6 — Auditoria e produção | Não iniciada |
 
@@ -187,3 +187,11 @@ Resultado: G1-01 a G1-12 em PASS, sem crítico em FAIL ou BLOCKED. Rodado em amb
 
 Pendências levadas para as próximas fases: RLS-10 (download, relatório, fila) e RLS-11 (Fase 6); regra de telefone único de clientes (decisão do dono; hoje só aviso); communication_consents (Fase 4); concorrência da guarda do último administrador e do primeiro salvamento de store_settings sem teste; pesquisa ILIKE sem teste de volume; só Chromium; setup.sh não testado; APP_VERSION a gerar por release (G-23b); seção 9 da matriz de permissões.
 
+## 13. Fases 2 e 4 em andamento (2026-11-17)
+
+Evidências em [TEST_EVIDENCE.md](TEST_EVIDENCE.md): EV-fix-worker, EV-L2.1-01, EV-4.2, EV-4.3 e EV-2.2. Saídas em docs/evidence/.
+
+- **Correção do worker concluída:** worker e scheduler esperam o db saudável (service_healthy) e reiniciam; migrate só com o db saudável.
+- **Fase 2:** 2.1 (abertura e listagem de OS, protocolo por loja) e 2.2 (motor de estados, histórico imutável, concorrência com 409) concluídos. Suíte reconferida em 547 passed, 2 skipped. A seguir: 2.3 em diante (orçamento, anexos, entrega).
+- **Fase 4:** 4.2 (contas e templates por loja, token cifrado, FakeGateway e CloudApiGateway, envio real desligado) e 4.3 (webhook com assinatura, idempotência e limite de taxa) concluídos. A seguir: 4.4 em diante (follow-ups e envio).
+- **Pendências:** telas e Action para configurar a conta WhatsApp da loja e o token; gatilho que congela OS entregue (lote 2.8); registro de tentativas negadas em security_events; whatsapp_messages sem follow_up_id (entra no 4.4); limite de três funções SECURITY DEFINER atingido (nova função exige decisão); NOT_RUN: Meta real e webhook real da Meta.

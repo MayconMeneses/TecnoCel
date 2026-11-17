@@ -74,14 +74,16 @@ it('edita cliente e mantem a loja', function () {
 it('pesquisa por trecho do nome e por telefone, sem caractere curinga', function () {
     $atendente = R::usuario([Role::Attendant], mfa: false);
     $marca = 'Zq'.bin2hex(random_bytes(3));
+    // Telefone unico por execucao: o banco de teste acumula clientes entre execucoes.
+    $sufixo = (string) random_int(1000, 9999);
     C::criar(F::LOJA_A, "Ana {$marca}", '(85) 91111-2222');
-    C::criar(F::LOJA_A, "Bia {$marca}", '(85) 93333-4444');
+    C::criar(F::LOJA_A, "Bia {$marca}", "(85) 93333-{$sufixo}");
 
-    F::em(F::LOJA_A, function () use ($atendente, $marca): void {
+    F::em(F::LOJA_A, function () use ($atendente, $marca, $sufixo): void {
         $this->actingAs($atendente);
         $t = Livewire::test(Index::class)->set('search', $marca)->assertSee("Ana {$marca}")->assertSee("Bia {$marca}");
         $t->set('search', 'ana '.$marca)->assertSee("Ana {$marca}")->assertDontSee("Bia {$marca}");
-        $t->set('search', '93333')->assertSee("Bia {$marca}")->assertDontSee("Ana {$marca}");
+        $t->set('search', '93333'.$sufixo)->assertSee("Bia {$marca}")->assertDontSee("Ana {$marca}");
         $t->set('search', '%')->assertDontSee("Ana {$marca}");
         $t->set('search', 'inexistente-'.$marca)->assertSee('Nenhum cliente encontrado');
     });

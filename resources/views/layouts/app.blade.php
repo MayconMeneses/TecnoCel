@@ -39,6 +39,9 @@
                         @can('customers.view')
                             <li><a href="{{ route('clientes.index') }}" @if (request()->routeIs('clientes.*')) aria-current="page" @endif>Clientes</a></li>
                         @endcan
+                        @can('viewAny', \App\Domain\ServiceOrders\Models\ServiceOrder::class)
+                            <li><a href="{{ route('ordens.index') }}" @if (request()->routeIs('ordens.*')) aria-current="page" @endif>Ordens de serviço</a></li>
+                        @endcan
                         @can('store.settings.manage')
                             <li><a href="{{ route('loja.dados') }}" @if (request()->routeIs('loja.*')) aria-current="page" @endif>Dados da loja</a></li>
                         @endcan

@@ -31,4 +31,5 @@ enum SecurityEventType: string
     case UserMfaResetByOperator = 'user_mfa_reset_by_operator';
     case UserPasswordReset = 'user_password_reset';
     case StoreAdminCreated = 'store_admin_created';
+    case WebhookInvalid = 'webhook_invalid';
 }
