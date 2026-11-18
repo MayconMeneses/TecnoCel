@@ -1,6 +1,6 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-18 (lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-18 (pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
@@ -9,7 +9,8 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **2026-11-18, ambiente provisório (T-13):** com o Docker indisponível até 2026-12-07, os testes rodam no WSL Ubuntu (`scripts/wsl/provision.sh` e `scripts/wsl/run.sh`). Suíte 651 passed, 2 skipped, 0 failed; Larastan 0; Pint PASS (EV-T13-01). Corrigido: no Docker a suíte rodava como APP_ENV=local, por vazamento do env_file. Navegador NOT_RUN até o Docker voltar.
 - **Achados da análise de código (2026-11-18), corrigidos em EV-FIX-01:** 409 nas telas de orçamento; requisição com erro 5xx agora desfaz o que gravou (o commit em erro foi CONFIRMADO por teste); desconto em % guardado em `discount_basis_points`. Pendente: foto órfã após erro 5xx, a limpar pelo job de retenção (G-16). Suíte 658 passed, 0 failed.
 - **Lotes 2.7 e 2.8 concluídos sem navegador (EV-2.7, EV-2.8):** bloco "Andamento" com as sete ações de execução; entrega com quem retirou e valor cobrado calculado no servidor; OS entregue congelada no banco (OS-011). Vazamento de conexões da suíte achado e corrigido (EV-FIX-02). Suíte 677 passed, 0 failed. Lotes 2.3 a 2.6 em commit local (sem push); 2.7 e 2.8 sem commit.
-- **Próximo:** gate da Fase 2 (G2-01 a G2-10). A parte de navegador e a repetição no Docker ficam para depois de 2026-12-07 (T-13).
+- **Pré-gate da Fase 2 no WSL (EV-PREGATE-2):** G2-01 a G2-10 passam no WSL; suíte 678 passed, 0 failed; composer audit sem advisories. O pré-gate achou e corrigiu o valor cobrado visível ao técnico na OS entregue (EV-FIX-03). Gates formais BLOCKED até rodar no Docker com o navegador (T-13, após 2026-12-07).
+- **Próximo:** Fase 3 (financeiro), começando pelo lote 3.1, enquanto o gate formal da Fase 2 espera o Docker.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.

@@ -8,7 +8,9 @@
             <p>Retirado por: {{ $order->delivered_to_name }}</p>
             <p>Entregue por: {{ $order->deliveredBy?->name }}</p>
             <p>Data e hora: {{ $order->delivered_at?->timezone('America/Fortaleza')->format('d/m/Y H:i') }} (horário de Fortaleza)</p>
-            <p>Valor cobrado: {{ $chargedFixed?->format() }}</p>
+            @if ($canSeeValues)
+                <p>Valor cobrado: {{ $chargedFixed?->format() }}</p>
+            @endif
         </section>
     @elseif ($canDeliver)
         <section class="cartao" aria-labelledby="titulo-entrega">
@@ -17,10 +19,12 @@
             @error('transition') <p class="erro" role="alert">{{ $message }}</p> @enderror
             @error('requestKey') <p class="erro" role="alert">{{ $message }}</p> @enderror
             @error('chargedBaseAmount') <p class="erro" role="alert">{{ $message }}</p> @enderror
-            @if ($charged === null)
+            @if ($canSeeValues && $charged === null)
                 <p class="aviso" role="status">Esta ordem não tem orçamento aprovado; não é possível fixar o valor cobrado.</p>
             @else
-                <p data-charged>Valor cobrado: <strong>{{ $charged->format() }}</strong></p>
+                @if ($charged !== null)
+                    <p data-charged>Valor cobrado: <strong>{{ $charged->format() }}</strong></p>
+                @endif
                 <p>O valor é fixado agora. A entrega com saldo pendente é permitida; o recebimento é registrado à parte.</p>
                 <form wire:submit="deliver">
                     <p>

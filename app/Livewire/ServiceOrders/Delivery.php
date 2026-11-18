@@ -2,6 +2,7 @@
 
 namespace App\Livewire\ServiceOrders;
 
+use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Actions\DeliverServiceOrder;
 use App\Domain\ServiceOrders\AvailableTransitions;
@@ -60,14 +61,18 @@ final class Delivery extends Component
     {
         $os = $this->ordem();
         $os->load('deliveredBy');
+        $ator = $this->ator();
         $pode = $os->status === ServiceOrderStatus::ReadyForPickup
-            && AvailableTransitions::among($this->ator(), $os, [ServiceOrderTransition::RegisterDelivery]) !== [];
+            && AvailableTransitions::among($ator, $os, [ServiceOrderTransition::RegisterDelivery]) !== [];
+        // G2-10 / G-17: sem service_order.view_values o valor nem sai do servidor (o tecnico ve a entrega sem valor).
+        $veValores = $ator->hasPermission(Permission::ServiceOrderViewValues);
 
         return view('livewire.service-orders.delivery', [
             'order' => $os,
             'canDeliver' => $pode,
-            'charged' => $pode ? $this->valorPrevisto($os) : null,
-            'chargedFixed' => $os->charged_base_amount === null ? null : Money::fromDecimalString($os->charged_base_amount),
+            'canSeeValues' => $veValores,
+            'charged' => $pode && $veValores ? $this->valorPrevisto($os) : null,
+            'chargedFixed' => ! $veValores || $os->charged_base_amount === null ? null : Money::fromDecimalString($os->charged_base_amount),
         ]);
     }
 

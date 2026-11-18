@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\Support\AuthFixture as A;
+use Tests\Support\CustomerFixture as C;
 use Tests\Support\QuoteFixture as Q;
 use Tests\Support\RlsFixture as F;
 use Tests\Support\RoleFixture as R;
@@ -163,4 +164,25 @@ it('tela: tecnico nao ve o formulario; OS de outra loja responde 404', function 
         $this->actingAs($admin);
         Livewire::test(Delivery::class, ['orderId' => $osB->id])->assertStatus(404);
     });
+});
+
+it('G2-10: o tecnico atribuido ve a OS pronta e a entregue sem nenhum valor; o administrador ve o valor cobrado', function () {
+    $admin = X::admin();
+    $os = osProntaComOrcamento($admin);
+    $tecId = X::recarregar($os)->assigned_technician_id;
+    $tec = F::em(F::LOJA_A, fn () => User::query()->findOrFail($tecId));
+    $url = '/ordens/'.$os->public_id;
+    $semValor = fn (string $html) => expect($html)->not->toContain('R$')->not->toContain('550,00')->not->toContain('550.00')->not->toContain('Valor cobrado');
+
+    C::como($tec);
+    $semValor($this->get($url)->assertOk()->getContent());
+
+    entregarComo($admin, $os);
+    C::como($tec);
+    $html = $this->get($url)->assertOk()->getContent();
+    $semValor($html);
+    expect($html)->toContain('Retirado por: Maria da Silva');
+
+    C::como($admin);
+    expect($this->get($url)->assertOk()->getContent())->toContain('Valor cobrado: R$ 550,00');
 });
