@@ -41,7 +41,8 @@ it('tecnico lista, mas nao cria, e so ve as OS atribuidas a ele', function () {
     });
     C::como($tecnico);
     $this->get('/ordens/'.$atribuida->public_id)->assertOk();
-    $this->get('/ordens/'.$livre->public_id)->assertForbidden();
+    // Matriz secao 5: OS de outro tecnico ou sem tecnico responde 404 (nao confirma que existe).
+    $this->get('/ordens/'.$livre->public_id)->assertNotFound();
     $this->get('/ordens/nova')->assertForbidden();
     $html = $this->get('/ordens')->assertOk()->getContent();
     expect($html)->toContain($atribuida->protocol())->not->toContain('>'.$livre->protocol().'<');

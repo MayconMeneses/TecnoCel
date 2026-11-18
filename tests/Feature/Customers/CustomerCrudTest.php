@@ -73,7 +73,8 @@ it('edita cliente e mantem a loja', function () {
 
 it('pesquisa por trecho do nome e por telefone, sem caractere curinga', function () {
     $atendente = R::usuario([Role::Attendant], mfa: false);
-    $marca = 'Zq'.bin2hex(random_bytes(3));
+    // So letras: digito na marca tambem vira busca por telefone e acha clientes acumulados de outras execucoes.
+    $marca = 'Zq'.strtr(bin2hex(random_bytes(3)), '0123456789', 'ghijklmnop');
     // Telefone unico por execucao: o banco de teste acumula clientes entre execucoes.
     $sufixo = (string) random_int(1000, 9999);
     C::criar(F::LOJA_A, "Ana {$marca}", '(85) 91111-2222');

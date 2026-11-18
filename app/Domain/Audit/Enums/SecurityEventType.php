@@ -32,4 +32,5 @@ enum SecurityEventType: string
     case UserPasswordReset = 'user_password_reset';
     case StoreAdminCreated = 'store_admin_created';
     case WebhookInvalid = 'webhook_invalid';
+    case AttachmentDownloaded = 'attachment_downloaded';
 }

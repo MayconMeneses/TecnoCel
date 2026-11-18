@@ -33,6 +33,14 @@
         <!-- $_SERVER (variaveis do contêiner) tem precedencia sobre $_ENV no Laravel: sem estas linhas a suite usava o banco tecnocel e nao o tecnocel_test. -->
         <server name="DB_CONNECTION" value="pgsql" force="true"/>
         <server name="DB_DATABASE" value="tecnocel_test" force="true"/>
+        <!-- Mesmo motivo (T-13): o env_file do contêiner (.env) fazia a suite rodar como APP_ENV=local, com sessao, cache e fila no banco. -->
+        <server name="APP_ENV" value="testing" force="true"/>
+        <server name="BCRYPT_ROUNDS" value="4" force="true"/>
+        <server name="BROADCAST_CONNECTION" value="null" force="true"/>
+        <server name="CACHE_STORE" value="array" force="true"/>
+        <server name="MAIL_MAILER" value="array" force="true"/>
+        <server name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <server name="SESSION_DRIVER" value="array" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

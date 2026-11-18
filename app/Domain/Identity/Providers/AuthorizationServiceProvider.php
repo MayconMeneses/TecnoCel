@@ -8,6 +8,8 @@ use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Policies\UserPolicy;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\ServiceOrders\Models\ServiceOrderAttachment;
+use App\Domain\ServiceOrders\Policies\ServiceOrderAttachmentPolicy;
 use App\Domain\ServiceOrders\Policies\ServiceOrderPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -26,5 +28,6 @@ final class AuthorizationServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Customer::class, CustomerPolicy::class);
         Gate::policy(ServiceOrder::class, ServiceOrderPolicy::class);
+        Gate::policy(ServiceOrderAttachment::class, ServiceOrderAttachmentPolicy::class);
     }
 }

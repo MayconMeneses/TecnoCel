@@ -10,9 +10,13 @@ x-php: &php
   image: tecnocel-php:dev
   working_dir: /var/www/html
   env_file: [.env]
+  environment:
+    # Fotos das OS: volume nomeado, fora da pasta sincronizada do OneDrive (AGENTS.md secao 14, SEC-015)
+    ATTACHMENTS_PATH: /var/lib/tecnocel/attachments
   volumes: &php-volumes
     - .:/var/www/html
     - vendor:/var/www/html/vendor
+    - attachments:/var/lib/tecnocel/attachments
     # credenciais do dono/superusuario/backup nao ficam visiveis ao PHP-FPM, worker e scheduler
     - /dev/null:/var/www/html/.env.db:ro
     - /dev/null:/var/www/html/.env.owner:ro
@@ -124,6 +128,7 @@ services:
 volumes:
   vendor:
   node_modules:
+  attachments:
   pgdata:
 
 networks:

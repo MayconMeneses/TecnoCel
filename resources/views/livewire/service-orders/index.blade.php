@@ -16,8 +16,17 @@
             @endforeach
         </select>
     </p>
+    @if ($canAssign)
+        <p>
+            <label for="filtro-tecnico">Técnico</label>
+            <select id="filtro-tecnico" wire:model.live="assignment">
+                <option value="">Todas as ordens</option>
+                <option value="none">Sem técnico (fila de atribuição)</option>
+            </select>
+        </p>
+    @endif
     @if ($orders->isEmpty())
-        <p class="aviso" role="status">{{ ($search === '' && $status === '') ? 'Nenhuma ordem de serviço ainda.' : 'Nenhuma ordem de serviço encontrada para essa pesquisa.' }}</p>
+        <p class="aviso" role="status">{{ ($search === '' && $status === '' && $assignment === '') ? 'Nenhuma ordem de serviço ainda.' : 'Nenhuma ordem de serviço encontrada para essa pesquisa.' }}</p>
     @endif
     <ul class="lista">
         @foreach ($orders as $o)
@@ -26,6 +35,7 @@
                 <p>Cliente: {{ $o->customer->name }}</p>
                 <p>Aparelho: {{ $o->device_brand }} {{ $o->device_model }}</p>
                 <p>Status: {{ $o->status->label() }}</p>
+                <p>Técnico: {{ $o->technician?->name ?? 'sem técnico' }}</p>
                 <p>Entrada em {{ $o->received_at->timezone('America/Fortaleza')->format('d/m/Y H:i') }}</p>
             </li>
         @endforeach

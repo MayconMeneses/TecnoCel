@@ -1,10 +1,14 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-17 (Fase 2: lotes 2.1 e 2.2; Fase 4: lotes 4.2 e 4.3; correção do worker).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-18 (ambiente sem Docker no WSL, T-13; correção do ambiente dos testes, EV-T13-01).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
 ## 1. Resumo
+
+- **2026-11-18, ambiente provisório (T-13):** com o Docker indisponível até 2026-12-07, os testes rodam no WSL Ubuntu (`scripts/wsl/provision.sh` e `scripts/wsl/run.sh`). Suíte 651 passed, 2 skipped, 0 failed; Larastan 0; Pint PASS (EV-T13-01). Corrigido: no Docker a suíte rodava como APP_ENV=local, por vazamento do env_file. Os lotes 2.3 a 2.6 continuam sem commit. Navegador NOT_RUN até o Docker voltar.
+- **Achados da análise de código (2026-11-18), corrigidos em EV-FIX-01:** 409 nas telas de orçamento; requisição com erro 5xx agora desfaz o que gravou (o commit em erro foi CONFIRMADO por teste); desconto em % guardado em `discount_basis_points`. Pendente: foto órfã após erro 5xx, a limpar pelo job de retenção (G-16). Suíte 658 passed, 0 failed.
+- **Próximo:** lote 2.7 (botões de execução na tela da OS: peça recebida ou faltante, novo defeito, concluir, devolver sem conserto, voltar para conserto, cancelar) e lote 2.8 (formulário de entrega). O motor de estados já tem as 15 ações.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.
@@ -83,7 +87,7 @@ Detalhes em [DECISIONS.md](DECISIONS.md) e [decisions/TECHNICAL.md](decisions/TE
 
 | Item | Efeito |
 | --- | --- |
-| Ligar o Docker Desktop | Lote 1.1 BLOCKED até ligar |
+| Docker de volta (previsto para 2026-12-07) | Testes de navegador e repetição da suíte no Docker antes de cada gate de fase (T-13) |
 | Parecer jurídico: início e prazo da garantia (G-13), papéis LGPD e prazo de incidente (G-15), retenção de dados e fotos (G-16) | G3-09 BLOCKED; textos legais e política de retenção pendentes |
 | Preços e regras oficiais da Meta; conta, verificação de negócio, modelo Tech Provider (G-14, G-01c) | Lote 4.5 BLOCKED; pós-venda desligado (D-09) |
 | Catálogo de indicadores dos relatórios (G-09) | Lote 5.1 |

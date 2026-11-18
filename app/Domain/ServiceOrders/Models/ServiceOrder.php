@@ -35,6 +35,8 @@ use Illuminate\Support\Carbon;
  * @property string $kind
  * @property int $version
  * @property ?int $assigned_technician_id
+ * @property ?string $diagnosis
+ * @property ?string $planned_service
  * @property int $received_by_user_id
  * @property Carbon $received_at
  * @property ?Carbon $expected_at
@@ -84,6 +86,12 @@ final class ServiceOrder extends Model
     public function receivedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by_user_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function technician(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_technician_id');
     }
 
     /** Protocolo exibido ao cliente e ao balcao (numero sequencial da loja). */

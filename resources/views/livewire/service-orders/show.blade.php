@@ -1,10 +1,20 @@
 <div>
     <h1>Ordem de serviço {{ $order->protocol() }}</h1>
     <p><strong>Status: {{ $order->status->label() }}</strong></p>
+    @if ($feedback !== '')
+        <p class="aviso sucesso" role="status">{{ $feedback }}</p>
+    @endif
+    @error('os') <p class="erro" role="alert">{{ $message }}</p> @enderror
+    @error('transition') <p class="erro" role="alert">{{ $message }}</p> @enderror
+    @error('requestKey') <p class="erro" role="alert">{{ $message }}</p> @enderror
     <section class="cartao">
         <h2>Cliente</h2>
-        <p><a href="{{ route('clientes.show', ['customer' => $order->customer->public_id]) }}">{{ $order->customer->name }}</a></p>
-        <p>Telefone: {{ $order->customer->phone }}</p>
+        @if ($canSeePersonalData)
+            <p><a href="{{ route('clientes.show', ['customer' => $order->customer->public_id]) }}">{{ $order->customer->name }}</a></p>
+            <p>Telefone: {{ $order->customer->phone }}</p>
+        @else
+            <p>{{ $order->customer->name }}</p>
+        @endif
     </section>
     <section class="cartao">
         <h2>Aparelho</h2>
@@ -22,6 +32,55 @@
         <p>Prazo previsto: {{ $order->expected_at === null ? 'não definido' : $order->expected_at->timezone('America/Fortaleza')->format('d/m/Y') }}</p>
         <p>Recebido por: {{ $order->receivedBy->name }}</p>
     </section>
+    <livewire:service-orders.attachments :order-id="$order->id" :key="'fotos-'.$order->id" />
+    <section class="cartao" aria-labelledby="titulo-tecnico">
+        <h2 id="titulo-tecnico">Técnico responsável</h2>
+        <p data-technician>{{ $order->technician?->name ?? 'Nenhum técnico atribuído.' }}</p>
+        @if ($canAssign)
+            <form wire:submit="assign">
+                <p>
+                    <label for="technician">{{ $order->technician === null ? 'Atribuir técnico' : 'Trocar técnico' }}</label>
+                    <select id="technician" wire:model="technicianId">
+                        <option value="">Escolha um técnico</option>
+                        @foreach ($technicians as $t)
+                            <option value="{{ $t->id }}">{{ $t->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('technicianId') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                </p>
+                <button type="submit">{{ $order->technician === null ? 'Atribuir técnico' : 'Trocar técnico' }}</button>
+            </form>
+            @if ($technicians->isEmpty())
+                <p class="aviso" role="status">Nenhum técnico ativo na loja. Cadastre um usuário com o papel Técnico.</p>
+            @endif
+        @endif
+    </section>
+    <section class="cartao" aria-labelledby="titulo-diagnostico">
+        <h2 id="titulo-diagnostico">Diagnóstico</h2>
+        @if ($canRecordDiagnosis)
+            <form wire:submit="saveDiagnosis">
+                <p>
+                    <label for="diagnosis">Diagnóstico</label>
+                    <textarea id="diagnosis" rows="4" maxlength="2000" wire:model="diagnosis"></textarea>
+                    @error('diagnosis') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                </p>
+                <p>
+                    <label for="planned-service">Serviço a realizar</label>
+                    <textarea id="planned-service" rows="3" maxlength="1000" wire:model="plannedService"></textarea>
+                    @error('plannedService') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                </p>
+                <button type="submit">Salvar diagnóstico</button>
+            </form>
+        @else
+            <p>Diagnóstico: {{ $order->diagnosis ?? 'ainda não registrado' }}</p>
+            <p>Serviço a realizar: {{ $order->planned_service ?? 'ainda não registrado' }}</p>
+        @endif
+        @if ($canStartDiagnosis)
+            <button type="button" wire:click="startDiagnosis">Iniciar diagnóstico</button>
+        @elseif ($order->status === \App\Domain\ServiceOrders\Enums\ServiceOrderStatus::Received && $order->technician === null)
+            <p class="aviso" role="status">Atribua um técnico antes de iniciar o diagnóstico.</p>
+        @endif
+    </section>
     <section class="cartao" aria-labelledby="titulo-historico">
         <h2 id="titulo-historico">Histórico</h2>
         <ol class="linha-do-tempo" data-timeline>
@@ -31,7 +90,11 @@
             </li>
             @foreach ($events as $event)
                 <li>
-                    <strong>{{ \App\Domain\ServiceOrders\Enums\ServiceOrderTransition::tryFrom((string) $event->action)?->label() ?? $event->type->name }}</strong>
+                    <strong>{{ \App\Domain\ServiceOrders\Enums\ServiceOrderTransition::tryFrom((string) $event->action)?->label() ?? match ($event->type) {
+                        \App\Domain\ServiceOrders\Enums\ServiceOrderEventType::Assigned => 'Técnico atribuído',
+                        \App\Domain\ServiceOrders\Enums\ServiceOrderEventType::DiagnosisSaved => 'Diagnóstico registrado',
+                        default => $event->type->name,
+                    } }}</strong>
                     @if ($event->from_status !== null && $event->to_status !== null)
                         <span>{{ $event->from_status->label() }} → {{ $event->to_status->label() }}</span>
                     @endif
@@ -44,6 +107,9 @@
         </ol>
     </section>
     <div class="acoes">
+        @if ($canQuote)
+            <a class="botao" href="{{ route('ordens.orcamento', ['order' => $order->public_id]) }}">Orçamento</a>
+        @endif
         <a class="botao" href="{{ route('ordens.index') }}">Voltar à lista</a>
     </div>
 </div>

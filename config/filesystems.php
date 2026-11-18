@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Fotos das OS (lote 2.3, SEC-015): fora da raiz publica e da pasta sincronizada do OneDrive (volume do Docker).
+        'attachments' => [
+            'driver' => 'local',
+            'root' => env('ATTACHMENTS_PATH', storage_path('app/attachments')),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

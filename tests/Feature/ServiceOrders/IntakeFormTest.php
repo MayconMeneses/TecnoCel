@@ -99,7 +99,8 @@ it('detalhe somente leitura mostra o recebimento e o historico aparece na tela d
 
     $this->get('/ordens/'.$os->public_id)->assertOk()
         ->assertSee($os->protocol())->assertSee('Nokia 110')->assertSee('Capa azul')->assertSee('Riscos')->assertSee('Recebido')
-        ->assertDontSee('wire:model');
+        // Os dados da OS continuam sem campo editavel; o unico formulario do detalhe e o das fotos (lote 2.3).
+        ->assertDontSee('wire:model="brand"', false)->assertDontSee('wire:model="model"', false)->assertDontSee('wire:model="reportedDefect"', false);
     $this->get('/clientes/'.$cliente->public_id)->assertOk()->assertSee($os->protocol())->assertSee('Nokia 110')
         ->assertSee('/clientes/'.$cliente->public_id.'/ordens/nova', false);
     $this->get('/ordens')->assertOk();
@@ -116,7 +117,8 @@ it('cliente sem OS mostra a mensagem vazia no historico', function () {
 
 it('escolher cliente lista so clientes da loja e leva ao formulario', function () {
     $ator = S::atendente();
-    $cliente = C::criar(F::LOJA_A, 'Escolhivel '.bin2hex(random_bytes(3)));
+    // So letras: digito no nome tambem vira busca por telefone e pode empurrar o cliente para fora da 1a pagina.
+    $cliente = C::criar(F::LOJA_A, 'Escolhivel '.strtr(bin2hex(random_bytes(3)), '0123456789', 'ghijklmnop'));
     $deB = C::criar(F::LOJA_B, 'Escondido da Loja B');
 
     F::em(F::LOJA_A, function () use ($ator, $cliente): void {

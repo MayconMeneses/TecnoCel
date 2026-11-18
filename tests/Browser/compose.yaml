@@ -29,6 +29,10 @@ services:
     environment:
       DB_DATABASE: tecnocel_browser
       APP_VERSION: 1.0.0-browser
+      # Fotos das OS (lote 2.3): disco descartavel em memoria; nada vai para o volume de desenvolvimento.
+      ATTACHMENTS_PATH: /var/lib/tecnocel-anexos
+    tmpfs:
+      - /var/lib/tecnocel-anexos:mode=1777
 
   app-browser-v2:
     <<: *fpm

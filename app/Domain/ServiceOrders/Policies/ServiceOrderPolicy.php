@@ -36,4 +36,18 @@ final class ServiceOrderPolicy
     {
         return $ator->hasPermission(Permission::ServiceOrderCreate);
     }
+
+    /** Atribuir ou trocar o tecnico responsavel (service_order.assign); so OS da propria loja. */
+    public function assign(User $ator, ServiceOrder $alvo): bool
+    {
+        return $ator->store_id === $alvo->store_id && $ator->hasPermission(Permission::ServiceOrderAssign);
+    }
+
+    /** Registrar diagnostico: diagnosis.record e, sem view_all, ser o tecnico atribuido a esta OS (TEC*). */
+    public function recordDiagnosis(User $ator, ServiceOrder $alvo): bool
+    {
+        return $ator->store_id === $alvo->store_id
+            && $ator->hasPermission(Permission::DiagnosisRecord)
+            && ($ator->hasPermission(Permission::ServiceOrderViewAll) || $alvo->assigned_technician_id === $ator->id);
+    }
 }

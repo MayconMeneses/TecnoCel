@@ -17,17 +17,20 @@ use Illuminate\Support\Facades\Gate;
 class SearchServiceOrders
 {
     /** @return Paginator<int, ServiceOrder> */
-    public function handle(User $ator, string $busca = '', ?string $status = null, ?int $customerId = null, int $porPagina = 15): Paginator
+    public function handle(User $ator, string $busca = '', ?string $status = null, ?int $customerId = null, int $porPagina = 15, bool $semTecnico = false): Paginator
     {
         Gate::forUser($ator)->authorize('viewAny', ServiceOrder::class);
         $busca = trim($busca);
         $digitos = (string) preg_replace('/\D+/', '', $busca);
         $like = '%'.addcslashes($busca, '\\%_').'%';
         $statusValido = $status === null ? null : ServiceOrderStatus::tryFrom($status);
+        // Fila "sem tecnico" (lote 2.4): so para quem atribui; OS encerrada sem tecnico (cancelada em recebido) fica de fora.
+        $semTecnico = $semTecnico && $ator->hasPermission(Permission::ServiceOrderAssign);
 
         return ServiceOrder::query()
-            ->with('customer')
+            ->with(['customer', 'technician'])
             ->when(! $ator->hasPermission(Permission::ServiceOrderViewAll), fn ($q) => $q->where('assigned_technician_id', $ator->id))
+            ->when($semTecnico, fn ($q) => $q->whereNull('assigned_technician_id')->whereNotIn('status', [ServiceOrderStatus::Cancelled->value, ServiceOrderStatus::Delivered->value]))
             ->when($customerId !== null, fn ($q) => $q->where('customer_id', $customerId))
             ->when($statusValido !== null, fn ($q) => $q->where('status', $statusValido?->value))
             ->when($busca !== '', function ($q) use ($like, $digitos): void {

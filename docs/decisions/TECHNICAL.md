@@ -155,3 +155,12 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Evidência:** G3 PASS (0 violações com csp_safe=true), G4 PASS (8 violações script-src|eval com csp_safe=false), style-src PASS só com nonce ('self' puro gera violações). Chromium via Playwright.
 - **Não verificado:** wire:navigate, uploads, plugins do Alpine, Tailwind 4 compilado, style="" inline, outros navegadores; reabrir a decisão se algum falhar nos lotes que os introduzirem.
 - **Requisitos afetados:** SEC-010.
+
+## T-13 — Ambiente provisório sem Docker (WSL Ubuntu)
+
+- **Status / data:** DECIDIDO pelo dono, 2026-11-18. Vale até o Docker voltar (previsto para 2026-12-07); não substitui T-03.
+- **Contexto:** O Docker fica indisponível até 2026-12-07 e, sem ele, todos os gates ficavam BLOCKED.
+- **Decisão:** Rodar PHP 8.5.4, Composer 2.9.5 e PostgreSQL 18.6 dos pacotes oficiais do Ubuntu 26.04 no WSL. Papéis e bancos criados pelo mesmo `docker/db/init/01-roles.sh` (`scripts/wsl/provision.sh`), com senhas sorteadas guardadas só em `~/.config/tecnocel` (permissão 700), fora do repositório. `scripts/wsl/run.sh` copia o projeto para `~/tecnocel` (disco do Linux), instala o `composer.lock` lá e roda o comando com as credenciais do dono só no processo. Banco só em `localhost` do WSL, sem porta exposta para fora.
+- **Diferenças em relação ao Docker:** PHP 8.5.4 do Ubuntu (com correções de segurança do próprio Ubuntu) em vez de 8.5.12; sem nginx, worker e scheduler em contêiner; testes de navegador (`tests/Browser`) ficam NOT_RUN.
+- **Consequências:** Antes de qualquer gate de fase, a suíte completa e os testes de navegador rodam de novo no Docker. Resultado obtido só no WSL é registrado com o ambiente no TEST_EVIDENCE.md.
+- **Requisitos afetados:** QA (ambiente de teste); nenhum requisito funcional.

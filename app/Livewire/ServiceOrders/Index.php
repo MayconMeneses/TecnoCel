@@ -24,6 +24,8 @@ final class Index extends Component
 
     public string $status = '';
 
+    public string $assignment = '';
+
     public function mount(): void
     {
         Gate::authorize('viewAny', ServiceOrder::class);
@@ -39,15 +41,23 @@ final class Index extends Component
         $this->resetPage();
     }
 
+    public function updatedAssignment(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(SearchServiceOrders $busca): View
     {
         $ator = auth()->user();
         abort_unless($ator instanceof User, 403);
 
+        $podeAtribuir = $ator->hasPermission(Permission::ServiceOrderAssign);
+
         return view('livewire.service-orders.index', [
-            'orders' => $busca->handle($ator, mb_substr($this->search, 0, 120), $this->status === '' ? null : $this->status),
+            'orders' => $busca->handle($ator, mb_substr($this->search, 0, 120), $this->status === '' ? null : $this->status, semTecnico: $podeAtribuir && $this->assignment === 'none'),
             'statuses' => ServiceOrderStatus::cases(),
             'canCreate' => $ator->hasPermission(Permission::ServiceOrderCreate),
+            'canAssign' => $podeAtribuir,
         ]);
     }
 }

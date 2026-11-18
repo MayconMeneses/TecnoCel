@@ -14,7 +14,7 @@ const ESCRITORES_DE_STATUS = [
 
 /** Padroes que gravam status ou escrevem em service_orders sem passar pelo motor. */
 const PADROES_ESCRITA_DE_STATUS = [
-    '~[\'"]status[\'"]\s*=>(?!\s*ServiceOrderStatus::class)~',
+    '~[\'"]status[\'"]\s*=>(?!\s*(ServiceOrderStatus::class|QuoteStatus::))~',
     '~->status\s*=[^=>]~',
     '~service_orders[\'"]\)[^;]*->(update|insert|upsert)\(~',
     '~ServiceOrder::[^;]*->(update|insert|upsert|create|forceCreate)\(~',
