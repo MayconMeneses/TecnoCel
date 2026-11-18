@@ -44,6 +44,7 @@ use Illuminate\Support\Carbon;
  * @property ?Carbon $made_available_at
  * @property ?Carbon $delivered_at
  * @property ?string $delivered_to_name
+ * @property ?int $delivered_by_user_id
  * @property ?string $charged_base_amount
  * @property Carbon $created_at
  */
@@ -67,6 +68,7 @@ final class ServiceOrder extends Model
             'lock_access_status' => LockAccessStatus::class,
             'received_at' => 'datetime',
             'expected_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 
@@ -86,6 +88,12 @@ final class ServiceOrder extends Model
     public function receivedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by_user_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function deliveredBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'delivered_by_user_id');
     }
 
     /** @return BelongsTo<User, $this> */

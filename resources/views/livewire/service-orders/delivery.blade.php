@@ -1,0 +1,37 @@
+<div data-delivery>
+    @if (session('delivery_status'))
+        <p class="aviso sucesso" role="status">{{ session('delivery_status') }}</p>
+    @endif
+    @if ($order->status === \App\Domain\ServiceOrders\Enums\ServiceOrderStatus::Delivered)
+        <section class="cartao" aria-labelledby="titulo-entrega">
+            <h2 id="titulo-entrega">Entrega</h2>
+            <p>Retirado por: {{ $order->delivered_to_name }}</p>
+            <p>Entregue por: {{ $order->deliveredBy?->name }}</p>
+            <p>Data e hora: {{ $order->delivered_at?->timezone('America/Fortaleza')->format('d/m/Y H:i') }} (horário de Fortaleza)</p>
+            <p>Valor cobrado: {{ $chargedFixed?->format() }}</p>
+        </section>
+    @elseif ($canDeliver)
+        <section class="cartao" aria-labelledby="titulo-entrega">
+            <h2 id="titulo-entrega">Registrar entrega</h2>
+            @error('os') <p class="erro" role="alert">{{ $message }}</p> @enderror
+            @error('transition') <p class="erro" role="alert">{{ $message }}</p> @enderror
+            @error('requestKey') <p class="erro" role="alert">{{ $message }}</p> @enderror
+            @error('chargedBaseAmount') <p class="erro" role="alert">{{ $message }}</p> @enderror
+            @if ($charged === null)
+                <p class="aviso" role="status">Esta ordem não tem orçamento aprovado; não é possível fixar o valor cobrado.</p>
+            @else
+                <p data-charged>Valor cobrado: <strong>{{ $charged->format() }}</strong></p>
+                <p>O valor é fixado agora. A entrega com saldo pendente é permitida; o recebimento é registrado à parte.</p>
+                <form wire:submit="deliver">
+                    <p>
+                        <label for="delivered-to-name">Quem retirou o aparelho</label>
+                        <input id="delivered-to-name" type="text" maxlength="120" autocomplete="off" wire:model="deliveredToName">
+                        @error('deliveredToName') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                    </p>
+                    <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="deliver"
+                        wire:confirm="Registrar a entrega? Depois disso a ordem não muda mais.">Registrar entrega</button>
+                </form>
+            @endif
+        </section>
+    @endif
+</div>

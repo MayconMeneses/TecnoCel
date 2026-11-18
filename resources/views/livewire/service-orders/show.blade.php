@@ -81,6 +81,9 @@
             <p class="aviso" role="status">Atribua um técnico antes de iniciar o diagnóstico.</p>
         @endif
     </section>
+    {{-- A chave muda com a versao: depois de uma acao deste detalhe, o bloco de andamento remonta com a versao nova. --}}
+    <livewire:service-orders.execution :order-id="$order->id" :key="'andamento-'.$order->id.'-'.$order->version" />
+    <livewire:service-orders.delivery :order-id="$order->id" :key="'entrega-'.$order->id.'-'.$order->version" />
     <section class="cartao" aria-labelledby="titulo-historico">
         <h2 id="titulo-historico">Histórico</h2>
         <ol class="linha-do-tempo" data-timeline>

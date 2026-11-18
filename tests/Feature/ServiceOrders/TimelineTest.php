@@ -21,7 +21,12 @@ it('o detalhe lista recebimento e eventos em ordem, com ator, de/para e motivo, 
         ->toContain('Em conserto')->toContain('Aguardando peça')->toContain('Motivo: Tela esgotada no fornecedor')
         ->toContain($admin->name);
     expect(strpos($html, 'Iniciar diagnóstico'))->toBeLessThan(strpos($html, 'Peça faltante'));
-    expect($html)->not->toContain('Excluir')->not->toContain('wire:click');
+    // Desde o lote 2.7 o detalhe tem botoes de andamento; o historico em si continua so leitura.
+    $inicio = strpos($html, 'data-timeline');
+    expect($inicio)->not->toBeFalse();
+    $historico = substr($html, (int) $inicio, (int) strpos($html, '</ol>', (int) $inicio) - (int) $inicio);
+    expect($historico)->toContain('Motivo: Tela esgotada no fornecedor')->not->toContain('wire:click')->not->toContain('<button')->not->toContain('<form');
+    expect($html)->not->toContain('Excluir');
 });
 
 it('o motivo e escapado (sem XSS) e o historico de outra OS nao aparece', function () {
