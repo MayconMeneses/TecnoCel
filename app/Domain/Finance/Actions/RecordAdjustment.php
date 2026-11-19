@@ -8,6 +8,7 @@ use App\Domain\Finance\MoneyInput;
 use App\Domain\Finance\OrderBalanceCalculator;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -47,6 +48,9 @@ class RecordAdjustment
                 'amount' => $assinado,
                 'reason' => $motivo,
                 'created_by_user_id' => $ator->id,
+                // Mesmo relogio dos outros livros (occurred_at, incurred_at, voided_at, delivered_at): a data do ajuste
+                // decide o periodo do relatorio (D-29), entao nao pode vir de outro relogio (EV-5.4).
+                'created_at' => Carbon::now(),
             ]);
             $ajuste->save();
 
