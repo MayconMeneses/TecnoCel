@@ -31,7 +31,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **D-30 (2026-11-19):** relatório por período sem intervalo máximo; resolve G-27.
 - **Podman no lugar do Docker (T-14, 2026-11-19):** pilha completa sem root no WSL, com o mesmo compose. Gates G2 a G5 reexecutados: suíte 829 passed no serviço platform e 53 testes de navegador; viraram PASS, menos G3-09 (parecer jurídico) e G4-09 (conta Meta).
 - **Lote 6.2 concluído (EV-6.2):** CSP em bloqueio, ZAP baseline sem falha, Trivy e gitleaks; 5 achados corrigidos (PHP sem root, zlib na imagem do banco, cabeçalhos nas respostas de erro e nos estáticos, desfecho da OS na tela). G6-01 a G6-04 PASS; worker e scheduler reais exercitados. Commitado e enviado.
-- **Decisão pendente do dono:** G-28 (aceite dos achados de imagens de terceiros e dos avisos baixos do ZAP); G6-11 espera essa decisão.
+- **D-31 (2026-11-19):** dono aceitou os achados de imagens de terceiros e os avisos baixos do ZAP; resolve G-28. G6-11 é conferido no 6.G.
 - **Próximo:** lotes 6.3 (auditoria e monitoramento) e 6.4 (backup e restauração).
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).

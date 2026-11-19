@@ -43,6 +43,7 @@ Convenções:
 | D-28 | Técnico não registra peça usada na v1; o administrador lança peças e custos | DECIDIDO |
 | D-29 | Catálogo de indicadores da Fase 5 aprovado, com as escolhas R-1 a R-6 | DECIDIDO |
 | D-30 | Relatório por período sem intervalo máximo (resolve G-27) | DECIDIDO |
+| D-31 | Aceite dos achados de imagens de terceiros e dos avisos baixos do ZAP (resolve G-28) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -308,6 +309,16 @@ Convenções:
 - **Alternativas consideradas:** limitar a um número de dias (por exemplo 366) e usar o relatório anual para mais (descartada por ora).
 - **Consequências:** rever se a medição com dados reais (lote 6.6 em diante) mostrar relatório lento.
 - **Requisitos afetados:** REQ-029; THREAT_MODEL TM-16.
+
+## D-31 — Aceite dos achados de imagens de terceiros e dos avisos baixos do ZAP
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono). Resolve G-28.
+- **Contexto:** o Trivy e o ZAP do lote 6.2 deixaram itens que não dependem do código do Tecnocel.
+- **Decisão:** aceitar, como risco conhecido: (a) as falhas da biblioteca padrão do Go no `gosu` da imagem oficial do PostgreSQL (26 altas e 1 crítica); (b) as falhas do `brace-expansion` no npm da imagem do Node (6 altas); (c) os avisos baixos do ZAP sobre `report-uri` obsoleto e `XSRF-TOKEN` sem HttpOnly.
+- **Motivo:** o gosu só troca o usuário na partida do contêiner, sem TLS nem rede (PROVÁVEL que as falhas não sejam alcançáveis); o npm da imagem do Node é ferramenta de build, fora de produção; `report-uri` segue necessário para o Firefox e o `XSRF-TOKEN` leva só o token anti-CSRF.
+- **Alternativas consideradas:** trocar o PostgreSQL pela imagem Alpine (sem gosu), que mudaria a biblioteca de ordenação de texto do volume existente; trocar `report-uri` por `report-to` (o Firefox deixaria de relatar). Descartadas por ora.
+- **Consequências:** rever a cada atualização das imagens (Trivy de novo) e na escolha da hospedagem (6.6), onde o banco de produção pode nem usar esta imagem. Achado novo continua bloqueando o G6-11.
+- **Requisitos afetados:** SEC-024, SEC-025, QA-038; THREAT_MODEL TM-06 e TM-17; gate G6-11.
 
 ## Decisões técnicas (T-xx)
 

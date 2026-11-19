@@ -248,12 +248,12 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-28 — Achados de imagens de terceiros e avisos baixos do ZAP (lote 6.2)
 
-- **Situação:** ABERTO, 2026-11-19. Proposta de aceite, pendente do dono; enquanto isso o G6-11 (sem crítica nem alta aberta) fica NOT_RUN.
+- **Situação:** RESOLVIDO, 2026-11-19: o dono aceitou (a), (b) e (c), registrado em D-31.
 - **(a) `gosu` na imagem oficial do PostgreSQL:** 26 altas e 1 crítica da biblioteca padrão do Go (TLS, URL). O gosu só troca o usuário na partida do contêiner, sem TLS nem rede: PROVÁVEL que não sejam alcançáveis. A correção depende da imagem oficial.
 - **(b) `brace-expansion` no npm da imagem do Node:** 6 altas de negação de serviço. É ferramenta de build, fora de produção.
 - **(c) ZAP, risco baixo:** `report-uri` obsoleto (mantido porque o Firefox não envia relatório de CSP por `report-to`) e `XSRF-TOKEN` legível pelo JavaScript (desenho do Laravel; leva só o token anti-CSRF).
 - **Recomendação:** aceitar (a), (b) e (c) agora e rever a cada atualização das imagens e na escolha da hospedagem (6.6), onde o banco de produção pode nem usar esta imagem.
-- **Precisa de decisão do dono:** Sim
+- **Precisa de decisão do dono:** Não (decidido em D-31)
 
 ## Impacto da decisão multiempresa (G-01)
 
