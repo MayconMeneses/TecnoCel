@@ -21,10 +21,10 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | OS-013 | 13 | Alteração relevante gera nova versão; versão aprovada nunca é modificada; identifica qual versão foi aprovada | F2 | PENDENTE |  |  |  |
 | OS-014 | 13 | Registrar recusas de orçamento | F2 | PENDENTE |  |  |  |
 | OS-015 | 40.7 | Aprovações registradas (quem, como, qual versão) | F2 | PENDENTE |  |  |  |
-| OS-016 | 15 | Distinguir garantia legal, contratual, cobertura adicional e cobertura por peça/serviço | F3 | PENDENTE |  |  |  |
-| OS-017 | 15 | Observar CDC arts. 24, 25, 26 e 50; garantia legal de serviço durável conforme a lei | F3 | PENDENTE |  |  |  |
-| OS-018 | 15 | Distinguir conclusão do serviço, disponibilização, retirada efetiva, início da garantia legal e prazo contratual adicional | F3 | PENDENTE |  |  |  |
-| OS-019 | 15 | Configuração administrativa não pode reduzir direito legal | F3 | PENDENTE |  |  |  |
+| OS-016 | 15 | Distinguir garantia legal, contratual, cobertura adicional e cobertura por peça/serviço | F3 | EM ANDAMENTO | Legal (parâmetro), contratual da loja, extra por item; termo do dia em warranties | tests/Feature/Warranty/WarrantyTest, tests/Security/Rls/WarrantyTablesTest | EV-3.4 |
+| OS-017 | 15 | Observar CDC arts. 24, 25, 26 e 50; garantia legal de serviço durável conforme a lei | F3 | EM ANDAMENTO | Prazo legal só por warranty_legal_parameters; BLOCKED até o parecer (G-13) | tests/Feature/Warranty/WarrantyTest, tests/Security/Rls/WarrantyTablesTest | EV-3.4 |
+| OS-018 | 15 | Distinguir conclusão do serviço, disponibilização, retirada efetiva, início da garantia legal e prazo contratual adicional | F3 | EM ANDAMENTO | Conclusão, disponibilização e retirada separadas; marco legal pelo parâmetro | tests/Feature/Warranty/WarrantyTest, tests/Security/Rls/WarrantyTablesTest | EV-3.4 |
+| OS-019 | 15 | Configuração administrativa não pode reduzir direito legal | F3 | EM ANDAMENTO | Contratual de 0 a 3650 dias, só soma (CHECK e validação) | tests/Feature/Warranty/WarrantyTest, tests/Security/Rls/WarrantyTablesTest | EV-3.4 |
 | OS-020 | 15 | Termos da loja validados juridicamente antes da produção | F6 | PENDENTE |  |  |  |
 | OS-021 | 40.12 | Retornos em garantia vinculados à OS original | F3 | PENDENTE |  |  |  |
 | OS-022 | 17.1 | Registro de entrega dispara verificação de consentimento e criação da tarefa de pós-venda (7 dias) | F4 | PENDENTE |  |  |  |

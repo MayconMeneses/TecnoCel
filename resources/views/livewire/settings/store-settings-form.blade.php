@@ -33,4 +33,5 @@
             <button type="submit" class="principal">Salvar dados da loja</button>
         </div>
     </form>
+    <livewire:settings.warranty-terms-form />
 </div>

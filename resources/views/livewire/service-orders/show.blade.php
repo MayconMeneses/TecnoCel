@@ -84,6 +84,9 @@
     {{-- A chave muda com a versao: depois de uma acao deste detalhe, o bloco de andamento remonta com a versao nova. --}}
     <livewire:service-orders.execution :order-id="$order->id" :key="'andamento-'.$order->id.'-'.$order->version" />
     <livewire:service-orders.delivery :order-id="$order->id" :key="'entrega-'.$order->id.'-'.$order->version" />
+    @if ($canSeeWarranty && $order->status === \App\Domain\ServiceOrders\Enums\ServiceOrderStatus::Delivered)
+        <livewire:service-orders.warranty-panel :order-id="$order->id" :key="'garantia-'.$order->id" />
+    @endif
     @if ($canSeePayments)
         <livewire:finance.payments :order-id="$order->id" :key="'pagamentos-'.$order->id.'-'.$order->version" />
     @endif

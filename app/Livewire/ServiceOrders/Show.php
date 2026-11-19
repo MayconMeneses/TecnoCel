@@ -93,6 +93,7 @@ final class Show extends Component
             'canQuote' => $ator->hasPermission(Permission::QuoteView),
             'canSeeCosts' => Gate::allows('viewAny', [ServiceOrderCost::class, $os]),
             'canSeePayments' => Gate::allows('viewAny', [Payment::class, $os]),
+            'canSeeWarranty' => $ator->hasPermission(Permission::WarrantyView),
             'canAdjust' => Gate::allows('adjust', [Payment::class, $os]),
             // Tecnico (sem ver todas as OS) ve so o nome do cliente: sem telefone e sem link para o cadastro.
             'canSeePersonalData' => $ator->hasPermission(Permission::ServiceOrderViewAll),

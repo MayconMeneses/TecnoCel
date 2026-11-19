@@ -40,6 +40,7 @@ Mapeamento dos nomes de status do WhatsApp: o documento de integração usa valo
 - **Cobertura por item:** vem de `service_order_quote_items.warranty_extra_days` da versão aprovada (OS-016); prazo do item = legal + max(extra da loja, extra do item) (regra de aplicação; PROVÁVEL).
 - **Datas legais** (término, disponibilização, retirada) ficam em `service_orders` (completed_at, made_available_at, delivered_at), sem cópia.
 - **Imutabilidade:** P2. **RLS:** P1.
+- **Implementado no lote 3.4:** gatilho `tg_warranty_requires_repaired_delivery` (só OS entregue e consertada); UNIQUE por OS; imutabilidade por REVOKE e `tg_block_mutation`. Retorno em garantia não gera garantia até a decisão do dono.
 
 ## warranty_claims (P2)
 

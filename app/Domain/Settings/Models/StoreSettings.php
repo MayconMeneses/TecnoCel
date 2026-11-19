@@ -15,6 +15,9 @@ use Illuminate\Support\Carbon;
  * @property ?string $tax_id
  * @property ?string $phone
  * @property ?string $address
+ * @property int $contractual_warranty_days
+ * @property ?string $warranty_terms_text
+ * @property int $warranty_terms_version
  * @property ?Carbon $updated_at
  */
 final class StoreSettings extends Model

@@ -1,6 +1,6 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-18 (lotes 3.1 a 3.3, EV-3.1 a EV-3.3; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-18 (lotes 3.1 a 3.4, EV-3.1 a EV-3.4; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
@@ -13,8 +13,9 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Lote 3.1 concluído sem navegador (EV-3.1):** custos diretos da OS (lançar e anular, só administrador), somente inserção no banco. Suíte 694 passed, 0 failed.
 - **D-28 (dono, 2026-11-18):** na v1 o técnico não registra peça usada; o administrador lança peças e custos (resolve G-24).
 - **Lote 3.2 concluído sem navegador (EV-3.2):** pagamentos parciais, estornos e ajustes, com chave de idempotência e gatilho de proteção no banco. Suíte 722 passed, 0 failed. Commitado.
-- **Lote 3.3 concluído sem navegador (EV-3.3):** view service_order_financials como fonte única das fórmulas por OS (lida também pelo gatilho), faturamento e resultado bruto por período no fuso de Fortaleza. Suíte 733 passed, 0 failed. Sem commit.
-- **Próximo:** lote 3.4 (garantia; o prazo legal depende do parecer jurídico, G-13).
+- **Lote 3.3 concluído sem navegador (EV-3.3):** view service_order_financials como fonte única das fórmulas por OS (lida também pelo gatilho), faturamento e resultado bruto por período no fuso de Fortaleza. Suíte 733 passed, 0 failed. Commitado.
+- **Lote 3.4 concluído sem navegador (EV-3.4):** termo de garantia na entrega, datas separadas, garantia contratual da loja e prazo legal "pendente de definição" até o parecer (G-13). A suíte pegou uma função genérica sobrescrita, corrigida em EV-FIX-04. Suíte 745 passed, 0 failed. Sem commit.
+- **Próximo:** lote 3.5 (retorno em garantia, cobertura e custo de garantia).
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.
