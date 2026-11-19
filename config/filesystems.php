@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Sem as rotas GET e PUT storage/{path} (TM-14, lote 6.1): o sistema nao usa URL temporaria deste disco.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

@@ -9,7 +9,7 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | SEC-001 | 9 | Negar por padrão toda operação não autorizada | F1 | PENDENTE |  |  |  |
 | SEC-002 | 9 | Autorização validada no servidor em cada rota, ação, consulta, alteração, download e integração; menus visuais não valem como controle | F1 | PENDENTE |  |  |  |
 | SEC-003 | 9 | MFA obrigatório para administradores | F1 | EM ANDAMENTO | Parcial: Fortify com TOTP e códigos de recuperação (lote 1.4); EnsureMfaForAdmins e cadastro forçado no lote 1.5 | Feature/Auth/TwoFactorTest | EV-L1.4-01 |
-| SEC-004 | 20.1 | Ciclo antes/durante/depois em toda alteração: ameaças, dados e permissões; validação e saídas protegidas; revisão, testes, regressão e evidência | Transv. | PENDENTE |  |  |  |
+| SEC-004 | 20.1 | Ciclo antes/durante/depois em toda alteração: ameaças, dados e permissões; validação e saídas protegidas; revisão, testes, regressão e evidência | Transv. | EM ANDAMENTO | Revisão completa do lote 6.1 contra os 19 cenários: cookie Secure por padrão, sem rotas storage/{path}, gateway sem redirecionamento | tests/Security/Routes; tests/Security/Injection; tests/Security/Outbound; tests/Security/Auth/SessionCookieTest | EV-6.1 |
 | SEC-005 | 20.2 | Revisar a cada mudança: SQL Injection, XSS, CSRF | Transv. | EM ANDAMENTO | Revisão do 1.6b: XSS, IDOR e autorização em clientes e dados da loja | CustomerXssTest; CustomerIdorTest; CustomerPermissionsTest | EV-1.6b-01; contínuo (transversal) |
 | SEC-006 | 20.2 | Revisar a cada mudança: IDOR, BOLA, Mass Assignment, manipulação de identificadores | Transv. | PENDENTE |  |  |  |
 | SEC-007 | 20.2 | Revisar a cada mudança: SSRF, Path Traversal | Transv. | PENDENTE |  |  |  |
@@ -18,7 +18,7 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | SEC-010 | 20.2 | Revisar a cada mudança: erros de lógica financeira, concorrência, operações duplicadas | Transv. | EM ANDAMENTO | Decisao T-12 (csp_safe, nonce); cabecalho CSP ainda por implementar na Fase 1 | Spike G3/G4 (Playwright); sem teste automatizado no repositorio | EV-T12-CSP |
 | SEC-011 | 20.3 | Não afirmar ausência de vulnerabilidades; informar verificado, encontrado, corrigido, testes, riscos restantes, não verificado | Transv. | PENDENTE |  |  |  |
 | SEC-012 | 20.3 | Não publicar com vulnerabilidades críticas/altas sem correção e avaliação formal de risco | F6 | PENDENTE |  |  |  |
-| SEC-013 | 21 | Simular os 19 cenários adversariais em ambiente próprio, com hipótese, superfície, impacto, teste, resultado, correção, regressão e revalidação | F6 | PENDENTE |  |  |  |
+| SEC-013 | 21 | Simular os 19 cenários adversariais em ambiente próprio, com hipótese, superfície, impacto, teste, resultado, correção, regressão e revalidação | F6 | EM ANDAMENTO | 19 cenários executados no WSL, com regressões e prova de que os testes novos pegam defeito; gate formal G6-01 BLOCKED (T-13) | docs/THREAT_MODEL.md seção 6 | EV-6.1 |
 | SEC-014 | 22 | Upload: validação real de conteúdo, formatos permitidos, limite de tamanho e dimensões, nomes aleatórios | F2 | PENDENTE |  |  |  |
 | SEC-015 | 22 | Upload: reprocessar imagem, remover EXIF, armazenamento privado, autorização por recurso, links temporários, retenção definida | F2 | PENDENTE |  |  |  |
 | SEC-016 | 23 | PostgreSQL em rede privada, sem acesso público; porta bloqueada externamente | F1 | EM ANDAMENTO | compose.yaml (db sem porta publicada) | docker compose ps; GET /up | EV-2026-11-13-01 |

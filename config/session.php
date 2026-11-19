@@ -169,7 +169,8 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    // Seguro por padrao (TM-09, lote 6.1): sem a variavel, o cookie so viaja por HTTPS (localhost conta como seguro).
+    'secure' => (bool) env('SESSION_SECURE_COOKIE', true),
 
     /*
     |--------------------------------------------------------------------------

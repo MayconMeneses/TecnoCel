@@ -1,0 +1,89 @@
+<?php
+
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Route as Rota;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Route;
+use Tests\Support\AuthFixture as A;
+use Tests\Support\EnforcedRequestForgery;
+use Tests\Support\RlsFixture as F;
+use Tests\Support\WebhookFixture as W;
+
+// TM-06 e TM-14 (lote 6.1): inventario das rotas. Rota nova que muda estado, ou fora do grupo web, so entra revisada
+// (a lista abaixo muda junto). CSRF religado de proposito: o Laravel o desliga em APP_ENV=testing (T-13).
+
+/**
+ * "METODO uri" de cada rota, com o prefixo sorteado do Livewire normalizado.
+ *
+ * @return list<string>
+ */
+function inventarioDeRotas(callable $filtro): array
+{
+    $linhas = [];
+    foreach (Route::getRoutes()->getRoutes() as $r) {
+        foreach (array_diff($r->methods(), ['HEAD']) as $metodo) {
+            if ($filtro($r, $metodo)) {
+                $linhas[] = $metodo.' '.preg_replace('/^livewire-[0-9a-f]+/', 'livewire', $r->uri());
+            }
+        }
+    }
+    sort($linhas);
+
+    return array_values(array_unique($linhas));
+}
+
+const ROTAS_QUE_MUDAM_ESTADO = [
+    'DELETE user/two-factor-authentication',
+    'POST csp-report',
+    'POST livewire/update',
+    'POST livewire/upload-file',
+    'POST login',
+    'POST logout',
+    'POST senha/trocar',
+    'POST two-factor-challenge',
+    'POST user/confirm-password',
+    'POST user/confirmed-two-factor-authentication',
+    'POST user/two-factor-authentication',
+    'POST user/two-factor-recovery-codes',
+    'POST webhooks/whatsapp',
+];
+
+it('so as rotas revisadas aceitam metodo que muda estado; nenhuma rota de negocio muda estado por GET', function () {
+    expect(inventarioDeRotas(fn (Rota $r, string $m) => $m !== 'GET'))->toBe(ROTAS_QUE_MUDAM_ESTADO);
+});
+
+it('fora do grupo web (sem sessao nem CSRF) ficam so saude, versao, webhook e os arquivos estaticos do Livewire', function () {
+    $fora = inventarioDeRotas(fn (Rota $r) => ! in_array('web', $r->gatherMiddleware(), true));
+    $estaticos = array_filter($fora, fn (string $l) => preg_match('#^GET livewire/(css|js)/|^GET livewire/livewire\.(csp\.)?min\.js(\.map)?$#', $l) === 1);
+
+    expect(array_values(array_diff($fora, $estaticos)))->toBe(['GET up', 'GET versao', 'GET webhooks/whatsapp', 'POST webhooks/whatsapp'])
+        ->and($fora)->not->toContain('GET storage/{path}', 'PUT storage/{path}');
+});
+
+it('toda rota web que muda estado recusa requisicao sem token CSRF (419), menos o relatorio da CSP', function () {
+    $this->app->bind(PreventRequestForgery::class, EnforcedRequestForgery::class);
+    $user = A::usuario();
+    $this->withSession(A::sessaoDe($user))->actingAs($user);
+    $web = array_filter(ROTAS_QUE_MUDAM_ESTADO, fn (string $l) => ! in_array($l, ['POST csp-report', 'POST webhooks/whatsapp'], true));
+
+    $prefixo = collect(Route::getRoutes()->getRoutes())->map(fn (Rota $r) => $r->uri())
+        ->first(fn (string $u) => preg_match('/^livewire-[0-9a-f]+\/update$/', $u) === 1);
+    $respostas = [];
+    foreach ($web as $linha) {
+        [$metodo, $uri] = explode(' ', $linha, 2);
+        $uri = preg_replace('/^livewire\//', dirname((string) $prefixo).'/', $uri);
+        $respostas[$linha] = $this->call($metodo, '/'.$uri)->getStatusCode();
+    }
+
+    expect($respostas)->toBe(array_fill_keys($web, 419));
+});
+
+it('com CSRF ligado, o webhook assinado da Meta e o relatorio da CSP continuam passando', function () {
+    $this->app->bind(PreventRequestForgery::class, EnforcedRequestForgery::class);
+    W::configurar();
+    Queue::fake();
+    $m = W::mensagem(F::LOJA_A);
+
+    W::enviar($m['account']->phone_number_id, [W::status($m['wamid'], 'delivered')])->assertOk();
+    $this->call('POST', '/csp-report', [], [], [], ['CONTENT_TYPE' => 'application/csp-report'], '{"csp-report":{}}')->assertNoContent();
+});

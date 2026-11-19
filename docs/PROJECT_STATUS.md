@@ -1,6 +1,6 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-19 (pré-gate da Fase 5, EV-PREGATE-5; lote 5.4, EV-5.4; lote 5.3, EV-5.3; lote 5.2, EV-5.2; catálogo de indicadores aprovado, D-29; pré-gate da Fase 4, EV-PREGATE-4; lotes 4.1 e 4.4, EV-4.1 e EV-4.4; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-19 (lote 6.1, EV-6.1; pré-gate da Fase 5, EV-PREGATE-5; lote 5.4, EV-5.4; lote 5.3, EV-5.3; lote 5.2, EV-5.2; catálogo de indicadores aprovado, D-29; pré-gate da Fase 4, EV-PREGATE-4; lotes 4.1 e 4.4, EV-4.1 e EV-4.4; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
@@ -25,9 +25,11 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Lote 5.1 (catálogo de indicadores):** proposta em docs/REPORTS_CATALOG.md, com 14 indicadores (fonte, data do evento, fórmula, inclusões e exclusões) e as decisões R-1 a R-6. Aprovado pelo dono em 2026-11-19 (D-29, resolve G-09).
 - **Lote 5.2 concluído (EV-5.2):** consultas dos 14 indicadores na camada Reports, com store_id explícito; faturamento, custos e resultado bruto reaproveitam a fonte da Fase 3. Suíte 789 passed, 0 failed. Sem commit.
 - **Lote 5.3 concluído (EV-5.3):** tela de relatórios mensal, anual e por período e exportação CSV com senha recente e registro; G5-04 passa no WSL; a suíte agora para com aviso claro se uma função global de teste se repetir. Suíte 803 passed, 0 failed. Commit dos lotes 5.2 e 5.3 feito.
-- **Lote 5.4 concluído (EV-5.4):** conciliação dos relatórios com os livros recontados linha a linha (G5-01) e data do evento com cada OS uma vez (G5-02), passando no WSL; o ajuste agora grava a data pelo mesmo relógio dos outros livros. Suíte 806 passed, 0 failed. Sem commit.
-- **Pré-gate da Fase 5 no WSL (EV-PREGATE-5):** G5-01 a G5-04 passam no WSL; suíte 806 passed, 0 failed; composer audit sem advisories. Gates formais BLOCKED até o Docker e o navegador (T-13). Sem commit.
-- **Próximo:** Fase 6 (lote 6.1, revisão de segurança completa e os 19 cenários de ameaça).
+- **Lote 5.4 concluído (EV-5.4):** conciliação dos relatórios com os livros recontados linha a linha (G5-01) e data do evento com cada OS uma vez (G5-02), passando no WSL; o ajuste agora grava a data pelo mesmo relógio dos outros livros. Suíte 806 passed, 0 failed. Commitado.
+- **Pré-gate da Fase 5 no WSL (EV-PREGATE-5):** G5-01 a G5-04 passam no WSL; suíte 806 passed, 0 failed; composer audit sem advisories. Gates formais BLOCKED até o Docker e o navegador (T-13). Commitado.
+- **Lote 6.1 concluído no WSL (EV-6.1):** 19 cenários de ameaça revisados contra o código, com 21 testes novos; 3 achados corrigidos (cookie de sessão Secure por padrão, sem rotas storage/{path}, cliente da Meta sem seguir redirecionamento). Suíte 827 passed, 0 failed; composer audit e npm audit sem achados. G6-01 BLOCKED até o Docker e o navegador (T-13); gitleaks NOT_RUN.
+- **Decisão pendente do dono:** G-27 (intervalo máximo do relatório por período).
+- **Próximo:** lotes 6.2 (CSP em bloqueio, ZAP, Trivy), 6.3 (auditoria e monitoramento) e 6.4 (backup), que dependem do 6.1.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.

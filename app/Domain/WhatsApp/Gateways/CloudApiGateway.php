@@ -28,6 +28,7 @@ final class CloudApiGateway implements WhatsAppGateway
                 ->asJson()
                 ->timeout((int) config('whatsapp.timeout_seconds'))
                 ->connectTimeout((int) config('whatsapp.connect_timeout_seconds'))
+                ->withoutRedirecting() // TM-07: redirecionamento nunca leva a chamada (e o token) para outro host
                 ->post($url, $this->body($message));
         } catch (Throwable) {
             return SendResult::failed(FailureKind::Transient, 'network', 'Falha de rede ao chamar a Cloud API.');
