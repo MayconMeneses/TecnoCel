@@ -84,6 +84,15 @@
     {{-- A chave muda com a versao: depois de uma acao deste detalhe, o bloco de andamento remonta com a versao nova. --}}
     <livewire:service-orders.execution :order-id="$order->id" :key="'andamento-'.$order->id.'-'.$order->version" />
     <livewire:service-orders.delivery :order-id="$order->id" :key="'entrega-'.$order->id.'-'.$order->version" />
+    @if ($canSeePayments)
+        <livewire:finance.payments :order-id="$order->id" :key="'pagamentos-'.$order->id.'-'.$order->version" />
+    @endif
+    @if ($canAdjust)
+        <livewire:finance.adjustments :order-id="$order->id" :key="'ajustes-'.$order->id" />
+    @endif
+    @if ($canSeeCosts)
+        <livewire:finance.costs :order-id="$order->id" :key="'custos-'.$order->id" />
+    @endif
     <section class="cartao" aria-labelledby="titulo-historico">
         <h2 id="titulo-historico">Histórico</h2>
         <ol class="linha-do-tempo" data-timeline>

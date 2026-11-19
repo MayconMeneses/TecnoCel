@@ -2,6 +2,8 @@
 
 namespace App\Livewire\ServiceOrders;
 
+use App\Domain\Finance\Models\Payment;
+use App\Domain\Finance\Models\ServiceOrderCost;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Actions\AssignTechnician;
@@ -89,6 +91,9 @@ final class Show extends Component
             'canStartDiagnosis' => $podeDiagnosticar && $os->status === ServiceOrderStatus::Received && $os->assigned_technician_id !== null,
             'canRecordDiagnosis' => $podeDiagnosticar && $os->status === ServiceOrderStatus::InDiagnosis,
             'canQuote' => $ator->hasPermission(Permission::QuoteView),
+            'canSeeCosts' => Gate::allows('viewAny', [ServiceOrderCost::class, $os]),
+            'canSeePayments' => Gate::allows('viewAny', [Payment::class, $os]),
+            'canAdjust' => Gate::allows('adjust', [Payment::class, $os]),
             // Tecnico (sem ver todas as OS) ve so o nome do cliente: sem telefone e sem link para o cadastro.
             'canSeePersonalData' => $ator->hasPermission(Permission::ServiceOrderViewAll),
         ]);

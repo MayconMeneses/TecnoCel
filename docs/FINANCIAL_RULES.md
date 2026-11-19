@@ -43,7 +43,7 @@ Notação: P = período (mês, ano ou intervalo); o evento é a data/hora do lan
 4. a_receber(OS) = max(0, valor_cobrado(OS) − recebido(OS)).
 5. recebido_líquido(P) = Σ pagamentos com data em P − Σ estornos com data em P. Pode ser negativo.
 6. **Faturamento(P) = recebido_líquido(P).** Receita operacional = faturamento (D-04).
-7. custos_diretos(P) = Σ custos de OS normais com data de lançamento em P, menos estornos de custo em P.
+7. custos_diretos(P) = Σ custos de OS normais com data de lançamento em P, menos estornos de custo em P. Com a anulação de T-11, o "estorno de custo" é a anulação: o custo anulado entra em P pela data de lançamento (`incurred_at`) e sai no período da data de anulação (`voided_at`); um período fechado não muda. Por OS, o total ignora os anulados.
 8. custos_garantia(P) = Σ custos de OS de garantia com data de lançamento em P, menos estornos de custo em P.
 9. **Resultado bruto(P) = Faturamento(P) − custos_diretos(P) − custos_garantia(P).**
 10. A_receber(em T) = Σ a_receber(OS) calculado com os eventos até T. Fotografia na data T, não soma de período.
@@ -76,7 +76,7 @@ Todos os instantes ficam em UTC no banco (DB-004) e são agrupados por dia e mê
 2. Pagamento lançado por engano: estorno do valor total, com motivo, e novo pagamento correto. O estorno tem data própria; o mês errado continua como foi.
 3. Total estornado de um pagamento nunca excede o valor dele.
 4. Cobrança errada: ajuste de abatimento ou de acréscimo, com motivo e responsável. Quem pode lançar ajuste e estorno segue a matriz de permissões (atendente não tem essa permissão por padrão; PROPOSTA, a definir em PERMISSIONS_MATRIX.md).
-5. Custo lançado errado: estorno de custo (lançamento de sinal oposto que referencia o original), seguido de novo custo. Mesmo critério de data.
+5. Custo lançado errado: estorno de custo (lançamento de sinal oposto que referencia o original), seguido de novo custo. Mesmo critério de data. Implementação (T-11, lote 3.1): o estorno é a anulação da própria linha (`voided_at`, `voided_by_user_id`, `voided_reason`), gravada uma vez só, pelo servidor; a data da anulação faz o papel da data do estorno (fórmula 7). INTERPRETAÇÃO que concilia este texto com T-11, informada ao dono em 2026-11-18.
 6. Todo lançamento guarda loja, OS, valor, responsável, data/hora UTC e, quando aplicável, motivo e referência ao original. Pagamento e estorno guardam também uma chave de idempotência para evitar duplicidade por duplo clique ou reenvio.
 7. OS entregue permanece imutável. Correção financeira posterior é só por estorno ou ajuste.
 8. Cancelamento de OS com recebido maior que 0 é bloqueado até o estorno (PROPOSTA). OS cancelada tem cobrado 0.

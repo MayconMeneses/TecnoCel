@@ -8,13 +8,13 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 |---|---|---|---|---|---|---|---|
 | FIN-001 | 14 | Separar valor orçado, aprovado, cobrado, descontos, custos diretos, pagamentos, estornos, ajustes, pendentes e resultado bruto | F3 | PENDENTE |  |  |  |
 | FIN-002 | 14.2 | Faturamento = valores cobrados conforme regra documentada (docs/FINANCIAL_RULES.md) | F3 | PENDENTE |  |  |  |
-| FIN-003 | 14.2 | Custos diretos = peças, serviços terceirizados e outros custos associados | F3 | PENDENTE |  |  |  |
+| FIN-003 | 14.2 | Custos diretos = peças, serviços terceirizados e outros custos associados | F3 | EM ANDAMENTO | service_order_costs (somente inserção, anulação), RecordServiceOrderCost e VoidServiceOrderCost, tela de custos; custo de garantia e relatórios nas próximas fases | tests/Feature/Finance/CostLedgerTest, tests/Security/Rls/ServiceOrderCostsTest | EV-3.1 |
 | FIN-004 | 14.2 | Resultado bruto = receita operacional menos custos diretos | F3 | PENDENTE |  |  |  |
 | FIN-005 | 14.2 | A receber = faturado menos recebido e ajustes válidos | F3 | PENDENTE |  |  |  |
 | FIN-006 | 14.2 | Relatórios distinguem regime de realização e de recebimento | F5 | PENDENTE |  |  |  |
 | FIN-007 | 14.2 | Nunca usar ponto flutuante em dinheiro (aritmética no PHP incluída) | F1 | EM ANDAMENTO | app/Support/Money/Money.php (centavos inteiros) | tests/Unit/Money; Architecture/NoFloatInMoneyTest | EV-1.2a |
-| FIN-008 | 14.2 | Pagamentos parciais com método, data, valor e responsável | F3 | PENDENTE |  |  |  |
-| FIN-009 | 14.2 | Transação confirmada não é editada silenciosamente; correção por estorno/ajuste rastreável | F3 | PENDENTE |  |  |  |
+| FIN-008 | 14.2 | Pagamentos parciais com método, data, valor e responsável | F3 | EM ANDAMENTO | payments, RecordPayment e bloco Pagamentos; data retroativa fora da v1 | tests/Feature/Finance/PaymentLedgerTest, tests/Security/Rls/PaymentLedgerDbTest | EV-3.2 |
+| FIN-009 | 14.2 | Transação confirmada não é editada silenciosamente; correção por estorno/ajuste rastreável | F3 | EM ANDAMENTO | Somente inserção (REVOKE e gatilho); correção por estorno e ajuste | tests/Feature/Finance/PaymentLedgerTest, tests/Security/Rls/PaymentLedgerDbTest | EV-3.2 |
 | FIN-010 | 13 | Propostas recusadas não contam como faturamento realizado | F3 | PENDENTE |  |  |  |
 | FIN-011 | 14.1 | Sem contabilidade completa no MVP; só controles necessários a resultados corretos e rastreáveis | F3 | PENDENTE |  |  |  |
 | FIN-012 | 20.2 | Cálculos financeiros no servidor, com revisão especial e proteção contra concorrência e duplicidade | F3 | PENDENTE |  |  |  |
@@ -22,7 +22,7 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | FIN-M02 | 19 | Fuso e moeda por loja ou fixos (America/Fortaleza, BRL): definir. DERIVADO: multiempresa. Ver GAPS. | F3 | PENDENTE |  |  |  |
 | FIN-D01 | 14.2 | Faturamento do período = Σ pagamentos − Σ estornos pela data do lançamento. DERIVADO: decisão D-04. | F3 | PENDENTE |  |  |  |
 | FIN-D02 | 14.2 | "A receber" exibido separado do faturamento, nunca somado. DERIVADO: decisão D-04. | F3 | PENDENTE |  |  |  |
-| FIN-D03 | 14.2 | Pagamentos e estornos são lançamentos imutáveis (sem UPDATE e DELETE), corrigidos por estorno. DERIVADO: decisão D-04. | F3 | PENDENTE |  |  |  |
+| FIN-D03 | 14.2 | Pagamentos e estornos são lançamentos imutáveis (sem UPDATE e DELETE), corrigidos por estorno. DERIVADO: decisão D-04. | F3 | EM ANDAMENTO | payments sem UPDATE e DELETE, nem para o dono | tests/Feature/Finance/PaymentLedgerTest, tests/Security/Rls/PaymentLedgerDbTest | EV-3.2 |
 | FIN-D04 | 16 | Agrupamento por dia e mês no fuso da loja, instantes em UTC no banco. DERIVADO: decisão D-04. | F3 | PENDENTE |  |  |  |
 | FIN-D05 | 15 | OS de garantia coberta: cobrado zero e pagamento e acréscimo bloqueados. DERIVADO: decisão D-03. | F3 | PENDENTE |  |  |  |
 | FIN-D06 | 14 | Custos de OS de garantia ficam em categoria própria (custo de garantia). DERIVADO: decisão D-03. | F3 | PENDENTE |  |  |  |
@@ -33,6 +33,6 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | FIN-D11 | 14.2 | "A receber" nasce na entrega (cobrado − recebido). DERIVADO: decisão D-17. | F3 | PENDENTE |  |  |  |
 | FIN-D12 | 14 | Resultado bruto = faturamento − custos diretos − custos de garantia, com garantia em linha própria. DERIVADO: decisão D-17. | F3 | PENDENTE |  |  |  |
 | FIN-D13 | 14.2 | Banco NUMERIC(14,2), classe Money em centavos e teste que barra float em código de dinheiro. DERIVADO: decisão D-20. | F1 | EM ANDAMENTO | app/Support/Money/{Money,MoneyCast,MoneyParser}.php | tests/Unit/Money; NoFloatInMoneyTest (detector léxico) | EV-1.2a |
-| FIN-D14 | 14.2 | Métodos de pagamento: dinheiro, Pix, cartão de débito e cartão de crédito. DERIVADO: decisão D-21. | F3 | PENDENTE |  |  |  |
+| FIN-D14 | 14.2 | Métodos de pagamento: dinheiro, Pix, cartão de débito e cartão de crédito. DERIVADO: decisão D-21. | F3 | EM ANDAMENTO | PaymentMethod e CHECK payments_method_check | tests/Feature/Finance/PaymentLedgerTest, tests/Security/Rls/PaymentLedgerDbTest | EV-3.2 |
 | FIN-D15 | 13 | Sem taxa de diagnóstico na v1. DERIVADO: decisão D-21. | F3 | PENDENTE |  |  |  |
-| FIN-D16 | 14.2 | Pagamento só depois de existir versão aprovada; o sinal posterior à aprovação é pagamento parcial. DERIVADO: decisão D-22. | F3 | PENDENTE |  |  |  |
+| FIN-D16 | 14.2 | Pagamento só depois de existir versão aprovada; o sinal posterior à aprovação é pagamento parcial. DERIVADO: decisão D-22. | F3 | EM ANDAMENTO | Action e gatilho tg_money_guard recusam dinheiro sem versão aprovada | tests/Feature/Finance/PaymentLedgerTest, tests/Security/Rls/PaymentLedgerDbTest | EV-3.2 |

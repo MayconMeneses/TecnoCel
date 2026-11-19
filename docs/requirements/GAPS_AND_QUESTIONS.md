@@ -26,6 +26,7 @@ Regra de escopo (§3): cada recomendação abaixo é a opção mais simples; nad
 | G-16 | Retenção e fotos | Sim |
 | G-17 | Papel do técnico e visibilidade | Sim |
 | G-18 | Outras inconsistências menores | Parcial |
+| G-24 | DECIDIDO: técnico não registra peça usada na v1 (D-28) | Não (decidido) |
 
 ## Situação atual (atualizada em 2026-11-13 após D-13 a D-22 e T-01 a T-12)
 
@@ -211,6 +212,14 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 - **Problema/opções:** (a) notas de versão: mostrar ou não uma linha opcional "o que mudou" no aviso (sim/não, a decidir pelo dono; padrão da v1: não); (b) docs/DEPLOYMENT.md ainda não existe: a implantação deve gerar e publicar a versão (APP_VERSION/tag de release) a cada release, e o documento deve registrar esse passo quando for criado (hospedagem só no final, D-11).
 - **Recomendação:** (a) começar sem notas; (b) incluir a geração da versão no roteiro de implantação.
 - **Precisa de decisão do dono:** Não (item a decidido pela D-25; item b é de implantação)
+
+### G-24 — Peça usada registrada pelo técnico (lote 3.1)
+
+- **Situação:** DECIDIDO pelo dono em 2026-11-18 (D-28): opção (c), sem registro do técnico na v1. Antes: o lote 3.1 entregou só o livro de custos do administrador (`cost.record`, `cost.void`); `parts.record_usage` do técnico ficou sem tela.
+- **Onde:** PERMISSIONS_MATRIX.md: o técnico tem `parts.record_usage` ("informa peça, quantidade e descrição") e não vê nem digita valores (G-17, com "Confirmar com o dono"). docs/database/04-orcamentos-financeiro.md: a peça usada é linha `kind='part'` de `service_order_costs`, com `amount` obrigatório.
+- **Problema/opções:** (a) `amount` opcional só em linha de peça lançada pelo técnico; o administrador anula e relança com o custo (o custo da OS fica incompleto até lá). (b) registro próprio de peça usada, sem dinheiro, numa tabela nova; o administrador lança o custo à parte. (c) sem registro do técnico na v1: o administrador lança peças e custos.
+- **Recomendação:** (c) para a v1, por ser o mais simples e não criar tabela nem exceção à coluna obrigatória; (b) se o técnico precisar registrar a peça no momento do conserto.
+- **Precisa de decisão do dono:** Não (decidido, D-28)
 
 ## Impacto da decisão multiempresa (G-01)
 

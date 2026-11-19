@@ -40,6 +40,7 @@ Convenções:
 | D-25 | Aviso de nova versão só com o botão "Atualizar agora", sem notas de versão | DECIDIDO |
 | D-26 | Recuperação de MFA do administrador único por comando artisan do operador | DECIDIDO |
 | D-27 | Sem segregação de funções: a mesma pessoa aprova, entrega e recebe, tudo auditado | DECIDIDO |
+| D-28 | Técnico não registra peça usada na v1; o administrador lança peças e custos | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -275,6 +276,16 @@ Convenções:
 - **Alternativas consideradas:** exigir segunda pessoa para aprovar, entregar ou receber (descartada).
 - **Consequências:** nenhuma regra de impedimento nas Policies; a auditoria deve sempre registrar o autor de cada ação. Não muda D-22 (pagamento só após orçamento aprovado) nem D-17.
 - **Requisitos afetados:** SEC-D13 (DERIVADO: decisão D-27); OS-D06; PERMISSIONS_MATRIX seção 9.
+
+## D-28 — Peça usada registrada só pelo administrador na v1
+
+- **Status / data:** DECIDIDO, 2026-11-18 (dono). Resolve G-24.
+- **Contexto:** a matriz dá ao técnico `parts.record_usage` sem ver nem digitar valores, mas a peça usada é linha de `service_order_costs`, com valor obrigatório.
+- **Decisão:** na v1 o técnico não registra peça usada. O administrador lança peças e demais custos no livro de custos da OS (`cost.record`), com o valor.
+- **Motivo:** opção mais simples; não cria tabela nova nem exceção à coluna de valor obrigatória.
+- **Alternativas consideradas:** registro próprio de peça usada sem valor, em tabela nova; valor opcional só na linha do técnico, com anulação e relançamento pelo administrador (descartadas na v1).
+- **Consequências:** `parts.record_usage` continua no enum e na matriz, sem tela nem Action na v1. O técnico informa a peça ao administrador fora do sistema ou no diagnóstico.
+- **Requisitos afetados:** OS-005, FIN-003; PERMISSIONS_MATRIX (parts.record_usage).
 
 ## Decisões técnicas (T-xx)
 

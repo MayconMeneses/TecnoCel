@@ -84,7 +84,7 @@ Notas por permissão:
 - **users.manage:** criar, desativar, redefinir senha e MFA, atribuir papéis. REAUTH obrigatório.
 - **service_order.view_assigned:** ver as OS cujo técnico atribuído é o próprio usuário. `view_all` amplia para todas as OS da loja.
 - **service_order.view_values:** ver qualquer valor monetário da OS (orçado, aprovado, cobrado, pago, saldo). Sem ela, o servidor omite os campos de valor nas consultas, não só na tela.
-- **parts.record_usage:** o técnico informa peça, quantidade e descrição (§9). O **custo em dinheiro** da peça é lançado por quem tem `cost.record`. ASSUMIDO: técnico não vê nem digita valores (G-17). Confirmar com o dono.
+- **parts.record_usage:** o técnico informa peça, quantidade e descrição (§9). O **custo em dinheiro** da peça é lançado por quem tem `cost.record`. ASSUMIDO: técnico não vê nem digita valores (G-17). Na v1 a permissão fica sem tela nem Action: o administrador lança peças e custos (D-28).
 - **payment.record:** pagamento novo, só com orçamento aprovado (D-22), limitado ao saldo, com chave de idempotência. Métodos: dinheiro, Pix, cartão de débito e cartão de crédito (D-21). A data é a hora do servidor.
 - **payment.backdate:** pagamento com data retroativa, com motivo e auditoria. Na v1 a recomendação é não expor a opção em tela (parecer, item 7).
 - **payment.refund:** estorno é um lançamento novo do tipo `refund`, limitado ao saldo estornável, com motivo.

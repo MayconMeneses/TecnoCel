@@ -70,15 +70,15 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Dinheiro sempre `NUMERIC(1
 | store_id | bigint | não | |
 | service_order_id | bigint | não | FK composta |
 | kind | text | não | CHECK IN ('part','third_party_service','other') |
-| description | varchar(200) | não | |
+| description | varchar(200) | não | CHECK char_length(trim) ≥ 2 |
 | quantity | integer | não | 1; CHECK BETWEEN 1 AND 1000 |
-| amount | numeric(14,2) | não | **custo total da linha**; CHECK ≥ 0 |
+| amount | numeric(14,2) | não | **custo total da linha**; CHECK BETWEEN 0 AND 100000.00 (mesmo teto do preço do orçamento) |
 | incurred_at | timestamptz | não | now(); data do gasto (regime de caixa, advisor) |
 | recorded_by_user_id | bigint | não | FK composta |
 | created_at | timestamptz | não | now() |
 | voided_at / voided_by_user_id / voided_reason | timestamptz / bigint / varchar(200) | sim | os três juntos (CHECK); correção por anulação e nova linha |
 
-- **Privilégios:** SELECT, INSERT e `UPDATE (voided_at, voided_by_user_id, voided_reason)`; sem DELETE. Gatilho `tg_cost_void_once`: anula só se `voided_at` era nulo.
+- **Privilégios:** SELECT, INSERT e `UPDATE (voided_at, voided_by_user_id, voided_reason)`; sem DELETE. Sem TRUNCATE. Gatilho `tg_service_order_cost_immutable` (lote 3.1, no lugar do `tg_cost_void_once` previsto): recusa DELETE, mudança fora das colunas de anulação e mudança em linha já anulada, até para o dono; outro gatilho recusa TRUNCATE.
 - **Índices:** (store_id, service_order_id); (store_id, incurred_at) WHERE voided_at IS NULL.
 - **Custo de garantia (D-03/D-17):** não há coluna própria; é a soma dos custos das OS `warranty_return` com cobertura `covered` (ver view).
 - **Visibilidade:** técnico lê/grava custos de peça mas não vê valores cobrados (G-17, permissão de aplicação).
@@ -106,7 +106,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Dinheiro sempre `NUMERIC(1
 - **CHECKs:** `(type='payment') = (refund_of_payment_id IS NULL)`; `type <> 'refund' OR (reason IS NOT NULL AND char_length(trim(reason)) >= 5)`.
 - **Gatilho `tg_money_guard` (BEFORE INSERT, também em financial_adjustments):** trava a linha da OS (`FOR UPDATE`) e valida: (a) pagamento só se existir versão `approved` (D-22); (b) a soma líquida não ultrapassa o teto = `COALESCE(charged_base_amount, total aprovado) + Σ ajustes`; (c) estorno: refund_of aponta um `payment` da mesma OS e Σ estornos do original + valor ≤ valor original; (d) OS `warranty_return` com cobertura `covered` ou OS `not_repaired`: nenhum pagamento nem ajuste. É backstop do que a Action já valida (PROVÁVEL; testado em concorrência com duas transações).
 - **Índices:** (store_id, service_order_id, occurred_at); (store_id, occurred_at) para o faturamento por período; (store_id, refund_of_payment_id) WHERE NOT NULL.
-- **Imutabilidade:** P2. Erro de digitação = estorno + novo pagamento.
+- **Imutabilidade:** P2. Erro de digitação = estorno + novo pagamento. Implementado no lote 3.2: o gatilho trava só a OS (o app não tem UPDATE em payments, então não usa FOR UPDATE na linha do pagamento); CHECKs extras: `amount <= 1000000.00` e formato da chave de idempotência. A regra (d) de garantia coberta entra no lote 3.5.
 - **RLS:** P1. **Requisitos:** FIN-008, FIN-009, FIN-012, DB-007.
 
 ## financial_adjustments (P2)
