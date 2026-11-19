@@ -26,4 +26,15 @@ return [
         'rate_per_minute' => (int) env('WHATSAPP_WEBHOOK_RATE_PER_MINUTE', 300),
         'max_body_bytes' => (int) env('WHATSAPP_WEBHOOK_MAX_BODY_BYTES', 1048576),
     ],
+
+    // Lote 4.1 (docs/WHATSAPP_INTEGRATION.md secao 6): mensagem do cliente que, sozinha, revoga o consentimento e
+    // cancela o pos-venda. Comparacao sem acento, sem pontuacao e sem diferenca de maiusculas. Lista configuravel.
+    'opt_out_keywords' => array_values(array_filter(array_map('trim', explode(',', (string) env('WHATSAPP_OPT_OUT_KEYWORDS', 'SAIR,PARAR,PARE,STOP,CANCELAR,DESCADASTRAR'))))),
+
+    // Texto do consentimento mostrado no balcao. RASCUNHO PENDENTE DE VALIDACAO JURIDICA (P4 em
+    // docs/WHATSAPP_INTEGRATION.md): trocar o texto exige nova versao, e o livro guarda so a versao.
+    'consent' => [
+        'text_version' => 'rascunho-2026-11',
+        'text' => 'Autorizo esta loja a me enviar mensagens pelo WhatsApp para a finalidade marcada. Posso cancelar quando quiser respondendo SAIR ou pedindo no balcão.',
+    ],
 ];

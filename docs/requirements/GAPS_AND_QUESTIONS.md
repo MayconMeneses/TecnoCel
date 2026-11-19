@@ -28,6 +28,7 @@ Regra de escopo (§3): cada recomendação abaixo é a opção mais simples; nad
 | G-18 | Outras inconsistências menores | Parcial |
 | G-24 | DECIDIDO: técnico não registra peça usada na v1 (D-28) | Não (decidido) |
 | G-25 | Retorno em garantia: garantia sobre garantia e abertura fora do prazo | Sim |
+| G-26 | Pós-venda para OS entregue sem conserto | Sim |
 
 ## Situação atual (atualizada em 2026-11-13 após D-13 a D-22 e T-01 a T-12)
 
@@ -228,6 +229,13 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 - **(a) Garantia sobre garantia:** o conserto gratuito de um retorno coberto gera nova garantia? docs/database/05 marca como decisão do dono. Hoje: não gera. O retorno não coberto (pago) gera garantia como qualquer conserto.
 - **(b) Abrir retorno fora do prazo:** a PERMISSIONS_MATRIX pede "dentro do prazo calculado", mas docs/database/05 permite cobrir fora do prazo como cortesia, com motivo. Hoje: a abertura é permitida, o prazo apurado (dentro, fora ou pendente) fica gravado e a decisão é humana (D-03). Enquanto o parecer jurídico não sair (G-13), o prazo é sempre "pendente de definição".
 - **Recomendação:** (a) não gerar nova garantia no retorno coberto, para não estender a garantia indefinidamente; (b) manter a abertura permitida e a cortesia registrada.
+- **Precisa de decisão do dono:** Sim
+
+### G-26 — Pós-venda para OS entregue sem conserto (lote 4.1)
+
+- **Situação:** ABERTO, 2026-11-19. docs/database/02 marca como PROVÁVEL que só OS consertada recebe a mensagem de pós-venda e pede confirmação do dono.
+- **Hoje:** a tarefa de 7 dias só nasce para OS entregue com desfecho "consertado". Recusa e devolução sem conserto não recebem.
+- **Recomendação:** manter assim (a mensagem de pós-venda pergunta sobre o conserto feito).
 - **Precisa de decisão do dono:** Sim
 
 ## Impacto da decisão multiempresa (G-01)

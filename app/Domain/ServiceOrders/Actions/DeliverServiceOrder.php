@@ -2,6 +2,7 @@
 
 namespace App\Domain\ServiceOrders\Actions;
 
+use App\Domain\Communication\Actions\ScheduleAfterSalesFollowUp;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\AvailableTransitions;
 use App\Domain\ServiceOrders\Data\TransitionRequest;
@@ -18,7 +19,11 @@ use Illuminate\Support\Facades\DB;
  */
 class DeliverServiceOrder
 {
-    public function __construct(private readonly TransitionServiceOrder $motor, private readonly IssueWarranty $garantia) {}
+    public function __construct(
+        private readonly TransitionServiceOrder $motor,
+        private readonly IssueWarranty $garantia,
+        private readonly ScheduleAfterSalesFollowUp $posVenda,
+    ) {}
 
     public function handle(User $ator, int $orderId, string $deliveredToName, int $expectedVersion, ?string $requestKey = null): ServiceOrder
     {
@@ -32,6 +37,8 @@ class DeliverServiceOrder
             $entregue = $this->motor->handle($ator, $orderId, ServiceOrderTransition::RegisterDelivery, new TransitionRequest($expectedVersion, null, $requestKey, $deliveredToName, $valor));
             // Lote 3.4: o termo de garantia nasce na mesma transacao da entrega (so OS consertada).
             $this->garantia->handle($ator, $entregue);
+            // Lote 4.1 (OS-022): tarefa de pos-venda para 7 dias depois, na mesma transacao.
+            $this->posVenda->handle($entregue);
 
             return $entregue;
         });

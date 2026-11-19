@@ -27,7 +27,7 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | OS-019 | 15 | Configuração administrativa não pode reduzir direito legal | F3 | EM ANDAMENTO | Contratual de 0 a 3650 dias, só soma (CHECK e validação) | tests/Feature/Warranty/WarrantyTest, tests/Security/Rls/WarrantyTablesTest | EV-3.4 |
 | OS-020 | 15 | Termos da loja validados juridicamente antes da produção | F6 | PENDENTE |  |  |  |
 | OS-021 | 40.12 | Retornos em garantia vinculados à OS original | F3 | EM ANDAMENTO | Nova OS warranty_return vinculada à original, com reclamação | tests/Feature/Warranty/WarrantyReturnTest, tests/Security/Rls/WarrantyClaimsTest | EV-3.5 |
-| OS-022 | 17.1 | Registro de entrega dispara verificação de consentimento e criação da tarefa de pós-venda (7 dias) | F4 | PENDENTE |  |  |  |
+| OS-022 | 17.1 | Registro de entrega dispara verificação de consentimento e criação da tarefa de pós-venda (7 dias) | F4 | EM ANDAMENTO | Tarefa de pós-venda criada na entrega (7 dias); verificação no envio no 4.4 | tests/Feature/Communication, tests/Security/Rls/CommunicationTablesTest | EV-4.1 |
 | OS-M01 | 11 | Numeração/protocolo da OS único por loja. DERIVADO: multiempresa. | F2 | EM ANDAMENTO | Protocolo por loja (contador em store_settings) | ProtocolConcurrencyTest (duas conexões) | EV-L2.1-01 |
 | OS-D01 | 12/13 | Recusar executa em uma só transação: versão do orçamento recusada, outcome = not_repaired e status Pronto para retirada. DERIVADO: decisão D-02. | F2 | PENDENTE |  |  |  |
 | OS-D02 | 13 | OS com outcome not_repaired tem valor cobrado zero e não gera garantia. DERIVADO: decisão D-02. | F2 | PENDENTE |  |  |  |

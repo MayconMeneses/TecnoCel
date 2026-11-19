@@ -74,3 +74,4 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md).
 - **Ligação com a mensagem:** fica só em `whatsapp_messages.follow_up_id`. Esta tabela não tem coluna de mensagem, o que evita FK circular e dado duplicado (DB-001).
 - **RLS:** P1.
 - **Requisitos:** OS-022, REQ-033.
+- **Implementado no lote 4.1:** as duas tabelas como descritas; motivo de cancelamento `opt_out_cliente` quando o cliente responde SAIR/PARAR; a situação inicial vem do DEFAULT. `whatsapp_after_sales_enabled` entra no lote 4.4, com o agendador. Pós-venda para OS sem conserto: G-26.

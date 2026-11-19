@@ -20,10 +20,7 @@
         <h2>Observações</h2>
         <p>{{ $customer->notes ?? 'Nenhuma observação.' }}</p>
     </section>
-    <section class="cartao">
-        <h2>Preferências de comunicação</h2>
-        <p>{{ $customer->whatsapp_phone === null ? 'Sem WhatsApp cadastrado: nenhuma mensagem é enviada a este cliente.' : 'WhatsApp cadastrado. O registro de consentimento para mensagens automáticas chega com o recurso de WhatsApp.' }}</p>
-    </section>
+    <livewire:customers.consents :customer-id="$customer->id" :key="'preferencias-'.$customer->id" />
     <section class="cartao">
         <h2>Histórico de ordens de serviço</h2>
         @if (! $canSeeOrders)

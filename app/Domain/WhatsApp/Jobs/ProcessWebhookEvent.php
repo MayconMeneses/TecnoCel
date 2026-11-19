@@ -2,6 +2,7 @@
 
 namespace App\Domain\WhatsApp\Jobs;
 
+use App\Domain\Communication\Actions\ApplyOptOutMessage;
 use App\Domain\WhatsApp\Webhook\ApplyStatusEvent;
 use App\Support\Tenancy\StoreJobMiddleware;
 use App\Support\Tenancy\StoreScopedJob;
@@ -41,13 +42,20 @@ final class ProcessWebhookEvent implements ShouldQueue, StoreScopedJob
         return [new StoreJobMiddleware];
     }
 
-    public function handle(ApplyStatusEvent $apply): void
+    public function handle(ApplyStatusEvent $apply, ApplyOptOutMessage $optOut): void
     {
         $evento = DB::table('whatsapp_webhook_events')->where('store_id', $this->storeId)->where('id', $this->eventId)->lockForUpdate()->first();
         if ($evento === null || $evento->processed_at !== null) {
             return;
         }
         $erro = null;
+        if ($evento->event_type === 'message') {
+            // Lote 4.1 (G4-07): "SAIR", "PARAR"... revoga o consentimento e cancela o pos-venda; outras mensagens so
+            // ficam registradas.
+            /** @var array<string, mixed> $mensagem */
+            $mensagem = json_decode((string) $evento->payload, true, 8, JSON_THROW_ON_ERROR);
+            $optOut->handle($mensagem);
+        }
         if ($evento->event_type === 'status') {
             /** @var array<string, mixed> $payload */
             $payload = json_decode((string) $evento->payload, true, 8, JSON_THROW_ON_ERROR);
