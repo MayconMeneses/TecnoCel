@@ -29,8 +29,9 @@ it('logado, o cabecalho traz o nome da loja da sessao e o administrador ve Usuar
 
     $comoAdm = $this->withSession(A::sessaoDe($adm))->get('/painel')->assertOk()->getContent();
 
+    // D-35: o menu fica sempre visivel, sem botao de abrir e fechar; Relatorios entra no menu de quem pode.
     expect($comoAdm)->toContain($nomeDaLoja)->toContain('ProdutoTeste')->toContain('>Usuários</a>')->toContain('aria-current="page"')->toContain('>Sair</button>')
-        ->toContain('data-menu-toggle');
+        ->toContain('>Relatórios</a>')->not->toContain('data-menu-toggle');
 });
 
 it('sem a permissao users.view o menu nao mostra Usuarios', function () {

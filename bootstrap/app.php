@@ -35,6 +35,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(SetStoreContext::class, PrepareLoginRequest::class);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureMfaForAdmins::class);
         $middleware->validateCsrfTokens(except: ['csp-report']);
+        // Preferencia de tema (D-35): gravada pelo navegador e so lida como "claro" ou "escuro" (LayoutComposer).
+        $middleware->encryptCookies(except: ['tema']);
         // Proxy reverso da hospedagem (D-33, D-34): so com TRUSTED_PROXIES (faixas da rede local do servidor) o
         // Laravel le X-Forwarded-For e X-Forwarded-Proto. Vazio (padrao) nao confia em ninguem.
         $proxies = array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '')))));

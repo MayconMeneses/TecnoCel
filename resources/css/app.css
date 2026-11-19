@@ -2,90 +2,195 @@
 
 @source '../../storage/framework/views/*.php';
 
-/* Tokens do Tecnocel (REQ-016). Contraste AA: texto #1c2430 sobre #f5f7f9 (15:1), branco sobre marca-700 (8,6:1),
-   perigo-700 sobre branco (8,1:1), foco #b45309 sobre branco (5,0:1). */
+/* Identidade (D-35): "instrumento de bancada: preciso, rapido de ler, confiavel". Uma marca (azul), um sinal (ciano,
+   o LED de diagnostico: so a linha da barra e o ponto da marca) e cores de estado com significado: atencao (ambar,
+   esperando alguem), ok (verde, pronto) e erro (vermelho). Raios: 6 px (controles), 12 px (cartoes), pilula (menu).
+   Contraste AA conferido nos dois temas (tests/Browser/specs/tema.spec.js). */
 @theme static {
     --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
-    --color-tinta: #1c2430;
-    --color-fundo: #f5f7f9;
-    --color-borda: #8a94a3;
-    --color-borda-suave: #d3d9e0;
-    --color-marca-50: #eef5ff;
-    --color-marca-700: #0b4f9c;
-    --color-marca-900: #0a2f5c;
-    --color-perigo-700: #9c1c1c;
-    --color-foco: #b45309;
-    --color-sucesso-50: #edf8ef;
-    --color-sucesso-700: #1b6b2f;
     --spacing-toque: 2.75rem;
+    --radius-controle: 0.375rem;
+    --radius-cartao: 0.75rem;
+}
+
+/* Tema claro (padrao). */
+:root {
+    color-scheme: light;
+    --fundo: #f3f5f8;
+    --superficie: #ffffff;
+    --superficie-2: #eef3f9;
+    --texto: #1c2430;
+    --texto-suave: #4a5668;
+    --borda: #d8dfe8;
+    --borda-forte: #8a94a3;
+    --marca: #0b4f9c;
+    --marca-forte: #0a3f7d;
+    --marca-fundo: #eaf2fd;
+    --no-principal: #ffffff;
+    --sinal: #0891b2;
+    --atencao: #b45309;
+    --ok: #15803d;
+    --ok-fundo: #edf8ef;
+    --erro: #9c1c1c;
+    --foco: #b45309;
+    --aviso-versao-fundo: #fff3cd;
+    --aviso-versao-texto: #1c2430;
+    --sombra: 0 1px 2px rgb(16 24 40 / 0.08);
+    --sombra-ergue: 0 4px 12px rgb(16 24 40 / 0.12);
+    --barra: #0a1426;
+    --barra-texto: #ffffff;
+    --barra-suave: #c8d3e3;
+    --barra-ativo: #cffafe;
+}
+
+/* Tema escuro: pelo sistema (sem escolha salva) ou escolhido no botao da barra (data-tema). */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-tema='claro']) {
+        color-scheme: dark;
+        --fundo: #0b1220;
+        --superficie: #111a2c;
+        --superficie-2: #17233a;
+        --texto: #e6edf6;
+        --texto-suave: #a9b6c8;
+        --borda: #26344f;
+        --borda-forte: #5a6b88;
+        --marca: #7ab8ff;
+        --marca-forte: #a8d0ff;
+        --marca-fundo: #14284a;
+        --no-principal: #ffffff;
+        --sinal: #22d3ee;
+        --atencao: #fbbf24;
+        --ok: #4ade80;
+        --ok-fundo: #0f2a1a;
+        --erro: #fca5a5;
+        --foco: #fbbf24;
+        --aviso-versao-fundo: #3a2c06;
+        --aviso-versao-texto: #fde68a;
+        --sombra: none;
+        --sombra-ergue: 0 0 0 1px #3a4c6e;
+        --barra: #070c17;
+    }
+}
+:root[data-tema='escuro'] {
+    color-scheme: dark;
+    --fundo: #0b1220;
+    --superficie: #111a2c;
+    --superficie-2: #17233a;
+    --texto: #e6edf6;
+    --texto-suave: #a9b6c8;
+    --borda: #26344f;
+    --borda-forte: #5a6b88;
+    --marca: #7ab8ff;
+    --marca-forte: #a8d0ff;
+    --marca-fundo: #14284a;
+    --no-principal: #ffffff;
+    --sinal: #22d3ee;
+    --atencao: #fbbf24;
+    --ok: #4ade80;
+    --ok-fundo: #0f2a1a;
+    --erro: #fca5a5;
+    --foco: #fbbf24;
+    --aviso-versao-fundo: #3a2c06;
+    --aviso-versao-texto: #fde68a;
+    --sombra: none;
+    --sombra-ergue: 0 0 0 1px #3a4c6e;
+    --barra: #070c17;
 }
 
 @layer base {
     html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; color: var(--color-tinta); background: var(--color-fundo); }
+    body { margin: 0; font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; color: var(--texto); background: var(--fundo); }
     [hidden] { display: none !important; }
-    h1 { font-size: 1.5rem; line-height: 1.3; font-weight: 600; margin: 0.5rem 0 1rem; }
+    h1 { font-size: 1.625rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0.75rem 0 1rem; }
     h2 { font-size: 1.125rem; font-weight: 600; margin: 0 0 0.5rem; }
-    a { color: var(--color-marca-700); text-underline-offset: 2px; }
+    a { color: var(--marca); text-underline-offset: 2px; }
+    a:hover { color: var(--marca-forte); }
     a:not(.botao) { display: inline-flex; align-items: center; justify-content: center; min-height: var(--spacing-toque); min-width: var(--spacing-toque); }
-    :focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
+    :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
     label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
-    input:not([type='checkbox']):not([type='radio']) { display: block; width: 100%; max-width: 28rem; min-height: var(--spacing-toque); padding: 0 0.75rem; font: inherit; color: inherit; background: #fff; border: 1px solid var(--color-borda); border-radius: 0.375rem; }
-    input[type='checkbox'] { width: 1.5rem; height: 1.5rem; flex: none; }
-textarea { display: block; width: 100%; max-width: 28rem; padding: 0.5rem 0.75rem; font: inherit; color: inherit; background: #fff; border: 1px solid var(--color-borda); border-radius: 0.375rem; }
-    select { display: block; width: 100%; max-width: 28rem; min-height: var(--spacing-toque); padding: 0 0.75rem; font: inherit; color: inherit; background: #fff; border: 1px solid var(--color-borda); border-radius: 0.375rem; }
-    .dica { display: block; margin: 0.25rem 0; font-size: 0.875rem; color: var(--color-tinta); }
-    fieldset { border: 1px solid var(--color-borda); border-radius: 0.375rem; margin: 1rem 0; padding: 0.5rem 1rem; }
+    input:not([type='checkbox']):not([type='radio']), textarea, select { display: block; width: 100%; max-width: 28rem; font: inherit; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda-forte); border-radius: var(--radius-controle); }
+    input:not([type='checkbox']):not([type='radio']), select { min-height: var(--spacing-toque); padding: 0 0.75rem; }
+    textarea { padding: 0.5rem 0.75rem; }
+    input[type='checkbox'] { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--marca); }
+    input[type='radio'] { accent-color: var(--marca); }
+    .dica { display: block; margin: 0.25rem 0; font-size: 0.875rem; color: var(--texto-suave); }
+    fieldset { border: 1px solid var(--borda-forte); border-radius: var(--radius-controle); margin: 1rem 0; padding: 0.5rem 1rem; }
     legend { font-weight: 600; padding: 0 0.25rem; }
     fieldset label { display: flex; align-items: center; gap: 0.5rem; min-height: var(--spacing-toque); font-weight: 400; margin: 0; }
     code { font-size: 1.1rem; overflow-wrap: anywhere; }
     img { max-width: 100%; height: auto; }
+    table { border-color: var(--borda); }
 }
 
 @layer components {
-    button, .botao { display: inline-flex; align-items: center; justify-content: center; min-height: var(--spacing-toque); padding: 0 1rem; font: inherit; color: var(--color-tinta); background: #fff; border: 1px solid var(--color-tinta); border-radius: 0.375rem; cursor: pointer; text-decoration: none; }
-    button:hover, .botao:hover { background: var(--color-marca-50); }
-    .principal { color: #fff; background: var(--color-marca-700); border-color: var(--color-marca-700); }
-    .principal:hover { background: var(--color-marca-900); }
-    .perigo { color: var(--color-perigo-700); border-color: var(--color-perigo-700); }
+    /* Botoes: cor solida, borda nitida e resposta curta ao toque (120 a 150 ms), sem gradiente nem brilho. */
+    button, .botao { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--spacing-toque); padding: 0 1.125rem; font: inherit; font-weight: 600; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda-forte); border-radius: var(--radius-controle); box-shadow: var(--sombra); cursor: pointer; text-decoration: none; transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+    button:hover, .botao:hover { color: var(--texto); background: var(--superficie-2); border-color: var(--marca); box-shadow: var(--sombra-ergue); transform: translateY(-1px); }
+    button:active, .botao:active { transform: translateY(0); box-shadow: var(--sombra); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .principal { color: var(--no-principal); background: #0b4f9c; border-color: #0b4f9c; }
+    .principal:hover { color: var(--no-principal); background: #0a3f7d; border-color: #0a3f7d; }
+    .perigo { color: var(--erro); border-color: var(--erro); }
     .lista { list-style: none; padding: 0; margin: 0; }
-    .cartao { background: #fff; border: 1px solid var(--color-borda-suave); border-radius: 0.5rem; padding: 1rem; margin: 0 0 0.75rem; overflow-wrap: anywhere; }
+    .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--radius-cartao); padding: 1.125rem; margin: 0 0 0.875rem; overflow-wrap: anywhere; box-shadow: var(--sombra); }
     .cartao h2 { margin: 0; }
     .acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
     .fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.75rem; list-style: none; margin: 0 0 1rem; padding: 0; }
     .fotos li { min-width: 0; }
-    .miniatura { display: block; width: 100%; height: 9rem; object-fit: cover; border: 1px solid var(--color-borda-suave); border-radius: 0.375rem; }
+    .miniatura { display: block; width: 100%; height: 9rem; object-fit: cover; border: 1px solid var(--borda); border-radius: var(--radius-controle); }
     .fotos form { margin-top: 0.5rem; }
     .fotos input[type='text'] { width: 100%; max-width: 100%; }
-    .linha-do-tempo { list-style: none; margin: 0.5rem 0 0; padding: 0 0 0 0.75rem; border-left: 2px solid var(--color-borda-suave); }
+    .linha-do-tempo { list-style: none; margin: 0.5rem 0 0; padding: 0 0 0 0.75rem; border-left: 2px solid var(--borda); }
     .linha-do-tempo li { display: flex; flex-direction: column; gap: 0.125rem; padding: 0 0 0.75rem; overflow-wrap: anywhere; }
-    .aviso { border: 2px solid var(--color-marca-700); background: var(--color-marca-50); border-radius: 0.5rem; padding: 0.75rem 1rem; margin: 0 0 1rem; }
-    .sucesso { border-color: var(--color-sucesso-700); background: var(--color-sucesso-50); }
-    .erro { color: var(--color-perigo-700); margin: 0.25rem 0; }
+    .aviso { border: 2px solid var(--marca); background: var(--marca-fundo); border-radius: var(--radius-cartao); padding: 0.75rem 1rem; margin: 0 0 1rem; }
+    .sucesso { border-color: var(--ok); background: var(--ok-fundo); }
+    .erro { color: var(--erro); margin: 0.25rem 0; }
     .pular { position: absolute; left: -999px; }
-    .pular:focus { left: 0.5rem; top: 0.5rem; z-index: 50; background: #fff; padding: 0.5rem 1rem; }
+    .pular:focus { left: 0.5rem; top: 0.5rem; z-index: 50; color: var(--texto); background: var(--superficie); padding: 0.5rem 1rem; }
 
-    .topo { color: #fff; background: var(--color-marca-900); }
+    /* Barra: escura nos dois temas; a linha ciano e o ponto da marca sao o unico sinal luminoso da tela. */
+    .topo { color: var(--barra-texto); background: var(--barra); border-bottom: 2px solid var(--sinal); }
     .topo-faixa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; max-width: 64rem; margin: 0 auto; padding: 0.5rem 1rem; }
-    .topo a, .topo button { color: #fff; }
+    .topo a, .topo button { color: var(--barra-texto); }
     .topo :focus-visible { outline-color: #fff; }
-    .topo-marca { font-weight: 600; font-size: 1.125rem; }
-    .topo-loja { font-size: 0.875rem; }
-    .menu-toggle { background: transparent; border-color: #fff; }
-    .menu-toggle:hover, .menu-principal button:hover { background: var(--color-marca-700); }
-    .menu-principal { max-width: 64rem; margin: 0 auto; padding: 0 1rem 0.5rem; }
-    .menu-principal ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; list-style: none; margin: 0; padding: 0; }
-    .menu-principal a[aria-current='page'] { font-weight: 600; text-decoration: underline; }
-    .menu-principal button { background: transparent; border-color: #fff; }
+    .topo-marca { font-weight: 700; font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .topo-marca::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.5rem; vertical-align: middle; border-radius: 999px; background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+    .topo-loja { font-size: 0.875rem; color: var(--barra-suave); }
+    .topo button, .menu-principal button { background: transparent; border-color: rgb(255 255 255 / 0.55); box-shadow: none; }
+    .topo button:hover, .menu-principal button:hover { color: var(--barra-texto); background: rgb(255 255 255 / 0.12); border-color: #fff; box-shadow: none; transform: none; }
+    .menu-principal { max-width: 64rem; margin: 0 auto; padding: 0 1rem 0.625rem; }
+    .menu-principal ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.375rem; list-style: none; margin: 0; padding: 0; }
+    .menu-principal a { padding: 0 0.875rem; border-radius: 999px; text-decoration: none; transition: background-color 0.15s ease; }
+    .menu-principal a:hover { color: var(--barra-texto); background: rgb(255 255 255 / 0.1); }
+    .menu-principal a[aria-current='page'] { font-weight: 600; color: var(--barra-ativo); background: rgb(34 211 238 / 0.14); box-shadow: inset 0 0 0 1px rgb(34 211 238 / 0.5); }
     .conteudo { max-width: 52rem; margin: 0 auto; padding: 1rem; }
 
-    .aviso-versao { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem; color: var(--color-tinta); background: #fff3cd; border-bottom: 2px solid var(--color-foco); }
+    .aviso-versao { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem; color: var(--aviso-versao-texto); background: var(--aviso-versao-fundo); border-bottom: 2px solid var(--foco); }
+
+    /* Painel (D-35): etapas do fluxo das OS e resumo do mes. Cor da etapa = significado (trabalho, espera, pronto). */
+    .painel-saudacao { margin: -0.5rem 0 1rem; color: var(--texto-suave); }
+    .painel-secao { margin: 0 0 1.5rem; }
+    .painel-secao > h2 { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-suave); }
+    /* Seis etapas: 2 colunas no celular, 3 no computador (3 + 3, sem sobra de uma sozinha). */
+    .fluxo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; list-style: none; margin: 0.5rem 0 0.75rem; padding: 0; }
+    .fluxo .etapa { --cor: var(--marca); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.25rem; width: 100%; height: 100%; min-height: 5.5rem; padding: 0.875rem 1rem; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda); border-left: 4px solid var(--cor); border-radius: var(--radius-cartao); box-shadow: var(--sombra); text-decoration: none; transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+    .fluxo .etapa:hover { color: var(--texto); border-color: var(--cor); box-shadow: var(--sombra-ergue); transform: translateY(-2px); }
+    .fluxo .etapa[data-etapa='aguardando_aprovacao'], .fluxo .etapa[data-etapa='aguardando_peca'] { --cor: var(--atencao); }
+    .fluxo .etapa[data-etapa='pronto_para_retirada'] { --cor: var(--ok); }
+    .etapa-numero { font-size: 2rem; font-weight: 700; line-height: 1; color: var(--cor); font-variant-numeric: tabular-nums; }
+    .etapa-nome { font-size: 0.875rem; font-weight: 600; }
+    .resumo { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
+    .resumo > div { padding: 0.625rem 0.75rem; border-radius: var(--radius-controle); background: var(--superficie-2); }
+    .resumo dt { font-size: 0.8125rem; color: var(--texto-suave); }
+    .resumo dd { margin: 0; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 }
 
-/* Menu recolhido no celular; o JS marca <html class="js">. Sem JS o menu fica sempre aberto. */
-@media (max-width: 47.9375rem) {
-    .js .menu-principal:not([data-aberto]) { display: none; }
+@media (min-width: 40rem) {
+    .fluxo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (min-width: 48rem) {
-    .menu-toggle { display: none; }
+
+/* Quem pediu menos movimento ao sistema operacional nao ve deslocamentos nem transicoes. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+    button:hover, .botao:hover, .fluxo .etapa:hover { transform: none; }
 }

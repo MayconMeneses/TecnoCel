@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -22,8 +23,11 @@ final class Index extends Component
 
     public string $search = '';
 
+    // Filtros no endereco (D-35): o painel leva direto para uma etapa (?status=...) ou para a fila (?assignment=none).
+    #[Url(except: '')]
     public string $status = '';
 
+    #[Url(except: '')]
     public string $assignment = '';
 
     public function mount(): void

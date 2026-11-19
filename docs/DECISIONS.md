@@ -47,6 +47,7 @@ Convenções:
 | D-32 | Alerta de estorno ou ajuste a partir de R$ 500,00, configurável (resolve G-29) | DECIDIDO |
 | D-33 | Aviso de versão com 300 pedidos por minuto por IP (resolve G-30) | DECIDIDO |
 | D-34 | Hospedagem na VPS Hostinger existente, em tecnocel.mmsystem.tech | DECIDIDO |
+| D-35 | Menu sempre visível, painel com o fluxo das OS, visual de bancada e modo claro e escuro | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -348,6 +349,13 @@ Convenções:
 - **Cuidados:** a mesma VPS serve o site comercial (mmsystem.tech), pubx e comandiva. A instalação do Tecnocel não pode mexer nesses serviços: rede própria do compose, banco sem porta publicada, sem trocar a configuração do Caddy fora do bloco do nome novo. A VPS vence em 09/12/2026: renovar antes de colocar loja em uso.
 - **Falta (lote 6.6, com o dono):** acesso SSH, instalação pela DEPLOYMENT.md, bloco do Caddy com HTTPS para o nome novo, IP real do cliente (D-33), backup fora do servidor, smoke test (G6-10).
 - **Requisitos afetados:** REQ-040, REQ-041, SEC-020; G6-10.
+
+## D-35 — Menu sempre visível, painel com o fluxo das OS, visual de bancada e modo claro e escuro
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono: "as outras opções somem ao escolher uma", "na tela principal as informações de todo o fluxo com o dashboard", "botões com mais vida, mais profissional e futurista", "sem cara de IA", "modo claro e escuro").
+- **Decisão:** (1) o menu fica sempre visível em todas as larguras, sem o botão "Menu" (o REQ-015 pede interface responsiva; recolher era escolha de implementação); Relatórios entra no menu de quem pode. (2) O painel mostra ações rápidas, as seis etapas abertas do fluxo com a contagem e link para a lista já filtrada, a fila sem técnico para quem atribui e, só para quem vê relatórios, o resumo do mês (recebidos, concluídos, entregues, faturamento e a receber). (3) Visual pela skill sem-cara-de-ia, identidade "instrumento de bancada: preciso, rápido de ler, confiável": tokens com papéis, uma marca (azul), um sinal (ciano, só a linha da barra e o ponto da marca), cor de etapa com significado (trabalho, espera, pronto), três raios, botões sólidos com resposta curta, sem gradiente nem brilho espalhado. (4) Modo claro e escuro: segue o sistema; o botão da barra alterna e grava o cookie `tema` (só "claro" ou "escuro"), lido pelo servidor para a página já chegar no tema certo, sem script inline.
+- **Consequências:** PanelController e SummarizeOpenOrders; filtros da lista de OS no endereço; tema.js; testes PanelTest, ThemeTest, tema.spec.js (contraste AA medido nos dois temas) e visual.spec.js (capturas).
+- **Requisitos afetados:** REQ-015, REQ-016; QA-D (acessibilidade).
 
 ## Decisões técnicas (T-xx)
 

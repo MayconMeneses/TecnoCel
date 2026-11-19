@@ -50,6 +50,7 @@ Mensal, anual ou por período, no fuso da loja. Faturamento é o que foi recebid
 
 - **"Nova versão disponível — Atualizar agora":** salve o que estiver fazendo e clique. Se houver formulário não salvo, o sistema pergunta antes.
 - **Pedido de senha de novo:** ações sensíveis (usuários, dados da loja, exportação, estorno, ajuste, custos, garantia e pós-venda) pedem a senha outra vez, por segurança.
+- **Modo claro e escuro:** o botão no alto da tela alterna; a escolha fica guardada neste navegador. Sem escolha, segue o modo do aparelho.
 - **"Muitas tentativas":** espere um minuto. Se não foi você, avise o administrador.
 
 ## 9. Boas práticas de segurança

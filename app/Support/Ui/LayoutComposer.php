@@ -13,7 +13,10 @@ final class LayoutComposer
     {
         $usuario = auth()->user();
         $loja = $usuario instanceof User ? Store::query()->whereKey($usuario->store_id)->value('name') : null;
+        // Tema escolhido no botao da barra (D-35): so "claro" ou "escuro"; qualquer outro valor segue o sistema.
+        $tema = request()->cookie('tema');
         $view->with([
+            'tema' => in_array($tema, ['claro', 'escuro'], true) ? $tema : null,
             'produto' => (string) config('tecnocel.name'),
             'versao' => (string) config('tecnocel.version'),
             'nomeDaLoja' => is_string($loja) ? $loja : null,

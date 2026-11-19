@@ -15,14 +15,16 @@ test('teclado no painel (1280 px): ordem do Tab, foco visivel e link de pular', 
     await page.setViewportSize({ width: 1280, height: 800 });
     await abrir(page, '/painel');
     const percorridos = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 10; i++) {
         await page.keyboard.press('Tab');
         const f = await focoVisivel(page);
         expect(f.ok, `foco invisivel em "${f.nome}"`).toBe(true);
         percorridos.push(f.nome);
     }
-    expect(percorridos).toEqual(['Pular para o conteúdo', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Dados da loja', 'Segurança da conta', 'Sair']);
+    expect(percorridos).toEqual(['Pular para o conteúdo', 'Modo escuro', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Relatórios', 'Dados da loja', 'Segurança da conta', 'Sair']);
 
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
@@ -36,23 +38,18 @@ test('teclado no painel (1280 px): ordem do Tab, foco visivel e link de pular', 
     expect(await page.evaluate(() => document.activeElement.id)).toBe('conteudo');
 });
 
-test('menu no celular (375 px) abre e fecha pelo teclado e devolve o foco', async ({ page }) => {
+test('menu no celular (375 px) fica sempre visivel e o teclado chega nos links depois de navegar (D-35)', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await abrir(page, '/painel');
-    const botao = page.locator('[data-menu-toggle]');
+    await expect(page.locator('[data-menu-toggle]')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Clientes', exact: true }).click();
+    await expect(page.locator('#menu-principal')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ordens de serviço', exact: true })).toBeVisible();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
-    await expect(botao).toBeFocused();
-    expect((await focoVisivel(page)).ok).toBe(true);
-    await page.keyboard.press('Enter');
-    await expect(botao).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Painel' })).toBeFocused();
     expect((await focoVisivel(page)).ok).toBe(true);
-    await page.keyboard.press('Escape');
-    await expect(botao).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('#menu-principal')).toBeHidden();
-    await expect(botao).toBeFocused();
 });
 
 test.describe('formulario de login', () => {

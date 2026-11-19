@@ -30,15 +30,9 @@ for (const largura of LARGURAS) {
             await abrir(page, tela);
             await expect(page.locator('h1')).toBeVisible();
             expect(await semRolagemHorizontal(page), 'rolagem horizontal').toBe(true);
-            if (largura < 768) {
-                await expect(page.locator('#menu-principal')).toBeHidden();
-                await page.locator('[data-menu-toggle]').click();
-                await expect(page.locator('#menu-principal')).toBeVisible();
-                expect(await semRolagemHorizontal(page), 'rolagem horizontal com menu aberto').toBe(true);
-            } else {
-                await expect(page.locator('#menu-principal')).toBeVisible();
-                await expect(page.locator('[data-menu-toggle]')).toBeHidden();
-            }
+            // D-35: o menu fica sempre visivel, em todas as larguras, sem botao de abrir e fechar.
+            await expect(page.locator('#menu-principal')).toBeVisible();
+            await expect(page.locator('[data-menu-toggle]')).toHaveCount(0);
             expect(await alvosPequenos(page), 'alvos de toque pequenos').toEqual([]);
         });
     }

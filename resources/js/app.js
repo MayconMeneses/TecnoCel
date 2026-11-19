@@ -1,2 +1,2 @@
-import './menu';
+import './tema';
 import './version-check';

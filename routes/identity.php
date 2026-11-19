@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\CspReportController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
+use App\Http\Controllers\PanelController;
 use App\Livewire\Customers\Form as CustomerForm;
 use App\Livewire\Customers\Index as CustomerIndex;
 use App\Livewire\Customers\Show as CustomerShow;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 // Rotas de login, logout, TOTP e senha recente vem do Fortify (config/fortify.php). Aqui ficam as telas proprias.
 Route::middleware(['auth', 'password.change'])->group(function () {
-    Route::view('/painel', 'painel')->name('painel');
+    Route::get('/painel', PanelController::class)->name('painel');
     Route::get('/conta/seguranca', [TwoFactorSetupController::class, 'show'])->name('conta.seguranca');
     Route::livewire('/usuarios', UserIndex::class)->middleware('can:users.view')->name('usuarios.index');
     Route::livewire('/usuarios/novo', UserForm::class)->middleware(['can:users.manage', 'password.confirm'])->name('usuarios.novo');

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" @if ($tema) data-tema="{{ $tema }}" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,9 +24,7 @@
                     <span class="topo-loja"> · {{ $nomeDaLoja }}</span>
                 @endif
             </div>
-            @if ($usuarioDoLayout && ! $usuarioDoLayout->password_must_change)
-                <button type="button" class="menu-toggle" data-menu-toggle aria-controls="menu-principal" aria-expanded="false">Menu</button>
-            @endif
+            <button type="button" class="tema-alternar" data-tema-alternar aria-pressed="{{ $tema === 'escuro' ? 'true' : 'false' }}">{{ $tema === 'escuro' ? 'Modo claro' : 'Modo escuro' }}</button>
         </div>
         @if ($usuarioDoLayout)
             <nav id="menu-principal" class="menu-principal" aria-label="Principal">
@@ -41,6 +39,9 @@
                         @endcan
                         @can('viewAny', \App\Domain\ServiceOrders\Models\ServiceOrder::class)
                             <li><a href="{{ route('ordens.index') }}" @if (request()->routeIs('ordens.*')) aria-current="page" @endif>Ordens de serviço</a></li>
+                        @endcan
+                        @can('report.view')
+                            <li><a href="{{ route('relatorios.index') }}" @if (request()->routeIs('relatorios.*')) aria-current="page" @endif>Relatórios</a></li>
                         @endcan
                         @can('store.settings.manage')
                             <li><a href="{{ route('loja.dados') }}" @if (request()->routeIs('loja.*')) aria-current="page" @endif>Dados da loja</a></li>

@@ -83,7 +83,7 @@ it('apos ativar o MFA o administrador acessa o painel; atendente sem MFA nunca f
 
     A::ativarMfa($adm);
     como(A::recarregar($adm));
-    $this->get('/painel')->assertOk()->assertSee('Usuários da loja');
+    $this->get('/painel')->assertOk()->assertSee('>Usuários</a>', false);
 });
 
 it('REAUTH: sem senha recente, criar e editar pedem a confirmacao de senha', function () {
