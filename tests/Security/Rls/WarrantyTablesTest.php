@@ -37,7 +37,7 @@ it('warranty_legal_parameters: CHECKs de dias e marco, e imutavel ate para o don
 
     expect(fn () => $dono->table('warranty_legal_parameters')->insert(array_merge($base, ['legal_days' => 45])))->toThrow(QueryException::class, 'days_check')
         ->and(fn () => $dono->table('warranty_legal_parameters')->insert(array_merge($base, ['start_basis' => 'quote'])))->toThrow(QueryException::class, 'basis_check');
-    $dono->table('warranty_legal_parameters')->insert($base);
+    $dono->table('warranty_legal_parameters')->insertOrIgnore($base); // data repetida de outra execucao: a linha ja existe
     expect(fn () => $dono->statement("update warranty_legal_parameters set legal_days = 90 where effective_from = '$data'"))->toThrow(QueryException::class, 'somente insercao')
         ->and(fn () => $dono->statement("delete from warranty_legal_parameters where effective_from = '$data'"))->toThrow(QueryException::class, 'somente insercao');
 });

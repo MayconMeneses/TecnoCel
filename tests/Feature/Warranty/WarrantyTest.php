@@ -90,8 +90,10 @@ it('com parametro juridico vigente, o prazo legal conta do marco definido e a co
     if (! PlatformFixture::donoDisponivel()) {
         $this->markTestSkipped('NOT_RUN: credencial do dono ausente neste ambiente (rode no servico platform).');
     }
-    $ano = random_int(2200, 2900);
-    PlatformConnection::get()->table('warranty_legal_parameters')->insert(['effective_from' => "$ano-01-01", 'legal_days' => 90, 'start_basis' => 'pickup', 'legal_review_ref' => 'Parecer de teste']);
+    $ano = (int) (getenv('PERIODO_ANO_FIXO') ?: random_int(2200, 2900));
+    // Vigencia no proprio dia da retirada: e a mais recente ate ela, mesmo que outra execucao tenha usado o mesmo ano
+    // (nesse caso a linha identica ja existe e o insert e ignorado).
+    PlatformConnection::get()->table('warranty_legal_parameters')->insertOrIgnore(['effective_from' => "$ano-06-15", 'legal_days' => 90, 'start_basis' => 'pickup', 'legal_review_ref' => 'Parecer de teste']);
     $admin = X::admin();
     termosDaLoja($admin, '15', '');
 

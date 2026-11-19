@@ -14,6 +14,7 @@ use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\ServiceOrders\Models\ServiceOrderEvent;
 use App\Domain\ServiceOrders\Payments\ConfirmedPaymentCheck;
 use App\Domain\ServiceOrders\ServiceOrderTransitions;
+use App\Domain\Warranty\WarrantyCoverageCheck;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ use Illuminate\Validation\ValidationException;
  */
 class TransitionServiceOrder
 {
-    public function __construct(private readonly ConfirmedPaymentCheck $pagamentos) {}
+    public function __construct(private readonly ConfirmedPaymentCheck $pagamentos, private readonly WarrantyCoverageCheck $cobertura) {}
 
     public function handle(User $ator, int $orderId, ServiceOrderTransition $acao, TransitionRequest $req): ServiceOrder
     {
@@ -135,6 +136,10 @@ class TransitionServiceOrder
         }
         if ($acao === ServiceOrderTransition::WarrantyCoveredStartRepair && $os->kind !== 'warranty_return') {
             throw ValidationException::withMessages(['transition' => 'Esta ação vale só para retorno em garantia.']);
+        }
+        // Lote 3.5 (D-03, PERMISSIONS_MATRIX transicao 15): so retorno com cobertura decidida como coberta pula o orcamento.
+        if ($acao === ServiceOrderTransition::WarrantyCoveredStartRepair && ! $this->cobertura->isCovered($os)) {
+            throw ValidationException::withMessages(['transition' => 'Registre a decisão de cobertura (coberto) antes de iniciar o conserto em garantia.']);
         }
         if ($acao === ServiceOrderTransition::RegisterDelivery) {
             $this->validarEntrega($os, $req);

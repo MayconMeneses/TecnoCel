@@ -67,6 +67,7 @@ Mapeamento dos nomes de status do WhatsApp: o documento de integração usa valo
 - **Efeitos:** `covered` → OS pula orçamento, valor ao cliente 0, `tg_money_guard` recusa pagamento e ajuste (ver [04](04-orcamentos-financeiro.md)). `not_covered` → OS normal paga; o vínculo permanece só como histórico.
 - **Correção:** como a linha é imutável, decisão errada = cancelar a OS de retorno (permitido em `recebido`/`em_diagnostico`) e abrir outra. Aplicação garante que a OS de retorno e a linha de claim nascem juntas na mesma transação (teste).
 - **RLS:** P1. **Requisitos:** OS-021, OS-018, D-03, QA-011, QA-012.
+- **Implementado no lote 3.5** com diferenças: `coverage`, `coverage_reason`, `decided_by_user_id` e `decided_at` nascem nulos (cobertura pendente) e são gravados uma vez, antes do conserto, por quem tem `warranty.coverage_decide` (INTERPRETAÇÃO que concilia com a PERMISSIONS_MATRIX); `term_ends_at` virou `term_ends_on` (data, dias corridos no fuso da loja); `negative_response_at` ainda não existe; `opened_by_user_id` registra quem abriu. Abertura fora do prazo e garantia sobre garantia: G-25.
 
 ## whatsapp_accounts (P1)
 

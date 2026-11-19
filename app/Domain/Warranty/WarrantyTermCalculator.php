@@ -51,7 +51,7 @@ final class WarrantyTermCalculator
         );
     }
 
-    /** @return list<array{description: string, extraDays: int, endsOn: ?CarbonImmutable}> */
+    /** @return list<array{id: int, description: string, extraDays: int, endsOn: ?CarbonImmutable}> */
     private static function itens(ServiceOrder $os, int $extraLoja, ?CarbonImmutable $fimLegal): array
     {
         $aprovada = QuoteVersion::query()->where('service_order_id', $os->id)->where('status', QuoteStatus::Approved)->orderByDesc('number')->first();
@@ -63,7 +63,7 @@ final class WarrantyTermCalculator
             ->map(function (QuoteItem $i) use ($extraLoja, $fimLegal): array {
                 $extra = max($extraLoja, (int) $i->warranty_extra_days);
 
-                return ['description' => $i->description, 'extraDays' => $extra, 'endsOn' => $fimLegal?->addDays($extra)];
+                return ['id' => $i->id, 'description' => $i->description, 'extraDays' => $extra, 'endsOn' => $fimLegal?->addDays($extra)];
             })->values()->all();
     }
 

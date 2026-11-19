@@ -67,6 +67,6 @@
             <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="record">Registrar pagamento</button>
         </form>
     @elseif (! $balance->acceptsMoney)
-        <p class="aviso" role="status">Esta ordem não recebe pagamento: é preciso orçamento aprovado e a ordem não pode estar sem conserto.</p>
+        <p class="aviso" role="status">Esta ordem não recebe pagamento: é preciso orçamento aprovado e a ordem não pode estar sem conserto nem ser retorno coberto pela garantia.</p>
     @endif
 </section>

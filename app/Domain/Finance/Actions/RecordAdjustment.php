@@ -34,7 +34,7 @@ class RecordAdjustment
 
             $saldo = OrderBalanceCalculator::for($os);
             if (! $saldo->acceptsMoney || $saldo->approved === null) {
-                throw ValidationException::withMessages(['adjustmentAmount' => 'Esta ordem não aceita ajuste: é preciso orçamento aprovado e a ordem não pode estar sem conserto.']);
+                throw ValidationException::withMessages(['adjustmentAmount' => 'Esta ordem não aceita ajuste: é preciso orçamento aprovado e a ordem não pode estar sem conserto nem ser retorno coberto pela garantia.']);
             }
             $teto = $saldo->limit->add($saldo->received)->add($assinado);
             if ($teto->isNegative() || $teto->lessThan($saldo->received)) {

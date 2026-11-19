@@ -24,8 +24,8 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | FIN-D02 | 14.2 | "A receber" exibido separado do faturamento, nunca somado. DERIVADO: decisão D-04. | F3 | EM ANDAMENTO | A receber só na view por OS, nunca somado ao faturamento do período | tests/Feature/Finance/PeriodFormulasTest, tests/Security/Rls/ServiceOrderFinancialsViewTest | EV-3.3 |
 | FIN-D03 | 14.2 | Pagamentos e estornos são lançamentos imutáveis (sem UPDATE e DELETE), corrigidos por estorno. DERIVADO: decisão D-04. | F3 | EM ANDAMENTO | payments sem UPDATE e DELETE, nem para o dono | tests/Feature/Finance/PaymentLedgerTest, tests/Security/Rls/PaymentLedgerDbTest | EV-3.2 |
 | FIN-D04 | 16 | Agrupamento por dia e mês no fuso da loja, instantes em UTC no banco. DERIVADO: decisão D-04. | F3 | PENDENTE |  |  |  |
-| FIN-D05 | 15 | OS de garantia coberta: cobrado zero e pagamento e acréscimo bloqueados. DERIVADO: decisão D-03. | F3 | PENDENTE |  |  |  |
-| FIN-D06 | 14 | Custos de OS de garantia ficam em categoria própria (custo de garantia). DERIVADO: decisão D-03. | F3 | PENDENTE |  |  |  |
+| FIN-D05 | 15 | OS de garantia coberta: cobrado zero e pagamento e acréscimo bloqueados. DERIVADO: decisão D-03. | F3 | EM ANDAMENTO | Retorno coberto: cobrado zero, pagamento e ajuste recusados (Action, view e gatilho) | tests/Feature/Warranty/WarrantyReturnTest, tests/Security/Rls/WarrantyClaimsTest | EV-3.5 |
+| FIN-D06 | 14 | Custos de OS de garantia ficam em categoria própria (custo de garantia). DERIVADO: decisão D-03. | F3 | EM ANDAMENTO | warranty_cost na view e custo de garantia por período (EX-04) | tests/Feature/Finance/PeriodFormulasTest | EV-3.5 |
 | FIN-D07 | 13 | Recusa fora de faturamento e de a receber; recusas aparecem só como informação. DERIVADO: decisão D-02. | F3 | PENDENTE |  |  |  |
 | FIN-D08 | 14.2 | Estorno abate o faturamento na data do estorno; período passado não é reescrito. DERIVADO: decisão D-04. | F3 | PENDENTE |  |  |  |
 | FIN-D09 | 12 | Devolver sem conserto: cobrado zero, custos lançados permanecem e a transição é bloqueada com pagamento confirmado até o estorno. DERIVADO: decisão D-15. | F3 | PENDENTE |  |  |  |

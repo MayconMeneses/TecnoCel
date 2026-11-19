@@ -12,8 +12,16 @@ return new class extends Migration
 {
     public function up(): void
     {
+        $this->view();
+        DB::statement('GRANT SELECT ON service_order_financials TO tecnocel_app');
+        $this->guard();
+    }
+
+    /** Definicao da view do lote 3.3. Publica: o down do lote 3.5 volta a ela (a do 3.5 le warranty_claims). */
+    public function view(): void
+    {
         DB::statement(<<<'SQL'
-            CREATE VIEW service_order_financials WITH (security_invoker = on) AS
+            CREATE OR REPLACE VIEW service_order_financials WITH (security_invoker = on) AS
             SELECT so.store_id, so.id AS service_order_id, so.kind, so.status, so.outcome,
                    q.total_amount AS approved_amount,
                    COALESCE(a.adj, 0)::numeric(14,2) AS adjustments_amount,
@@ -36,8 +44,10 @@ return new class extends Migration
             LEFT JOIN LATERAL (SELECT sum(x.amount) AS cost FROM public.service_order_costs x
                 WHERE x.store_id = so.store_id AND x.service_order_id = so.id AND x.voided_at IS NULL) c ON true
             SQL);
-        DB::statement('GRANT SELECT ON service_order_financials TO tecnocel_app');
+    }
 
+    private function guard(): void
+    {
         DB::statement(<<<'SQL'
             CREATE OR REPLACE FUNCTION tg_money_guard() RETURNS trigger
             LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$

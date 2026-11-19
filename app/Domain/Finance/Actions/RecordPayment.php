@@ -45,7 +45,7 @@ class RecordPayment
             }
             $saldo = OrderBalanceCalculator::for($os);
             if (! $saldo->acceptsMoney) {
-                throw ValidationException::withMessages(['amount' => 'Esta ordem não recebe pagamento: é preciso orçamento aprovado e a ordem não pode estar sem conserto.']);
+                throw ValidationException::withMessages(['amount' => 'Esta ordem não recebe pagamento: é preciso orçamento aprovado e a ordem não pode estar sem conserto nem ser retorno coberto pela garantia.']);
             }
             if ($valor->greaterThan($saldo->limit)) {
                 throw ValidationException::withMessages(['amount' => "O pagamento passa do saldo da ordem ({$saldo->limit->format()})."]);

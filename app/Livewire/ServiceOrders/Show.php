@@ -10,6 +10,7 @@ use App\Domain\ServiceOrders\Actions\AssignTechnician;
 use App\Domain\ServiceOrders\Actions\ListAssignableTechnicians;
 use App\Domain\ServiceOrders\Actions\RecordDiagnosis;
 use App\Domain\ServiceOrders\Actions\StartDiagnosis;
+use App\Domain\ServiceOrders\Enums\ServiceOrderOutcome;
 use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
 use App\Domain\ServiceOrders\Exceptions\StaleServiceOrderException;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
@@ -94,6 +95,8 @@ final class Show extends Component
             'canSeeCosts' => Gate::allows('viewAny', [ServiceOrderCost::class, $os]),
             'canSeePayments' => Gate::allows('viewAny', [Payment::class, $os]),
             'canSeeWarranty' => $ator->hasPermission(Permission::WarrantyView),
+            'canOpenReturn' => $ator->hasPermission(Permission::WarrantyReturnOpen) && $os->kind === 'standard'
+                && $os->status === ServiceOrderStatus::Delivered && $os->outcome === ServiceOrderOutcome::Repaired,
             'canAdjust' => Gate::allows('adjust', [Payment::class, $os]),
             // Tecnico (sem ver todas as OS) ve so o nome do cliente: sem telefone e sem link para o cadastro.
             'canSeePersonalData' => $ator->hasPermission(Permission::ServiceOrderViewAll),

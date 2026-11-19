@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property ServiceOrderStatus $status
  * @property ?ServiceOrderOutcome $outcome
  * @property string $kind
+ * @property ?int $origin_service_order_id
  * @property int $version
  * @property ?int $assigned_technician_id
  * @property ?string $diagnosis

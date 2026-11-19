@@ -6,6 +6,7 @@ use App\Domain\Quotes\Enums\QuoteStatus;
 use App\Domain\Quotes\Models\QuoteVersion;
 use App\Domain\ServiceOrders\Enums\ServiceOrderOutcome;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\Warranty\WarrantyCoverageCheck;
 use App\Support\Money\Money;
 use Illuminate\Validation\ValidationException;
 
@@ -18,7 +19,8 @@ final class ChargedBaseAmount
 {
     public static function for(ServiceOrder $os): Money
     {
-        if ($os->outcome === ServiceOrderOutcome::NotRepaired) {
+        // Retorno em garantia coberto: valor ao cliente zero mesmo que exista versao aprovada (D-03, FIN-D05).
+        if ($os->outcome === ServiceOrderOutcome::NotRepaired || app(WarrantyCoverageCheck::class)->isCovered($os)) {
             return Money::zero();
         }
         $aprovada = QuoteVersion::query()->where('service_order_id', $os->id)->where('status', QuoteStatus::Approved)->orderByDesc('number')->first();
