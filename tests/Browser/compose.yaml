@@ -29,6 +29,9 @@ services:
     environment:
       DB_DATABASE: tecnocel_browser
       APP_VERSION: 1.0.0-browser
+      # Todo o trafego do Playwright vem de um IP so: o limite de 60/min do /versao (D-24) estourava e a faixa de
+      # versao nao aparecia (429 descartado em silencio pelo script). Producao segue com 60 (G-30).
+      TECNOCEL_VERSION_RATE_PER_MINUTE: "600"
       # Fotos das OS (lote 2.3): disco descartavel em memoria; nada vai para o volume de desenvolvimento.
       ATTACHMENTS_PATH: /var/lib/tecnocel-anexos
     tmpfs:
@@ -39,6 +42,7 @@ services:
     environment:
       DB_DATABASE: tecnocel_browser
       APP_VERSION: 2.0.0-browser
+      TECNOCEL_VERSION_RATE_PER_MINUTE: "600"
 
   web-browser:
     profiles: ["browser"]

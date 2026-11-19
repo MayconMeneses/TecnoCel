@@ -3,4 +3,8 @@
 *.php text eol=lf
 docker/** text eol=lf
 compose.yaml text eol=lf
+# Rodam dentro de conteineres Linux (psql, compose, nginx): sempre LF (lotes 6.2 a 6.5).
+scripts/** text eol=lf
+tests/Browser/*.yaml text eol=lf
+tests/Browser/nginx.conf text eol=lf
 .env* text eol=lf

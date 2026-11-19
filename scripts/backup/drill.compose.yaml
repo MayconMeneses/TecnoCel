@@ -1,0 +1,23 @@
+# Ensaio de backup e restauracao (lote 6.4). So junto de compose.yaml e tests/Browser/compose.yaml, por
+# scripts/backup/drill.sh: as fotos do ambiente de teste vao para um volume descartavel (em vez do tmpfs) para
+# entrarem no backup; backups e arquivos restaurados tambem ficam em volumes do ensaio, removidos ao fim.
+services:
+  app-browser:
+    tmpfs: !reset []
+    environment:
+      ATTACHMENTS_PATH: /var/lib/tecnocel/attachments
+    volumes:
+      - ensaio_anexos:/var/lib/tecnocel/attachments
+  backup:
+    volumes:
+      - ensaio_anexos:/anexos:ro
+      - ensaio_backups:/backups
+  restore:
+    volumes:
+      - ensaio_backups:/backups
+      - ensaio_restaurado:/restaurado
+
+volumes:
+  ensaio_anexos:
+  ensaio_backups:
+  ensaio_restaurado:

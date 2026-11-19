@@ -1,0 +1,65 @@
+# Guia de uso para a loja
+
+Lote 6.7 (treinamento). Material para a primeira sessão com cada loja; revisar com o dono antes de entregar. Cobre o que o sistema faz hoje (assistência técnica). Não há estoque, venda de produtos, nota fiscal nem portal do cliente nesta versão.
+
+## 1. Papéis
+
+| Papel | O que faz |
+| --- | --- |
+| Administrador | Tudo da loja: usuários e papéis, dados da loja, orçamentos, pagamentos, estornos, ajustes, custos, garantia, relatórios e exportação. Entra sempre com a verificação em duas etapas (aplicativo autenticador). |
+| Atendente | Clientes, abertura e acompanhamento de OS, orçamento, aprovação ou recusa do cliente, pagamentos e entrega. Não vê relatórios. |
+| Técnico | Só as OS atribuídas a ele: diagnóstico, andamento do conserto e fotos. Não vê valores. |
+
+Cada pessoa tem o próprio usuário. Nunca compartilhe senha. Quem sai da loja é desativado na tela de usuários (as sessões caem na hora).
+
+## 2. Primeiro acesso
+
+1. Entre com o e-mail e a senha provisória recebidos por canal seguro.
+2. Troque a senha (pelo menos 12 caracteres).
+3. Administrador: ative a verificação em duas etapas em "Segurança da conta" e guarde os códigos de recuperação num lugar seguro, fora do computador da loja.
+
+## 3. Atendimento do aparelho
+
+1. **Cliente:** busque pelo nome ou telefone; se não existir, cadastre. Pergunte e registre se o cliente autoriza mensagens de pós-venda pelo WhatsApp.
+2. **Abrir a OS:** marca, modelo, defeito informado, condições físicas, acessórios e IMEI, se houver. **Nunca anote a senha ou o padrão de desbloqueio do aparelho**: o sistema só registra se o cliente informou ou desbloqueou.
+3. **Fotos:** até 12 por OS (JPEG, PNG ou WebP, até 10 MB). O sistema apaga a localização e os dados da câmera. Remover uma foto exige motivo.
+4. **Técnico:** atribua o técnico; ele inicia o diagnóstico.
+
+## 4. Orçamento e aprovação
+
+1. Monte o orçamento com os itens; o total é sempre calculado pelo sistema.
+2. Envie o orçamento. Uma versão enviada não muda; para mudar, revise (nasce uma nova versão).
+3. Registre a decisão do cliente: canal (presencial, telefone ou WhatsApp), quem aprovou e se a peça está disponível. Recusa deixa a OS pronta para retirada **sem conserto**.
+
+## 5. Conserto, pagamento e entrega
+
+- O técnico registra o andamento; "Concluir serviço" deixa a OS pronta para retirada. A tela mostra o desfecho: consertado ou devolvido sem conserto.
+- **Pagamento** só depois do orçamento aprovado, até o valor que falta. Formas: dinheiro, Pix, cartão de débito e cartão de crédito. Um pagamento registrado não se edita: se errou, faça um **estorno** com motivo.
+- **Entrega:** registre quem retirou o aparelho. O valor cobrado fica fixado na entrega; a entrega com saldo pendente é permitida, e o recebimento é lançado depois.
+- **Ajuste** (abatimento ou acréscimo) pede motivo. **Custo** (peça, serviço de terceiro) é lançado com a descrição; anular um custo pede motivo. Tudo fica registrado e nada se apaga.
+
+## 6. Garantia
+
+Um retorno em garantia abre uma nova OS ligada à original. A decisão de cobrir ou não é do administrador e fica registrada. O prazo legal ainda depende de parecer jurídico.
+
+## 7. Relatórios (administrador)
+
+Mensal, anual ou por período, no fuso da loja. Faturamento é o que foi recebido (pagamentos menos estornos), e não o que foi orçado. Cada OS conta uma vez em cada indicador, na data do próprio fato. A exportação em CSV pede a senha de novo e fica registrada.
+
+## 8. Avisos do sistema
+
+- **"Nova versão disponível — Atualizar agora":** salve o que estiver fazendo e clique. Se houver formulário não salvo, o sistema pergunta antes.
+- **Pedido de senha de novo:** ações sensíveis (usuários, dados da loja, exportação, estorno, ajuste, custos, garantia e pós-venda) pedem a senha outra vez, por segurança.
+- **"Muitas tentativas":** espere um minuto. Se não foi você, avise o administrador.
+
+## 9. Boas práticas de segurança
+
+- Saia do sistema ("Sair") ao deixar o computador; não salve a senha no navegador de computador compartilhado.
+- Não envie fotos nem dados de clientes por canais pessoais.
+- Avise o administrador da loja e o suporte do Tecnocel na hora se notar algo estranho: dado de outra loja, acesso que você não fez, e-mail pedindo senha. O procedimento está em INCIDENT_RESPONSE.md.
+
+## 10. Registro das sessões de treinamento
+
+| Data | Loja | Participantes | Conduzido por | Dúvidas e ajustes |
+| --- | --- | --- | --- | --- |
+| (pendente) | | | | |

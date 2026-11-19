@@ -2,6 +2,9 @@
 .env
 .env.db
 .env.owner
+.env.backup
+.backup
+.backup-ensaio
 node_modules
 vendor
 storage/logs

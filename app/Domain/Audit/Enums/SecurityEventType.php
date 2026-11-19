@@ -36,4 +36,5 @@ enum SecurityEventType: string
     case StoreWarrantyTermsChanged = 'store_warranty_terms_changed';
     case StoreAfterSalesToggled = 'store_after_sales_toggled';
     case ExportGenerated = 'export_generated';
+    case SecurityAlertRaised = 'security_alert_raised';
 }

@@ -42,3 +42,38 @@ Legenda de camada: U = Unit, F = Feature, L = Livewire, A = Arquitetura, R = RLS
 - Critérios 2, 11, 13, 20, 22 a 24 e 29 dependem de aparelhos reais, parecer jurídico, conta Meta, hospedagem (D-11) ou ferramentas da Fase 6. Até lá o estado possível é BLOCKED ou NOT_RUN, nunca PASS.
 - Os números de lote seguem [../IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) e [../plan/PHASE_1.md](../plan/PHASE_1.md); se o plano mudar, atualizar a coluna Lote.
 - A pasta `docs/testing/` existe só para esta matriz, para manter TEST_PLAN.md abaixo de 300 linhas.
+
+## Estado em 2026-11-19 (fechamento parcial da Fase 6, G6-09)
+
+| # | Critério | Estado | Evidência ou o que falta |
+| --- | --- | --- | --- |
+| 1 | Acesso conforme permissões | PASS | G1-04; suíte 837+ |
+| 2 | Computadores, celulares e tablets | BLOCKED (parcial) | Navegador de 320 a 1920 px PASS; falta conferir em aparelhos reais |
+| 3 | Clientes cadastrados | PASS | G1-02 |
+| 4 | Aparelhos recebidos | PASS | G1-07 |
+| 5 | OS abertas | PASS | G2-02 |
+| 6 | Orçamentos com versões | PASS | G2-03 |
+| 7 | Aprovações registradas | PASS | G2-04 |
+| 8 | Serviços e custos controlados | PASS | G3-03 |
+| 9 | Pagamentos parciais | PASS | G3-01, G3-04 |
+| 10 | Entregas com responsáveis | PASS | G2-09 |
+| 11 | Garantias e legislação | BLOCKED | G3-09: prazo legal depende do parecer (G-13) |
+| 12 | Retornos vinculados | PASS | G3-06 |
+| 13 | WhatsApp pela API oficial | BLOCKED | G4-09: conta Meta real (D-09) |
+| 14 | Consentimentos | PASS | G4-01, G4-07 |
+| 15 | Webhooks validados | PASS | G4-02, G4-07 |
+| 16 | Mensagens sem duplicidade | PASS | G4-03, G4-04; worker real (podman-worker.txt) |
+| 17 | Relatórios com dados reais | PASS | G5-01, G5-02; navegador financeiro-relatorios |
+| 18 | Permissões no servidor | PASS | G1-02, G1-04 |
+| 19 | Anexos protegidos | PASS | G2-07, G2-08 |
+| 20 | Banco inacessível | BLOCKED (parcial) | G1-10 PASS no compose; teste de fora em homologação (G6-10) |
+| 21 | Auditoria funcionando | PASS | G1-09, G2-09, EV-6.3 (catálogo e alertas); centralização externa depende da hospedagem |
+| 22 | Backups restauráveis | PASS | G6-05, G6-06; cópia externa e agendamento dependem da hospedagem |
+| 23 | Atualizações com rollback | BLOCKED (parcial) | G6-07 PASS no Podman; ensaio em homologação (6.6) |
+| 24 | Incidentes com procedimento | BLOCKED | G6-08: ensaio de mesa com o dono |
+| 25 | Testes críticos aprovados | BLOCKED (parcial) | Suíte 837 passed e gates G1 a G5 PASS; G3-09, G4-09, G6-08 e G6-10 BLOCKED; teste de navegador de remover foto intermitente |
+| 26 | Revisões de segurança | PASS | G6-01; seção de revisão em cada EV |
+| 27 | Sem God Files | PASS | FileSizeTest |
+| 28 | Escopo igual ao aprovado | A conferir | RouteInventoryTest PASS; falta a revisão do diff contra a rastreabilidade com o dono |
+| 29 | Sem crítica ou alta | PASS | G6-02, G6-03, G6-11; aceites formais em D-31 |
+| 30 | Evidências disponíveis | A conferir | TEST_EVIDENCE.md com comando, saída, data e limites por gate; revisão de completude com o dono |

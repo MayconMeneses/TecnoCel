@@ -23,6 +23,9 @@ sincronizar() {
         "$RAIZ/" "$WORK/"
     cd "$WORK"
     sed -i 's/\r$//' .env .env.db .env.owner
+    # Servico backup (lote 6.4): so a senha do tecnocel_backup, tirada do .env.db se o .env.backup nao existir.
+    [ -f .env.backup ] || sed -n 's/^TECNOCEL_BACKUP_PASSWORD=/PGPASSWORD=/p' .env.db > .env.backup
+    sed -i 's/\r$//' .env.backup
     mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache tests/Browser/out
     # O PHP roda como www-data no conteiner (sem root): as pastas gravaveis precisam aceitar outro usuario.
     # Arquivos ja criados pelo www-data pertencem a ele e seguem gravaveis; so os do usuario local precisam do chmod.

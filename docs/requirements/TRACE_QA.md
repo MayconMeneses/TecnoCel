@@ -27,7 +27,7 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | QA-019 | 40.19 | Critério de aceitação: Anexos protegidos | F6 | PENDENTE |  |  |  |
 | QA-020 | 40.20 | Critério de aceitação: Banco inacessível publicamente | F6 | PENDENTE |  |  |  |
 | QA-021 | 40.21 | Critério de aceitação: Auditoria funcionando | F6 | PENDENTE |  |  |  |
-| QA-022 | 40.22 | Critério de aceitação: Backups independentes restauráveis | F6 | PENDENTE |  |  |  |
+| QA-022 | 40.22 | Critério de aceitação: Backups independentes restauráveis | F6 | CONCLUÍDO | Backup restaurado em banco separado com impressão digital idêntica (30 tabelas, 23 políticas, 28 gatilhos) e fotos idênticas | scripts/backup/drill.sh | EV-6.4 |
 | QA-023 | 40.23 | Critério de aceitação: Atualizações com plano de rollback | F6 | PENDENTE |  |  |  |
 | QA-024 | 40.24 | Critério de aceitação: Incidentes com procedimento | F6 | PENDENTE |  |  |  |
 | QA-025 | 40.25 | Critério de aceitação: Testes críticos aprovados | F6 | PENDENTE |  |  |  |
@@ -41,12 +41,12 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | QA-033 | 7 | Suítes de teste organizadas em tests/Unit, Feature, Browser e Security | F1 | EM ANDAMENTO | tests/{Unit,Feature,Security} (Browser a partir do 1.6a) | phpunit.xml com suítes registradas | EV-2026-11-13-01 |
 | QA-034 | 20.2 | Testes de segurança cobrem IDOR/BOLA, mass assignment, CSRF, XSS, injeção e escalação de privilégios | F6 | PENDENTE |  |  |  |
 | QA-035 | 34 | Cada correção de erro cria ou atualiza teste de regressão | Transv. | PENDENTE |  |  |  |
-| QA-036 | 30 | Teste mensal de restauração de backup em ambiente separado, com resultado documentado; metas RPO 1 h e RTO 4 h tratadas como objetivos | F6 | PENDENTE |  |  |  |
+| QA-036 | 30 | Teste mensal de restauração de backup em ambiente separado, com resultado documentado; metas RPO 1 h e RTO 4 h tratadas como objetivos | F6 | EM ANDAMENTO | Procedimento e registro mensal em BACKUP_RECOVERY.md; RTO medido 16 s na base de teste; RPO depende do agendamento (6.6); ambiente separado de produção: BLOCKED (6.6) | scripts/backup/drill.sh | EV-6.4 |
 | QA-037 | 18 | Testes de idempotência de filas/mensagens e de reexecução do agendador | F4 | EM ANDAMENTO | Agendador rodado de novo não duplica; mensagem assumida por um worker | tests/Feature/WhatsApp/AfterSalesSendingTest | EV-4.4 |
 | QA-038 | 27 | CSP validada em Report-Only antes do bloqueio | F1 | CONCLUÍDO | Report-Only nos lotes 1.4 a 6.1; bloqueio no 6.2 com os testes de navegador falhando a qualquer violação | tests/Browser/helpers/fixtures.js; Security/Auth/SecurityHeadersTest | EV-6.2 |
 | QA-M01 | — | Testes automatizados de isolamento: usuário da loja A não lê, altera, baixa nem lista dados da loja B (HTTP, Livewire, jobs, webhooks, relatórios). DERIVADO: multiempresa. | F1 | PENDENTE |  |  |  |
 | QA-M02 | 23 | Testes de RLS: papel da aplicação sem BYPASSRLS, sem contexto retorna zero linhas, contexto trocado entre requisições/jobs não vaza. DERIVADO: multiempresa. | F1 | EM ANDAMENTO | tests/Security/Rls | RlsIsolationTest; RlsContextLeakTest; RlsCatalogTest | EV-1.2b |
-| QA-M03 | 30 | Teste de restauração granular de uma loja. DERIVADO: multiempresa. | F6 | PENDENTE |  |  |  |
+| QA-M03 | 30 | Teste de restauração granular de uma loja. DERIVADO: multiempresa. | F6 | CONCLUÍDO | Restauração de uma loja testada: igual à origem em 22 tabelas, outra loja inalterada, nenhuma loja a mais, fotos só da loja | scripts/backup/drill.sh (passo 7) | EV-6.4 |
 | QA-D01 | — | Versão do navegador igual à publicada: nenhum aviso aparece. DERIVADO: decisão D-24 (REQ-D01, REQ-D02). | F1 | PASS | Aviso de versão (lote 1.6a) | tests/Browser/specs/versao.spec.js | EV-L1.6a-01 |
 | QA-D02 | — | Versão publicada nova: o aviso "Nova versão do Tecnocel disponível" aparece ao abrir e, com a aba aberta, após a checagem periódica. DERIVADO: decisão D-24 (REQ-D01, REQ-D03). | F1 | PASS | Aviso de versão (lote 1.6a) | tests/Browser/specs/versao.spec.js | EV-L1.6a-01 |
 | QA-D03 | — | O botão "Atualizar agora" recarrega a página e o aviso some na versão nova. DERIVADO: decisão D-24 (REQ-D02). | F1 | PASS | Aviso de versão (lote 1.6a) | tests/Browser/specs/versao.spec.js | EV-L1.6a-01 |

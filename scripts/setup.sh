@@ -12,5 +12,7 @@ if [ ! -f .env ] && [ ! -f .env.db ] && [ ! -f .env.owner ]; then
             -e "s|CHANGE_ME_APP_KEY|$KEY|g" "${par%%:*}" > "${par##*:}"
     done
 fi
+# Servico backup (lote 6.4): so a senha do tecnocel_backup, tirada do .env.db (tambem em instalacoes antigas).
+[ -f .env.backup ] || sed -n 's/^TECNOCEL_BACKUP_PASSWORD=/PGPASSWORD=/p' .env.db > .env.backup
 docker compose up -d --build --wait
 echo "Pronto: http://localhost:8080/up"

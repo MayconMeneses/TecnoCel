@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Lote 4.4 (REQ-039): pos-venda do WhatsApp; o estado fica no banco e sobrevive a reinicio do agendador.
 Schedule::command('whatsapp:dispatch-due')->everyMinute()->withoutOverlapping();
+
+// Lote 6.3 (SEC-027): alertas de seguranca por loja (config/security_alerts.php).
+Schedule::command('security:scan-alerts')->everyFiveMinutes()->withoutOverlapping();

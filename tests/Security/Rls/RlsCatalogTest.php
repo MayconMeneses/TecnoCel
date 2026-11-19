@@ -97,4 +97,4 @@ it('RLS-08: o banco barra filho da loja A ligado a pai da loja B', function () {
 });
 
 it('RLS-10: IDOR por rota, Livewire, download, relatorio e fila')->skip('INDICE (lote 6.1): coberto por testes proprios em cada canal: rota e Livewire em tests/Security/Isolation/{Customer,ServiceOrder,Quote}IdorTest; download em tests/Security/Isolation/AttachmentDownloadTest; relatorio e CSV em tests/Feature/Reports/IndicatorsTest e ReportExportTest (G5-03); fila em tests/Security/Rls/RlsJobTest e AfterSalesSendingTest.');
-it('RLS-11: backup restaurado mantem a RLS ativa')->skip('NOT_RUN: restauracao de backup e da Fase 6.');
+it('RLS-11: backup restaurado mantem a RLS ativa')->skip('INDICE (lote 6.4): coberto pelo ensaio scripts/backup/drill.sh, que restaura em banco separado e roda scripts/backup/sql/rls-check.sql (RLS forcada, livros somente insercao, app sem BYPASSRLS, zero linhas sem contexto); evidencia em docs/evidence/lote-6.4-ensaio.txt.');

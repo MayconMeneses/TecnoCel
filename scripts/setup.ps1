@@ -34,6 +34,13 @@ if (-not ($alvo.Values | Where-Object { Test-Path $_ })) {
     Write-Host 'Arquivos de ambiente ja existem; mantidos.'
 }
 
+# Servico backup (lote 6.4): so a senha do tecnocel_backup, tirada do .env.db (tambem em instalacoes antigas).
+if (-not (Test-Path '.env.backup')) {
+    $linha = [IO.File]::ReadAllLines((Resolve-Path '.env.db'), $enc) | Where-Object { $_ -like 'TECNOCEL_BACKUP_PASSWORD=*' } | Select-Object -First 1
+    [IO.File]::WriteAllText((Join-Path (Get-Location) '.env.backup'), ($linha -replace '^TECNOCEL_BACKUP_PASSWORD=', 'PGPASSWORD=') + "`n", $enc)
+    Write-Host 'Arquivo .env.backup criado a partir do .env.db.'
+}
+
 docker compose up -d --build --wait
 if ($LASTEXITCODE -ne 0) { throw "docker compose up falhou (codigo $LASTEXITCODE)" }
 Write-Host 'Pronto: http://localhost:8080/up'

@@ -57,12 +57,12 @@ it('o detector do nome antigo reconhece variantes de grafia', function () {
 it('arquivos de segredo reais estao no .gitignore (.env nao versionavel)', function () {
     $linhas = array_map('trim', file(dirname(__DIR__, 3).'/.gitignore'));
 
-    expect($linhas)->toContain('.env', '.env.db', '.env.owner', '/vendor', '/node_modules');
+    expect($linhas)->toContain('.env', '.env.db', '.env.owner', '.env.backup', '/.backup/', '/.backup-ensaio/', '/vendor', '/node_modules');
 });
 
 it('os modelos .env.example nao carregam segredo real', function () {
     $raiz = dirname(__DIR__, 3);
-    foreach (['.env.example', '.env.db.example', '.env.owner.example'] as $arquivo) {
+    foreach (['.env.example', '.env.db.example', '.env.owner.example', '.env.backup.example'] as $arquivo) {
         foreach (file($raiz.'/'.$arquivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linha) {
             if (str_starts_with($linha, '#') || ! str_contains($linha, '=')) {
                 continue;
@@ -79,5 +79,5 @@ it('os modelos .env.example nao carregam segredo real', function () {
 it('o .dockerignore exclui os arquivos de segredo da imagem', function () {
     $linhas = array_map('trim', file(dirname(__DIR__, 3).'/.dockerignore'));
 
-    expect($linhas)->toContain('.env', '.env.db', '.env.owner');
+    expect($linhas)->toContain('.env', '.env.db', '.env.owner', '.env.backup', '.backup', '.backup-ensaio');
 });

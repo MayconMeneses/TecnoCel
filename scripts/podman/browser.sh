@@ -5,13 +5,15 @@
 set -eu
 . "$(dirname "$0")/lib.sh"
 sincronizar
-dc() { docker-compose -f compose.yaml -f tests/Browser/compose.yaml "$@"; }
+# COMPOSE_EXTRA: arquivo de compose adicional (o ensaio de backup usa); MANTER=1 deixa banco e servicos no ar.
+dc() { docker-compose -f compose.yaml -f tests/Browser/compose.yaml ${COMPOSE_EXTRA:+-f "$COMPOSE_EXTRA"} "$@"; }
 op='--operator=teste-navegador'
 
 limpar() {
     set +e
     mkdir -p "$RAIZ/tests/Browser/out"
     rsync -rt tests/Browser/out/ "$RAIZ/tests/Browser/out/" 2> /dev/null
+    [ "${MANTER:-0}" = 1 ] && return 0
     dc rm -sf app-browser app-browser-v2 web-browser playwright > /dev/null 2>&1
     podman volume rm -f tecnocel_browser_node_modules > /dev/null 2>&1
     sed 's/\r$//' tests/Browser/db-drop.sh | dc exec -T db sh -s > /dev/null 2>&1

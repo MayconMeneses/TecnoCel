@@ -13,6 +13,8 @@ export default defineConfig({
         baseURL: process.env.BASE_URL ?? 'http://localhost',
         locale: 'pt-BR',
         ...devices['Desktop Chrome'],
+        // Rastro completo (rede, DOM e console) so de teste que falhou: out/results/<teste>/trace.zip.
+        trace: 'retain-on-failure',
     },
     projects: [
         { name: 'onboarding', testMatch: /onboarding\.spec\.js/ },

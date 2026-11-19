@@ -1,6 +1,6 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-19 (lote 6.2 e Podman, EV-6.2 e T-14; lote 6.1, EV-6.1; pré-gate da Fase 5, EV-PREGATE-5; lote 5.4, EV-5.4; lote 5.3, EV-5.3; lote 5.2, EV-5.2; catálogo de indicadores aprovado, D-29; pré-gate da Fase 4, EV-PREGATE-4; lotes 4.1 e 4.4, EV-4.1 e EV-4.4; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-19 (lotes 6.3 a 6.7, EV-6.3 a EV-6.7 e T-15; lote 6.2 e Podman, EV-6.2 e T-14; lote 6.1, EV-6.1; pré-gate da Fase 5, EV-PREGATE-5; lote 5.4, EV-5.4; lote 5.3, EV-5.3; lote 5.2, EV-5.2; catálogo de indicadores aprovado, D-29; pré-gate da Fase 4, EV-PREGATE-4; lotes 4.1 e 4.4, EV-4.1 e EV-4.4; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
@@ -32,7 +32,11 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Podman no lugar do Docker (T-14, 2026-11-19):** pilha completa sem root no WSL, com o mesmo compose. Gates G2 a G5 reexecutados: suíte 829 passed no serviço platform e 53 testes de navegador; viraram PASS, menos G3-09 (parecer jurídico) e G4-09 (conta Meta).
 - **Lote 6.2 concluído (EV-6.2):** CSP em bloqueio, ZAP baseline sem falha, Trivy e gitleaks; 5 achados corrigidos (PHP sem root, zlib na imagem do banco, cabeçalhos nas respostas de erro e nos estáticos, desfecho da OS na tela). G6-01 a G6-04 PASS; worker e scheduler reais exercitados. Commitado e enviado.
 - **D-31 (2026-11-19):** dono aceitou os achados de imagens de terceiros e os avisos baixos do ZAP; resolve G-28. G6-11 é conferido no 6.G.
-- **Próximo:** lotes 6.3 (auditoria e monitoramento) e 6.4 (backup e restauração).
+- **Lotes 6.3 a 6.5 e 6.7 concluídos no Podman (EV-6.3 a EV-6.7):** alertas de segurança por loja e catálogo de auditoria; backup cifrado com chave pública, restauração completa e por loja ensaiadas (G6-05 e G6-06 PASS); ensaio de rollback das migrations (G6-07 PASS); DEPLOYMENT.md, INCIDENT_RESPONSE.md, BACKUP_RECOVERY.md e TRAINING.md. Defeitos achados e corrigidos: janela dos alertas, carga vazia da restauração por loja e reinício do PostgreSQL por processo órfão (init: true). Commitado e enviado.
+- **BLOCKED por decisão ou recurso externo:** 6.6 e G6-10 (hospedagem, D-11); G6-08 (ensaio de incidente com o dono); G3-09 (parecer, G-13); G4-09 (conta Meta, D-09); SEC-028 e REQ-M08 (jurídico, G-15, G-16); aparelhos reais (critério 2).
+- **Decisões pendentes do dono:** G-29 (valor de estorno ou ajuste que alerta) e G-30 (limite do aviso de versão), além de G-13, G-15, G-16, G-25 e G-26.
+- **Intermitência conhecida:** teste de navegador de remover foto em 375 px (3 em cerca de 12 rodadas; causa provável no envio diferido do Livewire, não confirmada).
+- **Próximo:** decisões do dono acima; depois 6.6 (homologação) e o fechamento 6.G.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.

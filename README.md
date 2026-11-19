@@ -53,7 +53,8 @@ Detalhes em [docs/database/07-papeis-rls-funcoes.md](docs/database/07-papeis-rls
 Os comandos abaixo rodam no contêiner `app` (a suíte conecta ao banco `tecnocel_test` como `tecnocel_app`).
 
 ~~~powershell
-docker compose exec app php artisan test              # suíte completa (Pest)
+docker compose run --rm platform php artisan test     # suíte completa (Pest), com os testes que exigem o dono
+docker compose exec app php artisan test              # mesma suíte sem a credencial do dono (esses testes ficam NOT_RUN)
 docker compose exec app vendor/bin/pint --test        # estilo
 docker compose exec app vendor/bin/phpstan analyse    # Larastan
 docker compose exec app composer audit                # vulnerabilidades PHP
@@ -71,13 +72,26 @@ docker compose run --rm migrate
 
 ## Segurança do ambiente
 
-- `.env`, `.env.db` e `.env.owner` nunca são versionados (`.gitignore` e `.dockerignore`) e os contêineres `app`, `worker` e `scheduler` enxergam esses dois últimos como arquivos vazios.
+- `.env`, `.env.db`, `.env.owner` e `.env.backup` nunca são versionados (`.gitignore` e `.dockerignore`) e os contêineres `app`, `worker` e `scheduler` enxergam `.env.db` e `.env.owner` como arquivos vazios.
+- O PHP roda sem root no contêiner (`www-data`). A CSP está em bloqueio, também nas respostas de erro.
 - `APP_DEBUG=false` por padrão. Nenhum segredo real fica nos modelos `*.example`.
 - O nome do produto vem de `config/tecnocel.php`; o nome da loja é dado cadastrado no banco.
 
 ## Documentação
 
-Prompt e rastreabilidade em `docs/requirements/`, decisões em `docs/DECISIONS.md` e `docs/decisions/TECHNICAL.md`, arquitetura em `docs/ARCHITECTURE.md`, plano em `docs/IMPLEMENTATION_PLAN.md` e `docs/plan/`.
+Prompt e rastreabilidade em `docs/requirements/`, decisões em `docs/DECISIONS.md` e `docs/decisions/TECHNICAL.md`, arquitetura em `docs/ARCHITECTURE.md`, plano em `docs/IMPLEMENTATION_PLAN.md` e `docs/plan/`, estado em `docs/PROJECT_STATUS.md`.
+
+Operação: [backup e restauração](docs/BACKUP_RECOVERY.md), [implantação, atualização e rollback](docs/DEPLOYMENT.md), [resposta a incidentes](docs/INCIDENT_RESPONSE.md) e [guia de uso para as lojas](docs/TRAINING.md).
+
+## Backup e alertas
+
+~~~powershell
+docker compose --profile backup run --rm backup             # backup cifrado com a chave pública do dono (.backup/public.asc)
+docker compose run --rm app php artisan security:scan-alerts # o scheduler já roda a cada 5 minutos
+~~~
+
+Restauração, chaves e ensaio completo (`sh scripts/backup/drill.sh`, no Podman) em [docs/BACKUP_RECOVERY.md](docs/BACKUP_RECOVERY.md). Ensaio de rollback das migrations: `sh scripts/deploy/rollback-drill.sh`.
+
 ## Primeiro administrador de uma loja (D-13)
 
 Depois de criar a loja com `platform:store-create`, o operador cria o primeiro administrador (senha temporária exibida uma única vez; o sistema exige troca de senha e cadastro do TOTP no primeiro acesso):

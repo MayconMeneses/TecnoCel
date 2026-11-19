@@ -54,6 +54,9 @@ services:
       context: .
       dockerfile: docker/db/Dockerfile
     image: tecnocel-db:dev
+    # init como processo 1 (lote 6.4): processo de "exec" que morre orfao no conteiner nao e mais herdado pelo
+    # PostgreSQL, que tratava a morte como queda e reiniciava o servidor ("untracked child process", sinal 13).
+    init: true
     env_file: [.env.db]
     environment:
       POSTGRES_USER: postgres
@@ -119,6 +122,46 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
 
+  # Backup cifrado (lote 6.4, BACKUP_RECOVERY.md). So a senha do tecnocel_backup (.env.backup), nada do .env.db;
+  # cifra com a chave PUBLICA do dono. Uso: docker compose --profile backup run --rm backup
+  backup:
+    image: tecnocel-db:dev
+    profiles: ["backup"]
+    env_file: [.env.backup]
+    environment:
+      PGHOST: db
+      PGUSER: tecnocel_backup
+      BACKUP_DATABASE: ${BACKUP_DATABASE:-tecnocel}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    entrypoint: ["sh", "/scripts/backup.sh"]
+    volumes:
+      - ./scripts/backup:/scripts:ro
+      - ${BACKUP_PUBLIC_KEY:-./.backup/public.asc}:/chaves/public.asc:ro
+      - attachments:/anexos:ro
+      - backups:/backups
+    networks: [interna]
+    depends_on:
+      db: {condition: service_healthy}
+
+  # Restauracao manual em banco separado (lote 6.4). Recebe o superusuario do banco e, so na execucao, a chave
+  # privada: docker compose --profile restore run --rm -v <privada>:/chaves/private.asc:ro -e RESTORE_OPERATOR=<nome>
+  #   restore sh /scripts/restore.sh <arquivo> <banco>
+  restore:
+    image: tecnocel-db:dev
+    profiles: ["restore"]
+    env_file: [.env.db]
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+    entrypoint: ["sh", "-c", "export PGPASSWORD=\"$$POSTGRES_PASSWORD\"; exec \"$$@\"", "--"]
+    volumes:
+      - ./scripts/backup:/scripts:ro
+      - backups:/backups:ro
+      - restore_files:/restaurado
+    networks: [interna]
+    depends_on:
+      db: {condition: service_healthy}
+
   node:
     image: node:24-alpine
     working_dir: /app
@@ -133,6 +176,8 @@ volumes:
   node_modules:
   attachments:
   pgdata:
+  backups:
+  restore_files:
 
 networks:
   interna: {}

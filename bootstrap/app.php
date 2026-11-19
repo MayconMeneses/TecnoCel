@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function (): void {
             // Endpoint de versao (D-24): fora do grupo web, sem sessao; limite de taxa por IP.
-            Route::middleware('throttle:60,1')->get('/versao', VersionController::class)->name('versao');
+            Route::middleware('throttle:'.max(1, (int) config('tecnocel.version_rate_per_minute', 60)).',1')->get('/versao', VersionController::class)->name('versao');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

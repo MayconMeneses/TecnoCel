@@ -13,6 +13,9 @@
 .env.db
 .env.owner
 .env.backup
+# Chaves do backup (lote 6.4): a publica do dono e as descartaveis do ensaio; a privada nunca fica no projeto.
+/.backup/
+/.backup-ensaio/
 .env.production
 Homestead.json
 Homestead.yaml

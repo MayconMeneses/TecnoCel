@@ -136,6 +136,24 @@ Endpoint público (sem sessão) que devolve apenas o número da versão: sem dad
 
 Login e tentativas, MFA, mudança de senha e de papel, alterações de OS, aprovações e recusas, entregas, pagamentos, estornos, ajustes, cancelamentos, alterações de garantia, ações administrativas, downloads e exportações relevantes, webhooks inválidos e ciclo de vida da loja.
 
+### Onde cada registro fica (catálogo, lote 6.3)
+
+Conferido por `tests/Unit/Audit/AuditCatalogTest.php`: todo tipo abaixo existe no código e todo tipo do código está aqui. `security_events` e `service_order_events` são somente inserção. O conteúdo financeiro também fica nos próprios livros (pagamentos, ajustes, custos), também somente inserção.
+
+| Categoria (SEC-026) | Tabela | Tipos |
+| --- | --- | --- |
+| Login e tentativas | security_events | `login_succeeded`, `login_failed`, `login_throttled`, `logout`, `suspended_store_blocked` |
+| MFA e senha | security_events | `mfa_challenged`, `mfa_failed`, `mfa_enabled`, `mfa_confirmed`, `mfa_disabled`, `mfa_recovery_code_used`, `mfa_recovery_codes_generated`, `password_changed` |
+| Permissões e usuários | security_events | `role_granted`, `role_revoked`, `user_created`, `user_deactivated`, `user_mfa_reset`, `user_mfa_reset_by_operator`, `user_password_reset`, `store_admin_created` |
+| Ciclo de vida da loja e plataforma | security_events | `store_created`, `store_suspended`, `store_reactivated`, `store_listed`, `store_warranty_terms_changed`, `store_after_sales_toggled` |
+| Downloads e exportações | security_events | `attachment_downloaded`, `export_generated` |
+| Webhooks inválidos e CSP | security_events | `webhook_invalid`, `csp_violation` |
+| Alertas | security_events | `security_alert_raised` |
+| Alterações de OS, cancelamentos e entregas | service_order_events | `created`, `assigned`, `status_changed`, `diagnosis_saved`, `delivered`, `attachment_added`, `attachment_removed` |
+| Aprovações e recusas | service_order_events | `quote_sent`, `quote_approved`, `quote_refused`, `quote_revised` |
+| Pagamentos, estornos, ajustes e custos | service_order_events | `payment_recorded`, `refund_recorded`, `adjustment_recorded`, `cost_recorded`, `cost_voided` |
+| Garantia | service_order_events | `warranty_claim_opened` (a decisão de cobertura fica em `warranty_claims`, imutável) |
+
 ### Separação e proteção
 
 - **Logs operacionais** (erros, desempenho) em canal separado dos **logs de segurança** (`security_events` mais canal JSON próprio).
@@ -156,6 +174,8 @@ Login e tentativas, MFA, mudança de senha e de papel, alterações de OS, aprov
 ### Alertas (mínimos da v1)
 
 Rajada de falhas de login, falha de MFA repetida, webhook com assinatura inválida, tentativa de acesso a recurso de outra loja (404 repetido), estorno ou ajuste acima de um limite a definir, download em massa, mudança de papel, queda de fila ou de scheduler. O canal de alerta depende da hospedagem (DESCONHECIDO).
+
+**Implementado no lote 6.3** (`security:scan-alerts` a cada 5 minutos, um job por loja, limites em `config/security_alerts.php` e T-15): rajada de falhas de login, de bloqueio por tentativas e de falhas de MFA por usuário, download e exportação em massa por usuário e mudança de papel ou redefinição de senha e MFA. Cada alerta vira um `security_alert_raised` (uma vez por regra e alvo na janela) e vai para o canal de log `security`. **Fica de fora, com o motivo:** webhook inválido e login de e-mail desconhecido não têm loja e a RLS os esconde da varredura por loja; 404 repetido não é registrado; o limite de estorno ou ajuste é decisão do dono (G-29); queda de fila, de scheduler ou do próprio servidor precisa de monitor externo, que depende da hospedagem (lote 6.6).
 
 ## 9. Dependências e pipeline
 

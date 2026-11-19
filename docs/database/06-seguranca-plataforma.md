@@ -11,7 +11,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Tabelas de plataforma não
 | id | bigint identity | não | PK |
 | store_id | bigint | sim | nulo em evento sem loja (login de e-mail desconhecido, comando de plataforma) |
 | user_id | bigint | sim | FK composta (store_id, user_id) para users (criada no lote 1.4); nula quando store_id ou user_id forem nulos |
-| type | varchar(60) | não | CHECK ~ '^[a-z_.]+$'; catálogo no código (login_ok, login_failed, mfa_failed, role_granted, role_revoked, password_changed, attachment_downloaded, export_generated, webhook_invalid, store_created, store_suspended, store_reactivated, settings_changed...) |
+| type | varchar(60) | não | CHECK ~ '^[a-z_.]+$'; catálogo no código (login_ok, login_failed, mfa_failed, role_granted, role_revoked, password_changed, attachment_downloaded, export_generated, webhook_invalid, store_created, store_suspended, store_reactivated, security_alert_raised...); lista completa em SECURITY_BASELINE.md, seção 8 (catálogo conferido por teste) |
 | severity | text | não | `'info'`; CHECK IN ('info','warning','critical') |
 | ip | inet | sim | existe na tabela, mas os eventos de autenticação não o preenchem: gravam `ip_hash` no contexto |
 | user_agent | varchar(200) | sim | truncado |

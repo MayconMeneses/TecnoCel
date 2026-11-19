@@ -20,6 +20,7 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 | T-12 | CSP e Alpine | DECIDIDO |
 | T-13 | Ambiente provisório sem Docker (WSL Ubuntu) | SUBSTITUÍDO por T-14 nos gates |
 | T-14 | Podman sem root no WSL no lugar do Docker Desktop | DECIDIDO |
+| T-15 | Backup cifrado com GnuPG por chave pública e limites dos alertas | DECIDIDO |
 
 ## T-01 — Dinheiro: classe Money em centavos
 
@@ -177,3 +178,12 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Volta ao Docker Desktop:** a imagem do PHP agora roda como www-data; o volume `tecnocel_vendor` criado pela imagem antiga (root) precisa ser recriado uma vez (`docker volume rm tecnocel_vendor` antes do `up`), senão o `composer install` não grava nele.
 - **Consequências:** os gates rodam no Podman com a suíte completa no serviço `platform` (com a credencial do dono) e os testes de navegador; o resultado vale como o do Docker. Quando o Docker Desktop voltar, os mesmos arquivos de compose servem aos dois.
 - **Requisitos afetados:** QA (ambiente de teste); nenhum requisito funcional.
+
+## T-15 — Backup cifrado com GnuPG por chave pública e limites dos alertas
+
+- **Status / data:** DECIDIDO, 2026-11-19 (lotes 6.3 e 6.4). Sem dependência nova: o GnuPG, o OpenSSL e o tar já vêm na imagem oficial do PostgreSQL.
+- **Backup:** `pg_dump` em formato custom e o volume de fotos, com manifesto e SHA-256, num tar cifrado com a chave **pública** do dono (`gpg --recipient-file`); a privada nunca fica no servidor. Serviço `backup` só com a senha do `tecnocel_backup` (BYPASSRLS e leitura de tudo); `restore` manual, com o superusuário do banco e a chave privada montada só na execução. Restauração sempre em banco separado; restauração de uma loja num banco novo, como `tecnocel_owner` com o contexto da loja (a RLS forçada barra outra loja) e os gatilhos de regra desligados na carga, como no `pg_restore --disable-triggers`.
+- **Alternativas consideradas:** `age` (pacote Debian, mais simples, mas dependência nova); OpenSSL simétrico (a mesma senha cifraria e decifraria no servidor). Descartadas.
+- **Alertas:** janela deslizante de 15 minutos; limites padrão: 10 falhas de login por loja, 5 falhas de MFA por usuário, 3 bloqueios por tentativas por loja, 50 downloads e 10 exportações por usuário, e qualquer mudança de papel ou redefinição de senha e MFA. São valores iniciais para revisar com dados reais; o limite de estorno ou ajuste é do dono (G-29).
+- **Consequências:** BACKUP_RECOVERY.md; ensaio em `scripts/backup/drill.sh`; agendamento horário, cópia externa protegida e monitor externo dependem da hospedagem (6.6).
+- **Requisitos afetados:** SEC-021, SEC-027, SEC-M07, DB-M06, QA-022, QA-036, QA-M03.
