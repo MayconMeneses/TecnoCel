@@ -66,7 +66,7 @@ Legenda de camada: U = Unit, F = Feature, L = Livewire, A = Arquitetura, R = RLS
 | 17 | Relatórios com dados reais | PASS | G5-01, G5-02; navegador financeiro-relatorios |
 | 18 | Permissões no servidor | PASS | G1-02, G1-04 |
 | 19 | Anexos protegidos | PASS | G2-07, G2-08 |
-| 20 | Banco inacessível | BLOCKED (parcial) | G1-10 PASS no compose; teste de fora em homologação (G6-10) |
+| 20 | Banco inacessível | PASS | G1-10 no compose; de fora da VPS as portas 5432 e 8080 estão fechadas (EV-6.6) |
 | 21 | Auditoria funcionando | PASS | G1-09, G2-09, EV-6.3 (catálogo e alertas); centralização externa depende da hospedagem |
 | 22 | Backups restauráveis | PASS | G6-05, G6-06; cópia externa e agendamento dependem da hospedagem |
 | 23 | Atualizações com rollback | BLOCKED (parcial) | G6-07 PASS no Podman; ensaio em homologação (6.6) |

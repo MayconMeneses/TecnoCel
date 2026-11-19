@@ -98,8 +98,12 @@ it('fila sem tecnico: so aparece para quem atribui e lista as OS sem tecnico (ex
 
     F::em(F::LOJA_A, function () use ($atd, $livre, $comTec): void {
         $this->actingAs($atd);
+        // Busca pelo numero dentro da fila: o banco de teste acumula OS sem tecnico de outras rodadas, e a primeira
+        // pagina deixava de mostrar a OS nova (fila em ordem de chegada).
         Livewire::test(Index::class)->assertSee('Sem técnico (fila de atribuição)')
-            ->set('assignment', 'none')->assertSee($livre->protocol())->assertDontSee($comTec->protocol());
+            ->set('assignment', 'none')
+            ->set('search', (string) $livre->number)->assertSee($livre->protocol())
+            ->set('search', (string) $comTec->number)->assertDontSee($comTec->protocol());
     });
     C::como(X::tecnico());
     $this->get('/ordens')->assertOk()->assertDontSee('fila de atribuição');

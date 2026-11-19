@@ -35,6 +35,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(SetStoreContext::class, PrepareLoginRequest::class);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureMfaForAdmins::class);
         $middleware->validateCsrfTokens(except: ['csp-report']);
+        // Proxy reverso da hospedagem (D-33, D-34): so com TRUSTED_PROXIES (faixas da rede local do servidor) o
+        // Laravel le X-Forwarded-For e X-Forwarded-Proto. Vazio (padrao) nao confia em ninguem.
+        $proxies = array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '')))));
+        if ($proxies !== []) {
+            $middleware->trustProxies(at: $proxies);
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Sem loja no contexto a sessao nao vale (falha fechado): volta ao login, ou 401 em JSON.

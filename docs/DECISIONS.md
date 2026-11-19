@@ -344,7 +344,7 @@ Convenções:
 
 - **Status / data:** DECIDIDO, 2026-11-19 (dono: "acessar a Hostinger e criar o link específico usando minha conta e domínio"). Encaminha D-11 e o lote 6.6.
 - **Decisão:** usar a VPS Hostinger KVM 2 já contratada (Ubuntu 26.04, IP IP da VPS) e o domínio mmsystem.tech. Endereço do sistema: `tecnocel.mmsystem.tech` (registro DNS A criado em 2026-11-19, TTL 300; confere no DNS da Hostinger e no 1.1.1.1).
-- **Estado em 2026-11-19:** só o endereço existe. O servidor web da VPS é o Caddy e manda nomes desconhecidos para comandiva.mmsystem.tech; o Tecnocel ainda não foi instalado e não há certificado HTTPS para o nome novo.
+- **Estado em 2026-11-19:** homologação instalada em `/opt/tecnocel` e publicada em https://tecnocel.mmsystem.tech pelo Caddy, com certificado Let's Encrypt (EV-6.6).
 - **Cuidados:** a mesma VPS serve o site comercial (mmsystem.tech), pubx e comandiva. A instalação do Tecnocel não pode mexer nesses serviços: rede própria do compose, banco sem porta publicada, sem trocar a configuração do Caddy fora do bloco do nome novo. A VPS vence em 09/12/2026: renovar antes de colocar loja em uso.
 - **Falta (lote 6.6, com o dono):** acesso SSH, instalação pela DEPLOYMENT.md, bloco do Caddy com HTTPS para o nome novo, IP real do cliente (D-33), backup fora do servidor, smoke test (G6-10).
 - **Requisitos afetados:** REQ-040, REQ-041, SEC-020; G6-10.

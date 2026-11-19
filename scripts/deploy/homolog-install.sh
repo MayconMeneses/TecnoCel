@@ -1,0 +1,37 @@
+#!/bin/sh
+# Instalacao ou atualizacao da homologacao na VPS (lote 6.6, D-34). Roda NA VPS, como root, com o pacote do projeto
+# em /opt/tecnocel-release.tgz. Uso: sh homolog-install.sh <versao>
+# Projeto Docker proprio (tecnocel), rede propria e porta so em 127.0.0.1:8080: nao toca nos outros sistemas da VPS.
+# Na primeira vez gera .env, .env.db, .env.owner e .env.backup com senhas aleatorias, so no servidor (chmod 600);
+# nenhuma senha e impressa.
+set -eu
+VERSAO="${1:?versao}"
+D=/opt/tecnocel
+URL=https://tecnocel.mmsystem.tech
+mkdir -p "$D"
+cd "$D"
+tar -xzf /opt/tecnocel-release.tgz
+
+if [ ! -f .env ] && [ ! -f .env.db ]; then
+    rnd() { head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32; }
+    APPDB=$(rnd); SUPER=$(rnd); OWNER=$(rnd); BACKUP=$(rnd)
+    KEY="base64:$(head -c 32 /dev/urandom | base64)"
+    umask 077
+    for par in .env.example:.env .env.db.example:.env.db .env.owner.example:.env.owner .env.backup.example:.env.backup; do
+        sed -e "s|CHANGE_ME_APP_DB|$APPDB|g" -e "s|CHANGE_ME_SUPER|$SUPER|g" -e "s|CHANGE_ME_OWNER|$OWNER|g" \
+            -e "s|CHANGE_ME_BACKUP|$BACKUP|g" -e "s|CHANGE_ME_APP_KEY|$KEY|g" "${par%%:*}" > "${par##*:}"
+    done
+    sed -i -e 's|^APP_ENV=.*|APP_ENV=production|' -e "s|^APP_URL=.*|APP_URL=$URL|" \
+        -e 's|^TRUSTED_PROXIES=.*|TRUSTED_PROXIES=172.16.0.0/12,127.0.0.1|' .env
+    echo "segredos gerados no servidor (nao exibidos)"
+fi
+chmod 600 .env .env.db .env.owner .env.backup
+sed -i '/^APP_VERSION=/d' .env
+echo "APP_VERSION=$VERSAO" >> .env
+
+mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+chown -R 33:33 storage bootstrap/cache
+docker compose up -d --build --wait
+docker compose exec -T node sh -c 'npm ci --no-audit --no-fund --silent && npm run build' | tail -n 2
+docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+echo "instalado: versao $VERSAO em $D"
