@@ -11,11 +11,14 @@ RUN apt-get update \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-tecnocel.ini
 COPY docker/php/entrypoint.sh /usr/local/bin/tecnocel-entrypoint
-# Disco privado das fotos das OS (volume nomeado); gravavel pelo PHP-FPM (www-data)
-RUN mkdir -p /var/lib/tecnocel/attachments && chown -R www-data:www-data /var/lib/tecnocel/attachments
+# Disco privado das fotos das OS e vendor (volumes nomeados); o volume novo herda o dono www-data destas pastas
+RUN mkdir -p /var/lib/tecnocel/attachments /var/www/html/vendor \
+    && chown -R www-data:www-data /var/lib/tecnocel/attachments /var/www/html/vendor
 RUN sed -i 's/\r$//' /usr/local/bin/tecnocel-entrypoint && chmod +x /usr/local/bin/tecnocel-entrypoint
 
-ENV COMPOSER_ALLOW_SUPERUSER=1 COMPOSER_HOME=/tmp/composer
+ENV COMPOSER_HOME=/tmp/composer
 WORKDIR /var/www/html
+# Sem root no conteiner (Trivy DS-0002, lote 6.2): PHP-FPM, worker, scheduler e migrations rodam como www-data.
+USER www-data
 ENTRYPOINT ["tecnocel-entrypoint"]
 CMD ["php-fpm"]

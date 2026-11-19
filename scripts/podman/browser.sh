@@ -1,0 +1,29 @@
+#!/bin/sh
+# Testes de navegador (Chromium + Playwright) no Podman (T-14); equivalente a tests/Browser/run.ps1. Precisa da pilha no
+# ar (scripts/podman/compose.sh up -d --wait) e do build do frontend. Usa o banco descartavel tecnocel_browser.
+# Uso: sh scripts/podman/browser.sh [filtro do playwright]
+set -eu
+. "$(dirname "$0")/lib.sh"
+sincronizar
+dc() { docker-compose -f compose.yaml -f tests/Browser/compose.yaml "$@"; }
+op='--operator=teste-navegador'
+
+limpar() {
+    set +e
+    mkdir -p "$RAIZ/tests/Browser/out"
+    rsync -rt tests/Browser/out/ "$RAIZ/tests/Browser/out/" 2> /dev/null
+    dc rm -sf app-browser app-browser-v2 web-browser playwright > /dev/null 2>&1
+    podman volume rm -f tecnocel_browser_node_modules > /dev/null 2>&1
+    sed 's/\r$//' tests/Browser/db-drop.sh | dc exec -T db sh -s > /dev/null 2>&1
+}
+trap limpar EXIT
+
+sed 's/\r$//' tests/Browser/db-create.sh | dc exec -T db sh -s
+dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser --entrypoint sh migrate -c 'php artisan migrate --database=pgsql_owner --force'
+loja=$(dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser platform php artisan platform:store-create 'Loja Navegador' $op | sed -n 's/.*id \([0-9][0-9]*\).*/\1/p' | head -1)
+[ -n "$loja" ] || { echo 'nao achei o id da loja'; exit 1; }
+senha=$(dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser platform php artisan platform:store-create-admin "$loja" 'Admin Navegador' 'admin@navegador.test' $op \
+    | sed -n 's/.*agora; entregue por canal seguro): \([^ ]*\).*/\1/p' | head -1)
+[ -n "$senha" ] || { echo 'nao achei a senha provisoria'; exit 1; }
+dc up -d --wait web-browser
+dc run --rm -e ADMIN_EMAIL=admin@navegador.test -e "ADMIN_TEMP_PASSWORD=$senha" playwright sh -c "npm install --no-audit --no-fund --silent && npx playwright test ${1:-}"

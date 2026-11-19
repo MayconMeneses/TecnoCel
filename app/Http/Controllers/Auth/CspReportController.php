@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use InvalidArgumentException;
 
-/** Recebe relatorios de violacao da CSP (Report-Only). Grava so a diretiva e o host bloqueado; nunca o corpo. */
+/** Recebe relatorios de violacao da CSP (em bloqueio desde o lote 6.2). Grava so a diretiva e o host bloqueado; nunca o corpo. */
 final class CspReportController extends Controller
 {
     public function __invoke(Request $request): Response

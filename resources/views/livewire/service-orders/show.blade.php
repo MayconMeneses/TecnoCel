@@ -1,6 +1,9 @@
 <div>
     <h1>Ordem de serviço {{ $order->protocol() }}</h1>
     <p><strong>Status: {{ $order->status->label() }}</strong></p>
+    @if ($order->outcome !== null)
+        <p data-outcome>Desfecho: {{ $order->outcome->label() }}</p>
+    @endif
     @if ($feedback !== '')
         <p class="aviso sucesso" role="status">{{ $feedback }}</p>
     @endif

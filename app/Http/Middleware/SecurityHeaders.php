@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Cabecalhos de seguranca (SECURITY_BASELINE secao 7). CSP em Report-Only, sem unsafe-eval nem unsafe-inline,
- * com nonce por requisicao em script-src e style-src (T-12) e relatorio em /csp-report; passa a bloquear na Fase 6.
+ * Cabecalhos de seguranca (SECURITY_BASELINE secao 7). CSP em bloqueio desde o lote 6.2 (G6-04), sem unsafe-eval
+ * nem unsafe-inline, com nonce por requisicao em script-src e style-src (T-12) e relatorio das violacoes em /csp-report.
  * O nonce e definido antes de a resposta ser montada, para o Livewire e as views o aplicarem.
  */
 final class SecurityHeaders
@@ -29,7 +29,11 @@ final class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-        $response->headers->set('Content-Security-Policy-Report-Only', self::policy($nonce));
+        // Isolamento de origem (ZAP 90004): tudo e servido pelo proprio sistema, sem recurso de outra origem.
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $response->headers->set('Cross-Origin-Embedder-Policy', 'require-corp');
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
+        $response->headers->set('Content-Security-Policy', self::policy($nonce));
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }

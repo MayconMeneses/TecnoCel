@@ -43,9 +43,11 @@ services:
   web-browser:
     profiles: ["browser"]
     image: nginx:stable-alpine
+    environment:
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
     volumes:
       - ./public:/var/www/html/public:ro
-      - ./tests/Browser/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./tests/Browser/nginx.conf:/etc/nginx/templates/default.conf.template:ro
     networks: [interna]
     depends_on:
       app-browser: {condition: service_healthy}
@@ -57,12 +59,14 @@ services:
     working_dir: /work
     init: true
     ipc: host
+    # Mesma rede do nginx de teste: o Chromium acessa http://localhost, que trata como origem segura, e aceita o
+    # cookie de sessao Secure (TM-09) sem desligar a protecao no teste.
+    network_mode: "service:web-browser"
     environment:
-      BASE_URL: http://web-browser
+      BASE_URL: http://localhost
     volumes:
       - ./tests/Browser:/work
       - browser_node_modules:/work/node_modules
-    networks: [interna]
     depends_on:
       web-browser: {condition: service_started}
 

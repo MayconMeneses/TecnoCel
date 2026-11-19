@@ -9,7 +9,8 @@ export default defineConfig({
     retries: 0,
     reporter: [['list'], ['json', { outputFile: './out/relatorio.json' }]],
     use: {
-        baseURL: process.env.BASE_URL ?? 'http://web-browser',
+        // localhost na rede do nginx de teste (tests/Browser/compose.yaml): o cookie de sessao e Secure (TM-09).
+        baseURL: process.env.BASE_URL ?? 'http://localhost',
         locale: 'pt-BR',
         ...devices['Desktop Chrome'],
     },

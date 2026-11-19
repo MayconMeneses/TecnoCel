@@ -18,6 +18,8 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 | T-10 | Ferramentas de qualidade e testes | DECIDIDO |
 | T-11 | Lançamentos imutáveis e trilhas de auditoria | DECIDIDO |
 | T-12 | CSP e Alpine | DECIDIDO |
+| T-13 | Ambiente provisório sem Docker (WSL Ubuntu) | SUBSTITUÍDO por T-14 nos gates |
+| T-14 | Podman sem root no WSL no lugar do Docker Desktop | DECIDIDO |
 
 ## T-01 — Dinheiro: classe Money em centavos
 
@@ -163,4 +165,15 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Decisão:** Rodar PHP 8.5.4, Composer 2.9.5 e PostgreSQL 18.6 dos pacotes oficiais do Ubuntu 26.04 no WSL. Papéis e bancos criados pelo mesmo `docker/db/init/01-roles.sh` (`scripts/wsl/provision.sh`), com senhas sorteadas guardadas só em `~/.config/tecnocel` (permissão 700), fora do repositório. `scripts/wsl/run.sh` copia o projeto para `~/tecnocel` (disco do Linux), instala o `composer.lock` lá e roda o comando com as credenciais do dono só no processo. Banco só em `localhost` do WSL, sem porta exposta para fora.
 - **Diferenças em relação ao Docker:** PHP 8.5.4 do Ubuntu (com correções de segurança do próprio Ubuntu) em vez de 8.5.12; sem nginx, worker e scheduler em contêiner; testes de navegador (`tests/Browser`) ficam NOT_RUN.
 - **Consequências:** Antes de qualquer gate de fase, a suíte completa e os testes de navegador rodam de novo no Docker. Resultado obtido só no WSL é registrado com o ambiente no TEST_EVIDENCE.md.
+- **Requisitos afetados:** QA (ambiente de teste); nenhum requisito funcional.
+
+## T-14 — Podman sem root no WSL no lugar do Docker Desktop
+
+- **Status / data:** DECIDIDO, 2026-11-19. O dono pediu uma ferramenta equivalente ao Docker ("tão boa quanto"); a escolha do Podman foi técnica, registrada aqui. Substitui o T-13 para os gates; o T-03 (ambiente em contêiner) continua valendo.
+- **Contexto:** o Docker Desktop fica indisponível até 2026-12-07; pelo T-13 os gates ficavam BLOCKED até lá, porque o WSL puro não tem nginx, worker, scheduler nem navegador.
+- **Decisão:** Podman 5.7 sem root (pacote oficial do Ubuntu 26.04), com o socket compatível com a API do Docker, e o docker-compose oficial 5.6.1 (release do GitHub com SHA-256 conferido) lendo o mesmo `compose.yaml` e o mesmo `tests/Browser/compose.yaml`. `scripts/podman/compose.sh` copia o projeto para `~/tecnocel-podman` (disco do Linux, D-18) e roda o compose lá; `scripts/podman/browser.sh` é o equivalente do `tests/Browser/run.ps1`. gitleaks 8.30.1 e Trivy 0.76.2 ficam em `~/.local/bin` do WSL, também com SHA-256 conferido.
+- **Igual ao Docker:** mesmas imagens, serviços, volumes nomeados, rede interna sem porta do banco, healthchecks e `depends_on`; PHP 8.5.13 da imagem oficial; worker e scheduler reais; Playwright em contêiner.
+- **Diferenças:** contêineres sem root no host (o root do contêiner é o usuário do WSL); o `~/.docker` do WSL aponta para o guardador de credenciais do Docker Desktop, então os scripts usam um `DOCKER_CONFIG` próprio e vazio (imagens públicas sem login); o nginx de teste lê o DNS do contêiner (o Podman não usa o 127.0.0.11 do Docker).
+- **Volta ao Docker Desktop:** a imagem do PHP agora roda como www-data; o volume `tecnocel_vendor` criado pela imagem antiga (root) precisa ser recriado uma vez (`docker volume rm tecnocel_vendor` antes do `up`), senão o `composer install` não grava nele.
+- **Consequências:** os gates rodam no Podman com a suíte completa no serviço `platform` (com a credencial do dono) e os testes de navegador; o resultado vale como o do Docker. Quando o Docker Desktop voltar, os mesmos arquivos de compose servem aos dois.
 - **Requisitos afetados:** QA (ambiente de teste); nenhum requisito funcional.

@@ -101,11 +101,11 @@ it('a CSP traz nonce por requisicao e o estilo da tela usa o mesmo nonce', funct
     como($adm);
 
     $r1 = $this->get('/usuarios')->assertOk();
-    preg_match("/'nonce-([^']+)'/", (string) $r1->headers->get('Content-Security-Policy-Report-Only'), $m1);
+    preg_match("/'nonce-([^']+)'/", (string) $r1->headers->get('Content-Security-Policy'), $m1);
     $r2 = $this->get('/usuarios');
-    preg_match("/'nonce-([^']+)'/", (string) $r2->headers->get('Content-Security-Policy-Report-Only'), $m2);
+    preg_match("/'nonce-([^']+)'/", (string) $r2->headers->get('Content-Security-Policy'), $m2);
 
     expect($m1[1])->not->toBe($m2[1])
         ->and($r1->getContent())->toContain('nonce="'.$m1[1].'"')
-        ->and((string) $r1->headers->get('Content-Security-Policy-Report-Only'))->not->toContain('unsafe-inline')->not->toContain('unsafe-eval');
+        ->and((string) $r1->headers->get('Content-Security-Policy'))->not->toContain('unsafe-inline')->not->toContain('unsafe-eval');
 });

@@ -102,5 +102,26 @@ Chromium headless com Playwright, em contêineres descartáveis, contra o banco 
 powershell -ExecutionPolicy Bypass -File tests/Browser/run.ps1
 ~~~
 
-O script cria o banco, aplica as migrations, cria uma loja e um administrador de teste, sobe duas versões da aplicação (1.0.0 e 2.0.0, para simular uma implantação nova), roda os testes e remove tudo ao fim. Cobre telas em 320, 375, 768, 1280 e 1920 px (sem rolagem horizontal, alvos de 44 px), teclado e foco visível, componentes Livewire de usuários e o aviso de nova versão. Qualquer violação da CSP (inclusive Report-Only) reprova o teste. Opções: `-Manter` (não remove o ambiente) e `-Filtro <texto>`. Relatório em `tests/Browser/out/relatorio.json`.
+O script cria o banco, aplica as migrations, cria uma loja e um administrador de teste, sobe duas versões da aplicação (1.0.0 e 2.0.0, para simular uma implantação nova), roda os testes e remove tudo ao fim. Cobre telas em 320, 375, 768, 1280 e 1920 px (sem rolagem horizontal, alvos de 44 px), teclado e foco visível, componentes Livewire de usuários e o aviso de nova versão. Qualquer violação da CSP (em bloqueio desde o lote 6.2) reprova o teste. Opções: `-Manter` (não remove o ambiente) e `-Filtro <texto>`. Relatório em `tests/Browser/out/relatorio.json`.
 
+## Sem o Docker Desktop: Podman no WSL (T-14)
+
+Mesmo `compose.yaml`, mesmas imagens e os mesmos testes, com Podman sem root no WSL Ubuntu. Uma vez, com a senha do Ubuntu:
+
+~~~bash
+sudo apt-get install -y podman uidmap slirp4netns passt fuse-overlayfs
+~~~
+
+O docker-compose oficial, o gitleaks e o Trivy ficam em `~/.local/bin` do WSL. Na raiz do projeto, dentro do WSL:
+
+~~~bash
+sh scripts/podman/compose.sh up -d --build --wait                       # pilha completa (app, web, db, worker, scheduler, node)
+sh scripts/podman/compose.sh run --rm platform php artisan test         # suíte completa, com a credencial do dono
+sh scripts/podman/compose.sh exec node sh -c "npm ci && npm run build"  # build do frontend
+sh scripts/podman/browser.sh                                            # testes de navegador
+sh scripts/podman/compose.sh down
+~~~
+
+Os scripts copiam o projeto para `~/tecnocel-podman` (fora do OneDrive) e rodam lá; o site fica em http://localhost:8080.
+
+Na volta ao Docker Desktop, recrie uma vez o volume do vendor (a imagem do PHP agora roda sem root): `docker volume rm tecnocel_vendor` antes do `docker compose up`.

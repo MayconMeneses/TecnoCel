@@ -3,7 +3,7 @@ import { expect, test as base } from '@playwright/test';
 export { expect };
 
 /**
- * Fixture automatica: registra TODA violacao da CSP (a politica e Report-Only, entao o navegador so relata) por
+ * Fixture automatica: registra TODA violacao da CSP (a politica bloqueia desde o lote 6.2; o navegador bloqueia e relata) por
  * tres vias: evento securitypolicyviolation, mensagem do console e POST em /csp-report. Falha o teste se houver alguma.
  */
 export const test = base.extend({

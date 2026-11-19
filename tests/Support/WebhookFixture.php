@@ -114,6 +114,10 @@ final class WebhookFixture
      */
     public static function comoDono(Closure $fn): mixed
     {
+        // Mesma guarda dos outros testes do dono: no servico app a credencial nao existe; roda no servico platform.
+        if (! PlatformFixture::donoDisponivel()) {
+            test()->markTestSkipped('NOT_RUN: credencial do dono ausente neste ambiente (rode no servico platform).');
+        }
         $conn = PlatformConnection::get();
         $conn->beginTransaction();
         try {
