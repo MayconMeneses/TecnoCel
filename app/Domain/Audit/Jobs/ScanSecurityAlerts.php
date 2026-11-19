@@ -3,6 +3,7 @@
 namespace App\Domain\Audit\Jobs;
 
 use App\Domain\Audit\Actions\RaiseSecurityAlerts;
+use App\Domain\Finance\Actions\RaiseMoneyAlerts;
 use App\Support\Tenancy\StoreJobMiddleware;
 use App\Support\Tenancy\StoreScopedJob;
 use Carbon\CarbonImmutable;
@@ -29,8 +30,10 @@ final class ScanSecurityAlerts implements ShouldQueue, StoreScopedJob
         return [new StoreJobMiddleware];
     }
 
-    public function handle(RaiseSecurityAlerts $alertas): void
+    public function handle(RaiseSecurityAlerts $alertas, RaiseMoneyAlerts $dinheiro): void
     {
-        $alertas->handle($this->storeId, CarbonImmutable::now());
+        $agora = CarbonImmutable::now();
+        $alertas->handle($this->storeId, $agora);
+        $dinheiro->handle($this->storeId, $agora);
     }
 }

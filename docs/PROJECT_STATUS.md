@@ -33,8 +33,9 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Lote 6.2 concluído (EV-6.2):** CSP em bloqueio, ZAP baseline sem falha, Trivy e gitleaks; 5 achados corrigidos (PHP sem root, zlib na imagem do banco, cabeçalhos nas respostas de erro e nos estáticos, desfecho da OS na tela). G6-01 a G6-04 PASS; worker e scheduler reais exercitados. Commitado e enviado.
 - **D-31 (2026-11-19):** dono aceitou os achados de imagens de terceiros e os avisos baixos do ZAP; resolve G-28. G6-11 é conferido no 6.G.
 - **Lotes 6.3 a 6.5 e 6.7 concluídos no Podman (EV-6.3 a EV-6.7):** alertas de segurança por loja e catálogo de auditoria; backup cifrado com chave pública, restauração completa e por loja ensaiadas (G6-05 e G6-06 PASS); ensaio de rollback das migrations (G6-07 PASS); DEPLOYMENT.md, INCIDENT_RESPONSE.md, BACKUP_RECOVERY.md e TRAINING.md. Defeitos achados e corrigidos: janela dos alertas, carga vazia da restauração por loja e reinício do PostgreSQL por processo órfão (init: true). Commitado e enviado.
-- **BLOCKED por decisão ou recurso externo:** 6.6 e G6-10 (hospedagem, D-11); G6-08 (ensaio de incidente com o dono); G3-09 (parecer, G-13); G4-09 (conta Meta, D-09); SEC-028 e REQ-M08 (jurídico, G-15, G-16); aparelhos reais (critério 2).
-- **Decisões pendentes do dono:** G-29 (valor de estorno ou ajuste que alerta) e G-30 (limite do aviso de versão), além de G-13, G-15, G-16, G-25 e G-26.
+- **Hospedagem (D-34, 2026-11-19):** VPS Hostinger KVM 2 do dono e o endereço tecnocel.mmsystem.tech (registro DNS A criado e conferido). O sistema ainda não está instalado nela; a VPS vence em 09/12/2026.
+- **BLOCKED por decisão ou recurso externo:** 6.6 e G6-10 (instalação na VPS, precisa de acesso SSH do dono); G6-08 (ensaio de incidente com o dono); G3-09 (parecer, G-13); G4-09 (conta Meta, D-09); SEC-028 e REQ-M08 (jurídico, G-15, G-16); aparelhos reais (critério 2).
+- **D-32 e D-33 (2026-11-19):** alerta de estorno ou ajuste a partir de R$ 500,00 e aviso de versão com 300 por minuto por IP; resolvem G-29 e G-30. Decisões pendentes do dono: G-13, G-15, G-16, G-25 e G-26.
 - **Intermitência conhecida:** teste de navegador de remover foto em 375 px (3 em cerca de 12 rodadas; causa provável no envio diferido do Livewire, não confirmada).
 - **Próximo:** decisões do dono acima; depois 6.6 (homologação) e o fechamento 6.G.
 

@@ -44,6 +44,9 @@ Convenções:
 | D-29 | Catálogo de indicadores da Fase 5 aprovado, com as escolhas R-1 a R-6 | DECIDIDO |
 | D-30 | Relatório por período sem intervalo máximo (resolve G-27) | DECIDIDO |
 | D-31 | Aceite dos achados de imagens de terceiros e dos avisos baixos do ZAP (resolve G-28) | DECIDIDO |
+| D-32 | Alerta de estorno ou ajuste a partir de R$ 500,00, configurável (resolve G-29) | DECIDIDO |
+| D-33 | Aviso de versão com 300 pedidos por minuto por IP (resolve G-30) | DECIDIDO |
+| D-34 | Hospedagem na VPS Hostinger existente, em tecnocel.mmsystem.tech | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -319,6 +322,32 @@ Convenções:
 - **Alternativas consideradas:** trocar o PostgreSQL pela imagem Alpine (sem gosu), que mudaria a biblioteca de ordenação de texto do volume existente; trocar `report-uri` por `report-to` (o Firefox deixaria de relatar). Descartadas por ora.
 - **Consequências:** rever a cada atualização das imagens (Trivy de novo) e na escolha da hospedagem (6.6), onde o banco de produção pode nem usar esta imagem. Achado novo continua bloqueando o G6-11.
 - **Requisitos afetados:** SEC-024, SEC-025, QA-038; THREAT_MODEL TM-06 e TM-17; gate G6-11.
+
+## D-32 — Alerta de estorno ou ajuste alto
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono, "siga a recomendação"). Resolve G-29.
+- **Decisão:** opção (a): valor fixo e configurável. Estorno, abatimento ou acréscimo a partir de R$ 500,00 (o exemplo da recomendação) gera um alerta por usuário na janela de 15 minutos. O valor fica em `SECURITY_ALERT_MONEY_LIMIT_CENTS` (padrão 50000; 0 desliga) e vale para todas as lojas.
+- **Motivo:** um valor fixo é simples de entender e de conferir; o percentual exigiria regra por OS.
+- **Alternativas consideradas:** percentual do valor cobrado; não alertar. Valor diferente por loja fica para quando houver pedido de uma loja.
+- **Consequências:** `RaiseMoneyAlerts` (domínio Finance) roda no mesmo job dos outros alertas; MoneyAlertsTest.
+- **Requisitos afetados:** SEC-027; SECURITY_BASELINE seção 8.
+
+## D-33 — Limite do aviso de versão
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono, "siga a recomendação"). Resolve G-30.
+- **Decisão:** o `/versao` aceita 300 pedidos por minuto por IP (era 60, D-24), configurável em `TECNOCEL_VERSION_RATE_PER_MINUTE`. Na hospedagem, antes de valer para as lojas, conferir que o PHP enxerga o IP real de cada cliente (TrustProxies e X-Forwarded-For, DEPLOYMENT.md seção 7).
+- **Motivo:** o endpoint devolve só o número da versão, sem sessão e com cache de 30 s; com 60, uma loja com vários computadores atrás do mesmo IP perdia o aviso em horário de movimento.
+- **Consequências:** VersionEndpointTest confere o padrão de 300; o ambiente de navegador segue com 600.
+- **Requisitos afetados:** REQ-D01 a REQ-D05 (D-24, D-25).
+
+## D-34 — Hospedagem na VPS Hostinger que o dono já tem, em tecnocel.mmsystem.tech
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono: "acessar a Hostinger e criar o link específico usando minha conta e domínio"). Encaminha D-11 e o lote 6.6.
+- **Decisão:** usar a VPS Hostinger KVM 2 já contratada (Ubuntu 26.04, IP IP da VPS) e o domínio mmsystem.tech. Endereço do sistema: `tecnocel.mmsystem.tech` (registro DNS A criado em 2026-11-19, TTL 300; confere no DNS da Hostinger e no 1.1.1.1).
+- **Estado em 2026-11-19:** só o endereço existe. O servidor web da VPS é o Caddy e manda nomes desconhecidos para comandiva.mmsystem.tech; o Tecnocel ainda não foi instalado e não há certificado HTTPS para o nome novo.
+- **Cuidados:** a mesma VPS serve o site comercial (mmsystem.tech), pubx e comandiva. A instalação do Tecnocel não pode mexer nesses serviços: rede própria do compose, banco sem porta publicada, sem trocar a configuração do Caddy fora do bloco do nome novo. A VPS vence em 09/12/2026: renovar antes de colocar loja em uso.
+- **Falta (lote 6.6, com o dono):** acesso SSH, instalação pela DEPLOYMENT.md, bloco do Caddy com HTTPS para o nome novo, IP real do cliente (D-33), backup fora do servidor, smoke test (G6-10).
+- **Requisitos afetados:** REQ-040, REQ-041, SEC-020; G6-10.
 
 ## Decisões técnicas (T-xx)
 

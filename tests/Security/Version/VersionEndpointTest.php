@@ -30,9 +30,11 @@ it('remove caracteres fora do padrao da versao configurada', function () {
     expect($this->get('/versao')->getContent())->toBe('1.0script');
 });
 
-it('aplica limite de taxa por IP', function () {
+it('aplica limite de taxa por IP (300 por minuto por padrao, D-33)', function () {
+    $limite = (int) config('tecnocel.version_rate_per_minute');
+    expect($limite)->toBe(300);
     $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.77']);
-    for ($i = 0; $i < 60; $i++) {
+    for ($i = 0; $i < $limite; $i++) {
         $this->get('/versao')->assertOk();
     }
 

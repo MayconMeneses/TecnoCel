@@ -257,18 +257,18 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-29 — Valor de estorno ou ajuste que deve gerar alerta (lote 6.3)
 
-- **Situação:** ABERTO, 2026-11-19. O SECURITY_BASELINE (seção 8) prevê alerta de "estorno ou ajuste acima de um limite a definir". Os outros alertas foram implementados; este não, porque o valor é decisão de negócio.
+- **Situação:** RESOLVIDO, 2026-11-19: opção (a) com R$ 500,00, registrada em D-32. O SECURITY_BASELINE (seção 8) prevê alerta de "estorno ou ajuste acima de um limite a definir". Os outros alertas foram implementados; este não, porque o valor é decisão de negócio.
 - **Opções:** (a) um valor fixo por loja (por exemplo R$ 500,00), configurável; (b) um percentual do valor cobrado da OS; (c) não alertar e confiar no relatório e no registro de cada estorno e ajuste.
 - **Recomendação:** (a), com o valor escolhido pelo dono.
-- **Precisa de decisão do dono:** Sim
+- **Precisa de decisão do dono:** Não (decidido em D-32; o valor pode mudar por configuração)
 
 ### G-30 — Limite do aviso de versão para lojas com vários computadores (lote 6.2)
 
-- **Situação:** ABERTO, 2026-11-19. O endpoint `/versao` aceita 60 pedidos por minuto por IP (D-24). Os testes de navegador, com todo o tráfego de um IP só, estouraram o limite: a resposta 429 é descartada em silêncio e a faixa "Atualizar agora" não aparece naquele momento (tenta de novo na próxima checagem). Numa loja com vários computadores atrás do mesmo IP da internet, o mesmo pode acontecer em horário de movimento.
+- **Situação:** RESOLVIDO, 2026-11-19: 300 por minuto, registrado em D-33; o IP real se confere na hospedagem. O endpoint `/versao` aceita 60 pedidos por minuto por IP (D-24). Os testes de navegador, com todo o tráfego de um IP só, estouraram o limite: a resposta 429 é descartada em silêncio e a faixa "Atualizar agora" não aparece naquele momento (tenta de novo na próxima checagem). Numa loja com vários computadores atrás do mesmo IP da internet, o mesmo pode acontecer em horário de movimento.
 - **Hoje:** o limite ficou configurável (`TECNOCEL_VERSION_RATE_PER_MINUTE`, padrão 60); o ambiente de teste usa 600.
 - **Premissa a conferir:** limite por IP só funciona se o PHP enxergar o IP real do cliente. No ambiente local (Docker ou Podman) o nginx vê o endereço interno da rede dos contêineres, e todos os clientes parecem um só; o mesmo acontece atrás de um proxy de HTTPS sem TrustProxies e X-Forwarded-For configurados. Isso vale também para o limite de login por IP (20 por minuto). Conferir na homologação (DEPLOYMENT.md, seção 7).
 - **Recomendação:** primeiro garantir o IP real do cliente na hospedagem; depois subir o padrão do `/versao` para 300 por minuto (o endpoint devolve só o número da versão, sem sessão e com cache de 30 s).
-- **Precisa de decisão do dono:** Sim
+- **Precisa de decisão do dono:** Não (decidido em D-33)
 
 ## Impacto da decisão multiempresa (G-01)
 
