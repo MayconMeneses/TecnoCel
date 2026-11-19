@@ -34,4 +34,5 @@ enum SecurityEventType: string
     case WebhookInvalid = 'webhook_invalid';
     case AttachmentDownloaded = 'attachment_downloaded';
     case StoreWarrantyTermsChanged = 'store_warranty_terms_changed';
+    case StoreAfterSalesToggled = 'store_after_sales_toggled';
 }

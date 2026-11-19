@@ -34,4 +34,5 @@
         </div>
     </form>
     <livewire:settings.warranty-terms-form />
+    <livewire:settings.after-sales-toggle />
 </div>

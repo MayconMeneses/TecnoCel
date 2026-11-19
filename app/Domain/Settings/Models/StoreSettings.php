@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $contractual_warranty_days
  * @property ?string $warranty_terms_text
  * @property int $warranty_terms_version
+ * @property bool $whatsapp_after_sales_enabled
  * @property ?Carbon $updated_at
  */
 final class StoreSettings extends Model
@@ -35,4 +36,10 @@ final class StoreSettings extends Model
     protected $guarded = ['*'];
 
     protected $dateFormat = 'Y-m-d H:i:sP';
+
+    /** @return array<string, mixed> */
+    protected function casts(): array
+    {
+        return ['whatsapp_after_sales_enabled' => 'boolean'];
+    }
 }

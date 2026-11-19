@@ -42,7 +42,7 @@ Fonte: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Prioridade = fase do item 39 (F1 a 
 | QA-034 | 20.2 | Testes de segurança cobrem IDOR/BOLA, mass assignment, CSRF, XSS, injeção e escalação de privilégios | F6 | PENDENTE |  |  |  |
 | QA-035 | 34 | Cada correção de erro cria ou atualiza teste de regressão | Transv. | PENDENTE |  |  |  |
 | QA-036 | 30 | Teste mensal de restauração de backup em ambiente separado, com resultado documentado; metas RPO 1 h e RTO 4 h tratadas como objetivos | F6 | PENDENTE |  |  |  |
-| QA-037 | 18 | Testes de idempotência de filas/mensagens e de reexecução do agendador | F4 | PENDENTE |  |  |  |
+| QA-037 | 18 | Testes de idempotência de filas/mensagens e de reexecução do agendador | F4 | EM ANDAMENTO | Agendador rodado de novo não duplica; mensagem assumida por um worker | tests/Feature/WhatsApp/AfterSalesSendingTest | EV-4.4 |
 | QA-038 | 27 | CSP validada em Report-Only antes do bloqueio | F1 | PENDENTE |  |  |  |
 | QA-M01 | — | Testes automatizados de isolamento: usuário da loja A não lê, altera, baixa nem lista dados da loja B (HTTP, Livewire, jobs, webhooks, relatórios). DERIVADO: multiempresa. | F1 | PENDENTE |  |  |  |
 | QA-M02 | 23 | Testes de RLS: papel da aplicação sem BYPASSRLS, sem contexto retorna zero linhas, contexto trocado entre requisições/jobs não vaza. DERIVADO: multiempresa. | F1 | EM ANDAMENTO | tests/Security/Rls | RlsIsolationTest; RlsContextLeakTest; RlsCatalogTest | EV-1.2b |

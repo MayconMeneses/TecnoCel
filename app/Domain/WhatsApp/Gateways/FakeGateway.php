@@ -35,7 +35,8 @@ final class FakeGateway implements WhatsAppGateway
             return array_shift($this->scripted);
         }
 
-        return SendResult::accepted('wamid.FAKE'.++$this->sequence);
+        // Unico entre execucoes (como o da Meta): o banco tem indice unico de wamid e guarda envios anteriores.
+        return SendResult::accepted('wamid.FAKE'.bin2hex(random_bytes(8)).'.'.++$this->sequence);
     }
 
     /** Proximo envio falha com o codigo da Cloud API (classificado pela mesma tabela do gateway real). */

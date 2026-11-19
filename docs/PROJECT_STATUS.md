@@ -1,6 +1,6 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-19 (lote 4.1, EV-4.1; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-19 (lotes 4.1 e 4.4, EV-4.1 e EV-4.4; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
@@ -18,9 +18,10 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Lote 3.5 concluído sem navegador (EV-3.5):** retorno em garantia vinculado, cobertura decidida uma vez antes do conserto, conserto coberto sem orçamento e sem dinheiro, custo de garantia em linha própria. Suíte 760 passed, 0 failed. Sem commit.
 - **Decisão pendente do dono:** G-25 (garantia sobre garantia; abertura de retorno fora do prazo).
 - **Pré-gate da Fase 3 no WSL (EV-PREGATE-3):** G3-01 a G3-09 passam no WSL; suíte 760 passed, 0 failed; composer audit sem advisories. O pré-gate achou e corrigiu a dependência dos testes de período em ano sorteado (EV-FIX-05). Gates formais BLOCKED até o Docker e o navegador (T-13); prazo legal BLOCKED até o parecer (G-13). Commitado.
-- **Lote 4.1 concluído sem navegador (EV-4.1):** livro de consentimento por finalidade, tarefa de pós-venda na entrega e opt-out pelo WhatsApp (SAIR/PARAR). Suíte 773 passed, 0 failed. Sem commit. Texto do consentimento é rascunho pendente de validação jurídica (P4).
+- **Lote 4.1 concluído sem navegador (EV-4.1):** livro de consentimento por finalidade, tarefa de pós-venda na entrega e opt-out pelo WhatsApp (SAIR/PARAR). Suíte 773 passed, 0 failed. Commitado. Texto do consentimento é rascunho pendente de validação jurídica (P4).
 - **Decisões pendentes do dono:** G-25 e G-26.
-- **Próximo:** lote 4.4 (envio por fila, agendador do pós-venda, revalidação do consentimento no envio).
+- **Lote 4.4 concluído sem navegador (EV-4.4):** agendador por loja, envio em três fases (HTTP fora de transação), revalidação no envio, um worker por mensagem, espera crescente e limite de tentativas, interruptor do pós-venda (desligado por padrão, D-09). Suíte 785 passed, 0 failed. Sem commit.
+- **Próximo:** pré-gate da Fase 4 (G4-01 a G4-08) no WSL; 4.5 (conta Meta real) segue BLOCKED.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.
@@ -210,4 +211,4 @@ Evidências em [TEST_EVIDENCE.md](TEST_EVIDENCE.md): EV-fix-worker, EV-L2.1-01, 
 - **Correção do worker concluída:** worker e scheduler esperam o db saudável (service_healthy) e reiniciam; migrate só com o db saudável.
 - **Fase 2:** 2.1 (abertura e listagem de OS, protocolo por loja) e 2.2 (motor de estados, histórico imutável, concorrência com 409) concluídos. Suíte reconferida em 547 passed, 2 skipped. A seguir: 2.3 em diante (orçamento, anexos, entrega).
 - **Fase 4:** 4.2 (contas e templates por loja, token cifrado, FakeGateway e CloudApiGateway, envio real desligado) e 4.3 (webhook com assinatura, idempotência e limite de taxa) concluídos. A seguir: 4.4 em diante (follow-ups e envio).
-- **Pendências:** telas e Action para configurar a conta WhatsApp da loja e o token; registro de tentativas negadas em security_events; whatsapp_messages sem follow_up_id (entra no 4.4); limite de três funções SECURITY DEFINER atingido (nova função exige decisão); NOT_RUN: Meta real e webhook real da Meta.
+- **Pendências:** telas e Action para configurar a conta WhatsApp da loja e o token; registro de tentativas negadas em security_events; limite de três funções SECURITY DEFINER atingido (nova função exige decisão); NOT_RUN: Meta real e webhook real da Meta.

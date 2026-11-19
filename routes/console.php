@@ -2,7 +2,11 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Lote 4.4 (REQ-039): pos-venda do WhatsApp; o estado fica no banco e sobrevive a reinicio do agendador.
+Schedule::command('whatsapp:dispatch-due')->everyMinute()->withoutOverlapping();
