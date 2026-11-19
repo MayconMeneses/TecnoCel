@@ -61,7 +61,9 @@ return new class extends Migration
             SQL);
         DB::statement('CREATE INDEX financial_adjustments_order_idx ON financial_adjustments (store_id, service_order_id)');
 
-        $this->guard();
+        $this->guardFunction();
+        DB::statement('CREATE TRIGGER payments_money_guard BEFORE INSERT ON payments FOR EACH ROW EXECUTE FUNCTION tg_money_guard()');
+        DB::statement('CREATE TRIGGER financial_adjustments_money_guard BEFORE INSERT ON financial_adjustments FOR EACH ROW EXECUTE FUNCTION tg_money_guard()');
         $this->immutability();
 
         foreach (['payments', 'financial_adjustments'] as $tabela) {
@@ -71,8 +73,11 @@ return new class extends Migration
         }
     }
 
-    /** Backstop no banco das regras de dinheiro da OS (a Action valida antes, com mensagem amigavel). */
-    private function guard(): void
+    /**
+     * Backstop no banco das regras de dinheiro da OS (a Action valida antes, com mensagem amigavel). Publico: o down
+     * do lote 3.3 recria esta versao (a do 3.3 le a view service_order_financials).
+     */
+    public function guardFunction(): void
     {
         DB::statement(<<<'SQL'
             CREATE OR REPLACE FUNCTION tg_money_guard() RETURNS trigger
@@ -136,8 +141,6 @@ return new class extends Migration
                 RETURN NEW;
             END $$
             SQL);
-        DB::statement('CREATE TRIGGER payments_money_guard BEFORE INSERT ON payments FOR EACH ROW EXECUTE FUNCTION tg_money_guard()');
-        DB::statement('CREATE TRIGGER financial_adjustments_money_guard BEFORE INSERT ON financial_adjustments FOR EACH ROW EXECUTE FUNCTION tg_money_guard()');
     }
 
     /** T-11: lancamento confirmado nao muda nem some, nem pelo dono (o REVOKE ja barra o app). */

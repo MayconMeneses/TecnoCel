@@ -153,6 +153,7 @@ LEFT JOIN LATERAL (SELECT SUM(amount) AS cost FROM service_order_costs x
   WHERE x.store_id = so.store_id AND x.service_order_id = so.id AND x.voided_at IS NULL) c ON true;
 ~~~
 
+- **Implementado no lote 3.3** com três diferenças: aprovada por LATERAL (a de maior número, para não duplicar a OS), a receber e crédito com GREATEST(0, ...), e colunas extras `adjustments_amount`, `ceiling_amount`, `credit_amount` e `accepts_money`; `warranty_cost` fica 0 até o lote 3.5. O gatilho `tg_money_guard` lê esta view.
 - **`security_invoker = on`** faz a view respeitar a RLS do usuário que consulta; sem ele ela rodaria com os privilégios do dono (PROVÁVEL; exige PostgreSQL 15 ou superior, versão a fixar, DESCONHECIDA). Teste de catálogo: toda view tem `security_invoker`.
 - **Cobrado em OS `pronto_para_retirada`:** nulo até a entrega (D-17); recusa e garantia coberta têm base 0, logo a receber 0 e fora do faturamento (FIN-010).
 - **Faturamento do período** (não está na view): Σ payments − Σ refunds por `occurred_at` no período, agrupado por `AT TIME ZONE 'America/Fortaleza'` (D-04). **Resultado bruto** = faturamento − Σ direct_cost, com **warranty_cost em linha própria** (D-17).
