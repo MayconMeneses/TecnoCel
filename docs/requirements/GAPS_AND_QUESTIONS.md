@@ -240,11 +240,11 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-27 — Intervalo máximo do relatório por período (lote 6.1)
 
-- **Situação:** ABERTO, 2026-11-19. O THREAT_MODEL (TM-16) prevê "período máximo nos relatórios", mas o REPORTS_CATALOG (D-29) não define limite. Hoje o relatório por período aceita qualquer intervalo de datas válidas.
+- **Situação:** RESOLVIDO, 2026-11-19: o dono escolheu a opção (a), registrada em D-30. O THREAT_MODEL (TM-16) prevê "período máximo nos relatórios", mas o REPORTS_CATALOG (D-29) não define limite. Hoje o relatório por período aceita qualquer intervalo de datas válidas.
 - **Risco:** baixo. As consultas somam só os lançamentos da própria loja, com índices que começam por store_id; o custo cresce com os dados da loja, não com o tamanho do intervalo. Exportação tem limite de 20 por minuto.
 - **Opções:** (a) manter sem limite; (b) limitar o relatório por período a um número de dias (por exemplo 366) e usar o anual para mais.
 - **Recomendação:** (a) por ora, revendo quando houver medição com dados reais.
-- **Precisa de decisão do dono:** Sim
+- **Precisa de decisão do dono:** Não (decidido em D-30)
 
 ## Impacto da decisão multiempresa (G-01)
 

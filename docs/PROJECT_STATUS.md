@@ -28,7 +28,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Lote 5.4 concluído (EV-5.4):** conciliação dos relatórios com os livros recontados linha a linha (G5-01) e data do evento com cada OS uma vez (G5-02), passando no WSL; o ajuste agora grava a data pelo mesmo relógio dos outros livros. Suíte 806 passed, 0 failed. Commitado.
 - **Pré-gate da Fase 5 no WSL (EV-PREGATE-5):** G5-01 a G5-04 passam no WSL; suíte 806 passed, 0 failed; composer audit sem advisories. Gates formais BLOCKED até o Docker e o navegador (T-13). Commitado.
 - **Lote 6.1 concluído no WSL (EV-6.1):** 19 cenários de ameaça revisados contra o código, com 21 testes novos; 3 achados corrigidos (cookie de sessão Secure por padrão, sem rotas storage/{path}, cliente da Meta sem seguir redirecionamento). Suíte 827 passed, 0 failed; composer audit e npm audit sem achados. G6-01 BLOCKED até o Docker e o navegador (T-13); gitleaks NOT_RUN.
-- **Decisão pendente do dono:** G-27 (intervalo máximo do relatório por período).
+- **D-30 (2026-11-19):** relatório por período sem intervalo máximo; resolve G-27.
 - **Próximo:** lotes 6.2 (CSP em bloqueio, ZAP, Trivy), 6.3 (auditoria e monitoramento) e 6.4 (backup), que dependem do 6.1.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).

@@ -42,6 +42,7 @@ Convenções:
 | D-27 | Sem segregação de funções: a mesma pessoa aprova, entrega e recebe, tudo auditado | DECIDIDO |
 | D-28 | Técnico não registra peça usada na v1; o administrador lança peças e custos | DECIDIDO |
 | D-29 | Catálogo de indicadores da Fase 5 aprovado, com as escolhas R-1 a R-6 | DECIDIDO |
+| D-30 | Relatório por período sem intervalo máximo (resolve G-27) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -297,6 +298,16 @@ Convenções:
 - **Alternativas consideradas:** contar a última conclusão (mudaria meses fechados); clientes pela entrega; PDF na v1 (descartadas).
 - **Consequências:** os lotes 5.2 a 5.4 implementam exatamente este catálogo; indicador novo exige nova decisão.
 - **Requisitos afetados:** REQ-029, REQ-030, REQ-031, FIN-006, FIN-D04.
+
+## D-30 — Relatório por período sem intervalo máximo
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono). Resolve G-27.
+- **Contexto:** o THREAT_MODEL (TM-16) previa um período máximo nos relatórios; o catálogo (D-29) não define limite.
+- **Decisão:** o relatório por período continua aceitando qualquer intervalo de datas válidas (opção A do G-27).
+- **Motivo:** as consultas somam só os lançamentos da própria loja, com índices que começam por store_id; o custo cresce com os dados da loja, não com o tamanho do intervalo. A exportação já tem limite de 20 por minuto.
+- **Alternativas consideradas:** limitar a um número de dias (por exemplo 366) e usar o relatório anual para mais (descartada por ora).
+- **Consequências:** rever se a medição com dados reais (lote 6.6 em diante) mostrar relatório lento.
+- **Requisitos afetados:** REQ-029; THREAT_MODEL TM-16.
 
 ## Decisões técnicas (T-xx)
 
