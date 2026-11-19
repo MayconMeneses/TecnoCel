@@ -16,7 +16,7 @@ Regra de escopo (§3): cada recomendação abaixo é a opção mais simples; nad
 | G-06 | DECIMAL no banco x aritmética em PHP | Não (técnica; informar o dono) |
 | G-07 | O que conta como faturamento | Sim |
 | G-08 | RLS para uma loja x várias | Sim (aprovar o custo de complexidade) |
-| G-09 | Relatórios por data de evento | Sim (aprovar o catálogo) |
+| G-09 | DECIDIDO: catálogo de indicadores aprovado (D-29) | Não (decidido) |
 | G-10 | "Sistema comercial" x prompt de uma loja | Sim (confirmar fora de escopo) |
 | G-11 | Nome do sistema centralizado em configuração | Não |
 | G-12 | Definição de MVP e prioridades | Sim |
@@ -120,7 +120,7 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-09 — Relatórios por data de evento
 
-- **Situação:** ABERTO: catálogo de indicadores a aprovar pelo dono na Fase 5. Fonte de datas definida em T-11 (UTC no banco, agrupamento no fuso da loja).
+- **Situação:** DECIDIDO em 2026-11-19 (D-29): catálogo aprovado com R-1 a R-6. Fonte de datas definida em T-11 (UTC no banco, agrupamento no fuso da loja). Proposta escrita em 2026-11-19: [../REPORTS_CATALOG.md](../REPORTS_CATALOG.md), com 14 indicadores e as decisões R-1 a R-6 para o dono.
 
 - **Onde no prompt:** §16: relatórios usam data real do evento; mensais/anuais/por período.
 - **Problema/opções:** Faltam definições: "concluída" = data de conclusão do serviço ou status pronto? "Entregue" = data/hora da entrega. Fuso: um evento às 23h30 de Fortaleza cai no dia seguinte em UTC. Cancelada após entrega? Reabertura muda o mês? Cada indicador sem fonte/fórmula definida.

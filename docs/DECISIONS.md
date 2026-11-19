@@ -41,6 +41,7 @@ Convenções:
 | D-26 | Recuperação de MFA do administrador único por comando artisan do operador | DECIDIDO |
 | D-27 | Sem segregação de funções: a mesma pessoa aprova, entrega e recebe, tudo auditado | DECIDIDO |
 | D-28 | Técnico não registra peça usada na v1; o administrador lança peças e custos | DECIDIDO |
+| D-29 | Catálogo de indicadores da Fase 5 aprovado, com as escolhas R-1 a R-6 | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -286,6 +287,16 @@ Convenções:
 - **Alternativas consideradas:** registro próprio de peça usada sem valor, em tabela nova; valor opcional só na linha do técnico, com anulação e relançamento pelo administrador (descartadas na v1).
 - **Consequências:** `parts.record_usage` continua no enum e na matriz, sem tela nem Action na v1. O técnico informa a peça ao administrador fora do sistema ou no diagnóstico.
 - **Requisitos afetados:** OS-005, FIN-003; PERMISSIONS_MATRIX (parts.record_usage).
+
+## D-29 — Catálogo de indicadores aprovado
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono). Resolve G-09.
+- **Contexto:** o §16 pede relatórios mensais, anuais e por período pela data real do evento, sem dizer a fonte nem a fórmula de cada indicador.
+- **Decisão:** vale o catálogo de [REPORTS_CATALOG.md](REPORTS_CATALOG.md) (14 indicadores e as regras gerais), com as recomendações aceitas: R-1 mostrar "OS abertas no período" e "OS em andamento no fim do período"; R-2 a OS que volta para conserto conta na primeira conclusão; R-3 cliente atendido é quem trouxe aparelho no período; R-4 pendências incluem a contagem de OS paradas (aguardando aprovação ou peça), sem valores; R-5 serviços agrupados ignorando maiúsculas e espaços; R-6 exportação em CSV, sem PDF na v1.
+- **Motivo:** cada indicador usa uma data que não é reescrita depois, então um mês fechado não muda.
+- **Alternativas consideradas:** contar a última conclusão (mudaria meses fechados); clientes pela entrega; PDF na v1 (descartadas).
+- **Consequências:** os lotes 5.2 a 5.4 implementam exatamente este catálogo; indicador novo exige nova decisão.
+- **Requisitos afetados:** REQ-029, REQ-030, REQ-031, FIN-006, FIN-D04.
 
 ## Decisões técnicas (T-xx)
 
