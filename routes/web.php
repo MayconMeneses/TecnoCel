@@ -6,3 +6,4 @@ Route::get('/', fn () => view('inicio'));
 
 require __DIR__.'/identity.php';
 require __DIR__.'/service_orders.php';
+require __DIR__.'/reports.php';

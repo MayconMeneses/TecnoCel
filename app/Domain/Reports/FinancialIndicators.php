@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Domain\Reports;
+
+use App\Domain\Finance\Data\PeriodResult;
+use App\Domain\Finance\PeriodResultCalculator;
+use App\Support\Money\Money;
+use App\Support\Tenancy\CurrentStore;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Indicadores financeiros do catalogo (D-29, indicadores 8 a 12 e 14). Faturamento, custos e resultado bruto vem do
+ * PeriodResultCalculator (Fase 3), a mesma fonte das formulas do periodo; aqui ficam so os que precisam de SQL proprio:
+ * recebimentos por metodo, a receber no fim do periodo e cobrado no periodo (realizacao, FIN-006). Soma em numeric no
+ * banco; store_id explicito.
+ */
+final class FinancialIndicators
+{
+    private const PARAMS = 'WITH p AS (SELECT CAST(? AS bigint) AS loja, CAST(? AS timestamptz) AS de, CAST(? AS timestamptz) AS ate)';
+
+    public function __construct(private readonly CurrentStore $loja) {}
+
+    public function result(Period $p): PeriodResult
+    {
+        return PeriodResultCalculator::between($p->start, $p->end);
+    }
+
+    /** @return array<string, Money> pagamentos do periodo por metodo (cash, pix, debit_card, credit_card) e "refunds" */
+    public function receiptsByMethod(Period $p): array
+    {
+        $sql = self::PARAMS.<<<'SQL'
+            SELECT CASE WHEN x.type = 'refund' THEN 'refunds' ELSE x.method END AS chave, sum(x.amount)::numeric(14,2) AS total
+            FROM payments x, p
+            WHERE x.store_id = p.loja AND x.occurred_at >= p.de AND x.occurred_at < p.ate
+            GROUP BY 1
+            SQL;
+        $saida = array_fill_keys(['cash', 'pix', 'debit_card', 'credit_card', 'refunds'], Money::zero());
+        foreach (DB::select($sql, [$this->loja->require(), $p->from(), $p->until()]) as $l) {
+            $saida[(string) $l->chave] = Money::fromDecimalString((string) $l->total);
+        }
+
+        return $saida;
+    }
+
+    /**
+     * A receber no ultimo instante do periodo (indicador 11, D-17): OS entregues ate o fim, cobrado com os ajustes ate
+     * o fim, menos o recebido ate o fim, nunca negativo por OS.
+     */
+    public function receivableAtEnd(Period $p): Money
+    {
+        $sql = self::PARAMS.<<<'SQL'
+            SELECT COALESCE(sum(GREATEST(0, so.charged_base_amount
+                     + COALESCE((SELECT sum(a.amount) FROM financial_adjustments a WHERE a.store_id = so.store_id AND a.service_order_id = so.id AND a.created_at < p.ate), 0)
+                     - COALESCE((SELECT sum(CASE x.type WHEN 'payment' THEN x.amount ELSE -x.amount END) FROM payments x
+                                 WHERE x.store_id = so.store_id AND x.service_order_id = so.id AND x.occurred_at < p.ate), 0))), 0)::numeric(14,2) AS total
+            FROM service_orders so, p
+            WHERE so.store_id = p.loja AND so.delivered_at < p.ate
+            SQL;
+
+        return Money::fromDecimalString((string) DB::selectOne($sql, [$this->loja->require(), $p->from(), $p->until()])->total);
+    }
+
+    /**
+     * Cobrado no periodo (indicador 14, realizacao, FIN-006): cobrado das OS entregues no periodo (base mais ajustes ate a
+     * entrega) mais os ajustes feitos no periodo em OS ja entregues. Rotulado "Cobrado", nunca faturamento.
+     */
+    public function chargedInPeriod(Period $p): Money
+    {
+        $sql = self::PARAMS.<<<'SQL'
+            SELECT (
+              COALESCE((SELECT sum(so.charged_base_amount
+                          + COALESCE((SELECT sum(a.amount) FROM financial_adjustments a WHERE a.store_id = so.store_id AND a.service_order_id = so.id AND a.created_at <= so.delivered_at), 0))
+                        FROM service_orders so WHERE so.store_id = p.loja AND so.delivered_at >= p.de AND so.delivered_at < p.ate), 0)
+              + COALESCE((SELECT sum(a.amount) FROM financial_adjustments a JOIN service_orders so ON so.store_id = a.store_id AND so.id = a.service_order_id
+                        WHERE a.store_id = p.loja AND a.created_at >= p.de AND a.created_at < p.ate AND so.delivered_at IS NOT NULL AND a.created_at > so.delivered_at), 0)
+            )::numeric(14,2) AS total
+            FROM p
+            SQL;
+
+        return Money::fromDecimalString((string) DB::selectOne($sql, [$this->loja->require(), $p->from(), $p->until()])->total);
+    }
+}

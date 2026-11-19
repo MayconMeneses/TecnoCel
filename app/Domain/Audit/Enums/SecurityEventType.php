@@ -35,4 +35,5 @@ enum SecurityEventType: string
     case AttachmentDownloaded = 'attachment_downloaded';
     case StoreWarrantyTermsChanged = 'store_warranty_terms_changed';
     case StoreAfterSalesToggled = 'store_after_sales_toggled';
+    case ExportGenerated = 'export_generated';
 }

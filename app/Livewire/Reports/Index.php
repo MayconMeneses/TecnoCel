@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Livewire\Reports;
+
+use App\Domain\Identity\Enums\Permission;
+use App\Domain\Identity\Models\User;
+use App\Domain\Reports\PeriodChoice;
+use App\Domain\Reports\StoreReport;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
+use InvalidArgumentException;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+/**
+ * Relatorios mensal, anual e por periodo (REQ-029, D-29). So report.view (administrador, com MFA pelo middleware); a
+ * loja vem da sessao. A tela so escolhe o periodo e mostra: os numeros vem da camada Reports (StoreReport).
+ */
+#[Layout('layouts.app')]
+#[Title('Relatórios')]
+final class Index extends Component
+{
+    public string $tipo = 'mes';
+
+    public string $ano = '';
+
+    public string $mes = '';
+
+    public string $de = '';
+
+    public string $ate = '';
+
+    public function mount(): void
+    {
+        Gate::authorize(Permission::ReportView->value);
+        $atual = PeriodChoice::currentMonth();
+        $this->ano = (string) $atual->period->start->year;
+        $this->mes = (string) $atual->period->start->month;
+        $this->de = $atual->firstDay;
+        $this->ate = $atual->lastDay;
+    }
+
+    public function render(): View
+    {
+        Gate::authorize(Permission::ReportView->value);
+        $ator = auth()->user();
+        abort_unless($ator instanceof User, 403);
+
+        try {
+            $escolha = PeriodChoice::parse(['tipo' => $this->tipo, 'ano' => $this->ano, 'mes' => $this->mes, 'de' => $this->de, 'ate' => $this->ate]);
+        } catch (InvalidArgumentException $e) {
+            return view('livewire.reports.index', ['erro' => $e->getMessage(), 'escolha' => null, 'r' => null, 'canExport' => false]);
+        }
+
+        return view('livewire.reports.index', [
+            'erro' => '',
+            'escolha' => $escolha,
+            'r' => StoreReport::build($escolha->period),
+            'canExport' => $ator->hasPermission(Permission::ReportExport),
+        ]);
+    }
+}

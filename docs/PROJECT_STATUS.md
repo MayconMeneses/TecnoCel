@@ -1,6 +1,6 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-19 (proposta do catálogo de indicadores, lote 5.1; pré-gate da Fase 4, EV-PREGATE-4; lotes 4.1 e 4.4, EV-4.1 e EV-4.4; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-19 (lote 5.3, EV-5.3; lote 5.2, EV-5.2; catálogo de indicadores aprovado, D-29; pré-gate da Fase 4, EV-PREGATE-4; lotes 4.1 e 4.4, EV-4.1 e EV-4.4; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 
@@ -23,7 +23,9 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Lote 4.4 concluído sem navegador (EV-4.4):** agendador por loja, envio em três fases (HTTP fora de transação), revalidação no envio, um worker por mensagem, espera crescente e limite de tentativas, interruptor do pós-venda (desligado por padrão, D-09). Suíte 785 passed, 0 failed. Commitado.
 - **Pré-gate da Fase 4 no WSL (EV-PREGATE-4):** G4-01 a G4-08 passam no WSL, inclusive dois workers com duas conexões reais; suíte 786 passed, 0 failed; composer audit sem advisories. Gates formais BLOCKED até o Docker (T-13); G4-09 BLOCKED (D-09). Commitado.
 - **Lote 5.1 (catálogo de indicadores):** proposta em docs/REPORTS_CATALOG.md, com 14 indicadores (fonte, data do evento, fórmula, inclusões e exclusões) e as decisões R-1 a R-6. Aprovado pelo dono em 2026-11-19 (D-29, resolve G-09).
-- **Próximo:** com o catálogo aprovado, lotes 5.2 a 5.4 (consultas na camada Reports, telas e conciliação).
+- **Lote 5.2 concluído (EV-5.2):** consultas dos 14 indicadores na camada Reports, com store_id explícito; faturamento, custos e resultado bruto reaproveitam a fonte da Fase 3. Suíte 789 passed, 0 failed. Sem commit.
+- **Lote 5.3 concluído (EV-5.3):** tela de relatórios mensal, anual e por período e exportação CSV com senha recente e registro; G5-04 passa no WSL; a suíte agora para com aviso claro se uma função global de teste se repetir. Suíte 803 passed, 0 failed. Sem commit (5.2 e 5.3 juntos na árvore).
+- **Próximo:** lote 5.4 (conciliação com os livros, G5-01 e G5-02).
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.
