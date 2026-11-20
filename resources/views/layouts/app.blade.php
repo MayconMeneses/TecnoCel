@@ -54,6 +54,12 @@
                         @can('viewAny', \App\Domain\ServiceOrders\Models\ServiceOrder::class)
                             <li><a href="{{ route('ordens.index') }}" @if (request()->routeIs('ordens.*')) aria-current="page" @endif>Ordens de serviço</a></li>
                         @endcan
+                        @can('sale.record')
+                            <li><a href="{{ route('vendas.index') }}" @if (request()->routeIs('vendas.*')) aria-current="page" @endif>Vendas</a></li>
+                        @endcan
+                        @can('expense.record')
+                            <li><a href="{{ route('despesas.index') }}" @if (request()->routeIs('despesas.*')) aria-current="page" @endif>Despesas</a></li>
+                        @endcan
                         @can('report.view')
                             <li><a href="{{ route('relatorios.index') }}" @if (request()->routeIs('relatorios.*')) aria-current="page" @endif>Relatórios</a></li>
                         @endcan

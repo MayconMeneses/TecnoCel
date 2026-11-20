@@ -91,11 +91,13 @@ it('G2-07: bomba de pixels e recusada antes de decodificar, sem estourar a memor
     expect(totalAnexos($os->id))->toBe(0)->and(Storage::disk('attachments')->allFiles())->toBe([]);
 });
 
-it('G2-07: arquivo acima de 10 MB e recusado', function () {
+it('G2-07: arquivo acima de 25 MB e recusado; entre 10 e 25 MB passa do limite de tamanho (D-40)', function () {
     $ator = S::atendente();
     $os = S::criar(F::LOJA_A, [], null, $ator);
 
-    recusa(fn () => I::enviar($ator, $os, str_repeat('A', 10485761)), 'até 10 MB');
+    recusa(fn () => I::enviar($ator, $os, str_repeat('A', 26214401)), 'até 25 MB');
+    // 11 MB de bytes que nao sao imagem: a recusa ja nao e pelo tamanho, e sim pelo tipo.
+    recusa(fn () => I::enviar($ator, $os, str_repeat('A', 11534336)), 'JPEG, PNG ou WebP');
 });
 
 it('G2-07: EXIF e GPS somem do arquivo salvo e a orientacao EXIF e aplicada antes', function () {
@@ -227,4 +229,14 @@ it('o detalhe da OS mostra a area de fotos e a miniatura com link assinado e tex
 
     expect($html)->toContain('data-photos')->toMatch('#<img class="miniatura" src="[^"]*/anexos/[0-9a-f-]{36}\?[^"]*signature=#')
         ->and($html)->toContain('alt="Foto 1 do aparelho');
+});
+
+it('D-40: foto de celular de 50 MP (8160 x 6120) e aceita e guardada reduzida', function () {
+    ini_set('memory_limit', '1536M');   // so para gerar a foto de teste neste processo; o envio usa o limite do sistema
+    $ator = S::atendente();
+    $os = S::criar(F::LOJA_A, [], null, $ator);
+
+    $anexo = I::enviar($ator, $os, I::jpeg(8160, 6120));
+
+    expect([$anexo->width, $anexo->height])->toBe([2048, 1536]);
 });

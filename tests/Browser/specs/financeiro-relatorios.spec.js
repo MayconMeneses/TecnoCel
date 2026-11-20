@@ -32,6 +32,8 @@ test('pagamento, entrega e relatorio do mes: cada indicador muda so no fato regi
     expect(variacao).toEqual({
         received: 1, delivered: 1, completed: 1, customers: 1,
         revenue: 40000, gross_result: 40000, pix: 15000, cash: 25000, charged: 40000,
+        // D-42: receita total e lucro liquido acompanham o faturamento das OS (sem vendas nem despesas neste fluxo).
+        total_revenue: 40000, net_result: 40000,
     });
 
     // CSV pela mesma sessao (a loja/dados confirma a senha se a confirmacao venceu).

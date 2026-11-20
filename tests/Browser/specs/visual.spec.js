@@ -3,7 +3,7 @@ import { expect, test } from '../helpers/fixtures.js';
 
 // D-35 (sem-cara-de-ia): capturas do painel e das telas principais em 375 e 1366 px, nos temas claro e escuro, para o
 // antes e depois. As imagens vao para out/capturas (fora do Git).
-const TELAS = [['painel', '/painel'], ['ordens', '/ordens'], ['clientes', '/clientes'], ['relatorios', '/relatorios']];
+const TELAS = [['painel', '/painel'], ['ordens', '/ordens'], ['clientes', '/clientes'], ['relatorios', '/relatorios'], ['vendas', '/vendas'], ['despesas', '/despesas']];
 
 for (const tema of ['claro', 'escuro']) {
     for (const largura of [375, 1366]) {

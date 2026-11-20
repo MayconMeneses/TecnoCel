@@ -31,7 +31,7 @@
     @if ($canUpload)
         <form wire:submit="save">
             <p>
-                <label for="foto-os">Anexar foto (JPEG, PNG ou WebP, até 10 MB; no máximo {{ $limit }} por ordem)</label>
+                <label for="foto-os">Anexar foto (JPEG, PNG ou WebP, até {{ \App\Domain\ServiceOrders\Attachments\AttachmentLimits::MAX_LABEL }}; no máximo {{ $limit }} por ordem)</label>
                 <input id="foto-os" type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp">
             </p>
             @error('photo')

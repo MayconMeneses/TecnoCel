@@ -15,24 +15,18 @@ test('teclado no painel (1280 px): ordem do Tab, foco visivel e link de pular', 
     await page.setViewportSize({ width: 1280, height: 800 });
     await abrir(page, '/painel');
     const percorridos = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 12; i++) {
         await page.keyboard.press('Tab');
         const f = await focoVisivel(page);
         expect(f.ok, `foco invisivel em "${f.nome}"`).toBe(true);
         percorridos.push(f.nome);
     }
-    expect(percorridos).toEqual(['Pular para o conteúdo', 'Ativar modo escuro', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Relatórios', 'Dados da loja', 'Segurança da conta', 'Sair']);
+    expect(percorridos).toEqual(['Pular para o conteúdo', 'Ativar modo escuro', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Vendas', 'Despesas', 'Relatórios', 'Dados da loja', 'Segurança da conta', 'Sair']);
 
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
+    // Volta ate antes do primeiro item (o tamanho da lista acompanha o menu) e entra pelo link de pular.
+    for (let i = 0; i < percorridos.length; i++) {
+        await page.keyboard.press('Shift+Tab');
+    }
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
     expect(await page.evaluate(() => document.activeElement.id)).toBe('conteudo');

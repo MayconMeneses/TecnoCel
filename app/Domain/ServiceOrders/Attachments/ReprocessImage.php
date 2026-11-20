@@ -19,7 +19,7 @@ final class ReprocessImage
             $this->recusar('Não foi possível ler a foto. Escolha outro arquivo.');
         }
         if ($tamanho > AttachmentLimits::MAX_BYTES) {
-            $this->recusar('A foto deve ter até 10 MB.');
+            $this->recusar('A foto deve ter até '.AttachmentLimits::MAX_LABEL.'.');
         }
 
         $info = @getimagesize($caminho);
@@ -32,6 +32,10 @@ final class ReprocessImage
             $this->recusar('A foto tem dimensões grandes demais. Reduza a imagem e tente de novo.');
         }
 
+        // D-40: decodificar ate 108 MP com GD usa cerca de 550 MB; so este passo sobe o limite (o geral fica em 512M).
+        if ($largura * $altura > 30000000) {
+            ini_set('memory_limit', '1024M');
+        }
         $origem = match ($tipo) {
             IMAGETYPE_JPEG => @imagecreatefromjpeg($caminho),
             IMAGETYPE_PNG => @imagecreatefrompng($caminho),

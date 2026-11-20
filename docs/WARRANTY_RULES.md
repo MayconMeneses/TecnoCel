@@ -59,6 +59,7 @@ O art. 26 usa "serviço" nos dois incisos (30 e 90 dias). Por isso a lei, sozinh
 - **Custos** (peças, mão de obra, frete) são registrados na nova OS como **custo de garantia da loja**, separados de custo de OS paga, para relatório de custo de garantia.
 - Registrar o motivo da classificação (coberto ou não) e quem decidiu.
 - Se a nova OS for classificada como não coberta, vira OS normal com orçamento e aprovação (D-05).
+- **Garantia sobre garantia (D-41):** o retorno coberto, consertado e entregue, sai com garantia nova, contada da nova entrega, como qualquer conserto.
 
 ## 5. Perguntas ao advogado
 

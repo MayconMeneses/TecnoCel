@@ -3,6 +3,7 @@
 namespace App\Domain\Reports;
 
 use App\Domain\Finance\Data\PeriodResult;
+use App\Domain\Finance\Data\StoreOperations;
 use App\Support\Money\Money;
 
 /**
@@ -28,6 +29,7 @@ final readonly class StoreReport
         public PeriodResult $result,
         public Money $receivable,
         public Money $charged,
+        public StoreOperations $operations,
     ) {}
 
     public static function build(Period $p): self
@@ -36,6 +38,8 @@ final readonly class StoreReport
         $servicos = app(ServiceIndicators::class);
         $fin = app(FinancialIndicators::class);
 
+        $resultado = $fin->result($p);
+
         return new self(
             $os->counts($p),
             $os->positionAtEnd($p),
@@ -43,9 +47,10 @@ final readonly class StoreReport
             $servicos->services($p),
             $servicos->warrantyReturns($p),
             $fin->receiptsByMethod($p),
-            $fin->result($p),
+            $resultado,
             $fin->receivableAtEnd($p),
             $fin->chargedInPeriod($p),
+            $fin->operations($p, $resultado),
         );
     }
 }

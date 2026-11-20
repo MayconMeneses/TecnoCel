@@ -70,8 +70,8 @@ Legenda de camada: U = Unit, F = Feature, L = Livewire, A = Arquitetura, R = RLS
 | 21 | Auditoria funcionando | PASS | G1-09, G2-09, EV-6.3 (catálogo e alertas); centralização externa depende da hospedagem |
 | 22 | Backups restauráveis | PASS | G6-05, G6-06; cópia externa e agendamento dependem da hospedagem |
 | 23 | Atualizações com rollback | BLOCKED (parcial) | G6-07 PASS: migrations no Podman e volta de versão na homologação (achado do cache de telas corrigido, EV-GATE-6); falta o backup antes da atualização na VPS, que depende da chave pública do dono |
-| 24 | Incidentes com procedimento | BLOCKED | G6-08: ensaio de mesa com o dono |
-| 25 | Testes críticos aprovados | BLOCKED (parcial) | Suíte 808 (app) e 859 (platform) passed, 59 de navegador, gates G1 a G6 PASS menos G3-09, G4-09 e G6-08 (dependem do dono ou de terceiros); teste de remover foto intermitente (1 falha em 3 rodadas do 6.G) |
+| 24 | Incidentes com procedimento | PASS | G6-08: ensaio executado em 2026-11-20 a pedido do dono (incidente-ensaio.txt); ordem da contenção corrigida |
+| 25 | Testes críticos aprovados | BLOCKED (parcial) | Suíte 808 (app) e 859 (platform) passed, 59 de navegador, gates G1 a G6 PASS menos G3-09 e G4-09 (dependem de terceiros); G6-08 PASS no ensaio de 2026-11-20; teste de remover foto intermitente (1 falha em 3 rodadas do 6.G) |
 | 26 | Revisões de segurança | PASS | G6-01; seção de revisão em cada EV |
 | 27 | Sem God Files | PASS | FileSizeTest |
 | 28 | Escopo igual ao aprovado | A conferir | RouteInventoryTest PASS; toda mudança depois do plano tem decisão registrada (D-23 a D-38); falta a revisão do diff contra a rastreabilidade com o dono |

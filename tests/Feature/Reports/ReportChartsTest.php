@@ -15,8 +15,8 @@ use Tests\Support\RlsFixture as F;
 use Tests\Support\RoleFixture as R;
 use Tests\Support\TransitionFixture as X;
 
-// D-38: graficos de lucro e gastos. Cada mes do grafico e FinancialIndicators::result do mes (o mesmo calculo do bloco
-// Financeiro); custos = diretos + garantia; a janela e de 12 meses ate o mes do fim do periodo.
+// D-38 e D-42: graficos de lucro e gastos. Cada mes do grafico vem de FinancialIndicators (result e operations), o mesmo
+// calculo dos blocos da tela; a janela e de 12 meses ate o mes do fim do periodo.
 beforeEach(function () {
     A::isolarCache();
     R::senhaRecente();
@@ -42,9 +42,11 @@ it('o grafico mensal usa o mesmo resultado do bloco Financeiro e a janela de 12 
             ->and($pontos[11]['title'])->toBe("nov/{$this->ano}");
         foreach ([10 => 10, 11 => 11] as $indice => $mes) {
             $r = app(FinancialIndicators::class)->result(Period::month($this->ano, $mes));
-            expect($pontos[$indice]['revenue']->equals($r->revenue))->toBeTrue()
-                ->and($pontos[$indice]['costs']->equals($r->directCost->add($r->warrantyCost)))->toBeTrue()
-                ->and($pontos[$indice]['result']->equals($r->grossResult))->toBeTrue();
+            $op = app(FinancialIndicators::class)->operations(Period::month($this->ano, $mes), $r);
+            // D-42: receita = OS + vendas; gastos = custos das OS + custo das vendas + despesas; resultado = lucro liquido.
+            expect($pontos[$indice]['revenue']->equals($op->totalRevenue))->toBeTrue()
+                ->and($pontos[$indice]['costs']->equals($op->totalCosts($r)))->toBeTrue()
+                ->and($pontos[$indice]['result']->equals($op->netResult))->toBeTrue();
         }
         expect($pontos[10]['revenue']->cents())->toBeGreaterThanOrEqual(12000)
             ->and($pontos[10]['costs']->cents())->toBeGreaterThanOrEqual(3000);

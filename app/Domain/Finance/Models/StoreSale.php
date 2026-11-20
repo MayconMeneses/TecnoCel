@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Domain\Finance\Models;
+
+use App\Domain\Finance\Enums\PaymentMethod;
+use App\Domain\Finance\Enums\SaleKind;
+use App\Domain\Identity\Models\User;
+use App\Support\Money\Money;
+use App\Support\Money\MoneyCast;
+use App\Support\Tenancy\BelongsToStore;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * Venda avulsa de peca ou acessorio no balcao (D-42), fora de OS. Sem estoque nem nota fiscal: e o registro do dinheiro
+ * que entrou e, se informado, do custo do item (para o lucro). Somente insercao, anulacao com motivo (T-11).
+ *
+ * @property int $id
+ * @property int $store_id
+ * @property SaleKind $kind
+ * @property string $description
+ * @property int $quantity
+ * @property Money $unit_price
+ * @property Money $amount
+ * @property ?Money $unit_cost
+ * @property ?Money $cost_amount
+ * @property PaymentMethod $method
+ * @property Carbon $sold_at
+ * @property int $recorded_by_user_id
+ * @property Carbon $created_at
+ * @property ?Carbon $voided_at
+ * @property ?int $voided_by_user_id
+ * @property ?string $voided_reason
+ */
+final class StoreSale extends Model
+{
+    use BelongsToStore;
+
+    public $timestamps = false;
+
+    protected $table = 'store_sales';
+
+    protected $guarded = ['*'];
+
+    protected $dateFormat = 'Y-m-d H:i:sP';
+
+    /** @return array<string, mixed> */
+    protected function casts(): array
+    {
+        return [
+            'kind' => SaleKind::class,
+            'quantity' => 'integer',
+            'unit_price' => MoneyCast::class,
+            'amount' => MoneyCast::class,
+            'unit_cost' => MoneyCast::class,
+            'cost_amount' => MoneyCast::class,
+            'method' => PaymentMethod::class,
+            'sold_at' => 'datetime',
+            'created_at' => 'datetime',
+            'voided_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function recordedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by_user_id');
+    }
+}

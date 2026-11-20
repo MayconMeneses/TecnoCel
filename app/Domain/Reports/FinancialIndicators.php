@@ -3,7 +3,9 @@
 namespace App\Domain\Reports;
 
 use App\Domain\Finance\Data\PeriodResult;
+use App\Domain\Finance\Data\StoreOperations;
 use App\Domain\Finance\PeriodResultCalculator;
+use App\Domain\Finance\StoreOperationsCalculator;
 use App\Support\Money\Money;
 use App\Support\Tenancy\CurrentStore;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,12 @@ final class FinancialIndicators
     public function result(Period $p): PeriodResult
     {
         return PeriodResultCalculator::between($p->start, $p->end);
+    }
+
+    /** D-42: vendas avulsas, custo das vendas, despesas, receita total e lucro liquido do periodo. */
+    public function operations(Period $p, ?PeriodResult $os = null): StoreOperations
+    {
+        return StoreOperationsCalculator::between($p->start, $p->end, $os ?? $this->result($p));
     }
 
     /** @return array<string, Money> pagamentos do periodo por metodo (cash, pix, debit_card, credit_card) e "refunds" */

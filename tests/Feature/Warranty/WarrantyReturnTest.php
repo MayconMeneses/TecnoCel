@@ -93,7 +93,7 @@ it('OS-D05: cobertura decidida uma vez, com motivo e senha recente, por quem tem
         ->and(fn () => W::decidir($admin, $retorno, 'not_covered'))->toThrow(ValidationException::class, 'não muda');
 });
 
-it('G3-06: coberto pula o orcamento, nao recebe dinheiro, entrega com cobrado zero e sem nova garantia', function () {
+it('G3-06: coberto pula o orcamento, nao recebe dinheiro, entrega com cobrado zero e sai com garantia nova (D-41)', function () {
     $admin = X::admin();
     $tec = X::tecnico();
     $retorno = W::emDiagnostico($admin, M::entregue($admin), $tec);
@@ -111,7 +111,7 @@ it('G3-06: coberto pula o orcamento, nao recebe dinheiro, entrega com cobrado ze
     expect(X::recarregar($retorno)->charged_base_amount)->toBe('0.00')->and($saldo->acceptsMoney)->toBeFalse()
         ->and($saldo->receivable?->toDecimalString())->toBe('0.00')
         ->and(fn () => M::pagar($admin, $retorno, '10,00'))->toThrow(ValidationException::class, 'retorno coberto')
-        ->and(F::em(F::LOJA_A, fn () => Warranty::query()->where('service_order_id', $retorno->id)->exists()))->toBeFalse();
+        ->and(F::em(F::LOJA_A, fn () => Warranty::query()->where('service_order_id', $retorno->id)->exists()))->toBeTrue();
 });
 
 it('nao coberto: nao pula o orcamento e, pago e entregue, gera garantia como conserto comum', function () {

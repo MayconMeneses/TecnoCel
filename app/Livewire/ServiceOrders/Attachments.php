@@ -42,9 +42,9 @@ final class Attachments extends Component
     public function save(UploadServiceOrderAttachment $upload): void
     {
         $this->feedback = '';
-        $this->validate(['photo' => ['required', 'file', 'max:10240']], [
+        $this->validate(['photo' => ['required', 'file', 'max:'.intdiv(AttachmentLimits::MAX_BYTES, 1024)]], [
             'photo.required' => 'Escolha uma foto para anexar.',
-            'photo.max' => 'A foto deve ter até 10 MB.',
+            'photo.max' => 'A foto deve ter até '.AttachmentLimits::MAX_LABEL.'.',
             'photo.file' => 'Envie uma foto em JPEG, PNG ou WebP.',
         ]);
         $foto = $this->photo;

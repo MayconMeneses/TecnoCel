@@ -41,6 +41,11 @@
 | 13 | Retornos em garantia | Quantos aparelhos voltaram na garantia? | Abertura do retorno (recebimento da OS de retorno) | Número de OS de retorno abertas no período, por decisão: coberto, não coberto e pendente | — | — |
 | 14 | Cobrado no período (realização) | Quanto foi fixado para cobrança? | Entrega e data de cada ajuste | Valor cobrado fixado nas entregas do período mais ajustes do período | Visão secundária pedida no §14.2 (FIN-006), rotulada "Cobrado", nunca "faturamento" | — |
 
+| 15 | Vendas de peças e acessórios (D-42) | Quanto entrou com venda no balcão? | Hora da venda; a anulação conta na data dela | Soma das vendas do período menos as anuladas no período | Fora do faturamento (D-04) | — |
+| 16 | Custo das vendas (D-42) | Quanto custaram os itens vendidos? | Igual ao 15 | Soma do custo informado nas vendas (opcional) | Venda sem custo informado entra com custo zero | — |
+| 17 | Despesas da loja (D-42) | Quanto a loja gastou para funcionar? | Dia da despesa; a anulação conta na data dela | Soma das despesas do período menos as anuladas no período | Só custos de operação | — |
+| 18 | Receita total e lucro líquido (D-42) | Quanto a loja ganhou de fato? | — | Receita total = faturamento + vendas; lucro líquido = resultado bruto + vendas − custo das vendas − despesas | Base dos gráficos "Lucro e gastos" | — |
+
 ## 3. Decisões que dependem do dono
 
 - **R-1 — "OS abertas":** (a) OS abertas **no período** (igual a aparelhos recebidos); ou (b) OS **em andamento no

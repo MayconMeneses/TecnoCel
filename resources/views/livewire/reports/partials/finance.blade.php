@@ -29,4 +29,15 @@
             </dl>
         </div>
     </div>
+    {{-- D-42: vendas avulsas e despesas da loja; o faturamento acima segue sendo so o das OS (D-04). --}}
+    <h4>Vendas e despesas da loja</h4>
+    <dl class="resumo">
+        <div><dt>Receita total (OS e vendas)</dt><dd data-ind="total_revenue">{{ $r->operations->totalRevenue->format() }}</dd></div>
+        <div @if ($r->operations->netResult->isNegative()) data-tom="erro" @endif><dt>Lucro líquido</dt><dd data-ind="net_result">{{ $r->operations->netResult->format() }}</dd></div>
+    </dl>
+    <dl class="linhas">
+        <div><dt>Vendas de peças e acessórios</dt><dd data-ind="sales">{{ $r->operations->sales->format() }}</dd></div>
+        <div><dt>Custo das vendas</dt><dd data-ind="sales_cost">{{ $r->operations->salesCost->format() }}</dd></div>
+        <div @if ($r->operations->expenses->isPositive()) class="linha-saida" @endif><dt>Despesas da loja</dt><dd data-ind="expenses">{{ $r->operations->expenses->format() }}</dd></div>
+    </dl>
 </section>

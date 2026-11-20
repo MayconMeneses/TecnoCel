@@ -46,6 +46,12 @@ final class ReportCsv
             'Estornos' => $r->receipts['refunds'],
             'A receber no fim do período (fora do faturamento)' => $r->receivable,
             'Cobrado no período (fora do faturamento)' => $r->charged,
+            // D-42: vendas avulsas e despesas; o faturamento acima segue sendo so o das OS (D-04).
+            'Vendas de peças e acessórios' => $r->operations->sales,
+            'Custo das vendas' => $r->operations->salesCost,
+            'Despesas da loja' => $r->operations->expenses,
+            'Receita total (faturamento mais vendas)' => $r->operations->totalRevenue,
+            'Lucro líquido' => $r->operations->netResult,
         ];
         foreach ($valores as $nome => $m) {
             $linhas[] = ['Financeiro (R$)', $nome, self::dinheiro($m)];

@@ -27,7 +27,7 @@ Regra de escopo (§3): cada recomendação abaixo é a opção mais simples; nad
 | G-17 | Papel do técnico e visibilidade | Sim |
 | G-18 | Outras inconsistências menores | Parcial |
 | G-24 | DECIDIDO: técnico não registra peça usada na v1 (D-28) | Não (decidido) |
-| G-25 | Retorno em garantia: garantia sobre garantia e abertura fora do prazo | Sim |
+| G-25 | Retorno em garantia: garantia sobre garantia e abertura fora do prazo | Não (D-41) |
 | G-26 | Pós-venda para OS entregue sem conserto | Sim |
 
 ## Situação atual (atualizada em 2026-11-13 após D-13 a D-22 e T-01 a T-12)
@@ -225,11 +225,11 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-25 — Retorno em garantia: garantia sobre garantia e abertura fora do prazo (lote 3.5)
 
-- **Situação:** ABERTO, 2026-11-18. O lote 3.5 seguiu as escolhas mais conservadoras abaixo; nada impede mudar depois.
+- **Situação:** RESOLVIDO (a) em 2026-11-20 pela D-41: o dono decidiu que o aparelho que volta na garantia sai com garantia nova. (b) segue como está (abertura permitida, prazo apurado gravado e decisão humana), sem objeção do dono.
 - **(a) Garantia sobre garantia:** o conserto gratuito de um retorno coberto gera nova garantia? docs/database/05 marca como decisão do dono. Hoje: não gera. O retorno não coberto (pago) gera garantia como qualquer conserto.
 - **(b) Abrir retorno fora do prazo:** a PERMISSIONS_MATRIX pede "dentro do prazo calculado", mas docs/database/05 permite cobrir fora do prazo como cortesia, com motivo. Hoje: a abertura é permitida, o prazo apurado (dentro, fora ou pendente) fica gravado e a decisão é humana (D-03). Enquanto o parecer jurídico não sair (G-13), o prazo é sempre "pendente de definição".
 - **Recomendação:** (a) não gerar nova garantia no retorno coberto, para não estender a garantia indefinidamente; (b) manter a abertura permitida e a cortesia registrada.
-- **Precisa de decisão do dono:** Sim
+- **Precisa de decisão do dono:** Não (D-41)
 
 ### G-26 — Pós-venda para OS entregue sem conserto (lote 4.1)
 
@@ -272,10 +272,10 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-31 — Despesas gerais da loja no lucro (D-38)
 
-- **Situação:** ABERTO, 2026-11-19. O dono pediu gráficos de "lucro e gastos". O sistema só registra o dinheiro recebido e os custos das OS (peças, mão de obra de terceiros e custo de garantia). Despesas gerais da loja (aluguel, luz, salários, internet) não são registradas, então o gráfico mostra o **resultado bruto** (faturamento − custos das OS), e não o lucro líquido.
+- **Situação:** RESOLVIDO em 2026-11-20 pela D-42 (opção b, com vendas avulsas de peças e acessórios). O dono pediu gráficos de "lucro e gastos". O sistema só registra o dinheiro recebido e os custos das OS (peças, mão de obra de terceiros e custo de garantia). Despesas gerais da loja (aluguel, luz, salários, internet) não são registradas, então o gráfico mostra o **resultado bruto** (faturamento − custos das OS), e não o lucro líquido.
 - **Opções:** (a) manter o resultado bruto e deixar as despesas gerais fora do sistema; (b) criar um cadastro simples de despesas por mês (descrição, categoria, valor e data), só para administrador, com o lucro líquido = resultado bruto − despesas, no relatório e nos gráficos; (c) importar as despesas de outro sistema.
 - **Recomendação:** (b), se o dono quiser o lucro líquido na tela. É uma tabela nova de dado de loja (RLS, `store_id`, auditoria, imutável com estorno como os outros lançamentos) e muda o REPORTS_CATALOG.
-- **Precisa de decisão do dono:** Sim
+- **Precisa de decisão do dono:** Não (D-42)
 
 ## Impacto da decisão multiempresa (G-01)
 

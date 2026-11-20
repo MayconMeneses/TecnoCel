@@ -36,6 +36,10 @@ enum Permission: string
     case CostRecord = 'cost.record';
     case CostVoid = 'cost.void';
     case FinanceView = 'finance.view';
+    case ExpenseRecord = 'expense.record';
+    case ExpenseVoid = 'expense.void';
+    case SaleRecord = 'sale.record';
+    case SaleVoid = 'sale.void';
     case WarrantyView = 'warranty.view';
     case WarrantyReturnOpen = 'warranty.return_open';
     case WarrantyCoverageDecide = 'warranty.coverage_decide';
@@ -59,6 +63,9 @@ enum Permission: string
             self::CostRecord,
             self::CostVoid,
             self::FinanceView,
+            self::ExpenseRecord,
+            self::ExpenseVoid,
+            self::SaleVoid,
             self::WhatsappConfigure,
             self::ReportView,
             self::ReportExport,
@@ -76,6 +83,8 @@ enum Permission: string
             self::PaymentRefund,
             self::FinancialAdjustmentRecord,
             self::CostVoid,
+            self::ExpenseVoid,
+            self::SaleVoid,
             self::WarrantyCoverageDecide,
             self::WhatsappConfigure,
             self::ReportExport,

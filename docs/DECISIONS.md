@@ -52,6 +52,9 @@ Convenções:
 | D-37 | Depois do login, sempre o painel | DECIDIDO |
 | D-38 | Gráficos de lucro e gastos no relatório | DECIDIDO |
 | D-39 | Abrir OS enxuta no celular e orçamento já na abertura | DECIDIDO |
+| D-40 | Fotos da OS até 25 MB e 108 MP | DECIDIDO |
+| D-41 | Retorno em garantia coberto sai com garantia nova (resolve G-25a) | DECIDIDO |
+| D-42 | Despesas da loja e vendas avulsas de peças e acessórios, com lucro líquido (resolve G-31) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -391,6 +394,32 @@ Convenções:
 - **Como:** `OpenServiceOrderAtCounter` encadeia, numa transação só, OpenServiceOrder, AssignTechnician, StartDiagnosis, CreateQuoteDraft, UpdateQuoteDraft, SubmitQuote e, se marcado, ApproveQuote (canal in_person), pelo motor de transições, com a chave de criação valendo também para o orçamento. Form.php perto de 150 linhas (orçamento em parcial próprio).
 - **Testes previstos:** abertura e orçamento atômicos; duplo clique sem segundo orçamento; eventos de transição; papéis permitidos e negados; pagamento só depois de aprovado; sem rolagem horizontal em 375 px; envio com erro, correção e novo envio (mesmo padrão do teste intermitente de foto).
 - **Requisitos afetados:** REQ-015, OS-009, OS-012, critérios 4, 6 e 7 (§40).
+
+## D-40 — Fotos da OS até 25 MB e 108 MP
+
+- **Status / data:** DECIDIDO, 2026-11-20 (dono: "aumentar o limite de MB da imagem… só 10 MB, as imagens hoje em dia são maiores").
+- **Decisão:** tamanho máximo de 25 MB e até 110 milhões de pixels (fotos de 50 MP e 108 MP passam). A foto continua recodificada e reduzida a 2048 px no maior lado, sem EXIF nem GPS; a bomba de pixels (cabeçalho com dimensões enormes) segue recusada antes de decodificar. Limites alinhados em todas as camadas: regra do sistema, validação do Livewire, envio temporário do Livewire, PHP (upload 26M, post 28M), nginx (28m, também no ambiente de teste de navegador). O limite de memória geral do PHP fica em 512M; só o processamento de uma foto acima de 30 MP sobe para 1024M, porque a VPS é dividida e o PHP-FPM roda até 5 processos.
+- **Consequências:** AttachmentUploadTest (limite de 25 MB, arquivo de 11 MB já não é recusado pelo tamanho, foto real de 50 MP aceita e guardada em 2048 x 1536).
+- **Requisitos afetados:** SEC-014, T-09.
+
+## D-41 — Retorno em garantia coberto sai com garantia nova
+
+- **Status / data:** DECIDIDO, 2026-11-20 (dono: "se um aparelho voltou enquanto estava na garantia, ele deve receber uma nova quando sai"). Resolve G-25 (a).
+- **Decisão:** o retorno em garantia coberto, consertado e entregue, gera garantia nova contada da nova entrega, como qualquer conserto. G-25 (b), abertura de retorno fora do prazo, segue como está (permitida, com o prazo apurado gravado e decisão humana).
+- **Consequências:** IssueWarranty deixa de pular o retorno coberto; WarrantyReturnTest (G3-06) passa a exigir a garantia nova; WARRANTY_RULES seção 4.
+- **Requisitos afetados:** OS-M05 (garantia), D-03.
+
+## D-42 — Despesas da loja e vendas avulsas de peças e acessórios, com lucro líquido
+
+- **Status / data:** DECIDIDO, 2026-11-20 (dono: "todas as despesas da loja devem ter como entrar e todos os lucros também, com venda de peças e acessórios"). Resolve G-31. Muda o escopo do AGENTS.md seção 3, que excluía venda de produtos.
+- **Decisão (padrões escolhidos pelo agente, a pedido do dono "pode resolver"; o dono pode mudar):**
+  1. **Despesas** (`store_expenses`): categoria (aluguel, energia, água, internet, telefone, salários e pró-labore, impostos e taxas, divulgação, manutenção da loja, material de uso, outras), descrição, valor e o dia da despesa (escolhido, nunca no futuro). Só administrador lança; anular pede senha recente e motivo.
+  2. **Vendas avulsas** (`store_sales`): peça ou acessório, descrição, quantidade, preço de venda, custo opcional (para o lucro) e forma de pagamento. Administrador e atendente lançam com a hora do servidor; só administrador anula, com senha recente e motivo. Sem estoque, sem nota fiscal e sem vínculo com cliente (sem dado pessoal novo).
+  3. **Sem contar duas vezes:** compra de peça usada numa OS vai como custo da OS; peça vendida no balcão leva o custo na venda; as categorias de despesa são só custos de operação. A tela de despesas diz isso.
+  4. **Relatório:** o faturamento continua sendo só o dinheiro das OS (D-04). Linhas novas: vendas, custo das vendas, despesas, receita total (faturamento + vendas) e lucro líquido (resultado bruto + vendas − custo das vendas − despesas). Os gráficos da D-38 passam a mostrar receita, gastos e lucro líquido. O CSV traz as mesmas linhas (D-29).
+  5. **Correção:** igual ao livro de custos (T-11): somente inserção, anulação com motivo; o lançamento conta na sua data e a anulação no período dela, então mês fechado não muda.
+- **Consequências:** migração `2026_11_26_100000`, tabelas com RLS forçada, gatilhos de imutabilidade e o app sem DELETE; permissões `expense.record`, `expense.void`, `sale.record` e `sale.void`; telas /vendas e /despesas no menu; StoreOperationsCalculator; testes StoreLedgerTest, StoreLedgerRlsTest, StoreLedgerScreensTest, StoreOperationsReportTest, ReportChartsTest e vendas-despesas.spec.js.
+- **Requisitos afetados:** REQ-029 (relatórios), FIN (novas linhas), AGENTS seção 3 (escopo).
 
 ## Decisões técnicas (T-xx)
 

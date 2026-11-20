@@ -6,8 +6,9 @@ use App\Support\Money\Money;
 
 /**
  * Evolucao mensal do resultado (D-38): os 12 meses que terminam no mes do fim do periodo (no relatorio anual, janeiro
- * a dezembro). Cada mes vem de FinancialIndicators::result, o mesmo calculo do bloco Financeiro, entao o grafico nao
- * diverge dos numeros da tela. Custos = custos diretos + custos de garantia; nao ha despesas gerais da loja no sistema.
+ * a dezembro). Cada mes vem de FinancialIndicators (result e operations), o mesmo calculo dos blocos da tela, entao o
+ * grafico nao diverge dos numeros. D-42: receita = faturamento das OS + vendas; gastos = custos das OS (diretos e de
+ * garantia) + custo das vendas + despesas da loja; resultado = lucro liquido.
  */
 final class MonthlyTrend
 {
@@ -24,14 +25,16 @@ final class MonthlyTrend
         $pontos = [];
         for ($i = self::MESES - 1; $i >= 0; $i--) {
             $mes = $ultimo->subMonths($i);
-            $r = $this->fin->result(Period::month($mes->year, $mes->month));
+            $periodo = Period::month($mes->year, $mes->month);
+            $r = $this->fin->result($periodo);
+            $op = $this->fin->operations($periodo, $r);
             $nome = self::NOMES[$mes->month - 1];
             $pontos[] = [
                 'label' => $nome,
                 'title' => $nome.'/'.$mes->year,
-                'revenue' => $r->revenue,
-                'costs' => $r->directCost->add($r->warrantyCost),
-                'result' => $r->grossResult,
+                'revenue' => $op->totalRevenue,
+                'costs' => $op->totalCosts($r),
+                'result' => $op->netResult,
             ];
         }
 
