@@ -37,4 +37,5 @@ enum SecurityEventType: string
     case StoreAfterSalesToggled = 'store_after_sales_toggled';
     case ExportGenerated = 'export_generated';
     case SecurityAlertRaised = 'security_alert_raised';
+    case RetentionPurged = 'retention_purged';
 }

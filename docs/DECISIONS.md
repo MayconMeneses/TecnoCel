@@ -58,6 +58,7 @@ Convenções:
 | D-43 | Garantia legal de 90 dias a partir da retirada (resolve G-13) | DECIDIDO |
 | D-44 | Política LGPD: papéis, incidente e guarda dos dados (resolve G-15 e G-16) | DECIDIDO |
 | D-45 | Pós-venda só para OS consertada (resolve G-26) | DECIDIDO |
+| D-46 | Eliminação automática dos dados vencidos (cumpre a D-44) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -458,6 +459,22 @@ Convenções:
 - **Decisão:** a mensagem de pós-venda (7 dias depois da entrega, só com consentimento) continua só para OS entregue com desfecho "consertado". Recusa e devolução sem conserto não recebem: a mensagem pergunta sobre um conserto que não houve, e enviar menos combina com a minimização da LGPD (D-44). Uma mensagem de oferta para quem não consertou seria marketing, com consentimento e modelo próprios, e fica fora.
 - **Consequências:** nenhuma mudança de código; o comportamento atual (lote 4.1) passa a ser decisão.
 - **Requisitos afetados:** REQ do pós-venda (lote 4.1), D-09.
+
+## D-46 — Eliminação automática dos dados vencidos
+
+- **Status / data:** DECIDIDO, 2026-11-20 (dono: "sim concordo", em resposta à proposta de fazer a eliminação automática). Cumpre a tabela de guarda da D-44.
+- **O que já elimina (`retention:purge`, todo dia às 03:30, uma loja ativa de cada vez):**
+  - **Fotos da OS:** OS entregue: 120 dias da retirada ou 30 dias depois do fim da garantia (legal mais a extra da loja), o que vier depois. OS cancelada: 120 dias do cancelamento. OS ainda na loja: nunca. Retorno em garantia aberto segura as fotos da OS original; depois de entregue, vale também o prazo dele. A foto é marcada como removida pelo sistema (motivo fixo `retencao_automatica`, o único aceito pelo banco sem usuário), com evento na OS, e o arquivo sai do disco depois do commit.
+  - **Arquivos de fotos removidas à mão:** saem do disco 30 dias depois da remoção (a linha continua, como prova de quem removeu e por quê).
+  - **Mensagens de WhatsApp:** em estado final e com mais de 90 dias, perdem telefone, variáveis e erro (`redacted_at`); a linha e o status ficam.
+  - **Registro:** cada execução que elimina algo grava um `retention_purged` na loja, só com as contagens (LGPD art. 37).
+  - **Simulação:** `php artisan retention:purge --dry-run` mostra as contagens por loja sem apagar nada.
+- **O que ainda não elimina, com a data em que vence:**
+  - **Eventos de segurança (12 meses):** os primeiros vencem em novembro de 2027. São somente inserção, protegidos até contra o dono, e apagar exige uma função privilegiada nova, acima do limite de três (decisão necessária antes de 2027-11).
+  - **OS, financeiro e cadastro (5 anos):** os primeiros vencem em novembro de 2031.
+  - **Loja suspensa:** o job pula loja suspensa (proteção de isolamento); os dados dela vencem, mas só são eliminados quando a loja é reativada. Lacuna conhecida.
+- **Recuperação:** depois da eliminação, o único caminho de volta é o backup cifrado (rotação de 30 dias).
+- **Consequências:** migração `2026_11_28_100000`; PhotoRetention, PurgeExpiredData e o comando agendado; tipo `retention_purged` no catálogo de auditoria; PurgeExpiredDataTest (7).
 
 ## Decisões técnicas (T-xx)
 

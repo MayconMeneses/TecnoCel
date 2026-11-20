@@ -29,7 +29,8 @@ it('o app tem SELECT, INSERT e UPDATE so das tres colunas de remocao; sem DELETE
     $colunas = collect(DB::select("select column_name from information_schema.column_privileges where table_name = 'service_order_attachments' and grantee = 'tecnocel_app' and privilege_type = 'UPDATE'"))->pluck('column_name')->all();
 
     expect($tabela)->toEqualCanonicalizing(['SELECT', 'INSERT'])
-        ->and($colunas)->toEqualCanonicalizing(['deleted_at', 'deleted_by_user_id', 'deleted_reason']);
+        // D-46: file_purged_at marca o arquivo apagado do disco pela eliminacao automatica.
+        ->and($colunas)->toEqualCanonicalizing(['deleted_at', 'deleted_by_user_id', 'deleted_reason', 'file_purged_at']);
 });
 
 it('o app nao apaga nem altera o caminho do arquivo (DELETE e UPDATE de coluna fixa negados)', function () {

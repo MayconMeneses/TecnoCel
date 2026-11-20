@@ -13,3 +13,6 @@ Schedule::command('whatsapp:dispatch-due')->everyMinute()->withoutOverlapping();
 
 // Lote 6.3 (SEC-027): alertas de seguranca por loja (config/security_alerts.php).
 Schedule::command('security:scan-alerts')->everyFiveMinutes()->withoutOverlapping();
+
+// D-46: eliminacao automatica dos dados vencidos (politica da D-44), uma vez por dia, de madrugada.
+Schedule::command('retention:purge')->dailyAt('03:30')->withoutOverlapping();

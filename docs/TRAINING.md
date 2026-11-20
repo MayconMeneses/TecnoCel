@@ -23,7 +23,7 @@ Cada pessoa tem o próprio usuário. Nunca compartilhe senha. Quem sai da loja �
 1. **Cliente:** busque pelo nome ou telefone; se não existir, cadastre. Pergunte e registre se o cliente autoriza mensagens de pós-venda pelo WhatsApp.
 2. **Abrir a OS:** marca, modelo, defeito informado e desbloqueio. IMEI, cor, condições físicas, acessórios e prazo ficam em "Mais detalhes (opcional)". **Nunca anote a senha ou o padrão de desbloqueio do aparelho**: o sistema só registra se o cliente informou ou desbloqueou.
    - **Orçamento já na abertura:** marque "Lançar orçamento agora", escolha o técnico e informe a mão de obra e a peça com o valor cobrado do cliente. Se o cliente aprovar na hora, marque "Cliente aprovou agora, no balcão" e diga se a peça está disponível ou vai ser pedida: a OS já sai em conserto ou aguardando peça. Sem a aprovação, o orçamento fica aguardando o cliente. Pagamento só depois de aprovado.
-3. **Fotos:** até 12 por OS (JPEG, PNG ou WebP, até 25 MB; fotos de até 108 MP). O sistema apaga a localização e os dados da câmera. Remover uma foto exige motivo.
+3. **Fotos:** guardadas até 120 dias da retirada (ou 30 dias depois do fim da garantia, se for mais tarde) e então apagadas pelo sistema (D-46). Se uma foto precisar ficar por mais tempo, baixe-a antes. Até 12 por OS (JPEG, PNG ou WebP, até 25 MB; fotos de até 108 MP). O sistema apaga a localização e os dados da câmera. Remover uma foto exige motivo.
 4. **Técnico:** atribua o técnico; ele inicia o diagnóstico.
 
 ## 4. Orçamento e aprovação
