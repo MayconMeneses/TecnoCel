@@ -28,7 +28,7 @@ Regra de escopo (§3): cada recomendação abaixo é a opção mais simples; nad
 | G-18 | Outras inconsistências menores | Parcial |
 | G-24 | DECIDIDO: técnico não registra peça usada na v1 (D-28) | Não (decidido) |
 | G-25 | Retorno em garantia: garantia sobre garantia e abertura fora do prazo | Não (D-41) |
-| G-26 | Pós-venda para OS entregue sem conserto | Sim |
+| G-26 | Pós-venda para OS entregue sem conserto | Não (D-45) |
 
 ## Situação atual (atualizada em 2026-11-13 após D-13 a D-22 e T-01 a T-12)
 
@@ -233,10 +233,10 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-26 — Pós-venda para OS entregue sem conserto (lote 4.1)
 
-- **Situação:** ABERTO, 2026-11-19. docs/database/02 marca como PROVÁVEL que só OS consertada recebe a mensagem de pós-venda e pede confirmação do dono.
+- **Situação:** RESOLVIDO em 2026-11-20 pela D-45: o dono escolheu a opção (a), manter como está. docs/database/02 marcava como PROVÁVEL que só OS consertada recebe a mensagem de pós-venda.
 - **Hoje:** a tarefa de 7 dias só nasce para OS entregue com desfecho "consertado". Recusa e devolução sem conserto não recebem.
 - **Recomendação:** manter assim (a mensagem de pós-venda pergunta sobre o conserto feito).
-- **Precisa de decisão do dono:** Sim
+- **Precisa de decisão do dono:** Não (D-45)
 
 ### G-27 — Intervalo máximo do relatório por período (lote 6.1)
 

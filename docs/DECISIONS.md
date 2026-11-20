@@ -57,6 +57,7 @@ Convenções:
 | D-42 | Despesas da loja e vendas avulsas de peças e acessórios, com lucro líquido (resolve G-31) | DECIDIDO |
 | D-43 | Garantia legal de 90 dias a partir da retirada (resolve G-13) | DECIDIDO |
 | D-44 | Política LGPD: papéis, incidente e guarda dos dados (resolve G-15 e G-16) | DECIDIDO |
+| D-45 | Pós-venda só para OS consertada (resolve G-26) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -450,6 +451,13 @@ Convenções:
 
 - **Cumprimento:** a política vale desde já. A eliminação automática (fotos, mensagens e registros vencidos) é o próximo lote: precisa de uma mudança no banco para permitir a eliminação pelo sistema, com registro de quem e quando. Até lá, o administrador remove fotos pela tela, com motivo.
 - **Fora daqui:** prazo fiscal e contábil (a confirmar com o contador; os 5 anos acima já cobrem o prazo usual); encarregado (DPO) de cada loja, que a loja indica (agente de pequeno porte pode ter só um canal de contato, Res. CD/ANPD 2/2022 art. 11).
+
+## D-45 — Pós-venda só para OS consertada
+
+- **Status / data:** DECIDIDO, 2026-11-20 (dono: "a opção A"). Resolve G-26.
+- **Decisão:** a mensagem de pós-venda (7 dias depois da entrega, só com consentimento) continua só para OS entregue com desfecho "consertado". Recusa e devolução sem conserto não recebem: a mensagem pergunta sobre um conserto que não houve, e enviar menos combina com a minimização da LGPD (D-44). Uma mensagem de oferta para quem não consertou seria marketing, com consentimento e modelo próprios, e fica fora.
+- **Consequências:** nenhuma mudança de código; o comportamento atual (lote 4.1) passa a ser decisão.
+- **Requisitos afetados:** REQ do pós-venda (lote 4.1), D-09.
 
 ## Decisões técnicas (T-xx)
 
