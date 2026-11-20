@@ -25,7 +25,7 @@ export async function osAprovada(page, marca, valor) {
     await page.getByLabel('Telefone com DDD').fill(`(85) 97${fim.slice(0, 3)}-${fim}`);
     await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
     await page.getByRole('link', { name: 'Abrir ordem de serviço' }).click();
-    await page.getByLabel('Marca do aparelho').fill('Samsung');
+    await page.getByLabel('Marca', { exact: true }).fill('Samsung');
     await page.getByLabel('Modelo', { exact: true }).fill('A15');
     await page.getByLabel('Defeito informado pelo cliente').fill('Tela quebrada');
     await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();

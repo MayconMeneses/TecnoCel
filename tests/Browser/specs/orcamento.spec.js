@@ -41,7 +41,7 @@ async function osComOrcamentoEnviado(page, marca) {
     await page.getByLabel('Telefone com DDD').fill(`(85) 9${marca.replace(/\D/g, '').slice(-4).padStart(4, '3')}-${fim}`);
     await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
     await page.getByRole('link', { name: 'Abrir ordem de serviço' }).click();
-    await page.getByLabel('Marca do aparelho').fill('Motorola');
+    await page.getByLabel('Marca', { exact: true }).fill('Motorola');
     await page.getByLabel('Modelo', { exact: true }).fill('G54');
     await page.getByLabel('Defeito informado pelo cliente').fill('Nao liga');
     await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();

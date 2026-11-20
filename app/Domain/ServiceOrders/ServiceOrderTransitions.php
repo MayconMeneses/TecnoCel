@@ -25,7 +25,8 @@ final class ServiceOrderTransitions
     public static function for(T $acao): TransitionRule
     {
         return match ($acao) {
-            T::StartDiagnosis => new TransitionRule([S::Received], S::InDiagnosis, [P::DiagnosisRecord], false, E::StatusChanged),
+            // D-39: quem monta orcamento (balcao) tambem inicia o diagnostico, para orcar ja na abertura da OS.
+            T::StartDiagnosis => new TransitionRule([S::Received], S::InDiagnosis, [P::DiagnosisRecord, P::QuoteDraft], false, E::StatusChanged),
             T::SendQuote => new TransitionRule([S::InDiagnosis], S::AwaitingApproval, [P::QuoteSend], false, E::QuoteSent),
             T::ApproveAwaitingPart => new TransitionRule([S::AwaitingApproval], S::AwaitingPart, [P::QuoteRecordDecision], false, E::QuoteApproved),
             T::ApprovePartAvailable => new TransitionRule([S::AwaitingApproval], S::InRepair, [P::QuoteRecordDecision], false, E::QuoteApproved),

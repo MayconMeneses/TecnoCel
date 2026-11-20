@@ -113,7 +113,7 @@ Notação das colunas de papel: `S` = pode; `TEC*` = só o técnico atribuído �
 <!-- TRANSITION-MATRIX:BEGIN -->
 | # | ação | de | para | ADM | ATD | TEC | motivo |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | iniciar_diagnostico | recebido | em_diagnostico | S | - | TEC* | - |
+| 1 | iniciar_diagnostico | recebido | em_diagnostico | S | S | TEC* | - |
 | 2 | enviar_orcamento | em_diagnostico | aguardando_aprovacao | S | S | - | - |
 | 3 | aprovar_peca_a_obter | aguardando_aprovacao | aguardando_peca | S | S | - | - |
 | 4 | aprovar_peca_disponivel | aguardando_aprovacao | em_conserto | S | S | - | - |
@@ -132,6 +132,7 @@ Notação das colunas de papel: `S` = pode; `TEC*` = só o técnico atribuído �
 
 Detalhes:
 
+- **Iniciar diagnóstico (1, D-39):** o atendente passou a poder iniciar o diagnóstico para lançar o orçamento já na abertura da OS (balcão). Registrar o texto do diagnóstico continua só com administrador e técnico (`diagnosis.record`).
 - **Recusar (5, D-14):** um clique, grava só ator e hora. Sem canal, motivo nem passos extras. A versão do orçamento vira `refused` e `outcome = not_repaired` é marcado automaticamente. Desfazer a recusa é uma **nova OS** (D-21).
 - **Aprovar (3 e 4, D-05):** o funcionário registra canal (presencial, telefone ou WhatsApp), quem aprovou e a versão aprovada. O cliente não aprova sozinho pelo sistema na v1. Técnico nunca aprova (`quote.record_decision`).
 - **Devolver sem conserto (13, D-15):** defeito irreparável ou desistência do cliente depois do início do trabalho. Motivo obrigatório. Sem valor cobrado e sem garantia.

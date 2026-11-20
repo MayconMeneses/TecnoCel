@@ -11,7 +11,9 @@ async function alvosPequenos(page) {
     return page.evaluate(() => {
         const pequenos = [];
         for (const el of document.querySelectorAll('a:not(.pular), button, input:not([type=hidden]):not([type=checkbox]), select')) {
-            const r = el.getBoundingClientRect();
+            // D-39: botao de escolha dentro da etiqueta: o alvo de toque e a etiqueta inteira, entao mede-se ela.
+            const alvo = el.matches('input[type=radio]') && el.closest('label') ? el.closest('label') : el;
+            const r = alvo.getBoundingClientRect();
             if (r.width === 0 || r.height === 0) continue;
             if (r.width < 43.5 || r.height < 43.5) pequenos.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.id).trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
         }
@@ -45,16 +47,19 @@ for (const largura of [375, 1280]) {
         await expect(page.locator('input[type=password]')).toHaveCount(0);
 
         // IMEI invalido: erro junto do campo, nada gravado.
-        await page.getByLabel('Marca do aparelho').fill('Samsung');
+        await page.getByLabel('Marca', { exact: true }).fill('Samsung');
         await page.getByLabel('Modelo', { exact: true }).fill(`Galaxy <b>${marca}</b>`);
-        await page.getByLabel('IMEI (opcional, 15 dígitos)').fill('123456789012345');
+        // D-39: o IMEI fica em "Mais detalhes (opcional)", recolhido.
+        await page.getByText('Mais detalhes (opcional)').click();
+        await page.getByLabel('IMEI (15 dígitos)').fill('123456789012345');
         await page.getByLabel('Defeito informado pelo cliente').fill('Tela quebrada <script>1</script>');
         await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
         await expect(page.getByText('O IMEI deve ter 15 dígitos e dígito verificador válido.')).toBeVisible();
         await conferir(page, 'formulario com erro');
 
-        await page.getByLabel('IMEI (opcional, 15 dígitos)').fill('490154203237518');
-        await page.getByLabel('Desbloqueio do aparelho').selectOption('unlocked_by_customer');
+        // O erro reabre o "Mais detalhes" para mostrar onde corrigir.
+        await page.getByLabel('IMEI (15 dígitos)').fill('490154203237518');
+        await page.getByLabel('Aparelho entregue desbloqueado').check();
         await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
         await expect(page.getByRole('heading', { name: /Ordem de serviço OS-\d+/ })).toBeVisible();
         await expect(page.getByText(/Ordem de serviço OS-\d+ aberta\./)).toBeVisible();

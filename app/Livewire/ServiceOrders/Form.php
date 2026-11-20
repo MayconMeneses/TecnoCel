@@ -4,18 +4,23 @@ namespace App\Livewire\ServiceOrders;
 
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Identity\Models\User;
-use App\Domain\ServiceOrders\Actions\OpenServiceOrder;
+use App\Domain\ServiceOrders\Actions\ListAssignableTechnicians;
+use App\Domain\ServiceOrders\Actions\OpenServiceOrderAtCounter;
 use App\Domain\ServiceOrders\Data\IntakeData;
 use App\Domain\ServiceOrders\Enums\LockAccessStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/** Recebimento do aparelho para o cliente da rota. Nao ha campo de senha, PIN ou padrao (D-06). */
+/**
+ * Recebimento do aparelho para o cliente da rota. Nao ha campo de senha, PIN ou padrao (D-06). D-39: os campos opcionais
+ * ficam recolhidos e o orcamento (mao de obra e peca com o valor cobrado) pode entrar ja na abertura.
+ */
 #[Layout('layouts.app')]
 #[Title('Abrir ordem de serviço')]
 final class Form extends Component
@@ -45,6 +50,8 @@ final class Form extends Component
 
     public string $expectedDate = '';
 
+    public CounterQuoteForm $quote;
+
     public function mount(Customer $customer): void
     {
         Gate::authorize('create', ServiceOrder::class);
@@ -52,14 +59,30 @@ final class Form extends Component
         Gate::authorize('view', $c);
         $this->customerId = $c->id;
         $this->creationKey = bin2hex(random_bytes(16));
+        $this->quote->approvedByName = $c->name;
     }
 
-    public function save(OpenServiceOrder $abrir): void
+    public function save(OpenServiceOrderAtCounter $abrir): void
     {
         $ator = auth()->user();
         abort_unless($ator instanceof User, 403);
-        $dados = IntakeData::make($this->brand, $this->model, $this->imei, $this->color, $this->physicalCondition, $this->accessories, $this->lockStatus, $this->reportedDefect, $this->expectedDate);
-        $os = $abrir->handle($ator, $this->customerId, $dados, $this->creationKey);
+        // Os erros do aparelho e do orcamento voltam juntos: no celular a pessoa corrige tudo de uma vez.
+        $erros = [];
+        $dados = $orcamento = null;
+        try {
+            $dados = IntakeData::make($this->brand, $this->model, $this->imei, $this->color, $this->physicalCondition, $this->accessories, $this->lockStatus, $this->reportedDefect, $this->expectedDate);
+        } catch (ValidationException $e) {
+            $erros += $e->errors();
+        }
+        try {
+            $orcamento = $this->quote->toData();
+        } catch (ValidationException $e) {
+            $erros += $e->errors();
+        }
+        if ($erros !== [] || $dados === null) {
+            throw ValidationException::withMessages($erros);
+        }
+        $os = $abrir->handle($ator, $this->customerId, $dados, $this->creationKey, $orcamento);
         session()->flash('status', 'Ordem de serviço '.$os->protocol().' aberta.');
         $this->redirectRoute('ordens.show', ['order' => $os->public_id]);
     }
@@ -72,6 +95,8 @@ final class Form extends Component
         return view('livewire.service-orders.form', [
             'customer' => $c,
             'lockOptions' => LockAccessStatus::cases(),
+            'technicians' => $this->quote->enabled ? app(ListAssignableTechnicians::class)->handle() : collect(),
+            'brands' => ['Samsung', 'Apple', 'Motorola', 'Xiaomi', 'Realme', 'LG', 'Asus', 'Positivo', 'Multilaser', 'Nokia'],
         ]);
     }
 }

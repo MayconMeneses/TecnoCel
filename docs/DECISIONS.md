@@ -51,6 +51,7 @@ Convenções:
 | D-36 | Relatórios reorganizados, sol e lua no botão de tema e espaço para a logomarca | DECIDIDO |
 | D-37 | Depois do login, sempre o painel | DECIDIDO |
 | D-38 | Gráficos de lucro e gastos no relatório | DECIDIDO |
+| D-39 | Abrir OS enxuta no celular e orçamento já na abertura | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -382,6 +383,14 @@ Convenções:
 - **Como:** SVG desenhado pelo servidor, sem biblioteca nem script, com classes em vez de estilo inline (CSP) e contas inteiras em centavos. Cor com sentido: marca = faturamento, atenção = custos, ok = resultado, erro = resultado negativo, abaixo da linha do zero. Período sem movimento mostra um aviso, não barras zeradas.
 - **Consequências:** `MonthlyTrend`, `ReportCharts`, parcial `charts.blade.php`; ReportChartsTest (3), ReportScreenTest (estado vazio) e tema.spec.js (contraste 3:1 das barras, da linha e dos pontos nos dois temas).
 - **Requisitos afetados:** REQ-029; QA-D (acessibilidade).
+
+## D-39 — Abrir OS enxuta no celular e orçamento já na abertura
+
+- **Status / data:** DECIDIDO, 2026-11-19; implementado em 2026-11-20 (dono: "muita informação para ser preenchida… quem acessa por telefone não"; "colocar a peça… e o valor da cobrança junto com a mão de obra" na própria OS).
+- **Decisão do dono (respostas de 2026-11-19):** (1) recolher os opcionais: na tela ficam marca, modelo, defeito e desbloqueio (botões grandes); IMEI, cor, condições, acessórios e prazo vão para "Mais detalhes (opcional)", fechado; nenhum campo é removido (critério 4 intacto); campos com fonte de 16 px ou mais e lista de marcas comuns. (2) Orçamento opcional na abertura (itens de peça e de mão de obra com o valor cobrado do cliente; o custo da peça para a loja continua no livro de custos, separado). Com a caixa "Cliente aprovou agora", a aprovação é registrada como presencial (quem aprovou, funcionário, data) e a OS segue para conserto ou para aguardando peça; sem a caixa, o orçamento é enviado e a OS fica aguardando aprovação. Pagamento continua só depois de aprovado (D-22). (3) Administrador e atendente podem lançar o orçamento na abertura (muda a PERMISSIONS_MATRIX: a transição 1, iniciar diagnóstico, passa a aceitar `quote.draft`). O texto do diagnóstico não é gravado nesse caminho: o defeito informado fica na OS e registrar diagnóstico continua só com administrador e técnico. Como a OS em diagnóstico exige técnico atribuído (motor de transições), o formulário pede o técnico responsável quando há orçamento.
+- **Como:** `OpenServiceOrderAtCounter` encadeia, numa transação só, OpenServiceOrder, AssignTechnician, StartDiagnosis, CreateQuoteDraft, UpdateQuoteDraft, SubmitQuote e, se marcado, ApproveQuote (canal in_person), pelo motor de transições, com a chave de criação valendo também para o orçamento. Form.php perto de 150 linhas (orçamento em parcial próprio).
+- **Testes previstos:** abertura e orçamento atômicos; duplo clique sem segundo orçamento; eventos de transição; papéis permitidos e negados; pagamento só depois de aprovado; sem rolagem horizontal em 375 px; envio com erro, correção e novo envio (mesmo padrão do teste intermitente de foto).
+- **Requisitos afetados:** REQ-015, OS-009, OS-012, critérios 4, 6 e 7 (§40).
 
 ## Decisões técnicas (T-xx)
 

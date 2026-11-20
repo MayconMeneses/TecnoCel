@@ -41,7 +41,8 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **BLOCKED por decisão ou recurso externo:** G6-08 (ensaio de incidente com o dono); G3-09 (parecer, G-13); G4-09 (conta Meta, D-09); SEC-028 e REQ-M08 (jurídico, G-15, G-16); aparelhos reais (critério 2).
 - **D-32 e D-33 (2026-11-19):** alerta de estorno ou ajuste a partir de R$ 500,00 e aviso de versão com 300 por minuto por IP; resolvem G-29 e G-30. Decisões pendentes do dono: G-13, G-15, G-16, G-25 e G-26.
 - **Intermitência conhecida:** teste de navegador de remover foto em 375 px (3 em cerca de 12 rodadas; causa provável no envio diferido do Livewire, não confirmada).
-- **Próximo:** D-39 (formulário de OS enxuto para celular e orçamento já na abertura, aprovado no balcão); depois, o que depende do dono: ensaio de incidente (G6-08), chave pública do backup, decisões G-13, G-15, G-16, G-25, G-26 e G-31.
+- **D-39 (2026-11-20, EV-D39):** abrir OS enxuta no celular (opcionais recolhidos) e orçamento já na abertura, com aprovação no balcão; o atendente pode iniciar o diagnóstico para orçar.
+- **Próximo:** o que depende do dono: ensaio de incidente (G6-08), chave pública do backup, decisões G-13, G-15, G-16, G-25, G-26 e G-31.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.
