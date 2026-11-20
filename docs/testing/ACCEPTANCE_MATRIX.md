@@ -43,11 +43,11 @@ Legenda de camada: U = Unit, F = Feature, L = Livewire, A = Arquitetura, R = RLS
 - Os números de lote seguem [../IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) e [../plan/PHASE_1.md](../plan/PHASE_1.md); se o plano mudar, atualizar a coluna Lote.
 - A pasta `docs/testing/` existe só para esta matriz, para manter TEST_PLAN.md abaixo de 300 linhas.
 
-## Estado em 2026-11-19 (fechamento parcial da Fase 6, G6-09)
+## Estado em 2026-11-19 (gate 6.G, EV-GATE-6)
 
 | # | Critério | Estado | Evidência ou o que falta |
 | --- | --- | --- | --- |
-| 1 | Acesso conforme permissões | PASS | G1-04; suíte 837+ |
+| 1 | Acesso conforme permissões | PASS | G1-04; suíte 859 passed no 6.G |
 | 2 | Computadores, celulares e tablets | BLOCKED (parcial) | Navegador de 320 a 1920 px PASS; falta conferir em aparelhos reais |
 | 3 | Clientes cadastrados | PASS | G1-02 |
 | 4 | Aparelhos recebidos | PASS | G1-07 |
@@ -69,11 +69,11 @@ Legenda de camada: U = Unit, F = Feature, L = Livewire, A = Arquitetura, R = RLS
 | 20 | Banco inacessível | PASS | G1-10 no compose; de fora da VPS as portas 5432 e 8080 estão fechadas (EV-6.6) |
 | 21 | Auditoria funcionando | PASS | G1-09, G2-09, EV-6.3 (catálogo e alertas); centralização externa depende da hospedagem |
 | 22 | Backups restauráveis | PASS | G6-05, G6-06; cópia externa e agendamento dependem da hospedagem |
-| 23 | Atualizações com rollback | BLOCKED (parcial) | G6-07 PASS no Podman; ensaio em homologação (6.6) |
+| 23 | Atualizações com rollback | BLOCKED (parcial) | G6-07 PASS: migrations no Podman e volta de versão na homologação (achado do cache de telas corrigido, EV-GATE-6); falta o backup antes da atualização na VPS, que depende da chave pública do dono |
 | 24 | Incidentes com procedimento | BLOCKED | G6-08: ensaio de mesa com o dono |
-| 25 | Testes críticos aprovados | BLOCKED (parcial) | Suíte 837 passed e gates G1 a G5 PASS; G3-09, G4-09, G6-08 e G6-10 BLOCKED; teste de navegador de remover foto intermitente |
+| 25 | Testes críticos aprovados | BLOCKED (parcial) | Suíte 808 (app) e 859 (platform) passed, 59 de navegador, gates G1 a G6 PASS menos G3-09, G4-09 e G6-08 (dependem do dono ou de terceiros); teste de remover foto intermitente (1 falha em 3 rodadas do 6.G) |
 | 26 | Revisões de segurança | PASS | G6-01; seção de revisão em cada EV |
 | 27 | Sem God Files | PASS | FileSizeTest |
-| 28 | Escopo igual ao aprovado | A conferir | RouteInventoryTest PASS; falta a revisão do diff contra a rastreabilidade com o dono |
-| 29 | Sem crítica ou alta | PASS | G6-02, G6-03, G6-11; aceites formais em D-31 |
+| 28 | Escopo igual ao aprovado | A conferir | RouteInventoryTest PASS; toda mudança depois do plano tem decisão registrada (D-23 a D-38); falta a revisão do diff contra a rastreabilidade com o dono |
+| 29 | Sem crítica ou alta | PASS | G6-02, G6-03, G6-11 repetidos no 6.G; aceites formais em D-31; DS-0002 do banco tratado na execução (EV-GATE-6) |
 | 30 | Evidências disponíveis | A conferir | TEST_EVIDENCE.md com comando, saída, data e limites por gate; revisão de completude com o dono |

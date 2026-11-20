@@ -32,6 +32,9 @@ echo "APP_VERSION=$VERSAO" >> .env
 mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 chown -R 33:33 storage bootstrap/cache
 docker compose up -d --build --wait
+# Telas compiladas sao conferidas pela data do arquivo; numa volta de versao os arquivos chegam mais antigos e o
+# Blade continuaria servindo a tela nova (achado do ensaio de rollback do 6.G). Limpar sempre.
+docker compose exec -T app php artisan view:clear > /dev/null
 docker compose exec -T node sh -c 'npm ci --no-audit --no-fund --silent && npm run build' | tail -n 2
 docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
 echo "instalado: versao $VERSAO em $D"

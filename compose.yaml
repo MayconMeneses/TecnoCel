@@ -54,6 +54,9 @@ services:
       context: .
       dockerfile: docker/db/Dockerfile
     image: tecnocel-db:dev
+    # Servidor sem root (Trivy DS-0002, gate 6.G). So no servico db: backup e restauracao usam a mesma imagem e
+    # precisam ler as fotos (dono www-data), entao seguem com o usuario padrao da imagem.
+    user: postgres
     # init como processo 1 (lote 6.4): processo de "exec" que morre orfao no conteiner nao e mais herdado pelo
     # PostgreSQL, que tratava a morte como queda e reiniciava o servidor ("untracked child process", sinal 13).
     init: true
