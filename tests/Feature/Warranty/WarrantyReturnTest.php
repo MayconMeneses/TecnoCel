@@ -43,7 +43,7 @@ it('atendente abre o retorno: nova OS vinculada, mesmo cliente e aparelho, recla
     expect($retorno->kind)->toBe('warranty_return')->and($retorno->origin_service_order_id)->toBe($original->id)
         ->and($retorno->customer_id)->toBe($original->customer_id)->and($retorno->device_model)->toBe($original->device_model)
         ->and($retorno->lock_access_status)->toBe($original->lock_access_status)->and($retorno->status)->toBe(St::Received)
-        ->and($claim->coverage)->toBeNull()->and($claim->term_state)->toBe('pending_definition')
+        ->and($claim->coverage)->toBeNull()->and($claim->term_state)->toBe('within_term')   // D-43: 90 dias da retirada
         ->and(X::recarregar($original)->version)->toBe($versaoOriginal);
 });
 

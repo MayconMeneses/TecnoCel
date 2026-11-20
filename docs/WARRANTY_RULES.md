@@ -50,6 +50,10 @@ O art. 26 usa "serviço" nos dois incisos (30 e 90 dias). Por isso a lei, sozinh
 6. **Exclusões** (mau uso, líquido, violação de lacre) são texto da loja, sujeitas a validação jurídica; não reduzem a garantia legal.
 7. Alteração de parâmetro de garantia gera auditoria com usuário, loja e valor anterior.
 
+## 3a. Prazo legal adotado (D-43)
+
+90 dias (CDC art. 26, II, conferido no Planalto em 2026-11-20), contados da retirada do aparelho, que nunca vem antes do término do serviço (art. 26, §1º). A garantia contratual da loja se soma. Decisão do dono, sem parecer jurídico.
+
 ## 4. Retorno em garantia (D-03)
 
 - Se o defeito reclamado é sobre o serviço ou a peça do conserto original e está no prazo, a loja conserta de graça. Defeito sem relação com o serviço feito = OS normal, paga.

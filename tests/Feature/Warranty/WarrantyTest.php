@@ -76,6 +76,8 @@ it('entrega sem conserto (recusa) nao gera garantia (D-02)', function () {
 });
 
 it('G3-09 / OS-018: conclusao, disponibilizacao e retirada separadas; sem parametro juridico o prazo fica pendente', function () {
+    // D-43 vale desde 2000-01-01: uma entrega anterior a qualquer parametro continua mostrando o prazo pendente.
+    $this->travelTo(CarbonImmutable::parse('1999-12-20 10:00', 'America/Fortaleza'));
     $admin = X::admin();
     $os = M::entregue($admin);
     $linha = X::recarregar($os);
@@ -140,7 +142,7 @@ it('tela: tecnico ve a garantia da OS entregue sem itens nem valores; administra
 
     C::como($tec);
     $html = $this->get($url)->assertOk()->getContent();
-    expect($html)->toContain('Garantia')->toContain('Pendente de definição')->toContain('Retirada pelo cliente')
+    expect($html)->toContain('Garantia')->toContain('90 dias a partir de')->toContain('Retirada pelo cliente')   // D-43
         ->not->toContain('Cobertura por item')->not->toContain('Troca de tela')->not->toContain('R$');
     C::como($admin);
     expect($this->get($url)->assertOk()->getContent())->toContain('Cobertura por item')->toContain('Troca de tela');

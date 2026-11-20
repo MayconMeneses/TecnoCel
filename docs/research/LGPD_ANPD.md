@@ -55,6 +55,8 @@ Art. 18, incisos I a IX: confirmação da existência de tratamento, acesso, cor
 
 ## 6. Retenção (SUGESTÃO do analista; nenhum prazo é legal)
 
+**Adotada em 2026-11-20 pela D-44** (tabela em DECISIONS.md), com textos conferidos no Planalto em 2026-11-20: CDC arts. 26 e 27, LGPD arts. 6º III, 15 e 16, Marco Civil art. 15. A tabela abaixo é o rascunho original.
+
 | Dado | Sugestão | Justificativa |
 |---|---|---|
 | Cliente ativo | Enquanto houver relação; revisão periódica | Necessidade |

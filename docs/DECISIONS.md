@@ -55,6 +55,8 @@ Convenções:
 | D-40 | Fotos da OS até 25 MB e 108 MP | DECIDIDO |
 | D-41 | Retorno em garantia coberto sai com garantia nova (resolve G-25a) | DECIDIDO |
 | D-42 | Despesas da loja e vendas avulsas de peças e acessórios, com lucro líquido (resolve G-31) | DECIDIDO |
+| D-43 | Garantia legal de 90 dias a partir da retirada (resolve G-13) | DECIDIDO |
+| D-44 | Política LGPD: papéis, incidente e guarda dos dados (resolve G-15 e G-16) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -420,6 +422,34 @@ Convenções:
   5. **Correção:** igual ao livro de custos (T-11): somente inserção, anulação com motivo; o lançamento conta na sua data e a anulação no período dela, então mês fechado não muda.
 - **Consequências:** migração `2026_11_26_100000`, tabelas com RLS forçada, gatilhos de imutabilidade e o app sem DELETE; permissões `expense.record`, `expense.void`, `sale.record` e `sale.void`; telas /vendas e /despesas no menu; StoreOperationsCalculator; testes StoreLedgerTest, StoreLedgerRlsTest, StoreLedgerScreensTest, StoreOperationsReportTest, ReportChartsTest e vendas-despesas.spec.js.
 - **Requisitos afetados:** REQ-029 (relatórios), FIN (novas linhas), AGENTS seção 3 (escopo).
+
+## D-43 — Garantia legal de 90 dias a partir da retirada
+
+- **Status / data:** DECIDIDO, 2026-11-20 (dono: "90 dias de garantia"). Resolve G-13 sem parecer jurídico, por decisão do dono.
+- **Base:** CDC art. 26, II: "noventa dias, tratando-se de fornecimento de serviço e de produtos duráveis"; §1º: a contagem começa "do término da execução dos serviços" (textos conferidos no Planalto em 2026-11-20: CDC arts. 26 e 27, LGPD arts. 6º III, 15 e 16, Marco Civil art. 15).
+- **Decisão:** 90 dias corridos no fuso da loja, contados da **retirada** do aparelho. A retirada nunca vem antes do término do serviço, então o cliente nunca tem prazo menor que o da lei; e aparelho esquecido na loja não perde garantia enquanto espera. A garantia contratual da loja continua se somando (OS-019). Vale para toda entrega (parâmetro com vigência desde 2000-01-01, migração `2026_11_27_100000`).
+- **Consequências:** o termo e a tela da OS passam a mostrar "90 dias a partir de <retirada>"; o retorno em garantia grava "dentro do prazo" ou "fora do prazo" em vez de "pendente". O caminho "pendente" segue existindo para entrega anterior à vigência.
+- **Limite:** não é parecer jurídico; se um advogado orientar outro marco, troca-se por um novo parâmetro com nova vigência (a tabela guarda o histórico).
+
+## D-44 — Política LGPD: papéis, incidente e guarda dos dados
+
+- **Status / data:** DECIDIDO, 2026-11-20 (dono: "use as orientações da LGPD"). Resolve G-15 e G-16 pelas regras da lei e da ANPD, sem parecer jurídico.
+- **Papéis (LGPD art. 5º VI e VII):** cada loja é **controladora** dos dados dos seus clientes; o Tecnocel é **operador** e só trata conforme as instruções da loja (art. 39). O Tecnocel é controlador dos dados das contas de usuários e dos registros da plataforma.
+- **Incidente (Res. CD/ANPD 15/2024, arts. 6º e 9º, já conferidos em LGPD_ANPD.md):** a loja comunica à ANPD e aos titulares em até 3 dias úteis do conhecimento de que dados pessoais foram afetados (prazo em dobro para agente de pequeno porte). O Tecnocel avisa a loja **em até 24 horas** do conhecimento e entrega as informações técnicas.
+- **Guarda dos dados (LGPD art. 6º III necessidade; arts. 15 e 16):**
+
+| Dado | Por quanto tempo | Motivo |
+| --- | --- | --- |
+| OS, orçamentos, pagamentos, garantias, vendas e despesas | 5 anos depois da entrega ou do cancelamento da OS (ou do lançamento) | CDC art. 27: 5 anos para pedir reparação; prova do serviço e do dinheiro |
+| Cadastro do cliente | Enquanto houver OS dentro do prazo acima; depois, anonimizar | Necessidade |
+| Fotos da OS | Até 30 dias depois do fim da garantia legal (90 dias da retirada), ou seja, 120 dias da retirada; OS ainda na loja: enquanto estiver aberta | Prova do estado do aparelho durante a garantia; minimização |
+| Registros de acesso e eventos de segurança | 12 meses (mínimo legal de 6 meses) | Marco Civil art. 15 |
+| Mensagens de WhatsApp | 90 dias depois do envio | Minimização |
+| Consentimentos e opt-outs | Enquanto durar o tratamento e mais 5 anos | Prova de que o consentimento existiu |
+| Backups cifrados | 30 dias (rotação já configurada) | Recuperação |
+
+- **Cumprimento:** a política vale desde já. A eliminação automática (fotos, mensagens e registros vencidos) é o próximo lote: precisa de uma mudança no banco para permitir a eliminação pelo sistema, com registro de quem e quando. Até lá, o administrador remove fotos pela tela, com motivo.
+- **Fora daqui:** prazo fiscal e contábil (a confirmar com o contador; os 5 anos acima já cobrem o prazo usual); encarregado (DPO) de cada loja, que a loja indica (agente de pequeno porte pode ter só um canal de contato, Res. CD/ANPD 2/2022 art. 11).
 
 ## Decisões técnicas (T-xx)
 

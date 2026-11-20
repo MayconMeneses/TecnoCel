@@ -41,7 +41,7 @@ Cada pessoa tem o próprio usuário. Nunca compartilhe senha. Quem sai da loja �
 
 ## 6. Garantia
 
-Um retorno em garantia abre uma nova OS ligada à original. A decisão de cobrir ou não é do administrador e fica registrada. O prazo legal ainda depende de parecer jurídico.
+Um retorno em garantia abre uma nova OS ligada à original. A decisão de cobrir ou não é do administrador e fica registrada. A garantia legal é de **90 dias a partir da retirada** do aparelho (D-43), somada à garantia extra da loja, se houver. O aparelho que volta coberto e é consertado sai com garantia nova.
 
 ## 7. Relatórios (administrador)
 

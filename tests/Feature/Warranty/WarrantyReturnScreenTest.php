@@ -50,7 +50,7 @@ it('painel: tecnico atribuido decide pela tela e inicia o conserto coberto; aten
 
     F::em(F::LOJA_A, function () use ($tec, $retorno): void {
         $this->actingAs($tec);
-        Livewire::test(ClaimPanel::class, ['orderId' => $retorno->id])->assertSee('Pendente de decisão')->assertSee('Pendente de definição')
+        Livewire::test(ClaimPanel::class, ['orderId' => $retorno->id])->assertSee('Pendente de decisão')->assertSee('Dentro do prazo')
             ->set('coverage', 'covered')->set('coverageReason', 'Mesma tela trocada no conserto original')->call('decide')
             ->assertHasNoErrors()->assertRedirect(route('ordens.show', ['order' => $retorno->public_id]));
         Livewire::test(ClaimPanel::class, ['orderId' => $retorno->id])->assertSee('Coberto pela garantia')->assertSee('Garantia coberta: iniciar conserto')
