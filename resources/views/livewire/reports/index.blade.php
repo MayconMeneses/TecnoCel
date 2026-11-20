@@ -1,12 +1,13 @@
 <div>
     <h1>Relatórios</h1>
     <form wire:submit="$refresh" class="cartao" aria-label="Escolha do período">
-        <fieldset>
+        <fieldset class="escolha-linha">
             <legend>Tipo de relatório</legend>
             <label><input type="radio" wire:model.live="tipo" value="mes"> Mensal</label>
             <label><input type="radio" wire:model.live="tipo" value="ano"> Anual</label>
             <label><input type="radio" wire:model.live="tipo" value="periodo"> Por período</label>
         </fieldset>
+        <div class="campos-linha">
         @if ($tipo === 'periodo')
             <p>
                 <label for="de">Primeiro dia</label>
@@ -32,17 +33,25 @@
                 <input id="ano" type="number" inputmode="numeric" min="2000" max="2999" wire:model="ano" required>
             </p>
         @endif
+        </div>
         <p class="acoes"><button type="submit" class="botao principal">Mostrar relatório</button></p>
     </form>
 
     @if ($erro !== '')
         <p class="erro" role="alert">{{ $erro }}</p>
     @else
-        <h2 data-report-title>{{ $escolha->label() }}</h2>
-        <p>Dias no fuso da loja (Fortaleza). Cada indicador usa a data do próprio fato: recebimento, conclusão, entrega ou pagamento.</p>
-        @if ($canExport)
-            <p><a class="botao" href="{{ route('relatorios.exportar', $escolha->query()) }}">Exportar CSV</a> (pede a senha de novo se a confirmação venceu)</p>
-        @endif
+        <div class="relatorio-topo">
+            <div>
+                <h2 data-report-title>{{ $escolha->label() }}</h2>
+                <p class="dica">Dias no fuso da loja (Fortaleza). Cada indicador usa a data do próprio fato: recebimento, conclusão, entrega ou pagamento.</p>
+            </div>
+            @if ($canExport)
+                <div>
+                    <a class="botao" href="{{ route('relatorios.exportar', $escolha->query()) }}">Exportar CSV</a>
+                    <p class="dica">Pede a senha de novo se a confirmação venceu.</p>
+                </div>
+            @endif
+        </div>
         @include('livewire.reports.partials.orders', ['r' => $r])
         @include('livewire.reports.partials.finance', ['r' => $r])
         @include('livewire.reports.partials.services', ['r' => $r])

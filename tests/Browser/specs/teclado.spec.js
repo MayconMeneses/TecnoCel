@@ -7,7 +7,7 @@ async function focoVisivel(page) {
         const el = document.activeElement;
         const estilo = getComputedStyle(el);
 
-        return { nome: (el.textContent || el.id || el.tagName).trim().slice(0, 40), ok: estilo.outlineStyle !== 'none' && parseFloat(estilo.outlineWidth) >= 2 };
+        return { nome: (el.getAttribute('aria-label') || el.textContent.trim() || el.id || el.tagName).trim().slice(0, 40), ok: estilo.outlineStyle !== 'none' && parseFloat(estilo.outlineWidth) >= 2 };
     });
 }
 
@@ -21,7 +21,7 @@ test('teclado no painel (1280 px): ordem do Tab, foco visivel e link de pular', 
         expect(f.ok, `foco invisivel em "${f.nome}"`).toBe(true);
         percorridos.push(f.nome);
     }
-    expect(percorridos).toEqual(['Pular para o conteúdo', 'Modo escuro', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Relatórios', 'Dados da loja', 'Segurança da conta', 'Sair']);
+    expect(percorridos).toEqual(['Pular para o conteúdo', 'Ativar modo escuro', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Relatórios', 'Dados da loja', 'Segurança da conta', 'Sair']);
 
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');

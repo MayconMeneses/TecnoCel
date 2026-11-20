@@ -92,6 +92,10 @@ docker compose run --rm app php artisan security:scan-alerts # o scheduler já r
 
 Restauração, chaves e ensaio completo (`sh scripts/backup/drill.sh`, no Podman) em [docs/BACKUP_RECOVERY.md](docs/BACKUP_RECOVERY.md). Ensaio de rollback das migrations: `sh scripts/deploy/rollback-drill.sh`.
 
+## Logomarca (D-36)
+
+Coloque o arquivo em `public/brand/logo.svg` (ou `logo.png`, `logo.webp`, nessa ordem de preferência). Ele aparece na barra, abaixo do nome, com 48 px de altura; sem o arquivo, nada aparece. O texto alternativo fica em `config/tecnocel.php` (`logo_alt`). O arquivo atual é a logomarca MM System Creator vetorizada; o LogoTest recusa SVG com script, evento ou endereço externo. Prefira SVG ou PNG com fundo transparente e confira nos dois temas.
+
 ## Primeiro administrador de uma loja (D-13)
 
 Depois de criar a loja com `platform:store-create`, o operador cria o primeiro administrador (senha temporária exibida uma única vez; o sistema exige troca de senha e cadastro do TOTP no primeiro acesso):

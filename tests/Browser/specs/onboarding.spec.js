@@ -25,7 +25,7 @@ test('onboarding do administrador: senha provisoria, troca de senha e TOTP', asy
     await page.getByRole('button', { name: 'Ativar verificação em duas etapas' }).click();
     const chave = (await page.locator('code').first().innerText()).trim();
     await page.locator('#code').fill(totp(chave));
-    await page.getByRole('button', { name: 'Ativar' }).click();
+    await page.getByRole('button', { name: 'Ativar', exact: true }).click();
     await expect(page.getByText('Verificação em duas etapas ativa.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Códigos de recuperação' })).toBeVisible();
 

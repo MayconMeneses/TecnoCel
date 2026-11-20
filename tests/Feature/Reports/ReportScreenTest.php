@@ -90,3 +90,18 @@ it('atendente e tecnico nao abrem relatorios, nem pela rota nem pelo componente;
     $this->get(route('relatorios.index'))->assertOk()->assertSee('Relatórios');
     $this->get(route('painel'))->assertOk()->assertSee(route('relatorios.index'));
 });
+
+it('mes sem movimento mostra os blocos organizados, sem cor de alerta e com aviso de servicos vazio', function () {
+    // 2001: antes de qualquer OS de teste, entao ate a posicao no fim do periodo e zero.
+    $admin = X::admin();
+    F::em(F::LOJA_A, function () use ($admin): void {
+        $this->actingAs($admin);
+        Livewire::test(Index::class)->set('tipo', 'mes')->set('ano', '2001')->set('mes', '2')
+            ->assertOk()
+            ->assertSee(['Aparelhos e ordens de serviço', 'Financeiro', 'Retornos em garantia', 'Serviços realizados'])
+            ->assertSee('Nenhum serviço concluído no período.')
+            ->assertSeeHtml('data-ind="awaiting_approval">0<')
+            ->assertDontSeeHtml('data-tom=')
+            ->assertDontSeeHtml('linha-saida');
+    });
+});

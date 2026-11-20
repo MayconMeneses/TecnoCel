@@ -18,13 +18,22 @@
     </div>
     <header class="topo">
         <div class="topo-faixa">
-            <div>
-                <span class="topo-marca">{{ $produto }}</span>
-                @if ($nomeDaLoja)
-                    <span class="topo-loja"> · {{ $nomeDaLoja }}</span>
+            <div class="topo-identidade">
+                <div>
+                    <span class="topo-marca">{{ $produto }}</span>
+                    @if ($nomeDaLoja)
+                        <span class="topo-loja"> · {{ $nomeDaLoja }}</span>
+                    @endif
+                </div>
+                @if ($logo)
+                    <img class="topo-logo" src="{{ $logo }}" alt="{{ $logoAlt }}" height="48" width="113" data-logo>
                 @endif
             </div>
-            <button type="button" class="tema-alternar" data-tema-alternar aria-pressed="{{ $tema === 'escuro' ? 'true' : 'false' }}">{{ $tema === 'escuro' ? 'Modo claro' : 'Modo escuro' }}</button>
+            @php($rotuloTema = $tema === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro')
+            <button type="button" id="tema-alternar" class="tema-alternar" data-tema-alternar aria-pressed="{{ $tema === 'escuro' ? 'true' : 'false' }}" aria-label="{{ $rotuloTema }}" title="{{ $rotuloTema }}">
+                <svg class="icone-lua" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <svg class="icone-sol" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.25" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.25M12 19.25v2.25M2.5 12h2.25M19.25 12h2.25M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
         </div>
         @if ($usuarioDoLayout)
             <nav id="menu-principal" class="menu-principal" aria-label="Principal">

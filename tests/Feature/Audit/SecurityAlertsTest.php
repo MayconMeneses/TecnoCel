@@ -10,11 +10,13 @@ use Illuminate\Support\Facades\Queue;
 use Tests\Support\AuthFixture as A;
 use Tests\Support\RlsFixture as F;
 
-// Lote 6.3 (SEC-027, SECURITY_BASELINE secao 8): alertas por loja, numa janela de 15 minutos. Cada teste roda num ano
-// sorteado (2200 a 2900) para nao contar eventos de outros testes; os eventos usam o relogio da aplicacao.
+// Lote 6.3 (SEC-027, SECURITY_BASELINE secao 8): alertas por loja, numa janela de 15 minutos. Cada teste roda num
+// instante sorteado (ano 2200 a 2900, mes, dia e hora) para nao contar eventos de outros testes; os eventos usam o
+// relogio da aplicacao. security_events e so de insercao, entao os eventos de rodadas antigas ficam no banco: sortear
+// so o ano (701 opcoes) fazia testes colidirem depois de muitas rodadas (EV-D36).
 beforeEach(function () {
     A::isolarCache();
-    $this->agora = CarbonImmutable::create(random_int(2200, 2900), 3, 10, 12, 0, 0, 'UTC');
+    $this->agora = CarbonImmutable::create(random_int(2200, 2900), random_int(1, 12), random_int(1, 28), random_int(1, 22), 0, 0, 'UTC');
 });
 
 afterEach(fn () => $this->travelBack());

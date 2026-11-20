@@ -10,12 +10,13 @@ it('sem escolha salva a pagina segue o sistema e o botao oferece o modo escuro',
     $html = $this->get('/login')->assertOk()->getContent();
 
     expect($html)->toContain('<html lang="pt-BR" >')->not->toContain('data-tema="')
-        ->toContain('data-tema-alternar')->toContain('aria-pressed="false">Modo escuro</button>');
+        ->toContain('data-tema-alternar')->toContain('aria-pressed="false" aria-label="Ativar modo escuro"')
+        ->toContain('class="icone-lua"')->toContain('class="icone-sol"');
 });
 
 it('com o cookie "escuro" a pagina ja chega escura e o botao oferece o modo claro; "claro" tambem vale', function () {
     $escuro = $this->withUnencryptedCookie('tema', 'escuro')->get('/login')->assertOk()->getContent();
-    expect($escuro)->toContain('data-tema="escuro"')->toContain('aria-pressed="true">Modo claro</button>');
+    expect($escuro)->toContain('data-tema="escuro"')->toContain('aria-pressed="true" aria-label="Ativar modo claro"');
 
     $claro = $this->withUnencryptedCookie('tema', 'claro')->get('/login')->assertOk()->getContent();
     expect($claro)->toContain('data-tema="claro"');

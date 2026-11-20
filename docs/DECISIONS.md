@@ -48,6 +48,7 @@ Convenções:
 | D-33 | Aviso de versão com 300 pedidos por minuto por IP (resolve G-30) | DECIDIDO |
 | D-34 | Hospedagem na VPS Hostinger existente, em tecnocel.mmsystem.tech | DECIDIDO |
 | D-35 | Menu sempre visível, painel com o fluxo das OS, visual de bancada e modo claro e escuro | DECIDIDO |
+| D-36 | Relatórios reorganizados, sol e lua no botão de tema e espaço para a logomarca | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -356,6 +357,13 @@ Convenções:
 - **Decisão:** (1) o menu fica sempre visível em todas as larguras, sem o botão "Menu" (o REQ-015 pede interface responsiva; recolher era escolha de implementação); Relatórios entra no menu de quem pode. (2) O painel mostra ações rápidas, as seis etapas abertas do fluxo com a contagem e link para a lista já filtrada, a fila sem técnico para quem atribui e, só para quem vê relatórios, o resumo do mês (recebidos, concluídos, entregues, faturamento e a receber). (3) Visual pela skill sem-cara-de-ia, identidade "instrumento de bancada: preciso, rápido de ler, confiável": tokens com papéis, uma marca (azul), um sinal (ciano, só a linha da barra e o ponto da marca), cor de etapa com significado (trabalho, espera, pronto), três raios, botões sólidos com resposta curta, sem gradiente nem brilho espalhado. (4) Modo claro e escuro: segue o sistema; o botão da barra alterna e grava o cookie `tema` (só "claro" ou "escuro"), lido pelo servidor para a página já chegar no tema certo, sem script inline.
 - **Consequências:** PanelController e SummarizeOpenOrders; filtros da lista de OS no endereço; tema.js; testes PanelTest, ThemeTest, tema.spec.js (contraste AA medido nos dois temas) e visual.spec.js (capturas).
 - **Requisitos afetados:** REQ-015, REQ-016; QA-D (acessibilidade).
+
+## D-36 — Relatórios reorganizados, sol e lua no botão de tema e espaço para a logomarca
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono: relatórios "muito desorganizados", "deixe isso de uma forma mais profissional, organizada"; "em vez de colocar escrito, um símbolo de um sol e de uma lua"; "um local para adicionar uma logomarca embaixo do nome da empresa").
+- **Decisão:** (1) a tela de relatórios ganha um topo com o período e a exportação, e cada bloco (OS, financeiro, garantia, serviços) tem cabeçalho com uma linha de explicação, os números principais em quadros e os detalhes em linhas de duas colunas; serviços realizados viram tabela com números alinhados e estado vazio escrito. Cor só quando significa algo e o valor é maior que zero: atenção para OS paradas e retornos aguardando decisão, verde para retornos cobertos, vermelho para resultado bruto negativo e estornos. Nenhum número, fórmula ou permissão muda. (2) O botão de tema mostra a lua (ativar escuro) ou o sol (ativar claro), com o nome em `aria-label` e `title` para leitor de tela e teclado. (3) Abaixo do nome do produto e da loja, a barra mostra a logomarca se existir `public/brand/logo.svg` (ou `.png`, `.webp`); sem o arquivo, nada aparece. A logomarca é a do dono (MM System Creator), enviada por ele como imagem e vetorizada em SVG (formas traçadas por cor e degradês refeitos como vetor, fundo escuro arredondado do original, que funciona nos dois temas); texto alternativo em `config/tecnocel.php` (`logo_alt`). É igual para todas as lojas; logomarca por loja exigiria envio de arquivo e fica fora desta decisão.
+- **Consequências:** parciais de relatório, `app.css` (classes de relatório, tabela, `topo-logo`, `tema-alternar` e os tokens `--icone-lua` e `--icone-sol`), `LayoutComposer::logo()`, `public/brand/logo.svg`, `tema.js`; testes ReportScreenTest, ThemeTest, LogoTest (inclui SVG sem script, evento nem endereço externo), tema.spec.js (contraste também em /relatorios) e visual.spec.js (capturas de /relatorios).
+- **Requisitos afetados:** REQ-015, REQ-029; QA-D (acessibilidade).
 
 ## Decisões técnicas (T-xx)
 

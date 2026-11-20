@@ -7,10 +7,13 @@ const sistemaEscuro = window.matchMedia('(prefers-color-scheme: dark)');
 
 const atual = () => raiz.dataset.tema ?? (sistemaEscuro.matches ? 'escuro' : 'claro');
 
+// O icone (lua no claro, sol no escuro) vem do CSS pelo tema em vigor; aqui so o nome acessivel e o estado.
 function rotular() {
     if (!botao) return;
     const escuro = atual() === 'escuro';
-    botao.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    const rotulo = escuro ? 'Ativar modo claro' : 'Ativar modo escuro';
+    botao.setAttribute('aria-label', rotulo);
+    botao.setAttribute('title', rotulo);
     botao.setAttribute('aria-pressed', String(escuro));
 }
 

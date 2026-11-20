@@ -44,7 +44,9 @@ Um retorno em garantia abre uma nova OS ligada à original. A decisão de cobrir
 
 ## 7. Relatórios (administrador)
 
-Mensal, anual ou por período, no fuso da loja. Faturamento é o que foi recebido (pagamentos menos estornos), e não o que foi orçado. Cada OS conta uma vez em cada indicador, na data do próprio fato. A exportação em CSV pede a senha de novo e fica registrada.
+Mensal, anual ou por período, no fuso da loja. Faturamento é o que foi recebido (pagamentos menos estornos), e não o que foi orçado. Cada OS conta uma vez em cada indicador, na data do próprio fato. A exportação em CSV pede a senha de novo e fica registrada. Os números em cor pedem atenção: âmbar para OS paradas e retornos aguardando decisão, vermelho para estornos e resultado negativo.
+
+**Tema:** o botão com a lua, no alto da tela, liga o modo escuro; com o sol, volta ao claro. A escolha fica gravada no navegador.
 
 ## 8. Avisos do sistema
 

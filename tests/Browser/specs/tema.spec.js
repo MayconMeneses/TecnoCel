@@ -4,7 +4,8 @@ import { expect, test } from '../helpers/fixtures.js';
 // D-35: modo claro e escuro. O botao da barra alterna, guarda a escolha e a pagina volta no mesmo tema; sem escolha,
 // segue o sistema. Contraste WCAG medido de verdade (texto 4,5:1; numeros grandes 3:1) nos dois temas.
 const AMOSTRAS = ['body', 'h1', '.painel-saudacao', '.painel-secao > h2', '.dica', '.botao', '.principal', '.etapa-nome',
-    '.etapa-numero', '.resumo dt', '.resumo dd', '.menu-principal a', '.menu-principal a[aria-current="page"]', '.topo-loja'];
+    '.etapa-numero', '.resumo dt', '.resumo dd', '.menu-principal a', '.menu-principal a[aria-current="page"]', '.topo-loja',
+    '.relatorio-cabeca h3', '.relatorio h4', '.linhas dt', '.linhas dd', '.linha-saida dd', '.tabela td', '.tabela th'];
 
 /** Menor contraste de cada seletor: cor do texto contra o primeiro fundo opaco dos ancestrais. */
 async function contrastes(page) {
@@ -47,16 +48,22 @@ test('o botao alterna claro e escuro, guarda a escolha e o contraste fica AA nos
     await page.emulateMedia({ colorScheme: 'light' });
     await abrir(page, '/painel');
     const botao = page.locator('[data-tema-alternar]');
-    await expect(botao).toHaveText('Modo escuro');
+    await expect(botao).toHaveAttribute('aria-label', 'Ativar modo escuro');
+    await expect(botao.locator('.icone-lua')).toBeVisible();
     conferir(await contrastes(page), 'claro');
     const fundoClaro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
     await botao.click();
     await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
-    await expect(botao).toHaveText('Modo claro');
+    await expect(botao).toHaveAttribute('aria-label', 'Ativar modo claro');
+    await expect(botao.locator('.icone-sol')).toBeVisible();
+    await expect(botao.locator('.icone-lua')).toBeHidden();
     await expect(botao).toHaveAttribute('aria-pressed', 'true');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(fundoClaro);
     conferir(await contrastes(page), 'escuro');
+    await abrir(page, '/relatorios');
+    conferir(await contrastes(page), 'escuro nos relatorios');
+    await abrir(page, '/painel');
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
@@ -71,7 +78,8 @@ test('sem escolha salva o sistema escuro deixa a tela escura e o botao oferece o
     await page.emulateMedia({ colorScheme: 'dark' });
     await abrir(page, '/painel');
     await expect(page.locator('html')).not.toHaveAttribute('data-tema', /.+/);
-    await expect(page.locator('[data-tema-alternar]')).toHaveText('Modo claro');
+    await expect(page.locator('[data-tema-alternar]')).toHaveAttribute('aria-label', 'Ativar modo claro');
+    await expect(page.locator('[data-tema-alternar] .icone-sol')).toBeVisible();
     const [r, g, b] = (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).map(Number);
     expect(r + g + b, 'fundo escuro').toBeLessThan(150);
     conferir(await contrastes(page), 'escuro do sistema');

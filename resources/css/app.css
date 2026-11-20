@@ -41,6 +41,8 @@
     --barra-texto: #ffffff;
     --barra-suave: #c8d3e3;
     --barra-ativo: #cffafe;
+    --icone-lua: block;
+    --icone-sol: none;
 }
 
 /* Tema escuro: pelo sistema (sem escolha salva) ou escolhido no botao da barra (data-tema). */
@@ -69,6 +71,8 @@
         --sombra: none;
         --sombra-ergue: 0 0 0 1px #3a4c6e;
         --barra: #070c17;
+        --icone-lua: none;
+        --icone-sol: block;
     }
 }
 :root[data-tema='escuro'] {
@@ -95,6 +99,8 @@
     --sombra: none;
     --sombra-ergue: 0 0 0 1px #3a4c6e;
     --barra: #070c17;
+    --icone-lua: none;
+    --icone-sol: block;
 }
 
 @layer base {
@@ -156,6 +162,13 @@
     .topo-marca { font-weight: 700; font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; }
     .topo-marca::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.5rem; vertical-align: middle; border-radius: 999px; background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
     .topo-loja { font-size: 0.875rem; color: var(--barra-suave); }
+    /* Logomarca (D-36) logo abaixo do nome; aparece so quando existe public/brand/logo.*. */
+    .topo-identidade { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+    .topo-logo { display: block; height: 3rem; width: auto; max-width: 12rem; object-fit: contain; border-radius: var(--radius-controle); }
+    /* Tema: so o icone (lua no claro, sol no escuro); o nome acessivel diz a acao. */
+    .tema-alternar { width: var(--spacing-toque); padding: 0; border-radius: 999px; }
+    .icone-lua { display: var(--icone-lua); }
+    .icone-sol { display: var(--icone-sol); }
     .topo button, .menu-principal button { background: transparent; border-color: rgb(255 255 255 / 0.55); box-shadow: none; }
     .topo button:hover, .menu-principal button:hover { color: var(--barra-texto); background: rgb(255 255 255 / 0.12); border-color: #fff; box-shadow: none; transform: none; }
     .menu-principal { max-width: 64rem; margin: 0 auto; padding: 0 1rem 0.625rem; }
@@ -179,10 +192,43 @@
     .fluxo .etapa[data-etapa='pronto_para_retirada'] { --cor: var(--ok); }
     .etapa-numero { font-size: 2rem; font-weight: 700; line-height: 1; color: var(--cor); font-variant-numeric: tabular-nums; }
     .etapa-nome { font-size: 0.875rem; font-weight: 600; }
-    .resumo { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
+    .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
     .resumo > div { padding: 0.625rem 0.75rem; border-radius: var(--radius-controle); background: var(--superficie-2); }
     .resumo dt { font-size: 0.8125rem; color: var(--texto-suave); }
     .resumo dd { margin: 0; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .resumo > div[data-tom='ok'] dd { color: var(--ok); }
+    .resumo > div[data-tom='atencao'] dd { color: var(--atencao); }
+    .resumo > div[data-tom='erro'] dd { color: var(--erro); }
+
+    /* Relatorios (D-36): cabecalho por bloco, numeros principais em destaque, o resto em linhas rotulo -> valor. */
+    .escolha-linha { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+    .campos-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 14rem)); gap: 0 1rem; }
+    .campos-linha p { margin: 0 0 0.75rem; }
+    .relatorio-topo { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem 1.5rem; margin: 1.5rem 0 1rem; }
+    .relatorio-topo h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
+    .relatorio-topo .dica { max-width: 34rem; }
+    .relatorio-cabeca { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin: 0 0 0.5rem; padding-bottom: 0.625rem; border-bottom: 1px solid var(--borda); }
+    .relatorio-cabeca h3 { font-size: 1.125rem; font-weight: 700; margin: 0; }
+    .relatorio-cabeca .dica { margin: 0; }
+    .relatorio h4 { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-suave); margin: 1.25rem 0 0.25rem; }
+    .relatorio-colunas { display: grid; gap: 0 2rem; }
+    .linhas { margin: 0; }
+    .linhas > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: 2.5rem; padding: 0.5rem 0; border-bottom: 1px solid var(--borda); }
+    .linhas > div:last-child { border-bottom: 0; }
+    .linhas dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .linhas > div[data-tom='atencao'] dd { color: var(--atencao); }
+    .linhas > .linha-saida dt, .linhas > .linha-saida dd { color: var(--erro); }
+    .tabela-rolagem { overflow-x: auto; }
+    .tabela { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .tabela th, .tabela td { padding: 0.625rem 0.75rem; text-align: left; border-bottom: 1px solid var(--borda); overflow-wrap: anywhere; }
+    .tabela thead th { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-suave); }
+    .tabela .num { text-align: right; white-space: nowrap; }
+    .tabela tbody tr:last-child td { border-bottom: 0; }
+    .tabela tbody tr:hover { background: var(--superficie-2); }
+}
+
+@media (min-width: 40rem) {
+    .relatorio-colunas { grid-template-columns: 1fr 1fr; }
 }
 
 @media (min-width: 40rem) {
