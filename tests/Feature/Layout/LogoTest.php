@@ -34,12 +34,31 @@ it('com brand/logo.svg a logomarca aparece abaixo do nome, com texto alternativo
         ->toContain('alt="'.e(config('tecnocel.logo_alt')).'"');
 });
 
-it('a logomarca publicada e um SVG sem script, sem evento e sem endereco externo', function () {
-    $svg = file_get_contents($this->publicoReal.'/brand/logo.svg');
+it('as logomarcas publicadas sao SVG sem script, sem evento, sem endereco externo e sem fundo', function () {
+    $arquivos = glob($this->publicoReal.'/brand/*.svg') ?: [];
+    expect($arquivos)->toContain($this->publicoReal.'/brand/logo.svg');
 
-    expect($svg)->toStartWith('<svg ')
-        ->and($svg)->not->toContain('<script')
-        ->and(preg_match('/\son[a-z]+\s*=/i', $svg))->toBe(0)
-        ->and(preg_match('/(href|src)\s*=|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i', $svg))->toBe(0)
-        ->and(strlen($svg))->toBeLessThan(150_000);
+    foreach ($arquivos as $arquivo) {
+        $svg = (string) file_get_contents($arquivo);
+        expect($svg)->toStartWith('<svg ')
+            ->and($svg)->not->toContain('fill="#212020"')   // o fundo cinza da foto original nao volta
+            ->and($svg)->not->toContain('<script')
+            ->and(preg_match('/\son[a-z]+\s*=/i', $svg))->toBe(0)
+            ->and(preg_match('/(href|src)\s*=|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i', $svg))->toBe(0)
+            ->and(strlen($svg))->toBeLessThan(150_000);
+    }
+});
+
+it('a aba do navegador usa o simbolo da logomarca em todas as paginas, inclusive no login', function () {
+    app()->usePublicPath($this->publicoReal);
+    $html = $this->get('/login')->assertOk()->getContent();
+
+    expect($html)->toContain('<link rel="icon" href="'.asset('favicon.svg').'" type="image/svg+xml">')
+        ->toContain('<link rel="icon" href="'.asset('favicon.ico').'"')
+        ->toContain('<link rel="apple-touch-icon" href="'.asset('apple-touch-icon.png').'">');
+    foreach (['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'] as $arquivo) {
+        expect(filesize($this->publicoReal.'/'.$arquivo))->toBeGreaterThan(1000)->toBeLessThan(60_000);
+    }
+    $svg = (string) file_get_contents($this->publicoReal.'/favicon.svg');
+    expect($svg)->not->toContain('<script')->and(preg_match('/\son[a-z]+\s*=/i', $svg))->toBe(0);
 });

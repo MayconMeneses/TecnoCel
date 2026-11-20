@@ -4,6 +4,7 @@ namespace App\Livewire\Reports;
 
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
+use App\Domain\Reports\MonthlyTrend;
 use App\Domain\Reports\PeriodChoice;
 use App\Domain\Reports\StoreReport;
 use Illuminate\Contracts\View\View;
@@ -50,13 +51,14 @@ final class Index extends Component
         try {
             $escolha = PeriodChoice::parse(['tipo' => $this->tipo, 'ano' => $this->ano, 'mes' => $this->mes, 'de' => $this->de, 'ate' => $this->ate]);
         } catch (InvalidArgumentException $e) {
-            return view('livewire.reports.index', ['erro' => $e->getMessage(), 'escolha' => null, 'r' => null, 'canExport' => false]);
+            return view('livewire.reports.index', ['erro' => $e->getMessage(), 'escolha' => null, 'r' => null, 'tendencia' => [], 'canExport' => false]);
         }
 
         return view('livewire.reports.index', [
             'erro' => '',
             'escolha' => $escolha,
             'r' => StoreReport::build($escolha->period),
+            'tendencia' => app(MonthlyTrend::class)->build($escolha->period),
             'canExport' => $ator->hasPermission(Permission::ReportExport),
         ]);
     }

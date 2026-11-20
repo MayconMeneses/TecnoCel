@@ -270,6 +270,13 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 - **Recomendação:** primeiro garantir o IP real do cliente na hospedagem; depois subir o padrão do `/versao` para 300 por minuto (o endpoint devolve só o número da versão, sem sessão e com cache de 30 s).
 - **Precisa de decisão do dono:** Não (decidido em D-33)
 
+### G-31 — Despesas gerais da loja no lucro (D-38)
+
+- **Situação:** ABERTO, 2026-11-19. O dono pediu gráficos de "lucro e gastos". O sistema só registra o dinheiro recebido e os custos das OS (peças, mão de obra de terceiros e custo de garantia). Despesas gerais da loja (aluguel, luz, salários, internet) não são registradas, então o gráfico mostra o **resultado bruto** (faturamento − custos das OS), e não o lucro líquido.
+- **Opções:** (a) manter o resultado bruto e deixar as despesas gerais fora do sistema; (b) criar um cadastro simples de despesas por mês (descrição, categoria, valor e data), só para administrador, com o lucro líquido = resultado bruto − despesas, no relatório e nos gráficos; (c) importar as despesas de outro sistema.
+- **Recomendação:** (b), se o dono quiser o lucro líquido na tela. É uma tabela nova de dado de loja (RLS, `store_id`, auditoria, imutável com estorno como os outros lançamentos) e muda o REPORTS_CATALOG.
+- **Precisa de decisão do dono:** Sim
+
 ## Impacto da decisão multiempresa (G-01)
 
 

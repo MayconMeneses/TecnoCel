@@ -94,7 +94,7 @@ Restauração, chaves e ensaio completo (`sh scripts/backup/drill.sh`, no Podman
 
 ## Logomarca (D-36)
 
-Coloque o arquivo em `public/brand/logo.svg` (ou `logo.png`, `logo.webp`, nessa ordem de preferência). Ele aparece na barra, abaixo do nome, com 48 px de altura; sem o arquivo, nada aparece. O texto alternativo fica em `config/tecnocel.php` (`logo_alt`). O arquivo atual é a logomarca MM System Creator vetorizada; o LogoTest recusa SVG com script, evento ou endereço externo. Prefira SVG ou PNG com fundo transparente e confira nos dois temas.
+Coloque o arquivo em `public/brand/logo.svg` (ou `logo.png`, `logo.webp`, nessa ordem de preferência). Ele aparece na barra, abaixo do nome, com 40 px de altura e fundo transparente; sem o arquivo, nada aparece. O texto alternativo fica em `config/tecnocel.php` (`logo_alt`). O arquivo atual é a versão compacta da logomarca MM System Creator vetorizada (a completa, com nome e lema, é `public/brand/logo-completa.svg`); o LogoTest recusa SVG com script, evento ou endereço externo. Prefira SVG ou PNG com fundo transparente e confira nos dois temas.
 
 ## Primeiro administrador de uma loja (D-13)
 

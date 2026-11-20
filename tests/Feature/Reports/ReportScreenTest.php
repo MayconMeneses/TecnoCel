@@ -100,6 +100,7 @@ it('mes sem movimento mostra os blocos organizados, sem cor de alerta e com avis
             ->assertOk()
             ->assertSee(['Aparelhos e ordens de serviço', 'Financeiro', 'Retornos em garantia', 'Serviços realizados'])
             ->assertSee('Nenhum serviço concluído no período.')
+            ->assertSee(['Sem movimento no período.', 'Sem movimento nesses 12 meses.'])
             ->assertSeeHtml('data-ind="awaiting_approval">0<')
             ->assertDontSeeHtml('data-tom=')
             ->assertDontSeeHtml('linha-saida');

@@ -5,10 +5,13 @@ namespace App\Providers;
 use App\Domain\Identity\Listeners\RecordAuthEvents;
 use App\Http\Auth\AuthenticateUser;
 use App\Http\Auth\AuthLimits;
+use App\Http\Auth\RedirectToPanel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Fortify\Contracts\LoginResponse;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 use Laravel\Fortify\Fortify;
 
 /**
@@ -19,7 +22,9 @@ class FortifyServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Depois do login e do MFA, sempre o painel (D-37).
+        $this->app->singleton(LoginResponse::class, RedirectToPanel::class);
+        $this->app->singleton(TwoFactorLoginResponse::class, RedirectToPanel::class);
     }
 
     public function boot(): void

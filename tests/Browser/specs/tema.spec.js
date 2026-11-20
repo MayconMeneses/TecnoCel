@@ -36,6 +36,33 @@ async function contrastes(page) {
     }, AMOSTRAS);
 }
 
+/** Graficos (D-38): cor de cada barra, ponto e linha contra o fundo do cartao; elemento grafico pede 3:1 (WCAG 1.4.11). */
+async function contrastesDosGraficos(page) {
+    return page.evaluate(() => {
+        const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+        const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+            .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const saida = {};
+        for (const sel of ['.grafico-revenue', '.grafico-costs', '.grafico-ponto', '.grafico-linha']) {
+            for (const el of document.querySelectorAll(sel)) {
+                const s = getComputedStyle(el);
+                const cor = rgb(sel === '.grafico-linha' ? s.stroke : s.fill);
+                const a = lum(cor) + 0.05;
+                const b = lum(rgb(getComputedStyle(el.closest('.cartao')).backgroundColor)) + 0.05;
+                saida[sel] = Math.min(saida[sel] ?? 99, Math.round((Math.max(a, b) / Math.min(a, b)) * 100) / 100);
+            }
+        }
+        return saida;
+    });
+}
+
+function conferirGraficos(medidas, tema) {
+    expect(Object.keys(medidas).length, `graficos medidos no tema ${tema}`).toBeGreaterThanOrEqual(3);
+    for (const [sel, razao] of Object.entries(medidas)) {
+        expect(razao, `contraste do grafico ${sel} no tema ${tema}`).toBeGreaterThanOrEqual(3);
+    }
+}
+
 function conferir(medidas, tema) {
     for (const [sel, razao] of Object.entries(medidas)) {
         const minimo = sel === '.etapa-numero' ? 3 : 4.5;
@@ -51,6 +78,9 @@ test('o botao alterna claro e escuro, guarda a escolha e o contraste fica AA nos
     await expect(botao).toHaveAttribute('aria-label', 'Ativar modo escuro');
     await expect(botao.locator('.icone-lua')).toBeVisible();
     conferir(await contrastes(page), 'claro');
+    await abrir(page, '/relatorios');
+    conferirGraficos(await contrastesDosGraficos(page), 'claro');
+    await abrir(page, '/painel');
     const fundoClaro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
     await botao.click();
@@ -63,6 +93,7 @@ test('o botao alterna claro e escuro, guarda a escolha e o contraste fica AA nos
     conferir(await contrastes(page), 'escuro');
     await abrir(page, '/relatorios');
     conferir(await contrastes(page), 'escuro nos relatorios');
+    conferirGraficos(await contrastesDosGraficos(page), 'escuro');
     await abrir(page, '/painel');
 
     await page.reload();

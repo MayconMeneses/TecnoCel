@@ -49,6 +49,8 @@ Convenções:
 | D-34 | Hospedagem na VPS Hostinger existente, em tecnocel.mmsystem.tech | DECIDIDO |
 | D-35 | Menu sempre visível, painel com o fluxo das OS, visual de bancada e modo claro e escuro | DECIDIDO |
 | D-36 | Relatórios reorganizados, sol e lua no botão de tema e espaço para a logomarca | DECIDIDO |
+| D-37 | Depois do login, sempre o painel | DECIDIDO |
+| D-38 | Gráficos de lucro e gastos no relatório | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -361,9 +363,25 @@ Convenções:
 ## D-36 — Relatórios reorganizados, sol e lua no botão de tema e espaço para a logomarca
 
 - **Status / data:** DECIDIDO, 2026-11-19 (dono: relatórios "muito desorganizados", "deixe isso de uma forma mais profissional, organizada"; "em vez de colocar escrito, um símbolo de um sol e de uma lua"; "um local para adicionar uma logomarca embaixo do nome da empresa").
-- **Decisão:** (1) a tela de relatórios ganha um topo com o período e a exportação, e cada bloco (OS, financeiro, garantia, serviços) tem cabeçalho com uma linha de explicação, os números principais em quadros e os detalhes em linhas de duas colunas; serviços realizados viram tabela com números alinhados e estado vazio escrito. Cor só quando significa algo e o valor é maior que zero: atenção para OS paradas e retornos aguardando decisão, verde para retornos cobertos, vermelho para resultado bruto negativo e estornos. Nenhum número, fórmula ou permissão muda. (2) O botão de tema mostra a lua (ativar escuro) ou o sol (ativar claro), com o nome em `aria-label` e `title` para leitor de tela e teclado. (3) Abaixo do nome do produto e da loja, a barra mostra a logomarca se existir `public/brand/logo.svg` (ou `.png`, `.webp`); sem o arquivo, nada aparece. A logomarca é a do dono (MM System Creator), enviada por ele como imagem e vetorizada em SVG (formas traçadas por cor e degradês refeitos como vetor, fundo escuro arredondado do original, que funciona nos dois temas); texto alternativo em `config/tecnocel.php` (`logo_alt`). É igual para todas as lojas; logomarca por loja exigiria envio de arquivo e fica fora desta decisão.
-- **Consequências:** parciais de relatório, `app.css` (classes de relatório, tabela, `topo-logo`, `tema-alternar` e os tokens `--icone-lua` e `--icone-sol`), `LayoutComposer::logo()`, `public/brand/logo.svg`, `tema.js`; testes ReportScreenTest, ThemeTest, LogoTest (inclui SVG sem script, evento nem endereço externo), tema.spec.js (contraste também em /relatorios) e visual.spec.js (capturas de /relatorios).
+- **Decisão:** (1) a tela de relatórios ganha um topo com o período e a exportação, e cada bloco (OS, financeiro, garantia, serviços) tem cabeçalho com uma linha de explicação, os números principais em quadros e os detalhes em linhas de duas colunas; serviços realizados viram tabela com números alinhados e estado vazio escrito. Cor só quando significa algo e o valor é maior que zero: atenção para OS paradas e retornos aguardando decisão, verde para retornos cobertos, vermelho para resultado bruto negativo e estornos. Nenhum número, fórmula ou permissão muda. (2) O botão de tema mostra a lua (ativar escuro) ou o sol (ativar claro), com o nome em `aria-label` e `title` para leitor de tela e teclado. (3) Abaixo do nome do produto e da loja, a barra mostra a logomarca se existir `public/brand/logo.svg` (ou `.png`, `.webp`); sem o arquivo, nada aparece. A logomarca é a do dono (MM System Creator), enviada por ele como imagem e vetorizada em SVG (formas traçadas por cor a partir de uma ampliação de 4 vezes, degradês refeitos como vetor e fundo transparente, assentado direto na barra, que é escura nos dois temas). Na barra vai a versão compacta (`logo.svg`: símbolo MM e SYSTEM CREATOR), porque o nome e o lema ficariam ilegíveis em 40 px; a versão completa, com nome e lema, fica em `public/brand/logo-completa.svg`; texto alternativo em `config/tecnocel.php` (`logo_alt`). É igual para todas as lojas; logomarca por loja exigiria envio de arquivo e fica fora desta decisão.
+- **Consequências:** parciais de relatório, `app.css` (classes de relatório, tabela, `topo-logo`, `tema-alternar` e os tokens `--icone-lua` e `--icone-sol`), `LayoutComposer::logo()`, `public/brand/logo.svg`, ícone da aba com o símbolo MM (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, pedido do dono: "quero que apareça ali a minha logomarca"), `tema.js`; testes ReportScreenTest, ThemeTest, LogoTest (inclui SVG sem script, evento nem endereço externo), tema.spec.js (contraste também em /relatorios) e visual.spec.js (capturas de /relatorios).
 - **Requisitos afetados:** REQ-015, REQ-029; QA-D (acessibilidade).
+
+## D-37 — Depois do login, sempre o painel
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono: "toda vez quando eu fizer o login, em vez de ir direto para usuário, eu quero que passar sempre para a página principal, que é painel"; no Chrome o login caiu em Usuários).
+- **Causa:** o Fortify manda para o endereço pretendido (a página aberta antes de a sessão expirar ou do pedido de senha recente) e só usa `/painel` se não houver um.
+- **Decisão:** o login e o desafio de MFA respondem sempre com o painel e descartam o endereço pretendido (`App\Http\Auth\RedirectToPanel`, registrado no FortifyServiceProvider). A confirmação de senha recente continua voltando para a tela de onde veio.
+- **Consequências:** LoginDestinationTest (2); LoginTest e TwoFactorTest seguem passando.
+- **Requisitos afetados:** REQ-015.
+
+## D-38 — Gráficos de lucro e gastos no relatório
+
+- **Status / data:** DECIDIDO, 2026-11-19 (dono: "um dashboard relacionado a gráficos, mostrando principalmente o lucro e os gastos").
+- **Decisão:** no topo do relatório, o bloco "Lucro e gastos": (1) barras do período com faturamento, custos (diretos + garantia) e resultado bruto; (2) colunas de faturamento e custos e linha do resultado bruto nos 12 meses que terminam no mês do fim do período (no anual, janeiro a dezembro), com a tabela dos números mês a mês. Cada mês vem de `FinancialIndicators::result`, o mesmo cálculo do bloco Financeiro; o CSV não muda. O nome na tela é "resultado bruto", porque despesas gerais da loja não existem no sistema (G-31).
+- **Como:** SVG desenhado pelo servidor, sem biblioteca nem script, com classes em vez de estilo inline (CSP) e contas inteiras em centavos. Cor com sentido: marca = faturamento, atenção = custos, ok = resultado, erro = resultado negativo, abaixo da linha do zero. Período sem movimento mostra um aviso, não barras zeradas.
+- **Consequências:** `MonthlyTrend`, `ReportCharts`, parcial `charts.blade.php`; ReportChartsTest (3), ReportScreenTest (estado vazio) e tema.spec.js (contraste 3:1 das barras, da linha e dos pontos nos dois temas).
+- **Requisitos afetados:** REQ-029; QA-D (acessibilidade).
 
 ## Decisões técnicas (T-xx)
 

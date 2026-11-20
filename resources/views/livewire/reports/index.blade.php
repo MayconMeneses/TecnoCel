@@ -52,6 +52,7 @@
                 </div>
             @endif
         </div>
+        @include('livewire.reports.partials.charts', ['r' => $r, 'tendencia' => $tendencia])
         @include('livewire.reports.partials.orders', ['r' => $r])
         @include('livewire.reports.partials.finance', ['r' => $r])
         @include('livewire.reports.partials.services', ['r' => $r])

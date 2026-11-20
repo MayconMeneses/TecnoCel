@@ -46,6 +46,10 @@ Um retorno em garantia abre uma nova OS ligada à original. A decisão de cobrir
 
 Mensal, anual ou por período, no fuso da loja. Faturamento é o que foi recebido (pagamentos menos estornos), e não o que foi orçado. Cada OS conta uma vez em cada indicador, na data do próprio fato. A exportação em CSV pede a senha de novo e fica registrada. Os números em cor pedem atenção: âmbar para OS paradas e retornos aguardando decisão, vermelho para estornos e resultado negativo.
 
+**Gráficos:** no alto do relatório, "Lucro e gastos" mostra o faturamento, os custos das OS e o resultado bruto do período e dos últimos 12 meses. Despesas gerais da loja (aluguel, salários) não entram. Os números exatos ficam em "Ver os números mês a mês".
+
+**Login:** depois de entrar, o sistema abre sempre o Painel.
+
 **Tema:** o botão com a lua, no alto da tela, liga o modo escuro; com o sol, volta ao claro. A escolha fica gravada no navegador.
 
 ## 8. Avisos do sistema

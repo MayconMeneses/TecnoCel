@@ -6,6 +6,11 @@
     <meta name="robots" content="noindex">
     <meta name="app-version" content="{{ $versao }}">
     <title>{{ isset($title) ? $title : $__env->yieldContent('titulo', $produto) }} · {{ $produto }}</title>
+    {{-- Icone da aba com o simbolo da logomarca (D-36): SVG para navegadores atuais, ICO de reserva e icone de atalho. --}}
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0a1426">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
@@ -26,7 +31,7 @@
                     @endif
                 </div>
                 @if ($logo)
-                    <img class="topo-logo" src="{{ $logo }}" alt="{{ $logoAlt }}" height="48" width="113" data-logo>
+                    <img class="topo-logo" src="{{ $logo }}" alt="{{ $logoAlt }}" height="40" width="131" data-logo>
                 @endif
             </div>
             @php($rotuloTema = $tema === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro')
