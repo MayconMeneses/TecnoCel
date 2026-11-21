@@ -2,6 +2,8 @@
 
 namespace App\Domain\Stock\Actions;
 
+use App\Domain\AuditTrail\Actions\RecordAuditEntry;
+use App\Domain\AuditTrail\Enums\AuditAction;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Identity\Models\User;
 use App\Domain\Stock\Data\StockInput;
@@ -14,11 +16,12 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Muda o que pode mudar no item (D-50): custo, preco de venda, estoque minimo e codigo de barras (este so em peca e
- * acessorio, unico na loja). Tipo, nome e dados do aparelho nao mudam (o banco nem da permissao para isso).
+ * acessorio, unico na loja). Tipo, nome e dados do aparelho nao mudam (o banco nem da permissao para isso). O antes e o
+ * depois ficam na auditoria (D-55).
  */
 class UpdateStockItem
 {
-    public function __construct(private readonly StockLedger $livro) {}
+    public function __construct(private readonly StockLedger $livro, private readonly RecordAuditEntry $auditoria) {}
 
     public function handle(User $ator, int $itemId, string $unitCost, string $salePrice, string $minQuantity, string $barcode): StockItem
     {
@@ -41,7 +44,9 @@ class UpdateStockItem
                 if ($erros !== []) {
                     throw ValidationException::withMessages($erros);
                 }
+                $antes = $item->only(AuditAction::StockItemUpdated->valueFields());
                 $item->forceFill($dados)->save();
+                $this->auditoria->handle($ator, AuditAction::StockItemUpdated, $item->id, $item->public_id, $item->name, $antes, $item->only(AuditAction::StockItemUpdated->valueFields()));
 
                 return $item->refresh();
             });

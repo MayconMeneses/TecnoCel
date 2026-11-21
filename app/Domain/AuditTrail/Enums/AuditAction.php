@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Domain\AuditTrail\Enums;
+
+/**
+ * Catalogo das alteracoes registradas em audit_entries (D-55). Cada acao diz o tipo do registro e o que pode ser
+ * guardado: campos com valor de antes e depois (sem dado pessoal) e campos so pelo nome (dado pessoal: guarda que
+ * mudou, nunca o valor). O gravador ignora qualquer outro campo.
+ */
+enum AuditAction: string
+{
+    case CustomerCreated = 'customer_created';
+    case CustomerUpdated = 'customer_updated';
+    case StockItemUpdated = 'stock_item_updated';
+    case StockItemArchived = 'stock_item_archived';
+    case StoreSettingsUpdated = 'store_settings_updated';
+
+    public function subjectType(): string
+    {
+        return match ($this) {
+            self::CustomerCreated, self::CustomerUpdated => 'customer',
+            self::StockItemUpdated, self::StockItemArchived => 'stock_item',
+            self::StoreSettingsUpdated => 'store_settings',
+        };
+    }
+
+    /** @return list<string> campos guardados com o valor de antes e depois */
+    public function valueFields(): array
+    {
+        return match ($this) {
+            self::StockItemUpdated => ['unit_cost', 'sale_price', 'min_quantity', 'barcode'],
+            self::StockItemArchived => ['archived_at'],
+            self::StoreSettingsUpdated => ['trade_name'],
+            default => [],
+        };
+    }
+
+    /** @return list<string> campos guardados so pelo nome (dado pessoal) */
+    public function nameOnlyFields(): array
+    {
+        return match ($this) {
+            self::CustomerCreated, self::CustomerUpdated => ['name', 'phone', 'whatsapp_phone', 'notes'],
+            self::StoreSettingsUpdated => ['legal_name', 'tax_id', 'phone', 'address'],
+            default => [],
+        };
+    }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::CustomerCreated => 'Cliente cadastrado',
+            self::CustomerUpdated => 'Cliente alterado',
+            self::StockItemUpdated => 'Item do estoque alterado',
+            self::StockItemArchived => 'Item do estoque arquivado',
+            self::StoreSettingsUpdated => 'Dados da loja alterados',
+        };
+    }
+
+    public static function fieldLabel(string $campo): string
+    {
+        return match ($campo) {
+            'name' => 'nome', 'phone' => 'telefone', 'whatsapp_phone' => 'WhatsApp', 'notes' => 'observações',
+            'unit_cost' => 'custo', 'sale_price' => 'preço de venda', 'min_quantity' => 'estoque mínimo', 'barcode' => 'código de barras',
+            'archived_at' => 'arquivado em', 'trade_name' => 'nome fantasia', 'legal_name' => 'razão social', 'tax_id' => 'CNPJ ou CPF',
+            'address' => 'endereço',
+            default => $campo,
+        };
+    }
+}

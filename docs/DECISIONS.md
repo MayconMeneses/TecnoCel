@@ -64,6 +64,7 @@ Convenções:
 | D-49 | Detalhe da OS com o essencial no topo e o resto recolhido | DECIDIDO |
 | D-50 | Venda de aparelho celular e estoque de peças, acessórios e aparelhos | DECIDIDO |
 | D-53 | Leitura do código de barras pela câmera do celular (zxing-wasm) | DECIDIDO |
+| D-55 | Auditoria: registro das alterações de cadastro e tela para o administrador | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -451,6 +452,7 @@ Convenções:
 | Cadastro do cliente | Enquanto houver OS dentro do prazo acima; depois, anonimizar | Necessidade |
 | Fotos da OS | Até 30 dias depois do fim da garantia legal (90 dias da retirada), ou seja, 120 dias da retirada; OS ainda na loja: enquanto estiver aberta | Prova do estado do aparelho durante a garantia; minimização |
 | Registros de acesso e eventos de segurança | 12 meses (mínimo legal de 6 meses) | Marco Civil art. 15 |
+| Auditoria das alterações de cadastro (`audit_entries`, D-55) | 5 anos da alteração (PROVÁVEL) | Mesmo prazo dos registros de OS e dinheiro (CDC art. 27): prova de quem mudou preço, cadastro ou dados da loja. Guarda o usuário que fez (dado pessoal do funcionário), nunca o valor de dado pessoal do cliente. Nada vence antes de 2031-11; a eliminação automática entra no `retention:purge` antes disso (G-32) |
 | Mensagens de WhatsApp | 90 dias depois do envio | Minimização |
 | Consentimentos e opt-outs | Enquanto durar o tratamento e mais 5 anos | Prova de que o consentimento existiu |
 | Backups cifrados | 30 dias (rotação já configurada) | Recuperação |
@@ -530,6 +532,18 @@ Convenções:
   4. **Segurança:** CSP com `'wasm-unsafe-eval'` em `script-src` (só WebAssembly; `eval` de JavaScript continua proibido) e `Permissions-Policy: camera=(self)`. O `.wasm` é servido pelo próprio sistema e só baixa ao abrir a câmera (o JavaScript principal continua com 8 KB). Sem HTTPS ou sem permissão, a janela explica e a digitação e o leitor USB seguem funcionando.
 - **Consequências:** `resources/js/leitor-camera.js`, botões nas telas de venda e estoque, estilos em `estoque.css`, SecurityHeaders e SecurityHeadersTest, camera.spec.js (câmera falsa com um EAN-13 desenhado), VERSIONS e SECURITY_BASELINE.
 - **Não verificado:** celulares e tablets reais (o teste usa o Chromium com câmera falsa); foco e luz reais.
+
+## D-55 — Auditoria: registro das alterações e tela para o administrador
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono: "quero que tenha a auditoria para salvar as informações que forem feitas" e "é para ter dentro do sistema para ficar salvo alterações, mudanças, de quem foi que fez"). Escolhas do dono: tela e registro do que faltava; logo depois da D-50 (a câmera, D-53, passou à frente a pedido dele).
+- **Mapa (o que já tinha registro e o que faltava):** OS, orçamentos, garantias, fotos, pagamentos, estornos, ajustes e custos ficam em `service_order_events` e nos próprios livros (quem lançou e quem anulou); vendas, despesas e movimentos de estoque guardam quem lançou e quem anulou; login, senhas, MFA, usuários, papéis, termos de garantia, pós-venda, exportações e eliminação automática ficam em `security_events`. **Faltavam:** cadastro e edição de cliente (sem histórico nenhum), dados da loja (só o último que mexeu, sem o anterior) e preço, custo, mínimo, código e arquivamento do item do estoque. O rascunho de orçamento ainda não enviado continua sem histórico próprio (o enviado fica congelado na versão).
+- **Decisão:**
+  1. Tabela `audit_entries`: loja, quem fez, quando, a ação, o registro alterado (sem FK, porque o cliente pode ser apagado pela D-54) e o que mudou. Somente inserção até para o dono (gatilho), RLS forçada, o app só lê e insere.
+  2. Um gravador só (`RecordAuditEntry`), chamado dentro da transação da alteração: se ele falhar, a alteração também não vale. A ação (`AuditAction`) decide o que entra: valor de antes e depois só de campo sem dado pessoal (preço, custo, mínimo, código de barras, arquivamento e nome fantasia); de cliente e de razão social, CNPJ/CPF, telefone e endereço da loja, só o nome do campo que mudou. Sem mudança, nada é gravado. Um teste confere que as cinco Actions chamam o gravador.
+  3. Tela **Auditoria** (menu, só administrador, `security_event.view` com MFA): uma fonte por vez (alterações de cadastro, acessos e segurança, OS, pagamentos, vendas, despesas e estoque), 25 por página, período padrão dos últimos 30 dias (até 366), filtro por usuário; somente leitura, com link para o cliente, o item ou a OS. Eventos da plataforma (sem loja) nunca aparecem. Endereço IP não é mostrado.
+  4. **Guarda:** 5 anos (linha nova na tabela da D-44); nada vence antes de 2031-11.
+- **Consequências:** migração `2026_11_30_100000_create_audit_entries_table`; `app/Domain/AuditTrail` (AuditAction, RecordAuditEntry, AuditEntry, AuditLabels, ListAuditTrail), separado de `app/Domain/Audit`, que a plataforma usa e não pode tocar em dado de cliente (D-07, PlatformSurfaceTest); CreateCustomer, UpdateCustomer, UpdateStoreSettings, UpdateStockItem e ArchiveStockItem gravam; tela `/auditoria`; catálogo do SECURITY_BASELINE e AuditCatalogTest cobrem `audit_entries`.
+- **Requisitos afetados:** SEC-026 (auditoria), LGPD (minimização: sem valor de dado pessoal no registro).
 
 ## Decisões técnicas (T-xx)
 

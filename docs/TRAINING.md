@@ -43,6 +43,8 @@ Cada pessoa tem o próprio usuário. Nunca compartilhe senha. Quem sai da loja �
 - **Entrega:** registre quem retirou o aparelho. O valor cobrado fica fixado na entrega; a entrega com saldo pendente é permitida, e o recebimento é lançado depois.
 - **Ajuste** (abatimento ou acréscimo) pede motivo. **Custo** (peça, serviço de terceiro) é lançado com a descrição; anular um custo pede motivo. Tudo fica registrado e nada se apaga.
 
+**Auditoria** (menu, só administrador): mostra quem fez o quê e quando, sem ninguém poder alterar ou apagar. Escolha a fonte (alterações de cadastro, acessos, ordens de serviço, pagamentos, vendas, despesas ou estoque), o período (padrão: últimos 30 dias) e, se quiser, um usuário. Mudança de preço, custo, mínimo e código aparece com o valor de antes e o de depois; de cliente aparece só quais campos mudaram (o sistema não guarda o dado pessoal na auditoria).
+
 ## 6. Garantia
 
 Um retorno em garantia abre uma nova OS ligada à original. A decisão de cobrir ou não é do administrador e fica registrada. A garantia legal é de **90 dias a partir da retirada** do aparelho (D-43), somada à garantia extra da loja, se houver. O aparelho que volta coberto e é consertado sai com garantia nova.

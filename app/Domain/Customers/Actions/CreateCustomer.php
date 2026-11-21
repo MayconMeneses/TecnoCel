@@ -2,6 +2,8 @@
 
 namespace App\Domain\Customers\Actions;
 
+use App\Domain\AuditTrail\Actions\RecordAuditEntry;
+use App\Domain\AuditTrail\Enums\AuditAction;
 use App\Domain\Customers\Data\CustomerData;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Identity\Models\User;
@@ -9,9 +11,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
-/** Cadastra um cliente na loja do ator. Telefone repetido nao bloqueia: o aviso vem de FindPossibleDuplicates. */
+/** Cadastra um cliente na loja do ator. Telefone repetido nao bloqueia: o aviso vem de FindPossibleDuplicates. Fica na auditoria (D-55). */
 class CreateCustomer
 {
+    public function __construct(private readonly RecordAuditEntry $auditoria) {}
+
     public function handle(User $ator, CustomerData $dados): Customer
     {
         Gate::forUser($ator)->authorize('create', Customer::class);
@@ -27,6 +31,7 @@ class CreateCustomer
                 'notes' => $dados->notes,
                 'created_by_user_id' => $ator->id,
             ])->save();
+            $this->auditoria->handle($ator, AuditAction::CustomerCreated, $c->id, $c->public_id, null, [], $c->only(AuditAction::CustomerCreated->nameOnlyFields()));
 
             return $c;
         });

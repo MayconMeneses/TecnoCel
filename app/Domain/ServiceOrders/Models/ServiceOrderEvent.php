@@ -49,6 +49,12 @@ final class ServiceOrderEvent extends Model
         ];
     }
 
+    /** @return BelongsTo<ServiceOrder, $this> a OS do evento (tela Auditoria, D-55) */
+    public function serviceOrder(): BelongsTo
+    {
+        return $this->belongsTo(ServiceOrder::class, 'service_order_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function actor(): BelongsTo
     {

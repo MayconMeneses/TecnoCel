@@ -9,3 +9,4 @@ require __DIR__.'/service_orders.php';
 require __DIR__.'/reports.php';
 require __DIR__.'/finance.php';
 require __DIR__.'/stock.php';
+require __DIR__.'/audit.php';

@@ -2,6 +2,8 @@
 
 namespace App\Domain\Stock\Actions;
 
+use App\Domain\AuditTrail\Actions\RecordAuditEntry;
+use App\Domain\AuditTrail\Enums\AuditAction;
 use App\Domain\Identity\Models\User;
 use App\Domain\Stock\Models\StockItem;
 use App\Domain\Stock\StockLedger;
@@ -10,10 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
-/** Arquiva o item que a loja nao trabalha mais (D-50). So com saldo zero; nada e apagado e o historico fica. */
+/** Arquiva o item que a loja nao trabalha mais (D-50). So com saldo zero; nada e apagado e o historico fica (auditoria, D-55). */
 class ArchiveStockItem
 {
-    public function __construct(private readonly StockLedger $livro) {}
+    public function __construct(private readonly StockLedger $livro, private readonly RecordAuditEntry $auditoria) {}
 
     public function handle(User $ator, int $itemId): StockItem
     {
@@ -25,6 +27,7 @@ class ArchiveStockItem
             }
             if ($item->archived_at === null) {
                 $item->forceFill(['archived_at' => Carbon::now()])->save();
+                $this->auditoria->handle($ator, AuditAction::StockItemArchived, $item->id, $item->public_id, $item->name, [], ['archived_at' => $item->archived_at]);
             }
 
             return $item->refresh();

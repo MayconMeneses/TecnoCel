@@ -63,6 +63,9 @@
                         @can('report.view')
                             <li><a href="{{ route('relatorios.index') }}" @if (request()->routeIs('relatorios.*')) aria-current="page" @endif>Relatórios</a></li>
                         @endcan
+                        @can('security_event.view')
+                            <li><a href="{{ route('auditoria.index') }}" @if (request()->routeIs('auditoria.*')) aria-current="page" @endif>Auditoria</a></li>
+                        @endcan
                         @can('store.settings.manage')
                             <li><a href="{{ route('loja.dados') }}" @if (request()->routeIs('loja.*')) aria-current="page" @endif>Dados da loja</a></li>
                         @endcan
