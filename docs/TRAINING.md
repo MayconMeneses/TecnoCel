@@ -28,6 +28,8 @@ Cada pessoa tem o próprio usuário. Nunca compartilhe senha. Quem sai da loja �
 
 **Quadro das OS:** a tela Ordens de serviço abre num quadro: Pendentes, Em conserto e Retirada. As OS entregues ficam nos relatórios e em "Ver em lista". No celular, toque nas abas para trocar de coluna. Cartão com borda vermelha pede atenção (prazo vencido ou aparelho pronto há mais de 30 dias). Para pesquisar, use "Ver em lista".
 
+**Detalhe da OS:** no alto fica o resumo (cliente, aparelho, defeito, prazo e técnico) e logo abaixo o que fazer na etapa atual. IMEI, cor, condições, acessórios, fotos, ajustes, custos e histórico ficam em "Mais informações (opcional)": toque em "Ver ..." para abrir.
+
 ## 4. Orçamento e aprovação
 
 1. Monte o orçamento com os itens; o total é sempre calculado pelo sistema.

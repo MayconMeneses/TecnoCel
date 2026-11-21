@@ -61,6 +61,7 @@ Convenções:
 | D-46 | Eliminação automática dos dados vencidos (cumpre a D-44) | DECIDIDO |
 | D-47 | Quadro das OS como tela padrão de Ordens de serviço | DECIDIDO |
 | D-48 | Serviços realizados com peças; entregues só nos relatórios | DECIDIDO |
+| D-49 | Detalhe da OS com o essencial no topo e o resto recolhido | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -492,6 +493,14 @@ Convenções:
 - **Decisão:** "Serviços realizados" passa a listar serviços **e peças** do orçamento aprovado das OS concluídas no período, com a coluna Tipo; no CSV, peças saem na seção "Peças usadas (itens)" e serviços em "Serviços realizados (itens)" (a descrição continua no início da célula, onde vale a proteção contra fórmula). O quadro das OS (D-47) perde a coluna Entregues: fica Pendentes, Em conserto e Retirada; as entregas aparecem nos relatórios (aparelhos entregues e serviços realizados) e na lista ("Ver em lista").
 - **Consequências:** ServiceIndicators (agrupa por tipo e descrição), parcial de serviços, ReportCsv, BuildServiceOrderBoard e quadro.css; ServicesWithPartsTest reproduz o caso real; IndicatorsTest e ServiceOrderBoardTest atualizados para a regra nova.
 - **Requisitos afetados:** REQ-029 (indicador 6 do REPORTS_CATALOG), OS-003.
+
+## D-49 — Detalhe da OS com o essencial no topo e o resto recolhido
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono: "ainda acho muitas informações quando vou em ordem de serviços" e "as informações ideais e com a opção de colocar mais como opcional"; aceitou a combinação recomendada A + B + C).
+- **Decisão:** (A) no topo, um resumo com cliente e telefone, aparelho, defeito, serviço a realizar, prazo e técnico, seguido das ações da etapa; (B) cada bloco de ação só aparece na etapa em que é usado: atribuir técnico enquanto não há técnico, diagnóstico enquanto a OS está recebida ou em diagnóstico, pagamentos no alto só quando a OS já recebe dinheiro (orçamento aprovado) ou tem lançamento (antes disso, recolhidos), e entrega e garantia como já eram; (C) em "Mais informações (opcional)", recolhidos: dados completos do cliente e do aparelho (IMEI, cor, condições, acessórios, desbloqueio, entrada, quem recebeu, diagnóstico), trocar técnico, fotos, ajustes de cobrança e custos, e histórico.
+- **Sem mudança de regra:** nada saiu da tela nem mudou de permissão; os blocos recolhidos guardam o aberto/fechado depois de uma ação (`wire:ignore.self` com `wire:key` próprio em cada bloco, conferido no orcamento.spec.js).
+- **Consequências:** show.blade.php e o parcial assign-form; ServiceOrderDetailLayoutTest; ordens.spec.js e anexos.spec.js abrem os blocos recolhidos antes de conferir; orcamento.spec.js confere que "Ver fotos" aberto continua aberto depois de atribuir o técnico.
+- **Requisitos afetados:** nenhum requisito novo; muda só a apresentação do detalhe da OS (mesmos dados e permissões).
 
 ## Decisões técnicas (T-xx)
 

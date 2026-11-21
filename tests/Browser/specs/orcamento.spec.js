@@ -47,9 +47,15 @@ async function osComOrcamentoEnviado(page, marca) {
     await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
     await expect(page.getByRole('heading', { name: /Ordem de serviço OS-\d+/ })).toBeVisible();
 
+    // D-49: bloco recolhido aberto continua aberto (e com o mesmo conteudo) depois de uma acao que insere outro bloco.
+    await page.getByText('Ver fotos').click();
     await page.getByLabel('Atribuir técnico').selectOption({ label: tecnico });
     await page.getByRole('button', { name: 'Atribuir técnico' }).click();
     await expect(page.locator('[data-technician]')).toContainText(tecnico);
+    await expect(page.locator('[data-extra="fotos"]')).toHaveAttribute('open', '');
+    await expect(page.locator('[data-extra="fotos"] #titulo-fotos')).toBeVisible();
+    await expect(page.locator('[data-extra="tecnico"]')).toContainText('Trocar técnico');
+    await expect(page.locator('[data-extra="tecnico"]')).not.toHaveAttribute('open', '');
     await page.getByRole('button', { name: 'Iniciar diagnóstico' }).click();
     await expect(page.getByText('Status: Em diagnóstico')).toBeVisible();
 

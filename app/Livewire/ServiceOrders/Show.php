@@ -4,6 +4,7 @@ namespace App\Livewire\ServiceOrders;
 
 use App\Domain\Finance\Models\Payment;
 use App\Domain\Finance\Models\ServiceOrderCost;
+use App\Domain\Finance\OrderBalanceCalculator;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Actions\AssignTechnician;
@@ -83,6 +84,7 @@ final class Show extends Component
         $fechada = in_array($os->status, [ServiceOrderStatus::ReadyForPickup, ServiceOrderStatus::Delivered, ServiceOrderStatus::Cancelled], true);
         $podeAtribuir = ! $fechada && Gate::allows('assign', $os);
         $podeDiagnosticar = Gate::allows('recordDiagnosis', $os);
+        $vePagamentos = Gate::allows('viewAny', [Payment::class, $os]);
 
         return view('livewire.service-orders.show', [
             'order' => $os,
@@ -93,7 +95,9 @@ final class Show extends Component
             'canRecordDiagnosis' => $podeDiagnosticar && $os->status === ServiceOrderStatus::InDiagnosis,
             'canQuote' => $ator->hasPermission(Permission::QuoteView),
             'canSeeCosts' => Gate::allows('viewAny', [ServiceOrderCost::class, $os]),
-            'canSeePayments' => Gate::allows('viewAny', [Payment::class, $os]),
+            'canSeePayments' => $vePagamentos,
+            // D-49: pagamentos no alto so quando a OS ja recebe dinheiro (orcamento aprovado) ou tem lancamento; antes, recolhidos.
+            'paymentsOnTop' => $vePagamentos && (OrderBalanceCalculator::for($os)->acceptsMoney || Payment::query()->where('service_order_id', $os->id)->exists()),
             'canSeeWarranty' => $ator->hasPermission(Permission::WarrantyView),
             'canOpenReturn' => $ator->hasPermission(Permission::WarrantyReturnOpen) && $os->kind === 'standard'
                 && $os->status === ServiceOrderStatus::Delivered && $os->outcome === ServiceOrderOutcome::Repaired,

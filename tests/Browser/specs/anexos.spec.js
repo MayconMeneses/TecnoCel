@@ -59,6 +59,8 @@ for (const largura of [375, 1280]) {
         await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
         await expect(page.getByRole('heading', { name: /Ordem de serviço OS-\d+/ })).toBeVisible();
 
+        // D-49: as fotos ficam recolhidas em "Ver fotos".
+        await page.getByText('Ver fotos').click();
         const secao = page.locator('section[aria-labelledby="titulo-fotos"]');
         await expect(secao.getByRole('heading', { name: 'Fotos do aparelho' })).toBeVisible();
         await expect(secao.getByText('Nenhuma foto anexada.')).toBeVisible();

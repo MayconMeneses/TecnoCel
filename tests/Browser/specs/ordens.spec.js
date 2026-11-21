@@ -64,9 +64,13 @@ for (const largura of [375, 1280]) {
         await expect(page.getByRole('heading', { name: /Ordem de serviço OS-\d+/ })).toBeVisible();
         await expect(page.getByText(/Ordem de serviço OS-\d+ aberta\./)).toBeVisible();
         await expect(page.getByText(`Samsung Galaxy <b>${marca}</b>`)).toBeVisible();
-        await expect(page.getByText('Aparelho entregue desbloqueado')).toBeVisible();
         await expect(page.getByText('Status: Recebido')).toBeVisible();
+        // D-49: dados completos e historico ficam recolhidos; abrem ao tocar.
+        await expect(page.getByText('Aparelho entregue desbloqueado')).toBeHidden();
+        await page.getByText('Ver dados completos do cliente e do aparelho').click();
+        await expect(page.getByText('Aparelho entregue desbloqueado')).toBeVisible();
         // Lote 2.2: linha do tempo somente leitura; sem transicoes ainda mostra so o recebimento.
+        await page.getByText('Ver histórico').click();
         await expect(page.getByRole('heading', { name: 'Histórico' })).toBeVisible();
         await expect(page.locator('[data-timeline] li')).toHaveCount(1);
         await expect(page.locator('[data-timeline] li').first()).toContainText('Recebida');
