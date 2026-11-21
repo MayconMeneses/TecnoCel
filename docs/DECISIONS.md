@@ -59,6 +59,7 @@ Convenções:
 | D-44 | Política LGPD: papéis, incidente e guarda dos dados (resolve G-15 e G-16) | DECIDIDO |
 | D-45 | Pós-venda só para OS consertada (resolve G-26) | DECIDIDO |
 | D-46 | Eliminação automática dos dados vencidos (cumpre a D-44) | DECIDIDO |
+| D-47 | Quadro das OS como tela padrão de Ordens de serviço | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -475,6 +476,13 @@ Convenções:
   - **Loja suspensa:** o job pula loja suspensa (proteção de isolamento); os dados dela vencem, mas só são eliminados quando a loja é reativada. Lacuna conhecida.
 - **Recuperação:** depois da eliminação, o único caminho de volta é o backup cifrado (rotação de 30 dias).
 - **Consequências:** migração `2026_11_28_100000`; PhotoRetention, PurgeExpiredData e o comando agendado; tipo `retention_purged` no catálogo de auditoria; PurgeExpiredDataTest (7).
+
+## D-47 — Quadro das OS como tela padrão de Ordens de serviço
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono: um quadro "dos pendentes, em conserto, retirada e entregue, sendo que entregue pode ser menor porque seria só para controle"; escolheu a sugestão recomendada).
+- **Decisão:** /ordens abre num quadro com quatro colunas: Pendentes (recebido, em diagnóstico, aguardando aprovação e aguardando peça), Em conserto, Retirada (pronto para retirada) e Entregues (só os últimos 7 dias, coluna mais estreita). Canceladas ficam só na lista. Cada cartão mostra número, aparelho, cliente, etiqueta da situação com cor de sentido, há quantos dias está na etapa (destaque acima de 3 dias), técnico e os avisos "Prazo vencido" e "Pronto há mais de 30 dias"; nunca valores. No celular, abas mostram uma coluna por vez; a partir de 64rem, as quatro lado a lado. O cartão abre a OS; mudar de etapa continua pelos botões da OS, com as regras do motor de transições (sem arrastar). A lista com busca e filtros fica em "Ver em lista" (?view=lista) e abre sozinha quando o painel manda um filtro. Mesma visibilidade da lista: técnico só vê as OS atribuídas a ele. Até 60 cartões por coluna, com link para a lista.
+- **Consequências:** BuildServiceOrderBoard (só leitura), parcial do quadro, resources/css/quadro.css (o app.css estava perto do limite de 300 linhas); ServiceOrderBoardTest (4); testes da lista passam a abrir ?view=lista; ordens.spec.js confere o quadro em 375 e 1280 px.
+- **Requisitos afetados:** OS-003 (lista e acompanhamento), REQ-015.
 
 ## Decisões técnicas (T-xx)
 

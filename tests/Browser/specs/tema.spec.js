@@ -5,7 +5,8 @@ import { expect, test } from '../helpers/fixtures.js';
 // segue o sistema. Contraste WCAG medido de verdade (texto 4,5:1; numeros grandes 3:1) nos dois temas.
 const AMOSTRAS = ['body', 'h1', '.painel-saudacao', '.painel-secao > h2', '.dica', '.botao', '.principal', '.etapa-nome',
     '.etapa-numero', '.resumo dt', '.resumo dd', '.menu-principal a', '.menu-principal a[aria-current="page"]', '.topo-loja',
-    '.relatorio-cabeca h3', '.relatorio h4', '.linhas dt', '.linhas dd', '.linha-saida dd', '.tabela td', '.tabela th'];
+    '.relatorio-cabeca h3', '.relatorio h4', '.linhas dt', '.linhas dd', '.linha-saida dd', '.tabela td', '.tabela th',
+    '.quadro-abas button', '.etiqueta', '.quadro-dias', '.quadro-cartao strong'];
 
 /** Menor contraste de cada seletor: cor do texto contra o primeiro fundo opaco dos ancestrais. */
 async function contrastes(page) {
@@ -94,6 +95,8 @@ test('o botao alterna claro e escuro, guarda a escolha e o contraste fica AA nos
     await abrir(page, '/relatorios');
     conferir(await contrastes(page), 'escuro nos relatorios');
     conferirGraficos(await contrastesDosGraficos(page), 'escuro');
+    await abrir(page, '/ordens');
+    conferir(await contrastes(page), 'escuro no quadro de OS');
     await abrir(page, '/painel');
 
     await page.reload();

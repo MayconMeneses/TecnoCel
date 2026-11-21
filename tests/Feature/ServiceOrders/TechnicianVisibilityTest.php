@@ -28,7 +28,7 @@ it('tecnico: OS nao atribuida (de outro tecnico ou sem tecnico) some da lista e 
     $livre = X::os();
     C::como($tec);
 
-    $html = $this->get('/ordens')->assertOk()->getContent();
+    $html = $this->get('/ordens?view=lista')->assertOk()->getContent();
     expect($html)->toContain($minha->protocol())->not->toContain($dele->protocol())->not->toContain($livre->protocol());
     $this->get('/ordens/'.$minha->public_id)->assertOk();
     $this->get('/ordens/'.$dele->public_id)->assertNotFound();
@@ -37,7 +37,7 @@ it('tecnico: OS nao atribuida (de outro tecnico ou sem tecnico) some da lista e 
     F::em(F::LOJA_A, function () use ($tec, $dele): void {
         $this->actingAs($tec);
         Livewire::test(Show::class, ['order' => $dele])->assertNotFound();
-        $lista = Livewire::test(Index::class)->assertDontSee($dele->protocol());
+        $lista = Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->assertDontSee($dele->protocol());
         expect($lista)->not->toBeNull();
     });
 });
@@ -100,13 +100,13 @@ it('fila sem tecnico: so aparece para quem atribui e lista as OS sem tecnico (ex
         $this->actingAs($atd);
         // Busca pelo numero dentro da fila: o banco de teste acumula OS sem tecnico de outras rodadas, e a primeira
         // pagina deixava de mostrar a OS nova (fila em ordem de chegada).
-        Livewire::test(Index::class)->assertSee('Sem técnico (fila de atribuição)')
+        Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->assertSee('Sem técnico (fila de atribuição)')
             ->set('assignment', 'none')
             ->set('search', (string) $livre->number)->assertSee($livre->protocol())
             ->set('search', (string) $comTec->number)->assertDontSee($comTec->protocol());
     });
     C::como(X::tecnico());
-    $this->get('/ordens')->assertOk()->assertDontSee('fila de atribuição');
+    $this->get('/ordens?view=lista')->assertOk()->assertDontSee('fila de atribuição');
 });
 
 it('isolamento: OS e tecnico de outra loja nao aparecem no detalhe nem na lista de tecnicos', function () {

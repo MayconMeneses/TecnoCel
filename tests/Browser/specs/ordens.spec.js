@@ -73,7 +73,12 @@ for (const largura of [375, 1280]) {
         await expect(page.locator('[data-timeline] button, [data-timeline] input, [data-timeline] a')).toHaveCount(0);
         await conferir(page, 'detalhe da OS');
 
+        // D-47: /ordens abre no quadro; a OS nova esta em Pendentes. A lista fica em "Ver em lista".
         await abrir(page, '/ordens');
+        await expect(page.locator('[data-quadro]')).toBeVisible();
+        await expect(page.locator('[data-coluna="pendentes"]')).toContainText(nome);
+        await conferir(page, 'quadro de ordens');
+        await page.getByRole('link', { name: 'Ver em lista' }).click();
         await page.getByLabel('Pesquisar por protocolo, cliente ou IMEI').fill(nome);
         await expect(page.locator('li.cartao')).toHaveCount(1);
         await expect(page.locator('li.cartao')).toContainText(`Cliente: ${nome}`);

@@ -44,7 +44,7 @@ it('tecnico lista, mas nao cria, e so ve as OS atribuidas a ele', function () {
     // Matriz secao 5: OS de outro tecnico ou sem tecnico responde 404 (nao confirma que existe).
     $this->get('/ordens/'.$livre->public_id)->assertNotFound();
     $this->get('/ordens/nova')->assertForbidden();
-    $html = $this->get('/ordens')->assertOk()->getContent();
+    $html = $this->get('/ordens?view=lista')->assertOk()->getContent();
     expect($html)->toContain($atribuida->protocol())->not->toContain('>'.$livre->protocol().'<');
 });
 
@@ -53,7 +53,7 @@ it('tecnico sem nenhuma OS atribuida ve a lista vazia (OS sem tecnico nao aparec
     S::criar(F::LOJA_A);
     C::como($tecnico);
 
-    $this->get('/ordens')->assertOk()->assertSee('Nenhuma ordem de serviço ainda.');
+    $this->get('/ordens?view=lista')->assertOk()->assertSee('Nenhuma ordem de serviço ainda.');
 });
 
 it('papel acumulado tecnico + atendente ve todas (view_all vence a restricao)', function () {

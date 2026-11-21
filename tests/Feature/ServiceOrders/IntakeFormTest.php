@@ -80,14 +80,14 @@ it('lista: busca por protocolo, cliente, IMEI e filtro de status', function () {
 
     F::em(F::LOJA_A, function () use ($ator, $os, $marca): void {
         $this->actingAs($ator);
-        Livewire::test(Index::class)->set('search', 'Zelia '.$marca)->assertSee($os->protocol())->assertDontSee('Outra'.$marca);
-        Livewire::test(Index::class)->set('search', (string) $os->number)->assertSee($os->protocol());
-        Livewire::test(Index::class)->set('search', substr(S::IMEI_VALIDO, 5, 8))->assertSee($os->protocol());
-        Livewire::test(Index::class)->set('search', S::IMEI_VALIDO)->assertSee($os->protocol());
-        Livewire::test(Index::class)->set('search', '98877')->assertSee($os->protocol());
-        Livewire::test(Index::class)->set('search', 'Zelia '.$marca)->set('status', 'entregue')->assertDontSee($os->protocol())->assertSee('Nenhuma ordem de serviço encontrada');
-        Livewire::test(Index::class)->set('search', 'Zelia '.$marca)->set('status', 'recebido')->assertSee($os->protocol());
-        Livewire::test(Index::class)->set('search', 'inexistente-'.$marca)->assertSee('Nenhuma ordem de serviço encontrada');
+        Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->set('search', 'Zelia '.$marca)->assertSee($os->protocol())->assertDontSee('Outra'.$marca);
+        Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->set('search', (string) $os->number)->assertSee($os->protocol());
+        Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->set('search', substr(S::IMEI_VALIDO, 5, 8))->assertSee($os->protocol());
+        Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->set('search', S::IMEI_VALIDO)->assertSee($os->protocol());
+        Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->set('search', '98877')->assertSee($os->protocol());
+        Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->set('search', 'Zelia '.$marca)->set('status', 'entregue')->assertDontSee($os->protocol())->assertSee('Nenhuma ordem de serviço encontrada');
+        Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->set('search', 'Zelia '.$marca)->set('status', 'recebido')->assertSee($os->protocol());
+        Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->set('search', 'inexistente-'.$marca)->assertSee('Nenhuma ordem de serviço encontrada');
     });
 });
 

@@ -46,6 +46,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **D-43 e D-44 (2026-11-20, EV-D43-D44):** garantia legal de 90 dias a partir da retirada (resolve G-13); política LGPD de papéis, incidente e guarda dos dados (resolve G-15 e G-16). A eliminação automática dos dados vencidos é o próximo lote.
 - **D-45 (2026-11-20):** pós-venda só para OS consertada (resolve G-26).
 - **D-46 (2026-11-20, EV-D46):** eliminação automática diária das fotos vencidas e do conteúdo das mensagens antigas, com simulação e registro por loja; achado 2 do ensaio de incidente aceito pelo dono.
+- **D-47 (2026-11-21, EV-D47):** quadro das OS como tela padrão de Ordens de serviço (Pendentes, Em conserto, Retirada e Entregues dos últimos 7 dias), com abas no celular.
 - **Próximo:** o que depende do dono: chave pública do backup e uma sessão de mesa ao vivo do ensaio de incidente (opcional). Antes de 2027-11: decidir como eliminar os eventos de segurança com 12 meses.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
