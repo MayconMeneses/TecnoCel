@@ -35,7 +35,7 @@ function violacoesDeFloat(string $diretorio): array
 
 it('nao usa float, floatval, round e afins em Finance e Quotes', function (string $dominio) {
     expect(violacoesDeFloat(dirname(__DIR__, 3).'/app/Domain/'.$dominio))->toBe([]);
-})->with(['Finance', 'Quotes']);
+})->with(['Finance', 'Quotes', 'Stock']);
 
 it('o detector pega float, floatval, round, casts e literais decimais', function () {
     $tmp = sys_get_temp_dir().'/nofloat_'.bin2hex(random_bytes(4));

@@ -59,7 +59,8 @@ Mensal, anual ou por período, no fuso da loja. Faturamento é o que foi recebid
 
 ## 7a. Vendas e despesas (D-42)
 
-- **Vendas** (administrador e atendente): para peça ou acessório vendido no balcão, fora de OS. Informe o item, a quantidade, o preço de venda e a forma de pagamento; o custo é opcional e serve para o relatório mostrar o lucro. O registro **não é nota fiscal** e não controla estoque.
+- **Vendas** (administrador e atendente): peça, acessório ou aparelho celular vendido no balcão, fora de OS. Informe o item, a quantidade, o preço de venda e a forma de pagamento; o custo é opcional e serve para o relatório mostrar o lucro. Aparelho pede marca, modelo e estado (novo, seminovo ou usado); IMEI, cor e armazenamento são opcionais. O registro **não é nota fiscal**.
+- **Estoque** (aba ao lado de Vendas; administrador e atendente): cadastre o item com a quantidade que entra, o custo e o preço. Cada aparelho é cadastrado sozinho, com o IMEI. Para vender do estoque, leia o código de barras (ou o IMEI) no campo "Código de barras ou IMEI" com o leitor USB ou Bluetooth, ou escolha em "Do estoque": a quantidade sai sozinha e ler o mesmo código de novo soma 1. Anular a venda devolve ao estoque. Mercadoria que chega entra em "Dar entrada" no item. Perda, quebra ou contagem: só o administrador ajusta, com senha e motivo. Tudo fica no histórico do item. **Não lance a compra de mercadoria em Despesas**: o custo entra no lucro quando o item é vendido; lançar nos dois conta em dobro.
 - **Despesas** (administrador): aluguel, energia, salários e outros gastos da loja, com o dia em que aconteceram (nunca no futuro). Peça usada numa OS entra como custo da OS, não como despesa.
 - **Errou?** O administrador anula com motivo (pede a senha de novo) e lança o certo. Nada é apagado.
 - **Relatório:** o faturamento continua sendo o dinheiro das OS; as vendas e as despesas aparecem em linhas próprias, com a receita total e o lucro líquido, também nos gráficos.

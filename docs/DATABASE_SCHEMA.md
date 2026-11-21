@@ -82,7 +82,7 @@ Detalhes de papéis, funções e gatilhos: [07-papeis-rls-funcoes.md](database/0
 | `password_reset_tokens` | Não criada: sem e-mail transacional no escopo; a redefinição é feita por administrador da loja (senha temporária). Fortify com a função de reset desligada. |
 | `job_batches` | Não criada: não usaremos `Bus::batch`. |
 | `platform_admins` | Não criada: administração da plataforma por comandos artisan (D-13), executados com credencial de servidor, auditados em `security_events`. |
-| `payment_methods`, `products`, `notifications` | Não criadas: métodos são lista fechada no CHECK (D-21); sem estoque nem notificação interna no escopo. |
+| `payment_methods`, `products`, `notifications` | Não criadas: métodos são lista fechada no CHECK (D-21); sem notificação interna no escopo. O estoque entrou pela D-50 como `stock_items` (cadastro do item: peça, acessório ou aparelho com IMEI; código de barras único na loja) e `stock_movements` (livro somente inserção; o saldo é a soma), com RLS forçada; `store_sales` ganhou os campos do aparelho e `stock_item_id`. |
 | `password_history`, `personal_access_tokens` | Não criadas: sem API pública nem política de histórico pedida. |
 
 ## 5. Diagrama ER (Mermaid)

@@ -62,6 +62,7 @@ Convenções:
 | D-47 | Quadro das OS como tela padrão de Ordens de serviço | DECIDIDO |
 | D-48 | Serviços realizados com peças; entregues só nos relatórios | DECIDIDO |
 | D-49 | Detalhe da OS com o essencial no topo e o resto recolhido | DECIDIDO |
+| D-50 | Venda de aparelho celular e estoque de peças, acessórios e aparelhos | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -501,6 +502,21 @@ Convenções:
 - **Sem mudança de regra:** nada saiu da tela nem mudou de permissão; os blocos recolhidos guardam o aberto/fechado depois de uma ação (`wire:ignore.self` com `wire:key` próprio em cada bloco, conferido no orcamento.spec.js).
 - **Consequências:** show.blade.php e o parcial assign-form; ServiceOrderDetailLayoutTest; ordens.spec.js e anexos.spec.js abrem os blocos recolhidos antes de conferir; orcamento.spec.js confere que "Ver fotos" aberto continua aberto depois de atribuir o técnico.
 - **Requisitos afetados:** nenhum requisito novo; muda só a apresentação do detalhe da OS (mesmos dados e permissões).
+
+## D-50 — Venda de aparelho celular e estoque de peças, acessórios e aparelhos
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono: "na parte de vendas quero ter a opção de vendas de aparelhos celulares, com modelo, marca e valor" e "uma aba para salvar estoque de peças, acessórios e aparelhos, ao lado da venda"). Escolhas do dono: aparelho com o essencial e IMEI; baixa automática ao escolher do estoque; peças da OS ainda sem baixa; estoque com histórico e alerta. No mesmo dia, o código de barras do item e o leitor físico entraram aqui (o dono enviou um prompt de leitor de código de barras; o resto dele ficou para a D-53, ver G-32). Muda o escopo do AGENTS.md seção 3, que excluía estoque.
+- **Decisão:**
+  1. **Venda de aparelho:** `store_sales` aceita o tipo aparelho, com marca, modelo e estado (novo, seminovo ou usado) obrigatórios, IMEI (15 dígitos com verificador, a mesma regra da OS), cor e armazenamento opcionais e quantidade 1. O banco recusa aparelho sem esses campos e peça ou acessório com eles; os campos novos entram no gatilho de imutabilidade.
+  2. **Estoque:** `stock_items` (tipo, nome, código de barras, campos do aparelho, custo, preço sugerido, estoque mínimo, arquivamento) e o livro `stock_movements` (entrada, baixa por venda, devolução por venda anulada e ajuste com motivo), somente inserção até para o dono, com a regra de sinal de cada tipo e uma baixa e uma devolução por venda no próprio banco. O saldo é a soma do livro; não há coluna de quantidade que possa divergir.
+  3. **Baixa:** a venda escolhida do estoque pega tipo, nome, aparelho e custo do item no servidor e baixa na mesma transação, com a linha do item travada: duas vendas da última unidade não passam e o saldo nunca fica negativo. Anular a venda devolve a quantidade. IMEI de aparelho com saldo no estoque não vende avulso.
+  4. **Aparelho é uma unidade por item** (IMEI único na loja, saldo entre 0 e 1). O aparelho que volta para a loja entra no mesmo item, pela entrada. Aparelho não tem código de barras de produto: é achado pelo IMEI (o código da caixa).
+  5. **Código de barras:** texto, nunca número (zeros à esquerda ficam); EAN-8, UPC-A, EAN-13 e GTIN-14 com dígito verificador, o resto como Code 128 (ASCII visível, até 48); único na loja; consulta por igualdade exata. O leitor USB ou Bluetooth funciona como teclado no campo "Código de barras ou IMEI" (Enter busca); nos campos de código do cadastro, o Enter não envia o formulário. Ler o mesmo código de novo na venda soma 1. Sem código interno gerado e sem etiquetas.
+  6. **Permissões:** `stock.view` e `stock.record` (administrador e atendente: ver, cadastrar, dar entrada, mudar preço, custo, mínimo e código, arquivar com saldo zero) e `stock.adjust` (só administrador, com MFA, senha recente e motivo). O técnico não acessa o estoque.
+  7. **Lucro:** a compra de mercadoria **não** é despesa; o custo entra no lucro quando o item é vendido (custo da venda). Lançar a compra também em Despesas contaria em dobro; o aviso está nas telas de Estoque e Despesas e no manual.
+- **Fora:** nota fiscal, compras, fornecedores, etiquetas, carrinho e câmera (D-53), baixa de peça pela OS.
+- **Consequências:** migração `2026_11_29_100000_create_stock_tables`; domínio `app/Domain/Stock` (Barcode, StockLedger, DeviceData, StockInput, Actions, Policy); RecordStoreSale e VoidStoreEntry passam pelo StockLedger; telas Vendas (aparelho, leitura do código, "Do estoque") e Estoque (lista, cadastro, item com entrada, ajuste, edição e histórico); rótulo do relatório e do CSV "Vendas no balcão (peças, acessórios e aparelhos)"; teste de dinheiro sem float cobre o domínio Stock.
+- **Requisitos afetados:** REQ-029 (indicador 15 do REPORTS_CATALOG), SEC (RLS e permissões novas na PERMISSIONS_MATRIX), FIN (custo da venda).
 
 ## Decisões técnicas (T-xx)
 

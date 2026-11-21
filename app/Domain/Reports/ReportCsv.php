@@ -47,7 +47,7 @@ final class ReportCsv
             'A receber no fim do período (fora do faturamento)' => $r->receivable,
             'Cobrado no período (fora do faturamento)' => $r->charged,
             // D-42: vendas avulsas e despesas; o faturamento acima segue sendo so o das OS (D-04).
-            'Vendas de peças e acessórios' => $r->operations->sales,
+            'Vendas no balcão (peças, acessórios e aparelhos)' => $r->operations->sales,
             'Custo das vendas' => $r->operations->salesCost,
             'Despesas da loja' => $r->operations->expenses,
             'Receita total (faturamento mais vendas)' => $r->operations->totalRevenue,

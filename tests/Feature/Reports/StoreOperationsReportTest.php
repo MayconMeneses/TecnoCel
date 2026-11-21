@@ -79,7 +79,7 @@ it('a tela e o CSV mostram as mesmas linhas novas', function () {
         $escolha = PeriodChoice::parse(['tipo' => 'mes', 'ano' => (string) $this->ano, 'mes' => '3', 'de' => '', 'ate' => '']);
         $r = StoreReport::build($escolha->period);
         $csv = ReportCsv::render($escolha, $r);
-        expect($csv)->toContain('Financeiro (R$);Vendas de peças e acessórios;40,00')
+        expect($csv)->toContain('Financeiro (R$);Vendas no balcão (peças, acessórios e aparelhos);40,00')
             ->toContain('Financeiro (R$);Despesas da loja;90,00')
             ->toContain('Financeiro (R$);Lucro líquido;'.str_replace('.', ',', $r->operations->netResult->toDecimalString()));
     });

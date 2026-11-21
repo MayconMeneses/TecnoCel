@@ -72,7 +72,10 @@ it('o gatilho barra alteracao, DELETE e TRUNCATE ate para o dono', function () {
 
     expect($como("update store_expenses set amount = 1.00 where id = {$d->id}"))->toThrow(QueryException::class, 'somente insercao');
     expect($como("delete from store_expenses where id = {$d->id}"))->toThrow(QueryException::class, 'nao pode ser apagada');
-    expect($como('truncate store_sales'))->toThrow(QueryException::class, 'em massa');
+    // D-50: com o estoque apontando para store_sales, o TRUNCATE simples ja para na FK; com CASCADE chega ao gatilho.
+    expect($como('truncate store_sales'))->toThrow(QueryException::class, 'foreign key');
+    expect($como('truncate store_sales cascade'))->toThrow(QueryException::class, 'em massa');
+    expect($como('truncate store_expenses'))->toThrow(QueryException::class, 'em massa');
 });
 
 it('CHECKs: categoria, valor, total diferente de quantidade x preco e forma de pagamento sao recusados pelo banco', function () {

@@ -5,6 +5,8 @@ namespace App\Domain\Finance\Models;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Identity\Models\User;
+use App\Domain\Stock\Enums\DeviceCondition;
+use App\Domain\Stock\Models\StockItem;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyCast;
 use App\Support\Tenancy\BelongsToStore;
@@ -13,8 +15,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Venda avulsa de peca ou acessorio no balcao (D-42), fora de OS. Sem estoque nem nota fiscal: e o registro do dinheiro
- * que entrou e, se informado, do custo do item (para o lucro). Somente insercao, anulacao com motivo (T-11).
+ * Venda no balcao (D-42, D-50), fora de OS: peca, acessorio ou aparelho celular (com marca, modelo, estado e IMEI). Sem
+ * nota fiscal: e o registro do dinheiro que entrou e, se informado, do custo do item (para o lucro). Pode ter saido do
+ * estoque (stock_item_id). Somente insercao, anulacao com motivo (T-11).
  *
  * @property int $id
  * @property int $store_id
@@ -25,6 +28,13 @@ use Illuminate\Support\Carbon;
  * @property Money $amount
  * @property ?Money $unit_cost
  * @property ?Money $cost_amount
+ * @property ?string $device_brand
+ * @property ?string $device_model
+ * @property ?DeviceCondition $device_condition
+ * @property ?string $device_imei
+ * @property ?string $device_color
+ * @property ?string $device_storage
+ * @property ?int $stock_item_id
  * @property PaymentMethod $method
  * @property Carbon $sold_at
  * @property int $recorded_by_user_id
@@ -56,10 +66,17 @@ final class StoreSale extends Model
             'unit_cost' => MoneyCast::class,
             'cost_amount' => MoneyCast::class,
             'method' => PaymentMethod::class,
+            'device_condition' => DeviceCondition::class,
             'sold_at' => 'datetime',
             'created_at' => 'datetime',
             'voided_at' => 'datetime',
         ];
+    }
+
+    /** @return BelongsTo<StockItem, $this> */
+    public function stockItem(): BelongsTo
+    {
+        return $this->belongsTo(StockItem::class, 'stock_item_id');
     }
 
     /** @return BelongsTo<User, $this> */

@@ -1,0 +1,14 @@
+/* Vendas e Estoque (D-50). Mesmos tokens do app.css: abas como as do quadro (D-47), aviso de estoque baixo em atencao
+   e saldo em numeros tabulares. */
+@layer components {
+    .abas-paginas { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.5rem; margin: 0 0 1rem; }
+    .abas-paginas a { display: flex; align-items: center; justify-content: center; min-height: var(--spacing-toque); padding: 0 1rem; font-weight: 600; color: var(--marca); text-decoration: none; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--radius-controle); }
+    .abas-paginas a[aria-current='page'] { color: var(--no-principal); background: #0b4f9c; border-color: #0b4f9c; }
+    .leitura-codigo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }
+    .leitura-codigo p { flex: 1 1 14rem; margin: 0; }
+    .estoque-saldo { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .estoque-baixo { color: var(--atencao); font-weight: 700; }
+    .estoque-filtros { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: flex-end; }
+    .estoque-filtros p { margin: 0; }
+    [data-stock-items] a { display: inline-flex; align-items: center; min-height: var(--spacing-toque); }
+}

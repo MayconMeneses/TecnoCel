@@ -1,7 +1,7 @@
 @php($meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'])
 <div>
     <h1>Despesas da loja</h1>
-    <p class="dica">Aluguel, energia, salários e outros gastos da loja. Peça usada numa OS entra como custo da OS; peça vendida no balcão leva o custo na própria venda.</p>
+    <p class="dica">Aluguel, energia, salários e outros gastos da loja. Peça usada numa OS entra como custo da OS; peça vendida no balcão leva o custo na própria venda. Compra de mercadoria para o estoque não é despesa: o custo entra no lucro quando o item é vendido.</p>
     @if ($feedback !== '')
         <p class="aviso sucesso" role="status">{{ $feedback }}</p>
     @endif

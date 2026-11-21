@@ -6,7 +6,7 @@ use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 
-/** Vendas avulsas de pecas e acessorios (D-42): administrador e atendente lancam; so administrador anula (senha recente na Action). */
+/** Vendas no balcao de peca, acessorio ou aparelho (D-42, D-50): administrador e atendente lancam; so administrador anula (senha recente na Action). */
 final class StoreSalePolicy
 {
     public function viewAny(User $ator): bool

@@ -13,7 +13,7 @@ test('venda e despesa pelo celular: registrar, ver no mes e anular', async ({ pa
     const marca = String(Date.now()).slice(-6);
 
     await abrir(page, '/vendas');
-    await expect(page.getByRole('heading', { name: 'Vendas de peças e acessórios' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Vendas no balcão' })).toBeVisible();
     await page.getByLabel('Acessório', { exact: true }).check();
     await page.getByLabel('Descrição').fill(`Capinha ${marca}`);
     await page.getByLabel('Quantidade').fill('2');

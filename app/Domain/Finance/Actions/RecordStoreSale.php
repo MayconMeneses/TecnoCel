@@ -6,6 +6,10 @@ use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Models\User;
+use App\Domain\Stock\Data\DeviceData;
+use App\Domain\Stock\Enums\MovementType;
+use App\Domain\Stock\Models\StockItem;
+use App\Domain\Stock\StockLedger;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyParser;
 use Illuminate\Support\Carbon;
@@ -14,20 +18,37 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Lanca uma venda avulsa de peca ou acessorio no balcao (D-42), sem estoque e sem nota fiscal. O total e o custo total
- * saem do servidor (quantidade x preco), nunca da tela; o custo unitario e opcional e serve para o lucro. A data e a
- * hora do servidor (sem venda retroativa).
+ * Lanca uma venda no balcao (D-42, D-50): peca, acessorio ou aparelho celular, sem nota fiscal. Do estoque: tipo, nome,
+ * aparelho e custo vem do item (no servidor) e a baixa sai na mesma transacao, com o item travado, entao duas vendas da
+ * ultima unidade nao passam. Avulsa: o aparelho leva marca, modelo e estado; IMEI de aparelho que esta no estoque e
+ * recusado (deve sair do estoque). O total e o custo total saem do servidor; a data e a hora do servidor.
  */
 class RecordStoreSale
 {
     public const MAX_UNIT_CENTS = 10000000;   // R$ 100.000,00, mesmo teto do orcamento
 
-    public function handle(User $ator, string $kind, string $description, string $quantity, string $unitPrice, string $unitCost, string $method): StoreSale
+    public function __construct(private readonly StockLedger $livro) {}
+
+    /** @param  array{brand?: string, model?: string, condition?: string, imei?: string, color?: string, storage?: string}  $device */
+    public function handle(User $ator, string $kind, string $description, string $quantity, string $unitPrice, string $unitCost, string $method, array $device = [], string $stockItem = ''): StoreSale
     {
         Gate::forUser($ator)->authorize('create', StoreSale::class);
-        [$tipo, $descricao, $qtd, $preco, $custo, $forma] = $this->validar($kind, $description, $quantity, $unitPrice, $unitCost, $method);
+        $doEstoque = $stockItem === '' ? null : $this->itemDoEstoque($ator, $stockItem);
+        $tipo = $doEstoque->kind ?? SaleKind::tryFrom($kind);
+        $aparelho = null;
+        $erros = [];
+        if ($doEstoque === null && $tipo === SaleKind::Device) {
+            try {
+                $aparelho = DeviceData::fromInput($device);
+            } catch (ValidationException $e) {
+                $erros = array_map(fn (array $m): string => $m[0], $e->errors());
+            }
+        }
+        [$descricao, $qtd, $preco, $custo, $forma] = $this->validar($tipo, $doEstoque === null ? $description : $doEstoque->name, $quantity, $unitPrice, $unitCost, $method, $erros, $aparelho);
+        $custo ??= $doEstoque?->unit_cost;
 
-        return DB::transaction(function () use ($ator, $tipo, $descricao, $qtd, $preco, $custo, $forma): StoreSale {
+        return DB::transaction(function () use ($ator, $tipo, $descricao, $qtd, $preco, $custo, $forma, $aparelho, $doEstoque): StoreSale {
+            $item = $doEstoque === null ? null : $this->livro->lock($doEstoque->id);
             $venda = (new StoreSale)->forceFill([
                 'store_id' => $ator->store_id,
                 'kind' => $tipo,
@@ -38,29 +59,68 @@ class RecordStoreSale
                 'unit_cost' => $custo,
                 'cost_amount' => $custo?->multiply($qtd),
                 'method' => $forma,
+                ...($aparelho?->columns() ?? $this->colunasDoItem($item)),
+                'stock_item_id' => $item?->id,
                 'sold_at' => Carbon::now(),
                 'recorded_by_user_id' => $ator->id,
             ]);
+            if ($item !== null) {
+                $this->livro->assertAvailable($item, $qtd);
+            }
             $venda->save();
+            if ($item !== null) {
+                $this->livro->record($item, MovementType::Sale, -$qtd, $ator, vendaId: $venda->id);
+            }
 
             return $venda->refresh();
         });
     }
 
-    /** @return array{0: SaleKind, 1: string, 2: int, 3: Money, 4: ?Money, 5: PaymentMethod} */
-    private function validar(string $kind, string $description, string $quantity, string $unitPrice, string $unitCost, string $method): array
+    private function itemDoEstoque(User $ator, string $publicId): StockItem
     {
-        $erros = [];
-        $tipo = SaleKind::tryFrom($kind);
-        if ($tipo === null) {
-            $erros['kind'] = 'Escolha peça ou acessório.';
+        Gate::forUser($ator)->authorize('viewAny', StockItem::class);
+        $item = preg_match('/^[0-9a-f-]{36}$/', $publicId) === 1 ? StockItem::query()->where('public_id', $publicId)->first() : null;
+        if ($item === null || $item->archived_at !== null) {
+            throw ValidationException::withMessages(['stockItem' => 'Escolha um item do estoque desta loja.']);
         }
-        $descricao = trim((string) preg_replace('/\s+/u', ' ', $description));
-        if (mb_strlen($descricao) < 2 || mb_strlen($descricao) > 200) {
+
+        return $item;
+    }
+
+    /** @return array<string, string|null> */
+    private function colunasDoItem(?StockItem $item): array
+    {
+        if ($item?->kind !== SaleKind::Device) {
+            return [];
+        }
+
+        return [
+            'device_brand' => $item->device_brand,
+            'device_model' => $item->device_model,
+            'device_condition' => $item->device_condition?->value,
+            'device_imei' => $item->device_imei,
+            'device_color' => $item->device_color,
+            'device_storage' => $item->device_storage,
+        ];
+    }
+
+    /**
+     * @param  array<string, string>  $erros
+     * @return array{0: string, 1: int, 2: Money, 3: ?Money, 4: PaymentMethod}
+     */
+    private function validar(?SaleKind $tipo, string $description, string $quantity, string $unitPrice, string $unitCost, string $method, array $erros, ?DeviceData $aparelho): array
+    {
+        if ($tipo === null) {
+            $erros['kind'] = 'Escolha peça, acessório ou aparelho celular.';
+        }
+        $descricao = $aparelho?->name() ?? trim((string) preg_replace('/\s+/u', ' ', $description));
+        if ($tipo !== SaleKind::Device && (mb_strlen($descricao) < 2 || mb_strlen($descricao) > 200)) {
             $erros['description'] = 'Descreva o item com 2 a 200 caracteres.';
         }
         $qtd = preg_match('/^\d{1,4}$/', trim($quantity)) === 1 ? (int) trim($quantity) : 0;
-        if ($qtd < 1 || $qtd > 1000) {
+        if ($tipo === SaleKind::Device && $qtd !== 1) {
+            $erros['quantity'] = 'Aparelho é vendido um por vez (quantidade 1).';
+        } elseif ($qtd < 1 || $qtd > 1000) {
             $erros['quantity'] = 'Informe a quantidade de 1 a 1000.';
         }
         $preco = MoneyParser::tryParse($unitPrice);
@@ -78,10 +138,14 @@ class RecordStoreSale
         if ($forma === null) {
             $erros['method'] = 'Escolha a forma de pagamento.';
         }
+        $noEstoque = $aparelho?->imei === null ? null : StockItem::query()->where('device_imei', $aparelho->imei)->first();
+        if ($noEstoque !== null && $this->livro->balance($noEstoque) > 0) {
+            $erros['deviceImei'] = 'Este aparelho está no estoque: escolha-o em "Do estoque" para dar baixa.';
+        }
         if ($erros !== [] || $preco === null || $forma === null) {
             throw ValidationException::withMessages($erros);
         }
 
-        return [$tipo, $descricao, $qtd, $preco, $custo, $forma];
+        return [$descricao, $qtd, $preco, $custo, $forma];
     }
 }

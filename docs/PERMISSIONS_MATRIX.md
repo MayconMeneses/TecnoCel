@@ -72,6 +72,9 @@ O valor da primeira coluna é o valor do caso do enum `Permission`. O teste lê 
 | expense.void | S | - | - | S | S |
 | sale.record | S | S | - | - | - |
 | sale.void | S | - | - | S | S |
+| stock.view | S | S | - | - | - |
+| stock.record | S | S | - | - | - |
+| stock.adjust | S | - | - | S | S |
 | warranty.view | S | S | S | - | - |
 | warranty.return_open | S | S | - | - | - |
 | warranty.coverage_decide | S | - | S | - | S |
@@ -95,7 +98,8 @@ Notas por permissão:
 - **financial_adjustment.record:** desconto pós-aprovação ou acréscimo, assinado, com motivo. Só inserção.
 - **cost.record / cost.void:** custo direto da OS. Anulação por par `voided_at/by/reason`, nunca `DELETE`.
 - **expense.record / expense.void (D-42):** despesas gerais da loja (aluguel, energia, salários…), só administrador; a data é escolhida e nunca no futuro; anular pede senha recente e motivo.
-- **sale.record / sale.void (D-42):** venda avulsa de peça ou acessório no balcão, sem estoque e sem nota fiscal; administrador e atendente lançam (data do servidor); só o administrador anula, com senha recente e motivo.
+- **sale.record / sale.void (D-42, D-50):** venda no balcão de peça, acessório ou aparelho celular, sem nota fiscal; pode sair do estoque (baixa automática); administrador e atendente lançam (data do servidor); só o administrador anula, com senha recente e motivo (a anulação devolve ao estoque).
+- **stock.view / stock.record / stock.adjust (D-50):** administrador e atendente veem o estoque, cadastram itens, dão entrada e mudam preço, mínimo e código de barras; só o administrador ajusta o saldo (perda, quebra, contagem), com senha recente e motivo. O técnico não acessa o estoque.
 - **warranty.coverage_decide:** decide "coberto" ou "não coberto" no retorno em garantia, com motivo. Imutável quando o conserto começa (D-03).
 - **attachment.view:** inclui o download. O servidor repete a Policy da OS. Cada download gera registro em `security_events`.
 - **report.view / report.export / finance.view:** só `admin`. Relatórios financeiros e de resultado nunca aparecem para atendente ou técnico.

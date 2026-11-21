@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Domain\Stock\Actions;
+
+use App\Domain\Finance\Enums\SaleKind;
+use App\Domain\Identity\Models\User;
+use App\Domain\Stock\Data\StockInput;
+use App\Domain\Stock\Models\StockItem;
+use App\Domain\Stock\StockLedger;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Muda o que pode mudar no item (D-50): custo, preco de venda, estoque minimo e codigo de barras (este so em peca e
+ * acessorio, unico na loja). Tipo, nome e dados do aparelho nao mudam (o banco nem da permissao para isso).
+ */
+class UpdateStockItem
+{
+    public function __construct(private readonly StockLedger $livro) {}
+
+    public function handle(User $ator, int $itemId, string $unitCost, string $salePrice, string $minQuantity, string $barcode): StockItem
+    {
+        try {
+            return DB::transaction(function () use ($ator, $itemId, $unitCost, $salePrice, $minQuantity, $barcode): StockItem {
+                $item = $this->livro->lock($itemId);
+                Gate::forUser($ator)->authorize('record', $item);
+                $erros = [];
+                $aparelho = $item->kind === SaleKind::Device;
+                $codigo = $aparelho ? null : StockInput::barcode($barcode, 'editBarcode', $erros);
+                $dados = [
+                    'unit_cost' => StockInput::money($unitCost, 'editCost', $erros, true),
+                    'sale_price' => StockInput::money($salePrice, 'editPrice', $erros, false),
+                    'min_quantity' => $aparelho ? null : StockInput::minimum($minQuantity, 'editMinimum', $erros),
+                    'barcode' => $codigo,
+                ];
+                if ($codigo !== null && StockItem::query()->where('barcode', $codigo)->whereKeyNot($item->id)->exists()) {
+                    $erros['editBarcode'] = 'Este código de barras já está em outro item do estoque.';
+                }
+                if ($erros !== []) {
+                    throw ValidationException::withMessages($erros);
+                }
+                $item->forceFill($dados)->save();
+
+                return $item->refresh();
+            });
+        } catch (QueryException $e) {
+            if ($e->getCode() === '23505') {
+                throw ValidationException::withMessages(['editBarcode' => 'Este código de barras já está em outro item do estoque.']);
+            }
+            throw $e;
+        }
+    }
+}
