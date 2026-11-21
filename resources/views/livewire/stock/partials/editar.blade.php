@@ -21,6 +21,7 @@
                     <label for="edit-barcode">Código de barras</label>
                     {{-- O Enter do leitor so confirma o campo: nao envia o formulario. --}}
                     <input id="edit-barcode" type="text" wire:model="editBarcode" wire:keydown.enter.prevent autocomplete="off" maxlength="60">
+                    <button type="button" class="botao-camera" data-camera-para="edit-barcode">Ler pela câmera</button>
                     @error('editBarcode') <span class="erro" role="alert">{{ $message }}</span> @enderror
                 </p>
             @endif

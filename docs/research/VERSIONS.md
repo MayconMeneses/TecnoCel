@@ -45,6 +45,7 @@ Pest 5 exige PHP ^8.4: sem conflito com PHP 8.5; PHP 8.3 não serve ao conjunto.
 | PostgreSQL | 18.7 |
 | Node.js (imagem node:24-alpine) | 24.22.3 |
 | nginx | stable-alpine (tag móvel; fixar no lote 6) |
+| zxing-wasm (D-53, leitura pela câmera) | 3.1.6, versão exata (MIT; publicada em 2026-10-19; dependências type-fest e @types/emscripten; npm audit sem advisories em 2026-11-21) |
 
 composer audit e npm audit sem advisories na mesma data.
 

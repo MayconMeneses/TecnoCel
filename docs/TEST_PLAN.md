@@ -206,6 +206,8 @@ Comandos propostos (PROVÁVEL; dependem do lote 1.1 e de o Docker estar ligado p
 
 Se o Docker não estiver ligado, o gate fica BLOCKED (e não NOT_RUN silencioso), com o motivo registrado.
 
+**Banco de teste zerado antes da rodada completa (2026-11-21).** Os testes não apagam o que gravam nos livros somente inserção (vendas, estoque, pagamentos, eventos), então os dados sintéticos do `tecnocel_test` se acumulavam entre rodadas; na rodada da D-50 a lista de usuários da loja de teste estourou a memória (UsersLivewireTest). A rodada completa no Podman é `sh scripts/podman/gates.sh` (já zera o banco de teste antes) e `sh scripts/podman/gates-browser.sh` (navegador). Para zerar à mão: `sh scripts/podman/reset-test-db.sh` (Podman) ou `sh scripts/wsl/reset-test-db.sh` (sem Docker). O script tem o nome do banco fixo (`tecnocel_test`, conferido antes de apagar), apaga o esquema `app_private` que o `migrate:fresh` não alcança e roda as migrações de novo. O banco de desenvolvimento não é tocado. No meio do trabalho, o subconjunto afetado pode rodar sem zerar.
+
 ## 9. O que os testes não provam (§20.3)
 
 Passar nos testes não prova ausência de vulnerabilidades. Ficam sem cobertura automatizada: comportamento real em iOS e Android (HEIC, teclado, toque), entrega de mensagem pela Meta, qualidade da conta e limites de envio, jurídico (CDC, LGPD), desempenho sob carga e hospedagem final (D-11). Cada um entra no registro como "não verificado" até haver evidência.

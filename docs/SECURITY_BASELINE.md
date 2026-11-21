@@ -103,6 +103,8 @@ O contexto é definido por um middleware que abre `DB::transaction` em torno da 
 
 ### CSP
 
+**D-53 (2026-11-21):** a CSP em vigor (bloqueio) acrescenta `'wasm-unsafe-eval'` em `script-src`, só para o leitor de código de barras pela câmera (zxing-wasm). Ele permite compilar WebAssembly e **não** libera `eval` de JavaScript nem script de outra origem; o `.wasm` é servido pelo próprio sistema (`connect-src 'self'`) e só carrega quando a câmera é aberta. A `Permissions-Policy` passou de `camera=()` para `camera=(self)`; microfone, localização e pagamento continuam bloqueados. A imagem da câmera é lida no aparelho e não vai ao servidor. SecurityHeadersTest confere os dois cabeçalhos.
+
 Diretivas propostas, a começar em **Report-Only**:
 
 ```

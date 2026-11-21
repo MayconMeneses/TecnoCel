@@ -16,6 +16,7 @@
                 @error('code') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
             <button type="submit">Buscar no estoque</button>
+            <button type="button" class="botao-camera" data-camera-para="sale-code" data-camera-enviar>Ler pela câmera</button>
         </form>
     @endif
 

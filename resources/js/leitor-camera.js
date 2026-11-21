@@ -1,0 +1,199 @@
+// Leitura de codigo de barras pela camera (D-53). O botao "Ler pela câmera" fica ao lado do campo do codigo
+// (data-camera-para="id do campo"). Ao ler, preenche o campo como se fosse digitado; com data-camera-enviar, envia o
+// formulario (a mesma busca do Enter do leitor USB). A imagem e processada so no aparelho, pelo zxing-wasm servido pelo
+// proprio sistema: nada de imagem vai ao servidor e nada e guardado. Uma leitura fecha a camera, entao um produto
+// parado na frente dela nao e somado varias vezes. Sem codigo inline (CSP, T-12).
+const FORMATOS = ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128'];
+const INTERVALO_MS = 180;
+
+let leitor = null;   // { readBarcodes } depois da primeira carga
+let sessao = null;   // camera aberta: { dialogo, video, fluxo, campo, enviar, parar }
+
+async function carregarLeitor() {
+    if (leitor) return leitor;
+    const [{ prepareZXingModule, readBarcodes }, { default: wasmUrl }] = await Promise.all([
+        import('zxing-wasm/reader'),
+        import('zxing-wasm/reader/zxing_reader.wasm?url'),
+    ]);
+    // O padrao do zxing-wasm busca o .wasm numa CDN; aqui ele vem do proprio sistema (connect-src 'self').
+    await prepareZXingModule({ overrides: { locateFile: (caminho, prefixo) => (caminho.endsWith('.wasm') ? wasmUrl : prefixo + caminho) }, fireImmediately: true });
+    leitor = { readBarcodes };
+
+    return leitor;
+}
+
+function el(tag, attrs = {}, texto = '') {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (texto) n.textContent = texto;
+
+    return n;
+}
+
+function montarDialogo() {
+    const dialogo = el('dialog', { class: 'camera-dialogo', 'aria-labelledby': 'camera-titulo', 'data-camera-dialogo': '' });
+    const titulo = el('h2', { id: 'camera-titulo' }, 'Ler código pela câmera');
+    const video = el('video', { playsinline: '', muted: '', autoplay: '', 'aria-hidden': 'true' });
+    const mira = el('div', { class: 'camera-mira', 'aria-hidden': 'true' });
+    const quadro = el('div', { class: 'camera-quadro' });
+    quadro.append(video, mira);
+    const status = el('p', { class: 'camera-status', role: 'status', 'aria-live': 'polite' }, 'Abrindo a câmera...');
+    const acoes = el('p', { class: 'acoes' });
+    const lanterna = el('button', { type: 'button', hidden: '', 'data-camera-lanterna': '' }, 'Ligar lanterna');
+    const trocar = el('button', { type: 'button', hidden: '', 'data-camera-trocar': '' }, 'Trocar câmera');
+    const fechar = el('button', { type: 'button', 'data-camera-fechar': '' }, 'Fechar câmera');
+    acoes.append(lanterna, trocar, fechar);
+    const dica = el('p', { class: 'dica' }, 'Aponte para o código de barras. Sem câmera, digite o código ou use o leitor.');
+    dialogo.append(titulo, quadro, status, acoes, dica);
+    video.muted = true;
+    document.body.append(dialogo);
+
+    return { dialogo, video, status, lanterna, trocar, fechar };
+}
+
+function mensagemDeErro(erro) {
+    const nome = erro?.name ?? '';
+    if (nome === 'NotAllowedError' || nome === 'SecurityError') return 'Permissão da câmera negada. Libere a câmera nas configurações do navegador ou digite o código.';
+    if (nome === 'NotFoundError' || nome === 'OverconstrainedError') return 'Nenhuma câmera encontrada neste aparelho. Digite o código ou use o leitor.';
+    if (nome === 'NotReadableError') return 'A câmera está em uso por outro aplicativo. Feche o outro aplicativo e tente de novo.';
+
+    return 'Não foi possível abrir a câmera ou o leitor. Digite o código ou use o leitor.';
+}
+
+function pararFluxo(fluxo) {
+    fluxo?.getTracks().forEach((t) => t.stop());
+}
+
+async function abrirFluxo(video, idDaCamera) {
+    const fluxo = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: idDaCamera ? { deviceId: { exact: idDaCamera } } : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+    video.srcObject = fluxo;
+    await video.play().catch(() => {});
+
+    return fluxo;
+}
+
+function encerrar() {
+    if (!sessao) return;
+    const s = sessao;
+    sessao = null;
+    s.parar = true;
+    pararFluxo(s.fluxo);
+    s.ui.video.srcObject = null;
+    if (s.ui.dialogo.open) s.ui.dialogo.close();
+    s.ui.dialogo.remove();
+    s.botao?.focus();
+}
+
+function preencher(campo, texto, enviar) {
+    campo.value = texto;
+    campo.dispatchEvent(new Event('input', { bubbles: true }));
+    campo.dispatchEvent(new Event('change', { bubbles: true }));
+    campo.focus();
+    if (enviar && campo.form) campo.form.requestSubmit();
+}
+
+async function lerQuadros(s) {
+    const tela = document.createElement('canvas');
+    const ctx = tela.getContext('2d', { willReadFrequently: true });
+    let ocupado = false;
+    const passo = async () => {
+        if (s.parar) return;
+        const v = s.ui.video;
+        if (!ocupado && v.readyState >= 2 && v.videoWidth > 0) {
+            ocupado = true;
+            try {
+                const escala = Math.min(1, 1280 / v.videoWidth);
+                tela.width = Math.round(v.videoWidth * escala);
+                tela.height = Math.round(v.videoHeight * escala);
+                ctx.drawImage(v, 0, 0, tela.width, tela.height);
+                const achados = await leitor.readBarcodes(ctx.getImageData(0, 0, tela.width, tela.height), { formats: FORMATOS, tryHarder: true, maxNumberOfSymbols: 1 });
+                const lido = achados.find((r) => r.isValid && r.text);
+                if (lido && !s.parar) {
+                    navigator.vibrate?.(60);
+                    const { campo, enviar } = s;
+                    encerrar();
+                    preencher(campo, lido.text, enviar);
+
+                    return;
+                }
+            } catch {
+                // quadro ruim: tenta o proximo
+            } finally {
+                ocupado = false;
+            }
+        }
+        setTimeout(passo, INTERVALO_MS);
+    };
+    passo();
+}
+
+async function configurarControles(s) {
+    const faixa = s.fluxo.getVideoTracks()[0];
+    const capacidades = faixa?.getCapabilities?.() ?? {};
+    s.ui.lanterna.hidden = !capacidades.torch;
+    let acesa = false;
+    s.ui.lanterna.onclick = async () => {
+        acesa = !acesa;
+        await faixa.applyConstraints({ advanced: [{ torch: acesa }] }).catch(() => { acesa = false; });
+        s.ui.lanterna.textContent = acesa ? 'Desligar lanterna' : 'Ligar lanterna';
+    };
+    const cameras = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter((d) => d.kind === 'videoinput');
+    s.ui.trocar.hidden = cameras.length < 2;
+    s.ui.trocar.onclick = async () => {
+        const atual = faixa?.getSettings?.().deviceId;
+        const proxima = cameras[(cameras.findIndex((c) => c.deviceId === atual) + 1) % cameras.length];
+        pararFluxo(s.fluxo);
+        try {
+            s.fluxo = await abrirFluxo(s.ui.video, proxima.deviceId);
+            configurarControles(s);
+        } catch (erro) {
+            s.ui.status.textContent = mensagemDeErro(erro);
+        }
+    };
+}
+
+async function abrir(botao) {
+    const campo = document.getElementById(botao.dataset.cameraPara ?? '');
+    if (!campo || sessao) return;
+    const ui = montarDialogo();
+    sessao = { ui, botao, campo, enviar: botao.hasAttribute('data-camera-enviar'), parar: false, fluxo: null };
+    const s = sessao;
+    ui.fechar.onclick = encerrar;
+    ui.dialogo.addEventListener('close', encerrar);
+    ui.dialogo.showModal();
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        ui.status.textContent = 'A câmera precisa de conexão segura (HTTPS) e de um navegador com acesso à câmera. Digite o código ou use o leitor.';
+
+        return;
+    }
+    try {
+        await carregarLeitor();
+        if (s.parar) return;
+        s.fluxo = await abrirFluxo(ui.video);
+        if (s.parar) {
+            pararFluxo(s.fluxo);
+
+            return;
+        }
+        ui.status.textContent = 'Procurando o código...';
+        configurarControles(s);
+        lerQuadros(s);
+    } catch (erro) {
+        ui.status.textContent = mensagemDeErro(erro);
+    }
+}
+
+document.addEventListener('click', (e) => {
+    const botao = e.target.closest?.('[data-camera-para]');
+    if (botao) {
+        e.preventDefault();
+        abrir(botao);
+    }
+});
+// Nunca deixa a camera ligada em segundo plano.
+document.addEventListener('visibilitychange', () => { if (document.hidden) encerrar(); });
+window.addEventListener('pagehide', encerrar);
+document.addEventListener('livewire:navigating', encerrar);

@@ -107,5 +107,5 @@ it('a CSP traz nonce por requisicao e o estilo da tela usa o mesmo nonce', funct
 
     expect($m1[1])->not->toBe($m2[1])
         ->and($r1->getContent())->toContain('nonce="'.$m1[1].'"')
-        ->and((string) $r1->headers->get('Content-Security-Policy'))->not->toContain('unsafe-inline')->not->toContain('unsafe-eval');
+        ->and((string) $r1->headers->get('Content-Security-Policy'))->not->toContain('unsafe-inline')->not->toContain("'unsafe-eval'");   // D-53: 'wasm-unsafe-eval' e permitido; o eval de JavaScript nao
 });

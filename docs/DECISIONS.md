@@ -63,6 +63,7 @@ Convenções:
 | D-48 | Serviços realizados com peças; entregues só nos relatórios | DECIDIDO |
 | D-49 | Detalhe da OS com o essencial no topo e o resto recolhido | DECIDIDO |
 | D-50 | Venda de aparelho celular e estoque de peças, acessórios e aparelhos | DECIDIDO |
+| D-53 | Leitura do código de barras pela câmera do celular (zxing-wasm) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -517,6 +518,18 @@ Convenções:
 - **Fora:** nota fiscal, compras, fornecedores, etiquetas, carrinho e câmera (D-53), baixa de peça pela OS.
 - **Consequências:** migração `2026_11_29_100000_create_stock_tables`; domínio `app/Domain/Stock` (Barcode, StockLedger, DeviceData, StockInput, Actions, Policy); RecordStoreSale e VoidStoreEntry passam pelo StockLedger; telas Vendas (aparelho, leitura do código, "Do estoque") e Estoque (lista, cadastro, item com entrada, ajuste, edição e histórico); rótulo do relatório e do CSV "Vendas no balcão (peças, acessórios e aparelhos)"; teste de dinheiro sem float cobre o domínio Stock.
 - **Requisitos afetados:** REQ-029 (indicador 15 do REPORTS_CATALOG), SEC (RLS e permissões novas na PERMISSIONS_MATRIX), FIN (custo da venda).
+
+## D-53 — Leitura do código de barras pela câmera do celular
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono: "ainda não tem a opção de usar o celular (câmera) para ler e salvar no estoque ou vender o produto" e "deixar a opção de usar a câmera ao lado de onde pode digitar; assim que ler com o celular, preencher automaticamente o campo"). O dono passou a câmera à frente da auditoria (D-55) e aprovou a biblioteca. O carrinho (venda com vários itens) continua na fila (G-32).
+- **Biblioteca:** zxing-wasm 3.1.6, versão exata (MIT, mantida, publicada em 2026-10-19, npm audit sem advisories em 2026-11-21). Comparada com @ericblade/quagga2 1.13.0 (JavaScript puro, sem mudar a CSP, mas pior em câmera de celular); @zxing/library em manutenção mínima e html5-qrcode sem versão desde 2023 foram descartadas. Não depende só da API BarcodeDetector, que falta em vários navegadores.
+- **Decisão:**
+  1. O botão "Ler pela câmera" fica ao lado do campo do código na venda e no estoque (lê e já busca, como o Enter do leitor USB), no código de barras do cadastro e da edição do item e no IMEI do aparelho (só preenche). Lê EAN-13, EAN-8, UPC-A, UPC-E e Code 128 (o IMEI da caixa vem em Code 128).
+  2. A câmera abre numa janela com o vídeo e uma mira, prefere a câmera traseira, oferece lanterna quando o aparelho tem e troca de câmera quando há mais de uma. Uma leitura preenche o campo e fecha a câmera: um produto parado na frente dela não soma várias vezes; ler de novo de propósito usa o mesmo caminho do leitor (mesmo código soma 1 na venda).
+  3. **Privacidade:** a imagem é lida no aparelho; só o texto do código vai para o campo e segue o caminho normal (o servidor valida e procura por igualdade exata, D-50). Nada de imagem é enviado nem guardado. A câmera é desligada ao ler, ao fechar, ao trocar de página ou ao esconder a aba.
+  4. **Segurança:** CSP com `'wasm-unsafe-eval'` em `script-src` (só WebAssembly; `eval` de JavaScript continua proibido) e `Permissions-Policy: camera=(self)`. O `.wasm` é servido pelo próprio sistema e só baixa ao abrir a câmera (o JavaScript principal continua com 8 KB). Sem HTTPS ou sem permissão, a janela explica e a digitação e o leitor USB seguem funcionando.
+- **Consequências:** `resources/js/leitor-camera.js`, botões nas telas de venda e estoque, estilos em `estoque.css`, SecurityHeaders e SecurityHeadersTest, camera.spec.js (câmera falsa com um EAN-13 desenhado), VERSIONS e SECURITY_BASELINE.
+- **Não verificado:** celulares e tablets reais (o teste usa o Chromium com câmera falsa); foco e luz reais.
 
 ## Decisões técnicas (T-xx)
 

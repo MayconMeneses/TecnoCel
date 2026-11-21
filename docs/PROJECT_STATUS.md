@@ -50,7 +50,8 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **D-48 (2026-11-21, EV-D48):** "Serviços realizados" passa a contar as peças (estava zerado com orçamento só de peças); quadro das OS sem a coluna Entregues.
 - **D-49 (2026-11-21, EV-D49):** detalhe da OS com resumo e ações da etapa no topo; dados completos, fotos, ajustes, custos e histórico recolhidos em "Mais informações (opcional)".
 - **D-50 (2026-11-21, EV-D50):** venda de aparelho celular (marca, modelo, estado e IMEI) e aba Estoque ao lado de Vendas: livro de movimentos, baixa automática pela venda, devolução ao anular, alerta de estoque baixo, código de barras e leitor USB ou Bluetooth.
-- **Fila do dono (G-32):** D-55 auditoria (tela e registros que faltam, logo depois da D-50); D-51 despesas fixas com reajuste anual; D-52 serviços realizados por OS no relatório; D-53 carrinho e leitura pela câmera; D-54 excluir cliente (apagar sem OS, anonimizar com OS, só administrador).
+- **D-53 (2026-11-21, EV-D53):** leitura do código de barras pela câmera do celular ao lado dos campos de código (venda, estoque, cadastro e IMEI), com zxing-wasm servido pelo próprio sistema; imagem lida só no aparelho. Banco de teste zerado antes de cada rodada completa (`scripts/podman/gates.sh`).
+- **Fila do dono (G-32):** D-55 auditoria (tela e registros que faltam, logo depois da D-50); D-51 despesas fixas com reajuste anual; D-52 serviços realizados por OS no relatório; D-53 carrinho (a câmera já foi feita); D-54 excluir cliente (apagar sem OS, anonimizar com OS, só administrador).
 - **Próximo:** o que depende do dono: chave pública do backup e uma sessão de mesa ao vivo do ensaio de incidente (opcional). Antes de 2027-11: decidir como eliminar os eventos de segurança com 12 meses.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).

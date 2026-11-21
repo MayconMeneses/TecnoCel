@@ -11,4 +11,14 @@
     .estoque-filtros { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: flex-end; }
     .estoque-filtros p { margin: 0; }
     [data-stock-items] a { display: inline-flex; align-items: center; min-height: var(--spacing-toque); }
+    /* D-53: leitura pela camera. O quadro mostra o video com uma mira; nada fica gravado. */
+    .botao-camera { white-space: nowrap; }
+    p > .botao-camera { margin-top: 0.5rem; }
+    .camera-dialogo { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1rem; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--radius-cartao); }
+    .camera-dialogo::backdrop { background: rgb(0 0 0 / 0.6); }
+    .camera-dialogo h2 { margin: 0 0 0.75rem; font-size: 1.125rem; }
+    .camera-quadro { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: #000; border-radius: var(--radius-controle); }
+    .camera-quadro video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .camera-mira { position: absolute; inset: 30% 10%; border: 3px solid var(--ok); border-radius: var(--radius-controle); }
+    .camera-status { margin: 0.75rem 0 0; font-weight: 600; }
 }
