@@ -13,7 +13,7 @@ use Tests\Support\RoleFixture as R;
 use Tests\Support\ServiceOrderFixture as S;
 use Tests\Support\TransitionFixture as X;
 
-// D-47: quadro das OS. Pendentes, Em conserto, Retirada e Entregues dos ultimos 7 dias; mesma visibilidade da lista;
+// D-47 e D-48: quadro das OS. Pendentes, Em conserto e Retirada (entregues so nos relatorios); mesma visibilidade da lista;
 // sem valores; dias na etapa e avisos de prazo vencido e de pronto esquecido. O banco de teste acumula OS de outras
 // execucoes (o quadro mostra ate 60 por coluna): cada teste usa um tecnico novo, que so ve as OS atribuidas a ele.
 beforeEach(function () {
@@ -29,7 +29,7 @@ function idsDoQuadro(User $ator, CarbonImmutable $agora): array
     return array_map(fn (array $c): array => array_map(fn (array $k): int => $k['order']->id, $c['cards']), $q);
 }
 
-it('cada OS cai na coluna da sua etapa; entregue so aparece por 7 dias; cancelada fica fora', function () {
+it('cada OS cai na coluna da sua etapa; entregue e cancelada ficam fora do quadro', function () {
     $admin = X::admin();
     $tec = X::tecnico();
     $recebida = X::os(F::LOJA_A, $tec);
@@ -41,10 +41,9 @@ it('cada OS cai na coluna da sua etapa; entregue so aparece por 7 dias; cancelad
 
     $q = idsDoQuadro($tec, CarbonImmutable::now());
     expect($q['pendentes'])->toEqualCanonicalizing([$recebida->id, $aguardando->id])
-        ->and($q['conserto'])->toBe([$conserto->id])->and($q['retirada'])->toBe([$pronta->id])->and($q['entregues'])->toBe([$entregue->id])
-        ->and(array_merge(...array_values($q)))->not->toContain($cancelada->id);
-
-    expect(idsDoQuadro($tec, CarbonImmutable::now()->addDays(8))['entregues'])->toBe([]);
+        ->and($q['conserto'])->toBe([$conserto->id])->and($q['retirada'])->toBe([$pronta->id])
+        ->and(array_keys($q))->toBe(['pendentes', 'conserto', 'retirada'])
+        ->and(array_merge(...array_values($q)))->not->toContain($cancelada->id)->not->toContain($entregue->id);
 });
 
 it('tecnico ve so as OS atribuidas a ele', function () {
@@ -73,14 +72,14 @@ it('avisos: prazo vencido, dias na etapa e pronto ha mais de 30 dias', function 
 it('tela: o quadro e o padrao, sem valores; link de filtro do painel abre a lista; a aba troca a coluna', function () {
     $admin = X::admin();
     $tec = X::tecnico();
-    $os = X::levar(X::os(F::LOJA_A, $tec), 'entregue', $admin);
+    $os = X::levar(X::os(F::LOJA_A, $tec), 'pronto_consertado', $admin);
 
     F::em(F::LOJA_A, function () use ($tec, $os): void {
         $this->actingAs($tec);
         Livewire::test(Index::class)
-            ->assertSeeHtml('data-quadro')->assertSee('Pendentes')->assertSee('Em conserto')->assertSee('Retirada')->assertSee('Entregues (7 dias)')
+            ->assertSeeHtml('data-quadro')->assertSee('Pendentes')->assertSee('Em conserto')->assertSee('Retirada')->assertDontSee('Entregues')
             ->assertSee($os->protocol())->assertDontSee('R$')->assertSee('Ver em lista')
-            ->call('$set', 'coluna', 'retirada')->assertSet('coluna', 'retirada')->assertSeeHtml('class="quadro-coluna ativa ');
+            ->call('$set', 'coluna', 'retirada')->assertSet('coluna', 'retirada')->assertSeeHtml('class="quadro-coluna ativa"');
         Livewire::withQueryParams(['status' => St::InRepair->value])->test(Index::class)
             ->assertDontSeeHtml('data-quadro')->assertSee('Pesquisar por protocolo');
         Livewire::withQueryParams(['view' => 'lista'])->test(Index::class)->assertDontSeeHtml('data-quadro')->assertSee('Ver em quadro');

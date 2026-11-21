@@ -14,17 +14,17 @@
 <section class="cartao relatorio" aria-labelledby="rel-serv">
     <header class="relatorio-cabeca">
         <h3 id="rel-serv">Serviços realizados</h3>
-        <p class="dica">Das OS concluídas no período.</p>
+        <p class="dica">Serviços e peças do orçamento aprovado das OS concluídas no período.</p>
     </header>
     @if ($r->services === [])
         <p class="aviso" role="status">Nenhum serviço concluído no período.</p>
     @else
         <div class="tabela-rolagem">
             <table class="tabela">
-                <thead><tr><th scope="col">Serviço</th><th scope="col" class="num">Itens</th><th scope="col" class="num">Quantidade</th></tr></thead>
+                <thead><tr><th scope="col">Item</th><th scope="col">Tipo</th><th scope="col" class="num">Itens</th><th scope="col" class="num">Quantidade</th></tr></thead>
                 <tbody>
                     @foreach ($r->services as $s)
-                        <tr wire:key="serv-{{ md5($s['service']) }}"><td>{{ $s['service'] }}</td><td class="num">{{ $s['items'] }}</td><td class="num">{{ $s['quantity'] }}</td></tr>
+                        <tr wire:key="serv-{{ md5($s['kind'].$s['service']) }}"><td>{{ $s['service'] }}</td><td>{{ $s['kind'] === 'part' ? 'Peça' : 'Serviço' }}</td><td class="num">{{ $s['items'] }}</td><td class="num">{{ $s['quantity'] }}</td></tr>
                     @endforeach
                 </tbody>
             </table>

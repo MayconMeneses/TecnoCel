@@ -60,6 +60,7 @@ Convenções:
 | D-45 | Pós-venda só para OS consertada (resolve G-26) | DECIDIDO |
 | D-46 | Eliminação automática dos dados vencidos (cumpre a D-44) | DECIDIDO |
 | D-47 | Quadro das OS como tela padrão de Ordens de serviço | DECIDIDO |
+| D-48 | Serviços realizados com peças; entregues só nos relatórios | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -483,6 +484,14 @@ Convenções:
 - **Decisão:** /ordens abre num quadro com quatro colunas: Pendentes (recebido, em diagnóstico, aguardando aprovação e aguardando peça), Em conserto, Retirada (pronto para retirada) e Entregues (só os últimos 7 dias, coluna mais estreita). Canceladas ficam só na lista. Cada cartão mostra número, aparelho, cliente, etiqueta da situação com cor de sentido, há quantos dias está na etapa (destaque acima de 3 dias), técnico e os avisos "Prazo vencido" e "Pronto há mais de 30 dias"; nunca valores. No celular, abas mostram uma coluna por vez; a partir de 64rem, as quatro lado a lado. O cartão abre a OS; mudar de etapa continua pelos botões da OS, com as regras do motor de transições (sem arrastar). A lista com busca e filtros fica em "Ver em lista" (?view=lista) e abre sozinha quando o painel manda um filtro. Mesma visibilidade da lista: técnico só vê as OS atribuídas a ele. Até 60 cartões por coluna, com link para a lista.
 - **Consequências:** BuildServiceOrderBoard (só leitura), parcial do quadro, resources/css/quadro.css (o app.css estava perto do limite de 300 linhas); ServiceOrderBoardTest (4); testes da lista passam a abrir ?view=lista; ordens.spec.js confere o quadro em 375 e 1280 px.
 - **Requisitos afetados:** OS-003 (lista e acompanhamento), REQ-015.
+
+## D-48 — Serviços realizados com peças; entregues só nos relatórios
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono: "Serviços realizados está zerado, sendo que já tenho 2 serviços concluídos" e "em vez de em OS aparecer o concluído, colocar só em relatórios").
+- **Defeito achado:** na homologação, a OS consertada e entregue tinha um orçamento só com itens do tipo peça; o indicador "Serviços realizados" (D-29, R-5) só contava itens do tipo serviço e a deixava de fora. A outra OS entregue foi recusada (sem conserto) e corretamente não entra.
+- **Decisão:** "Serviços realizados" passa a listar serviços **e peças** do orçamento aprovado das OS concluídas no período, com a coluna Tipo; no CSV, peças saem na seção "Peças usadas (itens)" e serviços em "Serviços realizados (itens)" (a descrição continua no início da célula, onde vale a proteção contra fórmula). O quadro das OS (D-47) perde a coluna Entregues: fica Pendentes, Em conserto e Retirada; as entregas aparecem nos relatórios (aparelhos entregues e serviços realizados) e na lista ("Ver em lista").
+- **Consequências:** ServiceIndicators (agrupa por tipo e descrição), parcial de serviços, ReportCsv, BuildServiceOrderBoard e quadro.css; ServicesWithPartsTest reproduz o caso real; IndicatorsTest e ServiceOrderBoardTest atualizados para a regra nova.
+- **Requisitos afetados:** REQ-029 (indicador 6 do REPORTS_CATALOG), OS-003.
 
 ## Decisões técnicas (T-xx)
 

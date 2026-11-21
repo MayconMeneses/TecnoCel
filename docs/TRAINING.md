@@ -26,7 +26,7 @@ Cada pessoa tem o próprio usuário. Nunca compartilhe senha. Quem sai da loja �
 3. **Fotos:** guardadas até 120 dias da retirada (ou 30 dias depois do fim da garantia, se for mais tarde) e então apagadas pelo sistema (D-46). Se uma foto precisar ficar por mais tempo, baixe-a antes. Até 12 por OS (JPEG, PNG ou WebP, até 25 MB; fotos de até 108 MP). O sistema apaga a localização e os dados da câmera. Remover uma foto exige motivo.
 4. **Técnico:** atribua o técnico; ele inicia o diagnóstico.
 
-**Quadro das OS:** a tela Ordens de serviço abre num quadro: Pendentes, Em conserto, Retirada e Entregues (últimos 7 dias). No celular, toque nas abas para trocar de coluna. Cartão com borda vermelha pede atenção (prazo vencido ou aparelho pronto há mais de 30 dias). Para pesquisar, use "Ver em lista".
+**Quadro das OS:** a tela Ordens de serviço abre num quadro: Pendentes, Em conserto e Retirada. As OS entregues ficam nos relatórios e em "Ver em lista". No celular, toque nas abas para trocar de coluna. Cartão com borda vermelha pede atenção (prazo vencido ou aparelho pronto há mais de 30 dias). Para pesquisar, use "Ver em lista".
 
 ## 4. Orçamento e aprovação
 

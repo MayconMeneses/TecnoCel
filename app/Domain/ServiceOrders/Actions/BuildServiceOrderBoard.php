@@ -11,8 +11,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Quadro das OS (D-47): Pendentes (recebido, diagnostico, aguardando aprovacao ou peca), Em conserto, Retirada e
- * Entregues dos ultimos 7 dias. Mesma visibilidade da lista (tecnico so as atribuidas a ele). So leitura e sem valores.
+ * Quadro das OS (D-47): Pendentes (recebido, diagnostico, aguardando aprovacao ou peca), Em conserto e Retirada. As
+ * entregues ficam so nos relatorios (D-48). Mesma visibilidade da lista (tecnico so as atribuidas a ele). So leitura e sem valores.
  * Cada cartao diz ha quantos dias esta na etapa e se o prazo venceu ou se esta pronto ha mais de 30 dias.
  *
  * @phpstan-type Cartao array{order: ServiceOrder, since: CarbonImmutable, days: int, stalled: bool, overdue: bool, forgotten: bool}
@@ -23,10 +23,7 @@ final class BuildServiceOrderBoard
         'pendentes' => [S::Received, S::InDiagnosis, S::AwaitingApproval, S::AwaitingPart],
         'conserto' => [S::InRepair],
         'retirada' => [S::ReadyForPickup],
-        'entregues' => [S::Delivered],
     ];
-
-    public const DIAS_ENTREGUES = 7;
 
     public const DIAS_PARADO = 3;
 
@@ -42,11 +39,10 @@ final class BuildServiceOrderBoard
         foreach (self::COLUNAS as $coluna => $estados) {
             $base = ServiceOrder::query()
                 ->whereIn('status', array_map(fn (S $s): string => $s->value, $estados))
-                ->when(! $ator->hasPermission(Permission::ServiceOrderViewAll), fn ($q) => $q->where('assigned_technician_id', $ator->id))
-                ->when($coluna === 'entregues', fn ($q) => $q->where('delivered_at', '>=', $agora->subDays(self::DIAS_ENTREGUES)->format('Y-m-d H:i:sP')));
+                ->when(! $ator->hasPermission(Permission::ServiceOrderViewAll), fn ($q) => $q->where('assigned_technician_id', $ator->id));
             $total = (clone $base)->count();
             $ordens = $base->with(['customer', 'technician'])
-                ->orderBy($coluna === 'entregues' ? 'delivered_at' : 'received_at', $coluna === 'entregues' ? 'desc' : 'asc')
+                ->orderBy('received_at')
                 ->orderBy('id')->limit(self::LIMITE_POR_COLUNA)->get();
             $desde = $this->entradaNaEtapa($ordens->pluck('id')->all());
             $quadro[$coluna] = ['total' => $total, 'cards' => $ordens->map(fn (ServiceOrder $o): array => $this->cartao($o, $desde[$o->id] ?? null, $agora))->values()->all()];
@@ -59,20 +55,18 @@ final class BuildServiceOrderBoard
     private function cartao(ServiceOrder $o, ?string $evento, CarbonImmutable $agora): array
     {
         $desde = match ($o->status) {
-            S::Delivered => CarbonImmutable::parse($o->delivered_at),
             S::ReadyForPickup => CarbonImmutable::parse($o->getAttribute('made_available_at') ?? $o->received_at),
             default => CarbonImmutable::parse($evento ?? $o->received_at),
         };
         $dias = max(0, (int) $desde->diffInDays($agora));
-        $aberta = $o->status !== S::Delivered;
         $prazo = $o->getAttribute('expected_at');
 
         return [
             'order' => $o,
             'since' => $desde,
             'days' => $dias,
-            'stalled' => $aberta && $o->status !== S::ReadyForPickup && $dias > self::DIAS_PARADO,
-            'overdue' => $aberta && $prazo !== null && CarbonImmutable::parse($prazo)->lessThan($agora),
+            'stalled' => $o->status !== S::ReadyForPickup && $dias > self::DIAS_PARADO,
+            'overdue' => $prazo !== null && CarbonImmutable::parse($prazo)->lessThan($agora),
             'forgotten' => $o->status === S::ReadyForPickup && $dias > self::DIAS_ESQUECIDO,
         ];
     }

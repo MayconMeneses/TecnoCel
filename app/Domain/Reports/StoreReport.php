@@ -15,7 +15,7 @@ final readonly class StoreReport
     /**
      * @param  array{received: int, received_returns: int, delivered: int, delivered_not_repaired: int, completed: int, finished_not_repaired: int, cancelled: int}  $counts
      * @param  array{in_progress: int, awaiting_approval: int, awaiting_part: int}  $position
-     * @param  list<array{service: string, items: int, quantity: int}>  $services
+     * @param  list<array{service: string, kind: string, items: int, quantity: int}>  $services
      * @param  array{total: int, covered: int, not_covered: int, pending: int}  $returns
      * @param  array<string, Money>  $receipts
      */

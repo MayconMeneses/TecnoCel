@@ -122,7 +122,7 @@ it('cenario de novembro e dezembro: cada indicador conta o evento certo, uma vez
         'counts' => ['received' => 4, 'completed' => 1, 'finished_not_repaired' => 1, 'cancelled' => 1],
         'position' => ['in_progress' => 3, 'awaiting_approval' => 1],
         'customers' => 4,
-        'services' => ['troca de tela' => 1],
+        'services' => ['troca de tela' => 1, 'bateria' => 1],   // D-48: pecas tambem contam
         'pix' => 30000,
         'revenue' => 30000,
     ])->and(diferenca(foto(F::LOJA_A, $this->ano, 12), $dez0))->toBe([

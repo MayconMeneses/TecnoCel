@@ -57,7 +57,8 @@ final class ReportCsv
             $linhas[] = ['Financeiro (R$)', $nome, self::dinheiro($m)];
         }
         foreach ($r->services as $s) {
-            $linhas[] = ['Serviços realizados (itens)', self::texto($s['service']), (string) $s['items']];
+            // D-48: o tipo vai na secao; a descricao continua no inicio da celula (a neutralizacao de formula vale nela).
+            $linhas[] = [$s['kind'] === 'part' ? 'Peças usadas (itens)' : 'Serviços realizados (itens)', self::texto($s['service']), (string) $s['items']];
         }
 
         return "\u{FEFF}".implode("\r\n", array_map(fn (array $l) => implode(';', array_map(self::celula(...), $l)), $linhas))."\r\n";

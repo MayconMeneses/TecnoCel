@@ -23,10 +23,10 @@ final class ReportFixture
     }
 
     /** OS da loja com um servico de descricao dada, orcamento aprovado e servico concluido agora. */
-    public static function concluida(User $admin, string $servico, int $loja = F::LOJA_A, ?ServiceOrder $emDiagnostico = null): ServiceOrder
+    public static function concluida(User $admin, string $servico, int $loja = F::LOJA_A, ?ServiceOrder $emDiagnostico = null, string $tipo = 'service'): ServiceOrder
     {
         $os = $emDiagnostico ?? Q::osEmDiagnostico($loja);
-        $v = Q::enviar($admin, Q::rascunho($admin, $os, Q::dados([Q::linha($servico, '1', '200,00')])));
+        $v = Q::enviar($admin, Q::rascunho($admin, $os, Q::dados([Q::linha($servico, '1', '200,00', $tipo)])));
         $versao = Q::versaoDaOs($v);
         F::em($loja, fn () => app(ApproveQuote::class)->handle($admin, $v->id, QuoteDecisionChannel::InPerson, 'Maria', ApprovalPart::Available, $versao));
 

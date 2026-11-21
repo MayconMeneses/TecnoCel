@@ -7,8 +7,9 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Servicos realizados, clientes atendidos e retornos em garantia (D-29, indicadores 6, 7 e 13; R-3, R-5). Camada
- * Reports: SQL de leitura com store_id explicito. Servicos: itens de tipo "service" da versao aprovada vigente das OS
- * com a primeira conclusao no periodo, agrupados ignorando maiusculas e espacos.
+ * Reports: SQL de leitura com store_id explicito. Servicos realizados: itens (servicos e pecas, D-48) da versao aprovada
+ * vigente das OS com a primeira conclusao no periodo, agrupados por tipo e descricao, ignorando maiusculas e espacos.
+ * Antes so contava itens de tipo "service": OS com orcamento so de pecas sumia do relatorio.
  */
 final class ServiceIndicators
 {
@@ -16,7 +17,7 @@ final class ServiceIndicators
 
     public function __construct(private readonly CurrentStore $loja) {}
 
-    /** @return list<array{service: string, items: int, quantity: int}> do mais frequente para o menos */
+    /** @return list<array{service: string, kind: string, items: int, quantity: int}> do mais frequente para o menos */
     public function services(Period $p): array
     {
         $sql = self::PARAMS.<<<'SQL'
@@ -27,15 +28,15 @@ final class ServiceIndicators
               SELECT DISTINCT ON (v.service_order_id) v.id, v.service_order_id FROM service_order_quote_versions v, p
               WHERE v.store_id = p.loja AND v.status = 'approved' ORDER BY v.service_order_id, v.number DESC
             )
-            SELECT lower(regexp_replace(trim(i.description), '\s+', ' ', 'g')) AS service, count(*) AS items, sum(i.quantity) AS quantity
+            SELECT lower(regexp_replace(trim(i.description), '\s+', ' ', 'g')) AS service, i.kind, count(*) AS items, sum(i.quantity) AS quantity
             FROM concluidas c
             JOIN versao v ON v.service_order_id = c.service_order_id
-            JOIN service_order_quote_items i ON i.quote_version_id = v.id AND i.kind = 'service', p
+            JOIN service_order_quote_items i ON i.quote_version_id = v.id, p
             WHERE i.store_id = p.loja AND c.primeira >= p.de AND c.primeira < p.ate
-            GROUP BY 1 ORDER BY count(*) DESC, 1
+            GROUP BY 1, 2 ORDER BY count(*) DESC, 2 DESC, 1
             SQL;
 
-        return array_map(fn (object $l): array => ['service' => (string) $l->service, 'items' => (int) $l->items, 'quantity' => (int) $l->quantity],
+        return array_map(fn (object $l): array => ['service' => (string) $l->service, 'kind' => (string) $l->kind, 'items' => (int) $l->items, 'quantity' => (int) $l->quantity],
             DB::select($sql, [$this->loja->require(), $p->from(), $p->until()]));
     }
 

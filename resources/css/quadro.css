@@ -1,8 +1,8 @@
 /* Quadro das OS (D-47). Mesmos tokens do app.css: cor de etapa com sentido (trabalho = marca, espera = atencao,
    pronto = ok) e erro so nos avisos. No celular, abas mostram uma coluna por vez (sem rolagem lateral); a partir de
-   64rem as quatro colunas ficam lado a lado, com "Entregues" mais estreita. */
+   64rem as tres colunas ficam lado a lado. As entregues ficam so nos relatorios (D-48). */
 @layer components {
-    .quadro-abas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 1rem 0; }
+    .quadro-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 1rem 0; }
     .quadro-abas button { justify-content: space-between; width: 100%; min-height: var(--spacing-toque); }
     /* Mesmas cores do botao principal: contraste AA conferido nos dois temas. */
     .quadro-abas button[aria-pressed='true'] { color: var(--no-principal); background: #0b4f9c; border-color: #0b4f9c; }
@@ -23,16 +23,11 @@
     .quadro-dias { font-size: 0.8125rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
     .quadro-dias.parado { color: var(--atencao); font-weight: 700; }
     .quadro-aviso { margin: 0.375rem 0 0; font-size: 0.8125rem; font-weight: 700; color: var(--erro); }
-    .quadro-coluna.compacta .quadro-cartao { padding: 0.5rem 0.625rem; border-left-color: var(--ok); }
-}
-
-@media (min-width: 40rem) {
-    .quadro-abas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (min-width: 64rem) {
     .conteudo:has(.quadro) { max-width: 76rem; }
     .quadro-abas { display: none; }
-    .quadro { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.7fr); align-items: start; }
+    .quadro { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
     .quadro-coluna { display: block; }
 }

@@ -58,7 +58,7 @@
   período. **Recomendação:** (a), porque o atendimento começa no recebimento.
 - **R-4 — "Pendências":** além do a receber (indicador 11), mostrar também OS paradas no fim do período (aguardando
   aprovação ou aguardando peça)? **Recomendação:** sim, como contagem simples, sem valores.
-- **R-5 — "Serviços realizados":** a descrição do serviço é texto livre no orçamento, então "Troca de tela" e "troca da
+- **R-5 — "Serviços realizados" (atualizado pela D-48: inclui as peças, com o tipo):** a descrição do serviço é texto livre no orçamento, então "Troca de tela" e "troca da
   tela" aparecem como linhas diferentes. **Recomendação:** na v1, agrupar ignorando maiúsculas e espaços; catálogo de
   serviços padronizado fica fora do escopo atual.
 - **R-6 — Exportação:** formato da exportação (CSV é o mais simples; PDF fica fora da v1). **Recomendação:** CSV.
