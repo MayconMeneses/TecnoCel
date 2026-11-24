@@ -18,7 +18,7 @@ garantir() {
             return 0
         fi
         echo "pilha incompleta antes de: $1 (tentativa $t); subindo de novo"
-        (cd "$R" && sh scripts/podman/compose.sh up -d --wait > /dev/null 2>&1)
+        (cd "$R" && sh scripts/podman/compose.sh up -d --wait 2>&1 | grep -viE "^ *Container .* (Running|Healthy|Waiting|Started|Starting|Created|Creating)" | tail -n 4)
     done
     echo "BLOCKED: app ou node nao subiu antes de: $1"
 }

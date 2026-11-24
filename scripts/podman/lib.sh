@@ -10,6 +10,8 @@ export DOCKER_CONFIG="$HOME/.config/tecnocel/podman-docker"
 mkdir -p "$DOCKER_CONFIG"
 
 # Copia o projeto para o disco do Linux (fora do OneDrive, D-18) e entra nele. Os .env ficam so na copia local.
+# storage/app/dompdf (cache de fontes do termo de garantia, D-56) e criado pelo usuario do conteiner: o rsync nao
+# consegue apaga-lo, falhava e o set -eu parava antes de subir a pilha. Por isso fica fora da sincronizacao.
 sincronizar() {
     for f in .env .env.db .env.owner; do
         [ -f "$RAIZ/$f" ] || { echo "Falta $f: rode scripts/setup.sh antes"; exit 1; }
@@ -18,7 +20,7 @@ sincronizar() {
     systemctl --user is-active --quiet podman.socket || systemctl --user enable --now podman.socket
     mkdir -p "$WORK"
     rsync -a --delete --exclude=/.git --exclude=/vendor --exclude=/node_modules --exclude=/storage/logs \
-        --exclude=/storage/framework --exclude=/bootstrap/cache --exclude=/tests/Browser/node_modules --exclude=/tests/Browser/out \
+        --exclude=/storage/framework --exclude=/storage/app/dompdf --exclude=/bootstrap/cache --exclude=/tests/Browser/node_modules --exclude=/tests/Browser/out \
         --exclude=/public/build \
         "$RAIZ/" "$WORK/"
     cd "$WORK"

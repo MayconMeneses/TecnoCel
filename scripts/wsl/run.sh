@@ -13,7 +13,7 @@ fi
 
 mkdir -p "$WORK"
 rsync -a --delete --exclude=/.git --exclude=/vendor --exclude=/node_modules --exclude=/.env --exclude=/.env.db --exclude=/.env.owner \
-    --exclude=/storage/logs --exclude=/storage/framework --exclude=/bootstrap/cache "$RAIZ/" "$WORK/"
+    --exclude=/storage/logs --exclude=/storage/framework --exclude=/storage/app/dompdf --exclude=/bootstrap/cache "$RAIZ/" "$WORK/"
 cp "$CFG/app.env" "$WORK/.env"
 cd "$WORK"
 mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
