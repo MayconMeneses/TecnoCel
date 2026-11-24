@@ -20,6 +20,11 @@ use Livewire\Component;
  */
 final class Cart extends Component
 {
+    use PicksBuyer;
+
+    /** @var list<string> links dos termos de garantia dos aparelhos da ultima venda (D-56) */
+    public array $termUrls = [];
+
     public string $code = '';
 
     /** @var list<array{item: string, name: string, quantity: string, price: string, device: bool}> */
@@ -75,7 +80,15 @@ final class Cart extends Component
     public function checkout(CheckoutCart $fechar): void
     {
         $this->resetErrorBag();
-        $fechamento = $fechar->handle($this->ator(), array_map(fn (array $l): array => ['item' => $l['item'], 'quantity' => $l['quantity'], 'price' => $l['price']], $this->lines), $this->cartMethod, $this->requestKey);
+        $this->termUrls = [];
+        if ($this->buyer === '' && collect($this->lines)->contains('device', true)) {
+            $this->addError('customer', 'O carrinho tem aparelho: escolha o cliente, que sai no termo de garantia.');
+
+            return;
+        }
+        $fechamento = $fechar->handle($this->ator(), array_map(fn (array $l): array => ['item' => $l['item'], 'quantity' => $l['quantity'], 'price' => $l['price']], $this->lines), $this->cartMethod, $this->requestKey, $this->buyer);
+        $this->termUrls = $fechamento->sales()->whereNotNull('device_condition')->pluck('public_id')->map(fn (string $id): string => route('vendas.termo', ['sale' => $id]))->values()->all();
+        $this->clearBuyer();
         $this->lines = [];
         $this->requestKey = bin2hex(random_bytes(16));
         $this->cartFeedback = 'Venda registrada: '.$fechamento->items.' '.($fechamento->items === 1 ? 'item' : 'itens').', '.$fechamento->total->format().'.';
@@ -91,7 +104,7 @@ final class Cart extends Component
             $soma = $preco === null ? $soma : $soma->add($preco->multiply($qtd));
         }
 
-        return view('livewire.finance.cart', ['total' => $soma, 'methods' => PaymentMethod::cases()]);
+        return view('livewire.finance.cart', ['total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($this->ator()), 'buyerId' => 'cart-buyer']);
     }
 
     private function ator(): User

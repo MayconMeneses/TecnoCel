@@ -12,6 +12,9 @@
     </form>
     @if ($cartFeedback !== '')
         <p class="aviso sucesso" role="status">{{ $cartFeedback }}</p>
+        @foreach ($termUrls as $i => $url)
+            <p><a class="botao principal" href="{{ $url }}" target="_blank" rel="noopener" data-termo>Baixar termo de garantia (PDF){{ count($termUrls) > 1 ? ' '.($i + 1) : '' }}</a></p>
+        @endforeach
     @endif
     @error('cart') <p class="erro" role="alert">{{ $message }}</p> @enderror
 
@@ -41,6 +44,7 @@
                 @endforeach
             </ul>
             <p class="lancamento-linha"><span>Total</span><strong data-cart-total>{{ $total->format() }}</strong></p>
+            @include('livewire.finance.partials.comprador')
             <fieldset class="opcoes-grandes opcoes-linha">
                 <legend>Forma de pagamento</legend>
                 @foreach ($methods as $m)

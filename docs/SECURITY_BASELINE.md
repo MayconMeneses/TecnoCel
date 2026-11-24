@@ -101,6 +101,10 @@ O contexto é definido por um middleware que abre `DB::transaction` em torno da 
 - Prefixo `__Host-` no nome do cookie de sessão: avaliar (DESCONHECIDO se o Laravel permite sem ajuste).
 - `APP_DEBUG=false` e `APP_ENV=production` em produção, com teste que confere isso no deploy.
 
+### PDF (D-56)
+
+O termo de garantia é gerado no servidor com dompdf 3.1.6: sem acesso à rede (`isRemoteEnabled` desligado), sem PHP nem JavaScript no documento, chroot na pasta própria e todo texto do cadastro escapado pelo Blade. A resposta sai com `Content-Type: application/pdf`, `Cache-Control: private, no-store` e `nosniff`; outra loja, venda que não é de aparelho e venda anulada recebem 404.
+
 ### CSP
 
 **D-53 (2026-11-21):** a CSP em vigor (bloqueio) acrescenta `'wasm-unsafe-eval'` em `script-src`, só para o leitor de código de barras pela câmera (zxing-wasm). Ele permite compilar WebAssembly e **não** libera `eval` de JavaScript nem script de outra origem; o `.wasm` é servido pelo próprio sistema (`connect-src 'self'`) e só carrega quando a câmera é aberta. A `Permissions-Policy` passou de `camera=()` para `camera=(self)`; microfone, localização e pagamento continuam bloqueados. A imagem da câmera é lida no aparelho e não vai ao servidor. SecurityHeadersTest confere os dois cabeçalhos.

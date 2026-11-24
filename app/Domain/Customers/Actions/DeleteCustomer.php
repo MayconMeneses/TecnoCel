@@ -7,6 +7,7 @@ use App\Domain\AuditTrail\Enums\AuditAction;
 use App\Domain\Communication\Models\CommunicationConsent;
 use App\Domain\Communication\Models\CustomerFollowUp;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordConfirmation;
@@ -54,7 +55,8 @@ class DeleteCustomer
             $temHistorico = ServiceOrder::query()->where('customer_id', $c->id)->exists()
                 || CommunicationConsent::query()->where('customer_id', $c->id)->exists()
                 || CustomerFollowUp::query()->where('customer_id', $c->id)->exists()
-                || WhatsAppMessage::query()->where('customer_id', $c->id)->exists();
+                || WhatsAppMessage::query()->where('customer_id', $c->id)->exists()
+                || StoreSale::query()->where('customer_id', $c->id)->exists();
             $c->forceFill([
                 'name' => self::NOME,
                 'phone' => '(00) 0000-0000',

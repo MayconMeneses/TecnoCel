@@ -5,6 +5,9 @@
     <p class="dica">Peças, acessórios e aparelhos vendidos fora de ordem de serviço. Escolhendo do estoque, a quantidade sai sozinha. Não é nota fiscal.</p>
     @if ($feedback !== '')
         <p class="aviso sucesso" role="status">{{ $feedback }}</p>
+        @if ($termUrl !== '')
+            <p><a class="botao principal" href="{{ $termUrl }}" target="_blank" rel="noopener" data-termo>Baixar termo de garantia (PDF)</a></p>
+        @endif
     @endif
 
     @if ($usesStock)
@@ -67,6 +70,9 @@
             @error('quantity') <p class="erro" role="alert">{{ $message }}</p> @enderror
         @endif
         <p class="dica">O custo é quanto a loja pagou pelo item; com ele, o relatório mostra o lucro da venda. Do estoque, em branco usa o custo cadastrado.</p>
+        @if ($kind === 'device')
+            @include('livewire.finance.partials.comprador')
+        @endif
         <fieldset class="opcoes-grandes opcoes-linha">
             <legend>Forma de pagamento</legend>
             @foreach ($methods as $m)
@@ -94,6 +100,9 @@
                         </div>
                         @if ($s->device_imei)
                             <p class="dica">IMEI {{ $s->device_imei }}</p>
+                        @endif
+                        @if ($s->device_condition && ! $s->voided_at)
+                            <p><a href="{{ route('vendas.termo', ['sale' => $s->public_id]) }}" target="_blank" rel="noopener">Termo de garantia (PDF)</a></p>
                         @endif
                         @if ($s->voided_at)
                             <p class="dica">Anulada: {{ $s->voided_reason }}</p>

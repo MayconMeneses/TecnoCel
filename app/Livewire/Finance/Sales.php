@@ -31,6 +31,7 @@ use Livewire\Component;
 #[Title('Vendas')]
 final class Sales extends Component
 {
+    use PicksBuyer;
     use SaleDeviceFields;
 
     public string $kind = 'accessory';
@@ -53,6 +54,9 @@ final class Sales extends Component
 
     public string $feedback = '';
 
+    /** Link do termo de garantia da ultima venda de aparelho (D-56). */
+    public string $termUrl = '';
+
     public function mount(): void
     {
         Gate::authorize('viewAny', StoreSale::class);
@@ -62,11 +66,23 @@ final class Sales extends Component
     {
         $this->feedback = '';
         $this->resetErrorBag();
-        $venda = $lancar->handle($this->ator(), $this->kind, $this->description, $this->quantity, $this->unitPrice, $this->unitCost, $this->method, $this->device(), $this->stockItem);
+        $this->termUrl = '';
+        $aparelho = $this->kind === 'device';
+        if ($aparelho && $this->buyer === '') {
+            $this->addError('customer', 'Escolha o cliente: ele sai no termo de garantia do aparelho.');
+
+            return;
+        }
+        $venda = $lancar->handle($this->ator(), $this->kind, $this->description, $this->quantity, $this->unitPrice, $this->unitCost, $this->method, $this->device(), $this->stockItem, $this->buyer);
         $this->reset('description', 'unitPrice', 'unitCost', 'stockItem');
         $this->resetDevice();
         $this->quantity = '1';
         $this->feedback = 'Venda registrada: '.$venda->amount->format().'.';
+        if ($venda->device_condition !== null) {
+            // D-56: venda de aparelho ja sai com o termo de garantia pronto para baixar.
+            $this->termUrl = route('vendas.termo', ['sale' => $venda->public_id]);
+            $this->clearBuyer();
+        }
     }
 
     /** O carrinho fechou uma venda: atualiza a lista e o total do mes. */
@@ -122,6 +138,8 @@ final class Sales extends Component
             'methods' => PaymentMethod::cases(),
             'canVoid' => $this->ator()->hasPermission(Permission::SaleVoid),
             'usesStock' => $usaEstoque,
+            'buyerOptions' => $this->buyerOptions($this->ator()),
+            'buyerId' => 'sale-buyer',
             'stockOptions' => $usaEstoque ? $this->opcoesDoEstoque() : collect(),
         ]);
     }

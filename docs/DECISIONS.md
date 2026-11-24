@@ -68,6 +68,7 @@ Convenções:
 | D-51 | Despesas fixas lançadas no vencimento, com reajuste anual | DECIDIDO |
 | D-52 | Serviços realizados com uma linha por OS (cliente, aparelho e item) | DECIDIDO |
 | D-54 | Excluir cliente: apagar sem histórico, anonimizar com OS | DECIDIDO |
+| D-56 | Termo de garantia em PDF na venda de aparelho | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -572,6 +573,19 @@ Convenções:
 - **Status / data:** DECIDIDO, 2026-11-21 (dono aprovou o carrinho em lote próprio e pediu "faça todos").
 - **Decisão:** na tela Vendas, o código lido (leitor, câmera ou digitado) põe o item do estoque no carrinho; ler o mesmo código soma 1; dá para tirar item e mudar quantidade e preço. Nada sai do estoque antes de "Finalizar venda": a Action trava os itens em ordem de id, confere o saldo de todos e grava tudo de uma vez (tudo ou nada), uma linha de `store_sales` por item, com a baixa de cada um. O fechamento (`store_checkouts`) tem chave única por carrinho: duplo clique ou reenvio devolvem a mesma venda, sem baixa dupla. Cada item continua podendo ser anulado sozinho (volta ao estoque). A venda avulsa e a de aparelho continuam no formulário de baixo.
 - **Consequências:** migração `2026_12_03_100000_create_store_checkouts` (recria o gatilho da venda com `checkout_id`); StoreCheckout, CheckoutCart, componente Cart; CheckoutCartTest; estoque.spec e camera.spec passam a usar o carrinho.
+
+## D-56 — Termo de garantia em PDF na venda de aparelho
+
+- **Status / data:** DECIDIDO, 2026-11-24 (dono: "sempre que fizer uma venda de um aparelho celular, gerar automaticamente um PDF de garantia: novos 1 ano, seminovos 6 meses e usados 3 meses", com um modelo em PDF e o texto do termo para melhorar). Escolhas do dono: cliente escolhido do cadastro (nome e telefone, sem CPF nem endereço); PDF gerado no servidor; frase legal neutra.
+- **Decisão:**
+  1. A venda passa a ter o cliente comprador (`store_sales.customer_id`, do cadastro, nunca cliente excluído) e um identificador público para o link (`public_id`). Na tela, a venda de aparelho (avulsa, da lista ou no carrinho) pede o cliente.
+  2. Prazo pelo estado do aparelho, contado da data da compra: novo 1 ano, seminovo 6 meses, usado 3 meses (`DeviceCondition::warrantyMonths`).
+  3. O PDF tem duas páginas, como o modelo: comprovante da venda (dados da loja, cliente, aparelho com IMEI e estado, valores e forma de pagamento) e o termo, com o texto do dono revisado. O texto diz "sem prejuízo da garantia legal prevista no Código de Defesa do Consumidor (Lei nº 8.078/1990)" e não afirma se o prazo da loja soma ou não com os 90 dias legais. Recomenda-se revisão por advogado.
+  4. Nome, CNPJ/CPF, endereço e telefone da loja vêm dos dados da loja (nenhum nome de loja no código). A loja não tem logotipo cadastrado; o termo sai com o nome em texto.
+  5. Logo depois da venda de aparelho aparece "Baixar termo de garantia (PDF)", e a lista de vendas mantém o link de cada aparelho. Quem registra venda (`sale.record`) baixa; outra loja, venda que não é de aparelho e venda anulada respondem 404.
+  6. **Biblioteca:** dompdf/dompdf ^3.1.6 (LGPL-2.1; dependências php-font-lib e php-svg-lib LGPL, masterminds/html5 e sabberworm/php-css-parser MIT). A 3.1.6 corrige todos os avisos de segurança publicados (os seis de 2026 afetam versões abaixo dela; composer audit sem advisories em 2026-11-24). Uso direto, sem o pacote de integração com o Laravel. Roda sem acesso à rede, sem PHP nem JavaScript no documento e lendo só a própria pasta (chroot em `storage/app/dompdf`); todo texto entra escapado pelo Blade.
+- **LGPD:** excluir um cliente com venda o anonimiza (a venda conta como histórico); o termo passa a sair como "Cliente removido".
+- **Consequências:** migração `2026_12_04_100000_add_customer_to_store_sales` (recria o gatilho da venda com as colunas novas); `BuyerCustomer`, `WarrantyTermPdf`, `WarrantyTermController`, rota `vendas.termo`, view `pdf/termo-garantia`, trait `PicksBuyer`; WarrantyTermTest e termo-garantia.spec.js.
 
 ## Decisões técnicas (T-xx)
 

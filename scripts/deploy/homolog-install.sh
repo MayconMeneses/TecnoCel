@@ -32,6 +32,9 @@ echo "APP_VERSION=$VERSAO" >> .env
 mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 chown -R 33:33 storage bootstrap/cache
 docker compose up -d --build --wait
+# D-56: o volume vendor so e preenchido na primeira subida (entrypoint); dependencia nova do composer.lock (ex.: dompdf)
+# precisa entrar a cada versao.
+docker compose exec -T app composer install --no-interaction --prefer-dist 2>&1 | tail -n 1
 # Telas compiladas sao conferidas pela data do arquivo; numa volta de versao os arquivos chegam mais antigos e o
 # Blade continuaria servindo a tela nova (achado do ensaio de rollback do 6.G). Limpar sempre.
 docker compose exec -T app php artisan view:clear > /dev/null

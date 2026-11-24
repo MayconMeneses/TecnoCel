@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance\Models;
 
+use App\Domain\Customers\Models\Customer;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Identity\Models\User;
@@ -36,6 +37,8 @@ use Illuminate\Support\Carbon;
  * @property ?string $device_storage
  * @property ?int $stock_item_id
  * @property ?int $checkout_id fechamento do carrinho (D-53)
+ * @property string $public_id identificador do link do termo de garantia (D-56)
+ * @property ?int $customer_id cliente comprador, do cadastro (D-56)
  * @property PaymentMethod $method
  * @property Carbon $sold_at
  * @property int $recorded_by_user_id
@@ -72,6 +75,12 @@ final class StoreSale extends Model
             'created_at' => 'datetime',
             'voided_at' => 'datetime',
         ];
+    }
+
+    /** @return BelongsTo<Customer, $this> */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class, 'customer_id');
     }
 
     /** @return BelongsTo<StockItem, $this> */

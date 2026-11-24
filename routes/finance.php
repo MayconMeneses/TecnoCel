@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\WarrantyTermController;
 use App\Livewire\Finance\Expenses;
 use App\Livewire\Finance\Sales;
 use Illuminate\Support\Facades\Route;
@@ -9,4 +10,6 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'password.change'])->group(function () {
     Route::livewire('/vendas', Sales::class)->middleware('can:sale.record')->name('vendas.index');
     Route::livewire('/despesas', Expenses::class)->middleware('can:expense.record')->name('despesas.index');
+    // D-56: termo de garantia (PDF) da venda de aparelho.
+    Route::get('/vendas/{sale}/termo-garantia', WarrantyTermController::class)->whereUuid('sale')->middleware('can:sale.record')->name('vendas.termo');
 });

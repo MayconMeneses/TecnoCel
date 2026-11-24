@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance\Actions;
 
+use App\Domain\Finance\BuyerCustomer;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
@@ -30,10 +31,11 @@ class RecordStoreSale
     public function __construct(private readonly StockLedger $livro) {}
 
     /** @param  array{brand?: string, model?: string, condition?: string, imei?: string, color?: string, storage?: string}  $device */
-    public function handle(User $ator, string $kind, string $description, string $quantity, string $unitPrice, string $unitCost, string $method, array $device = [], string $stockItem = ''): StoreSale
+    public function handle(User $ator, string $kind, string $description, string $quantity, string $unitPrice, string $unitCost, string $method, array $device = [], string $stockItem = '', string $customer = ''): StoreSale
     {
         Gate::forUser($ator)->authorize('create', StoreSale::class);
         $doEstoque = $stockItem === '' ? null : $this->itemDoEstoque($ator, $stockItem);
+        $cliente = BuyerCustomer::resolve($customer);
         $tipo = $doEstoque->kind ?? SaleKind::tryFrom($kind);
         $aparelho = null;
         $erros = [];
@@ -47,7 +49,7 @@ class RecordStoreSale
         [$descricao, $qtd, $preco, $custo, $forma] = $this->validar($tipo, $doEstoque === null ? $description : $doEstoque->name, $quantity, $unitPrice, $unitCost, $method, $erros, $aparelho);
         $custo ??= $doEstoque?->unit_cost;
 
-        return DB::transaction(function () use ($ator, $tipo, $descricao, $qtd, $preco, $custo, $forma, $aparelho, $doEstoque): StoreSale {
+        return DB::transaction(function () use ($ator, $tipo, $descricao, $qtd, $preco, $custo, $forma, $aparelho, $doEstoque, $cliente): StoreSale {
             $item = $doEstoque === null ? null : $this->livro->lock($doEstoque->id);
             $venda = (new StoreSale)->forceFill([
                 'store_id' => $ator->store_id,
@@ -61,6 +63,7 @@ class RecordStoreSale
                 'method' => $forma,
                 ...($aparelho?->columns() ?? $this->colunasDoItem($item)),
                 'stock_item_id' => $item?->id,
+                'customer_id' => $cliente?->id,
                 'sold_at' => Carbon::now(),
                 'recorded_by_user_id' => $ator->id,
             ]);

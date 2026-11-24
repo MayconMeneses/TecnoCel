@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance\Actions;
 
+use App\Domain\Finance\BuyerCustomer;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreCheckout;
@@ -32,7 +33,7 @@ class CheckoutCart
     public function __construct(private readonly StockLedger $livro) {}
 
     /** @param  list<array{item: string, quantity: string, price: string}>  $linhas */
-    public function handle(User $ator, array $linhas, string $method, string $requestKey): StoreCheckout
+    public function handle(User $ator, array $linhas, string $method, string $requestKey, string $customer = ''): StoreCheckout
     {
         Gate::forUser($ator)->authorize('create', StoreSale::class);
         Gate::forUser($ator)->authorize('viewAny', StockItem::class);
@@ -44,8 +45,9 @@ class CheckoutCart
             return $existente;
         }
         [$pedido, $forma] = $this->validar($linhas, $method);
+        $cliente = BuyerCustomer::resolve($customer);
         try {
-            return DB::transaction(function () use ($ator, $pedido, $forma, $requestKey): StoreCheckout {
+            return DB::transaction(function () use ($ator, $pedido, $forma, $requestKey, $cliente): StoreCheckout {
                 ksort($pedido);
                 $itens = [];
                 foreach (array_keys($pedido) as $id) {
@@ -62,7 +64,7 @@ class CheckoutCart
                 ]);
                 $fechamento->save();
                 foreach ($pedido as $id => $l) {
-                    $this->vender($ator, $itens[$id], $l['qtd'], $l['preco'], $forma, $fechamento->id);
+                    $this->vender($ator, $itens[$id], $l['qtd'], $l['preco'], $forma, $fechamento->id, $cliente?->id);
                 }
 
                 return $fechamento->refresh();
@@ -72,7 +74,7 @@ class CheckoutCart
         }
     }
 
-    private function vender(User $ator, StockItem $item, int $qtd, Money $preco, PaymentMethod $forma, int $fechamentoId): void
+    private function vender(User $ator, StockItem $item, int $qtd, Money $preco, PaymentMethod $forma, int $fechamentoId, ?int $clienteId): void
     {
         $aparelho = $item->kind === SaleKind::Device ? [
             'device_brand' => $item->device_brand, 'device_model' => $item->device_model, 'device_condition' => $item->device_condition?->value,
@@ -81,7 +83,7 @@ class CheckoutCart
         $venda = (new StoreSale)->forceFill([
             'store_id' => $ator->store_id, 'kind' => $item->kind, 'description' => $item->name, 'quantity' => $qtd,
             'unit_price' => $preco, 'amount' => $preco->multiply($qtd), 'unit_cost' => $item->unit_cost, 'cost_amount' => $item->unit_cost?->multiply($qtd),
-            'method' => $forma, ...$aparelho, 'stock_item_id' => $item->id, 'checkout_id' => $fechamentoId,
+            'method' => $forma, ...$aparelho, 'stock_item_id' => $item->id, 'checkout_id' => $fechamentoId, 'customer_id' => $clienteId,
             'sold_at' => Carbon::now(), 'recorded_by_user_id' => $ator->id,
         ]);
         $venda->save();

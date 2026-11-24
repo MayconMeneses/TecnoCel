@@ -56,11 +56,12 @@ it('venda: escolher o item do estoque na lista traz o preco do servidor e baixa 
 it('venda de aparelho: campos de aparelho aparecem e a venda grava marca, modelo, estado e IMEI', function () {
     $atd = S::atendente();
     $imei = K::imei();
+    $cliente = C::criar(F::LOJA_A);   // D-56: a venda de aparelho pede o cliente (sai no termo de garantia)
 
-    F::em(F::LOJA_A, function () use ($atd, $imei): void {
+    F::em(F::LOJA_A, function () use ($atd, $imei, $cliente): void {
         $this->actingAs($atd);
         Livewire::test(Sales::class)
-            ->set('kind', 'device')->assertSee('Estado do aparelho')->assertSee('Valor do aparelho')->assertDontSee('Ex.: capinha')
+            ->set('kind', 'device')->call('pickBuyer', $cliente->public_id)->assertSee('Estado do aparelho')->assertSee('Valor do aparelho')->assertDontSee('Ex.: capinha')
             ->set('deviceBrand', 'Apple')->set('deviceModel', 'iPhone 12')->set('deviceCondition', 'refurbished')->set('deviceImei', $imei)
             ->set('unitPrice', '2.100,00')->call('record')->assertHasNoErrors()->assertSee('IMEI '.$imei)->assertSee('Seminovo');
     });
