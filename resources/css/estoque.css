@@ -24,4 +24,6 @@
     /* D-52: linha de servico realizado no relatorio: a linha inteira abre a OS. */
     .servico-linha { display: flex; flex-direction: column; gap: 0.125rem; min-height: var(--spacing-toque); color: var(--texto); text-decoration: none; overflow-wrap: anywhere; }
     .servico-linha:hover strong { text-decoration: underline; }
+    /* D-57: previa do logotipo da loja (proporcao mantida). */
+    .logo-previa { max-width: 200px; max-height: 120px; width: auto; height: auto; background: #fff; border: 1px solid var(--borda); border-radius: var(--radius-controle); padding: 0.5rem; }
 }

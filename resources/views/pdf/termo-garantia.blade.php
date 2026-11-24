@@ -13,8 +13,11 @@
     body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5pt; color: #1b1f24; line-height: 1.32; }
     h1 { font-size: 15pt; margin: 0 0 2mm; color: #0b4f9c; }
     h2 { font-size: 10.5pt; margin: 4mm 0 1.5mm; color: #0b4f9c; border-bottom: 1px solid #c9d3df; padding-bottom: 1mm; }
-    .cabeca { border-bottom: 2px solid #0b4f9c; padding-bottom: 3mm; margin-bottom: 4mm; }
-    .cabeca p, .dados p { margin: 0.5mm 0; }
+    .cabeca-tabela { width: 100%; margin: 0 0 4mm; border-collapse: collapse; border-bottom: 2px solid #0b4f9c; }
+    .cabeca-tabela td { border: none; padding: 0 0 3mm; vertical-align: middle; }
+    .cabeca-dados p, .dados p { margin: 0.5mm 0; }
+    .cabeca-logo { width: 45mm; text-align: right; }
+    .cabeca-logo img { max-width: 45mm; max-height: 24mm; }
     .faixa { background: #eef3f9; padding: 2.5mm 3mm; margin: 3mm 0; }
     .faixa span { margin-right: 6mm; }
     table { width: 100%; border-collapse: collapse; margin-top: 3mm; }
@@ -33,13 +36,17 @@
 </head>
 <body>
     {{-- Pagina 1: comprovante da venda --}}
-    <div class="cabeca">
-        <h1>{{ $loja }}</h1>
-        @if ($store?->legal_name)<p>{{ $store->legal_name }}</p>@endif
-        @if ($store?->tax_id)<p>CNPJ/CPF: {{ $store->tax_id }}</p>@endif
-        @if ($store?->address)<p>{{ $store->address }}</p>@endif
-        @if ($store?->phone)<p>Telefone: {{ $store->phone }}</p>@endif
-    </div>
+    <table class="cabeca-tabela"><tr>
+        <td class="cabeca-dados">
+            <h1>{{ $loja }}</h1>
+            @if ($store?->legal_name)<p>{{ $store->legal_name }}</p>@endif
+            @if ($store?->tax_id)<p>CNPJ/CPF: {{ $store->tax_id }}</p>@endif
+            @if ($store?->address)<p>{{ $store->address }}</p>@endif
+            @if ($store?->phone)<p>Telefone: {{ $store->phone }}</p>@endif
+        </td>
+        {{-- D-57: logotipo da loja no espaco em branco a direita do cabecalho. --}}
+        <td class="cabeca-logo">@if ($logo)<img src="{{ $logo }}" alt="Logotipo">@endif</td>
+    </tr></table>
     <h2>Comprovante de venda</h2>
     <p class="faixa">
         <span><strong>Garantia:</strong> {{ $prazo }}</span>
@@ -66,10 +73,13 @@
 
     {{-- Pagina 2: termo de garantia --}}
     <div class="quebra"></div>
-    <div class="cabeca">
-        <h1>Termo de garantia</h1>
-        <p><strong>{{ $loja }}</strong> · {{ $aparelho }}</p>
-    </div>
+    <table class="cabeca-tabela"><tr>
+        <td class="cabeca-dados">
+            <h1>Termo de garantia</h1>
+            <p><strong>{{ $loja }}</strong> · {{ $aparelho }}</p>
+        </td>
+        <td class="cabeca-logo">@if ($logo)<img src="{{ $logo }}" alt="Logotipo">@endif</td>
+    </tr></table>
     <p class="faixa">
         <span><strong>Prazo de garantia:</strong> {{ $prazo }}</span>
         <span><strong>De</strong> {{ $boughtAt->format('d/m/Y') }} <strong>a</strong> {{ $validUntil->format('d/m/Y') }}</span>

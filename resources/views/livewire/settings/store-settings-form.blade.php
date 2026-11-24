@@ -33,6 +33,7 @@
             <button type="submit" class="principal">Salvar dados da loja</button>
         </div>
     </form>
+    <livewire:settings.store-logo-form />
     <livewire:settings.warranty-terms-form />
     <livewire:settings.after-sales-toggle />
 </div>

@@ -48,7 +48,7 @@ it('o termo usa o prazo do estado, a data da compra, o cliente e o nome da loja;
 
         $html = F::em(F::LOJA_A, fn () => view('pdf.termo-garantia', [
             'sale' => $venda->refresh(), 'store' => StoreSettings::query()->first(), 'customer' => $venda->customer,
-            'condition' => $venda->device_condition, 'boughtAt' => $hoje, 'validUntil' => $hoje->addMonthsNoOverflow($meses), 'issuedAt' => $hoje,
+            'condition' => $venda->device_condition, 'boughtAt' => $hoje, 'validUntil' => $hoje->addMonthsNoOverflow($meses), 'issuedAt' => $hoje, 'logo' => null,
         ])->render());
         expect($html)->toContain('Prazo de garantia:</strong> '.$prazo)->toContain($nomeLoja)->toContain($cliente->name)
             ->toContain($hoje->addMonthsNoOverflow($meses)->format('d/m/Y'))->toContain('sem prejuízo da garantia legal')
@@ -81,7 +81,8 @@ it('tela: venda de aparelho pede o cliente; com cliente, o link do termo aparece
         $this->actingAs($atd);
         $tela = Livewire::test(Sales::class)->set('kind', 'device')->set('deviceBrand', 'Apple')->set('deviceModel', 'iPhone 11')
             ->set('deviceCondition', 'used')->set('unitPrice', '1.500,00')->call('record')->assertHasErrors('customer');
-        $tela->set('buyerSearch', 'Comprador Tela')->assertSee($cliente->name)->call('pickBuyer', $cliente->public_id)
+        $tela->set('buyerSearch', $cliente->name)   // nome unico: o banco de teste guarda clientes de outras rodadas
+            ->assertSee($cliente->name)->call('pickBuyer', $cliente->public_id)
             ->call('record')->assertHasNoErrors()->assertSee('Baixar termo de garantia (PDF)');
         expect($tela->get('termUrl'))->toContain('/termo-garantia');
     });

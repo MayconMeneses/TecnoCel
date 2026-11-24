@@ -69,6 +69,7 @@ Convenções:
 | D-52 | Serviços realizados com uma linha por OS (cliente, aparelho e item) | DECIDIDO |
 | D-54 | Excluir cliente: apagar sem histórico, anonimizar com OS | DECIDIDO |
 | D-56 | Termo de garantia em PDF na venda de aparelho | DECIDIDO |
+| D-57 | Logotipo da loja no termo de garantia | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -586,6 +587,13 @@ Convenções:
   6. **Biblioteca:** dompdf/dompdf ^3.1.6 (LGPL-2.1; dependências php-font-lib e php-svg-lib LGPL, masterminds/html5 e sabberworm/php-css-parser MIT). A 3.1.6 corrige todos os avisos de segurança publicados (os seis de 2026 afetam versões abaixo dela; composer audit sem advisories em 2026-11-24). Uso direto, sem o pacote de integração com o Laravel. Roda sem acesso à rede, sem PHP nem JavaScript no documento e lendo só a própria pasta (chroot em `storage/app/dompdf`); todo texto entra escapado pelo Blade.
 - **LGPD:** excluir um cliente com venda o anonimiza (a venda conta como histórico); o termo passa a sair como "Cliente removido".
 - **Consequências:** migração `2026_12_04_100000_add_customer_to_store_sales` (recria o gatilho da venda com as colunas novas); `BuyerCustomer`, `WarrantyTermPdf`, `WarrantyTermController`, rota `vendas.termo`, view `pdf/termo-garantia`, trait `PicksBuyer`; WarrantyTermTest e termo-garantia.spec.js.
+
+## D-57 — Logotipo da loja no termo de garantia
+
+- **Status / data:** DECIDIDO, 2026-11-24 (dono: "coloque do lado direito, onde tem o espaço em branco", sobre o logotipo no termo da D-56).
+- **Decisão:** em "Dados da loja", o administrador envia o logotipo (com senha recente). A imagem passa pela mesma validação e recodificação das fotos da OS (tipo real JPEG, PNG ou WebP, tamanho, sem metadados nem bytes alheios; transparência vira branco), tem as bordas brancas cortadas e é reduzida a 600 px no maior lado. Fica um JPEG por loja no disco de anexos, fora da pasta pública, com caminho montado só pelo `store_id` da sessão. O termo de garantia mostra o logotipo no canto direito do cabeçalho das duas páginas; sem logotipo, o cabeçalho fica só com os dados. Trocar ou remover fica na auditoria (`store_logo_changed`).
+- **Logo feito para fundo escuro:** o dono mostrou que o logotipo do modelo tem letras brancas sobre fundo transparente; no papel branco elas sumiam. Quando o logotipo é transparente e a maior parte do desenho visível é clara (25% ou mais), ele vai sobre um fundo quase preto (#111418), com margem, como foi desenhado; logotipo de letras escuras continua no branco.
+- **Consequências:** `StoreLogo`, `UpdateStoreLogo`, componente `StoreLogoForm`, cabeçalho em tabela na view do termo; StoreLogoTest.
 
 ## Decisões técnicas (T-xx)
 

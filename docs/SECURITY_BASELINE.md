@@ -160,7 +160,7 @@ Conferido por `tests/Unit/Audit/AuditCatalogTest.php`: todo tipo abaixo existe n
 | Aprovações e recusas | service_order_events | `quote_sent`, `quote_approved`, `quote_refused`, `quote_revised` |
 | Pagamentos, estornos, ajustes e custos | service_order_events | `payment_recorded`, `refund_recorded`, `adjustment_recorded`, `cost_recorded`, `cost_voided` |
 | Garantia | service_order_events | `warranty_claim_opened` (a decisão de cobertura fica em `warranty_claims`, imutável) |
-| Alterações de cadastro (D-55) | audit_entries | `customer_created`, `customer_updated`, `customer_deleted`, `customer_anonymized`, `stock_item_updated`, `stock_item_archived`, `store_settings_updated`, `recurring_expense_created`, `recurring_expense_adjusted`, `recurring_expense_ended` (de cliente e de dados pessoais da loja, só o nome do campo; preço, custo, mínimo, código e nome fantasia com o valor de antes e depois) |
+| Alterações de cadastro (D-55) | audit_entries | `customer_created`, `customer_updated`, `customer_deleted`, `customer_anonymized`, `stock_item_updated`, `stock_item_archived`, `store_settings_updated`, `store_logo_changed`, `recurring_expense_created`, `recurring_expense_adjusted`, `recurring_expense_ended` (de cliente e de dados pessoais da loja, só o nome do campo; preço, custo, mínimo, código e nome fantasia com o valor de antes e depois) |
 
 ### Separação e proteção
 

@@ -5,6 +5,7 @@ namespace App\Domain\Finance;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Settings\Models\StoreSettings;
+use App\Domain\Settings\StoreLogo;
 use Carbon\CarbonImmutable;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -35,6 +36,7 @@ final class WarrantyTermPdf
             'boughtAt' => $compra,
             'validUntil' => $compra->addMonthsNoOverflow($venda->device_condition->warrantyMonths()),
             'issuedAt' => CarbonImmutable::now(self::TIMEZONE),
+            'logo' => StoreLogo::dataUri($venda->store_id),
         ])->render();
 
         $pasta = storage_path('app/dompdf');
