@@ -138,6 +138,7 @@ final class ListAuditTrail
             $a->subject_public_id === null => null,
             $a->subject_type === 'customer' => route('clientes.show', ['customer' => $a->subject_public_id]),
             $a->subject_type === 'stock_item' => route('estoque.show', ['item' => $a->subject_public_id]),
+            $a->subject_type === 'recurring_expense' => route('despesas.index'),
             default => null,
         };
     }

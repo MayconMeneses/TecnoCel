@@ -40,19 +40,15 @@ it('acesso: administrador e atendente abrem o estoque; tecnico nao; item de outr
     $this->get(route('estoque.show', ['item' => $item->public_id]))->assertForbidden();
 });
 
-it('venda: o codigo lido escolhe o item e traz o preco do servidor; ler de novo soma 1; codigo desconhecido avisa', function () {
+it('venda: escolher o item do estoque na lista traz o preco do servidor e baixa ao registrar', function () {
     $atd = S::atendente();
-    $codigo = K::ean13();
-    $item = K::item(X::admin(), 5, barcode: $codigo, preco: '35,00');
+    $item = K::item(X::admin(), 5, preco: '35,00');
 
-    F::em(F::LOJA_A, function () use ($atd, $codigo, $item): void {
+    F::em(F::LOJA_A, function () use ($atd, $item): void {
         $this->actingAs($atd);
         Livewire::test(Sales::class)
-            ->set('code', $codigo."\r")->call('scan')
-            ->assertSet('stockItem', $item->public_id)->assertSet('unitPrice', '35,00')->assertSet('quantity', '1')
-            ->set('code', $codigo)->call('scan')->assertSet('quantity', '2')
-            ->set('code', 'NAO-EXISTE-'.bin2hex(random_bytes(3)))->call('scan')->assertHasErrors('code')
-            ->call('record')->assertHasNoErrors()->assertSee('Venda registrada: R$ 70,00.');
+            ->set('stockItem', $item->public_id)->assertSet('unitPrice', '35,00')->assertSet('quantity', '1')
+            ->set('quantity', '2')->call('record')->assertHasNoErrors()->assertSee('Venda registrada: R$ 70,00.');
     });
     expect(K::saldo($item))->toBe(3);
 });

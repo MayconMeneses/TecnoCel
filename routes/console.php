@@ -16,3 +16,5 @@ Schedule::command('security:scan-alerts')->everyFiveMinutes()->withoutOverlappin
 
 // D-46: eliminacao automatica dos dados vencidos (politica da D-44), uma vez por dia, de madrugada.
 Schedule::command('retention:purge')->dailyAt('03:30')->withoutOverlapping();
+// D-51: despesas fixas do mes no dia do vencimento, uma vez por dia (rodar de novo nao duplica: um lancamento por mes no banco).
+Schedule::command('expenses:post-recurring')->dailyAt('06:00')->withoutOverlapping();

@@ -26,6 +26,8 @@ use Illuminate\Support\Carbon;
  * @property ?Carbon $voided_at
  * @property ?int $voided_by_user_id
  * @property ?string $voided_reason
+ * @property ?int $recurring_expense_id despesa fixa que gerou este lancamento (D-51)
+ * @property ?Carbon $period_month mes da despesa fixa (dia 1)
  */
 final class StoreExpense extends Model
 {
@@ -46,6 +48,7 @@ final class StoreExpense extends Model
             'category' => ExpenseCategory::class,
             'amount' => MoneyCast::class,
             'spent_at' => 'datetime',
+            'period_month' => 'date',
             'created_at' => 'datetime',
             'voided_at' => 'datetime',
         ];

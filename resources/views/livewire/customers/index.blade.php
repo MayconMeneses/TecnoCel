@@ -1,5 +1,8 @@
 <div>
     <h1>Clientes</h1>
+    @if (session('clientes'))
+        <p class="aviso sucesso" role="status">{{ session('clientes') }}</p>
+    @endif
     @if ($canManage)
         <p><a class="botao principal" href="{{ route('clientes.novo') }}">Cadastrar cliente</a></p>
     @endif

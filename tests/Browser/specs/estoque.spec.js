@@ -48,14 +48,16 @@ for (const largura of [375, 1280]) {
         await page.locator('.abas-paginas').getByRole('link', { name: 'Vendas', exact: true }).click();
         await page.getByLabel('Código de barras ou IMEI').pressSequentially(codigo);
         await page.getByLabel('Código de barras ou IMEI').press('Enter');
-        await expect(page.getByLabel('Do estoque (opcional)')).toHaveValue(/[0-9a-f-]{36}/);
-        await expect(page.getByLabel('Preço de venda, cada (R$)')).toHaveValue('25,00');
+        // D-53: o codigo lido vai para o carrinho; ler de novo soma 1; nada sai do estoque antes de finalizar.
+        await expect(page.locator('[data-cart-lines] li')).toContainText(nome);
+        await expect(page.locator('#cart-preco-0')).toHaveValue('25,00');
         await page.getByLabel('Código de barras ou IMEI').pressSequentially(codigo);
         await page.getByLabel('Código de barras ou IMEI').press('Enter');
-        await expect(page.getByLabel('Quantidade')).toHaveValue('2');
+        await expect(page.locator('#cart-qtd-0')).toHaveValue('2');
+        await expect(page.locator('[data-cart-total]')).toHaveText('R$ 50,00');
         await conferir(page, 'venda pelo leitor');
-        await page.getByRole('button', { name: 'Registrar venda' }).click();
-        await expect(page.getByText('Venda registrada: R$ 50,00.')).toBeVisible();
+        await page.getByRole('button', { name: 'Finalizar venda' }).click();
+        await expect(page.getByText('Venda registrada: 1 item, R$ 50,00.')).toBeVisible();
 
         await page.getByLabel('Aparelho celular', { exact: true }).check();
         await expect(page.getByLabel('Marca', { exact: true })).toBeVisible();

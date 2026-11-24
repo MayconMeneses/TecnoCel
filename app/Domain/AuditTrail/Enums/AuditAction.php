@@ -11,16 +11,22 @@ enum AuditAction: string
 {
     case CustomerCreated = 'customer_created';
     case CustomerUpdated = 'customer_updated';
+    case CustomerDeleted = 'customer_deleted';
+    case CustomerAnonymized = 'customer_anonymized';
     case StockItemUpdated = 'stock_item_updated';
     case StockItemArchived = 'stock_item_archived';
     case StoreSettingsUpdated = 'store_settings_updated';
+    case RecurringExpenseCreated = 'recurring_expense_created';
+    case RecurringExpenseAdjusted = 'recurring_expense_adjusted';
+    case RecurringExpenseEnded = 'recurring_expense_ended';
 
     public function subjectType(): string
     {
         return match ($this) {
-            self::CustomerCreated, self::CustomerUpdated => 'customer',
+            self::CustomerCreated, self::CustomerUpdated, self::CustomerDeleted, self::CustomerAnonymized => 'customer',
             self::StockItemUpdated, self::StockItemArchived => 'stock_item',
             self::StoreSettingsUpdated => 'store_settings',
+            self::RecurringExpenseCreated, self::RecurringExpenseAdjusted, self::RecurringExpenseEnded => 'recurring_expense',
         };
     }
 
@@ -31,6 +37,9 @@ enum AuditAction: string
             self::StockItemUpdated => ['unit_cost', 'sale_price', 'min_quantity', 'barcode'],
             self::StockItemArchived => ['archived_at'],
             self::StoreSettingsUpdated => ['trade_name'],
+            self::CustomerDeleted, self::CustomerAnonymized => ['reason'],
+            self::RecurringExpenseCreated, self::RecurringExpenseAdjusted => ['amount', 'due_day', 'adjustment_month'],
+            self::RecurringExpenseEnded => ['ended_at'],
             default => [],
         };
     }
@@ -50,9 +59,14 @@ enum AuditAction: string
         return match ($this) {
             self::CustomerCreated => 'Cliente cadastrado',
             self::CustomerUpdated => 'Cliente alterado',
+            self::CustomerDeleted => 'Cliente excluído (sem histórico)',
+            self::CustomerAnonymized => 'Cliente excluído e anonimizado (OS guardadas)',
             self::StockItemUpdated => 'Item do estoque alterado',
             self::StockItemArchived => 'Item do estoque arquivado',
             self::StoreSettingsUpdated => 'Dados da loja alterados',
+            self::RecurringExpenseCreated => 'Despesa fixa cadastrada',
+            self::RecurringExpenseAdjusted => 'Despesa fixa reajustada',
+            self::RecurringExpenseEnded => 'Despesa fixa encerrada',
         };
     }
 
@@ -62,7 +76,8 @@ enum AuditAction: string
             'name' => 'nome', 'phone' => 'telefone', 'whatsapp_phone' => 'WhatsApp', 'notes' => 'observações',
             'unit_cost' => 'custo', 'sale_price' => 'preço de venda', 'min_quantity' => 'estoque mínimo', 'barcode' => 'código de barras',
             'archived_at' => 'arquivado em', 'trade_name' => 'nome fantasia', 'legal_name' => 'razão social', 'tax_id' => 'CNPJ ou CPF',
-            'address' => 'endereço',
+            'address' => 'endereço', 'reason' => 'motivo', 'amount' => 'valor', 'due_day' => 'dia do vencimento', 'adjustment_month' => 'mês do reajuste',
+            'ended_at' => 'encerrada em',
             default => $campo,
         };
     }

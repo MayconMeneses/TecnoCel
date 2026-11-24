@@ -40,9 +40,10 @@ final class Show extends Component
         return view('livewire.customers.show', [
             'customer' => $c,
             'duplicates' => $duplicados->handle($ator, $c->phone, $c->id),
-            'canManage' => $ator->hasPermission(Permission::CustomersManage),
+            'canManage' => $c->anonymized_at === null && $ator->hasPermission(Permission::CustomersManage),
+            'canDelete' => $c->anonymized_at === null && $ator->hasPermission(Permission::CustomersDelete),
             'canSeeOrders' => $podeVerOrdens,
-            'canOpenOrder' => $ator->can('create', ServiceOrder::class),
+            'canOpenOrder' => $c->anonymized_at === null && $ator->can('create', ServiceOrder::class),
             'orders' => $podeVerOrdens ? $ordens->handle($ator, customerId: $c->id, porPagina: 10) : null,
         ]);
     }

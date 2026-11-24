@@ -9,6 +9,7 @@ use App\Domain\Customers\Models\Customer;
 use App\Domain\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /** Altera um cliente da loja do ator; reautoriza sobre o registro carregado com o escopo da loja. Fica na auditoria (D-55). */
 class UpdateCustomer
@@ -20,6 +21,9 @@ class UpdateCustomer
         return DB::transaction(function () use ($ator, $customerId, $dados): Customer {
             $c = Customer::query()->lockForUpdate()->findOrFail($customerId);
             Gate::forUser($ator)->authorize('update', $c);
+            if ($c->anonymized_at !== null) {
+                throw ValidationException::withMessages(['name' => 'Este cliente foi excluído e não pode ser alterado.']);
+            }
             $antes = $c->only(AuditAction::CustomerUpdated->nameOnlyFields());
             $c->forceFill([
                 'name' => $dados->name,

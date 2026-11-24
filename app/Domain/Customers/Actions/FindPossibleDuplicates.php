@@ -21,7 +21,7 @@ class FindPossibleDuplicates
         }
 
         return Customer::query()
-            ->where('phone_digits', $digitos)
+            ->where('phone_digits', $digitos)->whereNull('anonymized_at')
             ->when($exceptId !== null, fn ($q) => $q->where('id', '!=', $exceptId))
             ->orderBy('name')->limit(5)->get();
     }

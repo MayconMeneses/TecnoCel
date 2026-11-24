@@ -44,11 +44,12 @@ it('o banco recusa gravar cliente com store_id diferente do contexto, FK compost
     });
 });
 
-it('o papel da aplicacao nao pode apagar clientes nem trocar a loja de um cliente', function () {
+it('o papel da aplicacao nao apaga cliente em uso (so o ja anonimizado, D-54) nem troca a loja de um cliente', function () {
     $a = C::criar(F::LOJA_A);
 
     F::em(F::LOJA_A, function () use ($a): void {
-        expect(fn () => DB::table('customers')->where('id', $a->id)->delete())->toThrow(QueryException::class);
+        expect(fn () => DB::table('customers')->where('id', $a->id)->delete())->toThrow(QueryException::class, 'depois de anonimizado');
+        expect(fn () => DB::statement('truncate customers'))->toThrow(QueryException::class);
     });
     F::em(F::LOJA_A, function () use ($a): void {
         expect(fn () => DB::table('customers')->where('id', $a->id)->update(['store_id' => F::LOJA_B]))->toThrow(QueryException::class);

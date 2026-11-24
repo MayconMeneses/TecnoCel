@@ -279,7 +279,7 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-32 — Pedidos do dono enfileirados depois da D-50 (2026-11-21)
 
-- **Situação:** ABERTO, com as escolhas do dono já registradas; cada um vira um lote próprio, nesta ordem.
+- **Situação:** RESOLVIDO em 2026-11-21: D-50, D-51, D-52, D-53 (câmera e carrinho), D-54 e D-55 feitos. Resta só a eliminação automática da auditoria com mais de 5 anos (antes de 2031-11).
 - **D-55, auditoria (FEITA em 2026-11-21; falta só a eliminação automática dos registros com mais de 5 anos, antes de 2031-11):** tela "Auditoria" só para administrador (security_event.view), somente leitura, com filtro por período, usuário e tipo, juntando o que já é gravado (security_events, eventos da OS e os livros de pagamento, venda, despesa e estoque); e passar a registrar o que falta: cliente criado, editado ou excluído, preço, custo, mínimo e código do item do estoque antes e depois, e dados da loja. Sem senha nem dado sensível no registro. Os lotes seguintes já nascem registrando nela.
 - **D-51, despesas fixas:** aluguel, internet e afins cadastrados uma vez, com valor e dia do vencimento; o sistema lança a despesa no dia, todo mês; no mês do reajuste anual avisa e o administrador informa o novo valor (ou o percentual), que vale dali em diante, com o histórico guardado. Sem índice buscado na internet.
 - **D-52, serviços realizados no relatório:** no lugar da lista agrupada por descrição, uma linha por OS com nome do cliente, modelo do aparelho e item; ao tocar, abre a OS (o que foi feito e, se houver problema na garantia, a abertura do retorno, que já existe). A confirmar no lote: o CSV continua sem dado pessoal.

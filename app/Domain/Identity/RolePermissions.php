@@ -18,6 +18,7 @@ final class RolePermissions
                 Permission::UsersView,
                 Permission::CustomersView,
                 Permission::CustomersManage,
+                Permission::CustomersDelete,
                 Permission::ServiceOrderCreate,
                 Permission::ServiceOrderViewAll,
                 Permission::ServiceOrderViewAssigned,

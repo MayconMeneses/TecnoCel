@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Domain\Customers\Actions;
+
+use App\Domain\AuditTrail\Actions\RecordAuditEntry;
+use App\Domain\AuditTrail\Enums\AuditAction;
+use App\Domain\Communication\Models\CommunicationConsent;
+use App\Domain\Communication\Models\CustomerFollowUp;
+use App\Domain\Customers\Models\Customer;
+use App\Domain\Identity\Enums\Permission;
+use App\Domain\Identity\Models\User;
+use App\Domain\Identity\RecentPasswordConfirmation;
+use App\Domain\Identity\RecentPasswordRequiredException;
+use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\WhatsApp\Models\WhatsAppMessage;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Exclui um cliente (D-54), so administrador (customers.delete), com senha recente e motivo. Sempre anonimiza primeiro:
+ * nome vira "Cliente removido", telefone, WhatsApp e observacoes saem. Sem OS, mensagem nem consentimento ligados, o
+ * cliente e apagado de vez (o banco so aceita apagar cliente ja anonimizado); com historico, fica anonimizado e as OS e
+ * os lancamentos continuam, sem identificar a pessoa (LGPD art. 16). Fica na auditoria so com o motivo.
+ *
+ * @return 'deleted'|'anonymized'
+ */
+class DeleteCustomer
+{
+    public const NOME = 'Cliente removido';
+
+    public function __construct(private readonly RecordAuditEntry $auditoria) {}
+
+    /** @return 'deleted'|'anonymized' */
+    public function handle(User $ator, int $customerId, string $reason): string
+    {
+        if (! $ator->hasPermission(Permission::CustomersDelete)) {
+            throw new AuthorizationException('Sem permissão para excluir cliente.');
+        }
+        if (! RecentPasswordConfirmation::isFresh()) {
+            throw RecentPasswordRequiredException::make();
+        }
+        $motivo = trim((string) preg_replace('/\s+/u', ' ', $reason));
+        if (mb_strlen($motivo) < 2 || mb_strlen($motivo) > 200) {
+            throw ValidationException::withMessages(['deleteReason' => 'Informe o motivo da exclusão (2 a 200 caracteres).']);
+        }
+
+        return DB::transaction(function () use ($ator, $customerId, $motivo): string {
+            $c = Customer::query()->lockForUpdate()->findOrFail($customerId);
+            if ($c->anonymized_at !== null) {
+                throw ValidationException::withMessages(['deleteReason' => 'Este cliente já foi excluído.']);
+            }
+            $temHistorico = ServiceOrder::query()->where('customer_id', $c->id)->exists()
+                || CommunicationConsent::query()->where('customer_id', $c->id)->exists()
+                || CustomerFollowUp::query()->where('customer_id', $c->id)->exists()
+                || WhatsAppMessage::query()->where('customer_id', $c->id)->exists();
+            $c->forceFill([
+                'name' => self::NOME,
+                'phone' => '(00) 0000-0000',
+                'phone_digits' => '0000000000',
+                'whatsapp_phone' => null,
+                'notes' => null,
+                'anonymized_at' => Carbon::now(),
+            ])->save();
+            if ($temHistorico) {
+                $this->auditoria->handle($ator, AuditAction::CustomerAnonymized, $c->id, $c->public_id, null, [], ['reason' => $motivo]);
+
+                return 'anonymized';
+            }
+            $this->auditoria->handle($ator, AuditAction::CustomerDeleted, $c->id, null, null, [], ['reason' => $motivo]);
+            $c->delete();
+
+            return 'deleted';
+        });
+    }
+}

@@ -10,7 +10,6 @@ use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordRequiredException;
-use App\Domain\Stock\Actions\FindStockItemByCode;
 use App\Domain\Stock\Enums\DeviceCondition;
 use App\Domain\Stock\Models\StockItem;
 use App\Support\Money\Money;
@@ -19,12 +18,13 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
  * Vendas no balcao (D-42, D-50): peca, acessorio ou aparelho celular, avulsa ou do estoque (baixa automatica). O codigo
- * lido (digitado ou pelo leitor, que termina com Enter) so escolhe o item; preco, custo e saldo vem do servidor. Anular
+ * lido vai para o carrinho (Cart, D-53); aqui fica a venda avulsa, a de aparelho e a escolha na lista. Anular
  * so com sale.void e senha recente. A tela valida pela Action; os totais vem de SUM(numeric) no banco.
  */
 #[Layout('layouts.app')]
@@ -48,8 +48,6 @@ final class Sales extends Component
     /** public_id do item do estoque escolhido; vazio = venda avulsa. A Action confere a loja e o saldo. */
     public string $stockItem = '';
 
-    public string $code = '';
-
     /** @var array<int, string> motivo da anulacao por id da venda */
     public array $voidReasons = [];
 
@@ -65,29 +63,17 @@ final class Sales extends Component
         $this->feedback = '';
         $this->resetErrorBag();
         $venda = $lancar->handle($this->ator(), $this->kind, $this->description, $this->quantity, $this->unitPrice, $this->unitCost, $this->method, $this->device(), $this->stockItem);
-        $this->reset('description', 'unitPrice', 'unitCost', 'stockItem', 'code');
+        $this->reset('description', 'unitPrice', 'unitCost', 'stockItem');
         $this->resetDevice();
         $this->quantity = '1';
         $this->feedback = 'Venda registrada: '.$venda->amount->format().'.';
     }
 
-    /** Leitura do codigo: mesmo item de novo soma 1 na quantidade; outro item troca a escolha. */
-    public function scan(FindStockItemByCode $achar): void
+    /** O carrinho fechou uma venda: atualiza a lista e o total do mes. */
+    #[On('venda-registrada')]
+    public function vendaDoCarrinho(): void
     {
-        $this->resetErrorBag('code');
-        $item = $achar->handle($this->ator(), $this->code);
-        $this->code = '';
-        if ($item === null || $item->archived_at !== null) {
-            $this->addError('code', 'Código não encontrado no estoque. Confira o código ou cadastre o item na aba Estoque.');
-
-            return;
-        }
-        if ($item->public_id === $this->stockItem && $item->kind !== SaleKind::Device) {
-            $this->quantity = (string) (max(0, (int) $this->quantity) + 1);
-
-            return;
-        }
-        $this->escolher($item);
+        $this->feedback = '';
     }
 
     public function updatedStockItem(): void

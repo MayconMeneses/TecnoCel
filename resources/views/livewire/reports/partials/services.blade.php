@@ -14,20 +14,42 @@
 <section class="cartao relatorio" aria-labelledby="rel-serv">
     <header class="relatorio-cabeca">
         <h3 id="rel-serv">Serviços realizados</h3>
-        <p class="dica">Serviços e peças do orçamento aprovado das OS concluídas no período.</p>
+        <p class="dica">Uma linha por OS concluída no período. Toque na linha para ver o que foi feito, a garantia e, se o aparelho voltar com problema, abrir o retorno.</p>
     </header>
-    @if ($r->services === [])
+    @if ($atendidas === [])
         <p class="aviso" role="status">Nenhum serviço concluído no período.</p>
     @else
-        <div class="tabela-rolagem">
-            <table class="tabela">
-                <thead><tr><th scope="col">Item</th><th scope="col">Tipo</th><th scope="col" class="num">Itens</th><th scope="col" class="num">Quantidade</th></tr></thead>
-                <tbody>
-                    @foreach ($r->services as $s)
-                        <tr wire:key="serv-{{ md5($s['kind'].$s['service']) }}"><td>{{ $s['service'] }}</td><td>{{ $s['kind'] === 'part' ? 'Peça' : 'Serviço' }}</td><td class="num">{{ $s['items'] }}</td><td class="num">{{ $s['quantity'] }}</td></tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+        <ul class="lancamentos" data-servicos>
+            @foreach ($atendidas as $a)
+                <li wire:key="serv-{{ $a['public_id'] }}">
+                    <a class="servico-linha" href="{{ route('ordens.show', ['order' => $a['public_id']]) }}">
+                        <span class="lancamento-linha">
+                            <strong>{{ $a['customer'] }}</strong>
+                            <span class="dica">{{ \App\Domain\ServiceOrders\Models\ServiceOrder::formatProtocol($a['number']) }} · {{ \Carbon\CarbonImmutable::parse($a['concluded_at'])->timezone('America/Fortaleza')->format('d/m/Y') }}</span>
+                        </span>
+                        <span>{{ $a['device'] }}</span>
+                        <span class="dica">{{ $a['items'] !== '' ? $a['items'] : 'sem itens no orçamento' }} · {{ \App\Domain\ServiceOrders\Enums\ServiceOrderStatus::from($a['stage'])->label() }}</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+        @if (count($atendidas) >= \App\Domain\Reports\ServicedOrders::LIMITE)
+            <p class="dica">Mostrando as {{ \App\Domain\Reports\ServicedOrders::LIMITE }} mais recentes. Escolha um período menor para ver as outras.</p>
+        @endif
+        @if ($r->services !== [])
+            <details class="mais-detalhes">
+                <summary>Ver a soma por item</summary>
+                <div class="tabela-rolagem">
+                    <table class="tabela">
+                        <thead><tr><th scope="col">Item</th><th scope="col">Tipo</th><th scope="col" class="num">Itens</th><th scope="col" class="num">Quantidade</th></tr></thead>
+                        <tbody>
+                            @foreach ($r->services as $s)
+                                <tr wire:key="serv-soma-{{ md5($s['kind'].$s['service']) }}"><td>{{ $s['service'] }}</td><td>{{ $s['kind'] === 'part' ? 'Peça' : 'Serviço' }}</td><td class="num">{{ $s['items'] }}</td><td class="num">{{ $s['quantity'] }}</td></tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        @endif
     @endif
 </section>

@@ -41,6 +41,7 @@
 | 13 | Retornos em garantia | Quantos aparelhos voltaram na garantia? | Abertura do retorno (recebimento da OS de retorno) | Número de OS de retorno abertas no período, por decisão: coberto, não coberto e pendente | — | — |
 | 14 | Cobrado no período (realização) | Quanto foi fixado para cobrança? | Entrega e data de cada ajuste | Valor cobrado fixado nas entregas do período mais ajustes do período | Visão secundária pedida no §14.2 (FIN-006), rotulada "Cobrado", nunca "faturamento" | — |
 
+| 6b | Serviços realizados por OS (D-52) | O que foi feito e para quem? | Primeira conclusão do serviço no período | Uma linha por OS: cliente, aparelho, itens do orçamento aprovado e etapa; abre a OS | Só na tela (dado pessoal); fora do CSV | — |
 | 15 | Vendas no balcão: peças, acessórios e aparelhos (D-42, D-50) | Quanto entrou com venda no balcão? | Hora da venda; a anulação conta na data dela | Soma das vendas do período menos as anuladas no período | Fora do faturamento (D-04) | — |
 | 16 | Custo das vendas (D-42) | Quanto custaram os itens vendidos? | Igual ao 15 | Soma do custo informado nas vendas (opcional) | Venda sem custo informado entra com custo zero | — |
 | 17 | Despesas da loja (D-42) | Quanto a loja gastou para funcionar? | Dia da despesa; a anulação conta na data dela | Soma das despesas do período menos as anuladas no período | Só custos de operação | — |

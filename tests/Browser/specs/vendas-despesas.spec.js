@@ -33,8 +33,8 @@ test('venda e despesa pelo celular: registrar, ver no mes e anular', async ({ pa
     await page.getByRole('button', { name: 'Confirmar senha' }).click();
     await page.waitForLoadState();
     await abrir(page, '/despesas');
-    await page.getByLabel('Categoria').selectOption('energy');
-    await page.getByLabel('Descrição').fill(`Luz ${marca}`);
+    await page.getByLabel('Categoria', { exact: true }).selectOption('energy');
+    await page.getByLabel('Descrição', { exact: true }).fill(`Luz ${marca}`);
     await page.getByLabel('Valor (R$)').fill('210,50');
     await page.getByRole('button', { name: 'Lançar despesa' }).click();
     await expect(page.getByText('Despesa lançada: R$ 210,50.')).toBeVisible();

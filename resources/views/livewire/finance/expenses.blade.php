@@ -6,6 +6,8 @@
         <p class="aviso sucesso" role="status">{{ $feedback }}</p>
     @endif
 
+    <livewire:finance.recurring-expenses key="despesas-fixas" />
+
     <form wire:submit="record" class="cartao" aria-labelledby="titulo-nova-despesa">
         <h2 id="titulo-nova-despesa">Lançar despesa</h2>
         <p>
@@ -50,7 +52,7 @@
                 @foreach ($expenses as $e)
                     <li wire:key="despesa-{{ $e->id }}" @if ($e->voided_at) class="anulado" @endif>
                         <div class="lancamento-linha">
-                            <span>{{ $e->description }} <span class="dica">· {{ $e->category->label() }} · {{ $e->spent_at->timezone('America/Fortaleza')->format('d/m/Y') }}</span></span>
+                            <span>{{ $e->description }} <span class="dica">· {{ $e->category->label() }}@if ($e->recurring_expense_id) · despesa fixa @endif · {{ $e->spent_at->timezone('America/Fortaleza')->format('d/m/Y') }}</span></span>
                             <strong>{{ $e->amount->format() }}</strong>
                         </div>
                         @if ($e->voided_at)

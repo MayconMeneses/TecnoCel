@@ -1,5 +1,8 @@
 <div>
     <h1>{{ $customer->name }}</h1>
+    @if ($customer->anonymized_at)
+        <p class="aviso" role="status">Cliente excluído em {{ $customer->anonymized_at->timezone('America/Fortaleza')->format('d/m/Y') }}: os dados pessoais foram apagados; as ordens de serviço ficam guardadas.</p>
+    @endif
     @if ($duplicates->isNotEmpty())
         <div class="aviso" role="status">
             <p>Possível cliente repetido: outro cadastro tem o mesmo telefone.</p>
@@ -42,6 +45,9 @@
             <p><a class="botao principal" href="{{ route('ordens.abrir', ['customer' => $customer->public_id]) }}">Abrir ordem de serviço</a></p>
         @endif
     </section>
+    @if ($canDelete)
+        <livewire:customers.delete :customer-id="$customer->id" :customer-public-id="$customer->public_id" :key="'excluir-'.$customer->id" />
+    @endif
     <div class="acoes">
         @if ($canManage)
             <a class="botao principal" href="{{ route('clientes.editar', ['customer' => $customer->public_id]) }}">Editar cliente</a>

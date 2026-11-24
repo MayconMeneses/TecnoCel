@@ -65,6 +65,9 @@ Convenções:
 | D-50 | Venda de aparelho celular e estoque de peças, acessórios e aparelhos | DECIDIDO |
 | D-53 | Leitura do código de barras pela câmera do celular (zxing-wasm) | DECIDIDO |
 | D-55 | Auditoria: registro das alterações de cadastro e tela para o administrador | DECIDIDO |
+| D-51 | Despesas fixas lançadas no vencimento, com reajuste anual | DECIDIDO |
+| D-52 | Serviços realizados com uma linha por OS (cliente, aparelho e item) | DECIDIDO |
+| D-54 | Excluir cliente: apagar sem histórico, anonimizar com OS | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -544,6 +547,31 @@ Convenções:
   4. **Guarda:** 5 anos (linha nova na tabela da D-44); nada vence antes de 2031-11.
 - **Consequências:** migração `2026_11_30_100000_create_audit_entries_table`; `app/Domain/AuditTrail` (AuditAction, RecordAuditEntry, AuditEntry, AuditLabels, ListAuditTrail), separado de `app/Domain/Audit`, que a plataforma usa e não pode tocar em dado de cliente (D-07, PlatformSurfaceTest); CreateCustomer, UpdateCustomer, UpdateStoreSettings, UpdateStockItem e ArchiveStockItem gravam; tela `/auditoria`; catálogo do SECURITY_BASELINE e AuditCatalogTest cobrem `audit_entries`.
 - **Requisitos afetados:** SEC-026 (auditoria), LGPD (minimização: sem valor de dado pessoal no registro).
+
+## D-51 — Despesas fixas lançadas no vencimento, com reajuste anual
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono: "a opção de deixar despesas fixas como aluguel, internet, que têm reajuste apenas anualmente"; escolhas: lançamento automático no dia; aviso e novo valor no reajuste; lote próprio).
+- **Decisão:** cadastro `store_recurring_expenses` (categoria, descrição, valor, dia do vencimento, mês do reajuste, primeiro mês, último ano reajustado, encerramento), só administrador; não se apaga, encerra-se. O comando diário `expenses:post-recurring` (06:00) lança em `store_expenses` a despesa do mês no dia do vencimento (dia 31 vira o último dia de meses curtos), com o valor atual e quem cadastrou, ligada à despesa fixa e ao mês; o banco aceita **um lançamento por despesa fixa e mês**, então rodar de novo ou ao mesmo tempo não duplica, e o lançamento anulado não volta sozinho. Se o agendador ficar parado, recupera até 3 meses para trás. Primeiro lançamento: no mês do cadastro se o vencimento ainda não passou, senão no seguinte. No mês do reajuste, a tela avisa e pede novo valor, percentual (ex.: 4,5) ou "manter"; vale dali em diante; antes e depois na auditoria (D-55).
+- **Consequências:** migração `2026_12_02_100000_create_recurring_expenses` (também recria o gatilho de imutabilidade das despesas com as colunas novas); StoreRecurringExpense, CreateRecurringExpense, AdjustRecurringExpense, EndRecurringExpense, PostRecurringExpenses e o comando; bloco "Despesas fixas" na tela Despesas; RecurringExpensesTest.
+
+## D-52 — Serviços realizados com uma linha por OS
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono: "em vez das informações que tem lá, colocar nome do cliente, modelo do aparelho e item; ter a opção de clicar em cima e verificar o que foi feito e, em caso de problema na garantia, poder reabrir o atendimento").
+- **Decisão:** no relatório, "Serviços realizados" mostra uma linha por OS concluída no período (até 200, mais recentes primeiro): cliente, protocolo, data da conclusão, aparelho, itens do orçamento aprovado e etapa atual. A linha inteira abre a OS, onde ficam o que foi feito, a garantia e a abertura do retorno (que já existiam). A soma por item continua em "Ver a soma por item". Só na tela (quem tem `report.view`): o CSV continua sem dado pessoal.
+- **Consequências:** `app/Domain/Reports/ServicedOrders.php` (camada Reports, SQL com `store_id` explícito); parcial `services.blade.php`; ServicedOrdersTest.
+
+## D-54 — Excluir cliente
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono: "também quero ter a opção de excluir clientes"; escolhas: apagar sem OS, anonimizar com OS; só administrador).
+- **Decisão:** `customers.delete` só do administrador, com MFA, senha recente e motivo. A Action sempre anonimiza primeiro (nome "Cliente removido", telefone zerado, WhatsApp e observações apagados, `anonymized_at`). Sem OS, mensagem, consentimento nem pós-venda ligados, o cadastro é apagado de vez; com histórico, fica anonimizado e as OS e os lançamentos continuam, sem identificar a pessoa (LGPD art. 16). O banco **só aceita apagar cliente já anonimizado** (gatilho) e as FKs barram quem tem histórico: nenhum DELETE apaga cliente em uso, nem por engano. Cliente excluído some da lista, da busca e da checagem de repetidos, não pode ser editado nem receber OS nova. Na auditoria fica só o motivo.
+- **Mudança de regra:** o papel `tecnocel_app` ganhou DELETE em `customers`, limitado pelo gatilho; o CustomerRlsTest passou a conferir que cliente em uso não é apagado.
+- **Consequências:** migração `2026_12_01_100000_allow_deleting_anonymized_customers`; DeleteCustomer; bloco "Excluir cliente" na tela do cliente; DeleteCustomerTest.
+
+## D-53 (complemento) — Carrinho: venda com vários itens
+
+- **Status / data:** DECIDIDO, 2026-11-21 (dono aprovou o carrinho em lote próprio e pediu "faça todos").
+- **Decisão:** na tela Vendas, o código lido (leitor, câmera ou digitado) põe o item do estoque no carrinho; ler o mesmo código soma 1; dá para tirar item e mudar quantidade e preço. Nada sai do estoque antes de "Finalizar venda": a Action trava os itens em ordem de id, confere o saldo de todos e grava tudo de uma vez (tudo ou nada), uma linha de `store_sales` por item, com a baixa de cada um. O fechamento (`store_checkouts`) tem chave única por carrinho: duplo clique ou reenvio devolvem a mesma venda, sem baixa dupla. Cada item continua podendo ser anulado sozinho (volta ao estoque). A venda avulsa e a de aparelho continuam no formulário de baixo.
+- **Consequências:** migração `2026_12_03_100000_create_store_checkouts` (recria o gatilho da venda com `checkout_id`); StoreCheckout, CheckoutCart, componente Cart; CheckoutCartTest; estoque.spec e camera.spec passam a usar o carrinho.
 
 ## Decisões técnicas (T-xx)
 

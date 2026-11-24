@@ -35,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $device_color
  * @property ?string $device_storage
  * @property ?int $stock_item_id
+ * @property ?int $checkout_id fechamento do carrinho (D-53)
  * @property PaymentMethod $method
  * @property Carbon $sold_at
  * @property int $recorded_by_user_id

@@ -1,0 +1,53 @@
+<section class="cartao" aria-labelledby="titulo-carrinho" data-carrinho>
+    <h2 id="titulo-carrinho">Carrinho</h2>
+    {{-- O leitor USB ou Bluetooth funciona como teclado: le o codigo neste campo e manda Enter. --}}
+    <form wire:submit="scan" class="leitura-codigo" aria-label="Ler código para o carrinho">
+        <p>
+            <label for="sale-code">Código de barras ou IMEI</label>
+            <input id="sale-code" type="text" wire:model="code" autocomplete="off" maxlength="60" enterkeyhint="search" placeholder="Leia com o leitor ou digite">
+            @error('code') <span class="erro" role="alert">{{ $message }}</span> @enderror
+        </p>
+        <button type="submit">Pôr no carrinho</button>
+        <button type="button" class="botao-camera" data-camera-para="sale-code" data-camera-enviar>Ler pela câmera</button>
+    </form>
+    @if ($cartFeedback !== '')
+        <p class="aviso sucesso" role="status">{{ $cartFeedback }}</p>
+    @endif
+    @error('cart') <p class="erro" role="alert">{{ $message }}</p> @enderror
+
+    @if ($lines === [])
+        <p class="dica">Leia os produtos do estoque. Ler o mesmo código de novo soma 1. Nada sai do estoque antes de finalizar.</p>
+    @else
+        <form wire:submit="checkout">
+            <ul class="lancamentos" data-cart-lines>
+                @foreach ($lines as $i => $l)
+                    <li wire:key="carrinho-{{ $l['item'] }}">
+                        <p class="lancamento-linha"><strong>{{ $l['name'] }}</strong>
+                            <button type="button" wire:click="remove({{ $i }})" aria-label="Tirar {{ $l['name'] }} do carrinho">Tirar</button>
+                        </p>
+                        <div class="campos-linha">
+                            <p>
+                                <label for="cart-qtd-{{ $i }}">Quantidade</label>
+                                <input id="cart-qtd-{{ $i }}" type="text" inputmode="numeric" wire:model.live.debounce.400ms="lines.{{ $i }}.quantity" maxlength="4" autocomplete="off" @if ($l['device']) readonly @endif>
+                                @error('cartQuantity.'.$i) <span class="erro" role="alert">{{ $message }}</span> @enderror
+                            </p>
+                            <p>
+                                <label for="cart-preco-{{ $i }}">Preço, cada (R$)</label>
+                                <input id="cart-preco-{{ $i }}" type="text" inputmode="decimal" wire:model.live.debounce.400ms="lines.{{ $i }}.price" maxlength="14" autocomplete="off">
+                                @error('cartPrice.'.$i) <span class="erro" role="alert">{{ $message }}</span> @enderror
+                            </p>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="lancamento-linha"><span>Total</span><strong data-cart-total>{{ $total->format() }}</strong></p>
+            <fieldset class="opcoes-grandes opcoes-linha">
+                <legend>Forma de pagamento</legend>
+                @foreach ($methods as $m)
+                    <label><input type="radio" name="cartMethod" wire:model="cartMethod" value="{{ $m->value }}"> {{ $m->label() }}</label>
+                @endforeach
+            </fieldset>
+            <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="checkout">Finalizar venda</button></p>
+        </form>
+    @endif
+</section>

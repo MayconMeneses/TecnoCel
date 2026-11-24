@@ -72,8 +72,9 @@ test('venda: ler pela camera preenche o campo e escolhe o item do estoque; a cam
 
     await abrir(page, '/vendas');
     await page.getByRole('button', { name: 'Ler pela câmera' }).click();
-    await expect(page.getByLabel('Do estoque (opcional)')).toHaveValue(/[0-9a-f-]{36}/, { timeout: 15000 });
-    await expect(page.getByLabel('Preço de venda, cada (R$)')).toHaveValue('30,00');
+    // D-53: a leitura pela camera poe o item no carrinho, com o preco do estoque.
+    await expect(page.locator('[data-cart-lines] li')).toContainText(nome, { timeout: 15000 });
+    await expect(page.locator('#cart-preco-0')).toHaveValue('30,00');
     expect(await page.evaluate(() => window.__cameraLigada)).toBe(0);
 });
 

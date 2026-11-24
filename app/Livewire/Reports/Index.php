@@ -6,6 +6,7 @@ use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Reports\MonthlyTrend;
 use App\Domain\Reports\PeriodChoice;
+use App\Domain\Reports\ServicedOrders;
 use App\Domain\Reports\StoreReport;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -51,13 +52,15 @@ final class Index extends Component
         try {
             $escolha = PeriodChoice::parse(['tipo' => $this->tipo, 'ano' => $this->ano, 'mes' => $this->mes, 'de' => $this->de, 'ate' => $this->ate]);
         } catch (InvalidArgumentException $e) {
-            return view('livewire.reports.index', ['erro' => $e->getMessage(), 'escolha' => null, 'r' => null, 'tendencia' => [], 'canExport' => false]);
+            return view('livewire.reports.index', ['erro' => $e->getMessage(), 'escolha' => null, 'r' => null, 'tendencia' => [], 'canExport' => false, 'atendidas' => []]);
         }
 
         return view('livewire.reports.index', [
             'erro' => '',
             'escolha' => $escolha,
             'r' => StoreReport::build($escolha->period),
+            // D-52: uma linha por OS concluida, com cliente e aparelho (so na tela; o CSV segue sem dado pessoal).
+            'atendidas' => app(ServicedOrders::class)->list($escolha->period),
             'tendencia' => app(MonthlyTrend::class)->build($escolha->period),
             'canExport' => $ator->hasPermission(Permission::ReportExport),
         ]);

@@ -13,6 +13,7 @@ enum Permission: string
     case UsersView = 'users.view';
     case CustomersView = 'customers.view';
     case CustomersManage = 'customers.manage';
+    case CustomersDelete = 'customers.delete';
     case ServiceOrderCreate = 'service_order.create';
     case ServiceOrderViewAll = 'service_order.view_all';
     case ServiceOrderViewAssigned = 'service_order.view_assigned';
@@ -70,6 +71,7 @@ enum Permission: string
             self::ExpenseVoid,
             self::SaleVoid,
             self::StockAdjust,
+            self::CustomersDelete,
             self::WhatsappConfigure,
             self::ReportView,
             self::ReportExport,
@@ -90,6 +92,7 @@ enum Permission: string
             self::ExpenseVoid,
             self::SaleVoid,
             self::StockAdjust,
+            self::CustomersDelete,
             self::WarrantyCoverageDecide,
             self::WhatsappConfigure,
             self::ReportExport,

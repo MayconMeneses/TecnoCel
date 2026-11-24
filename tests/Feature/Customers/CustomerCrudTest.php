@@ -124,7 +124,10 @@ it('a tela do cliente mostra o historico vazio e nao oferece dados sensiveis', f
 
     F::em(F::LOJA_A, function () use ($atendente, $c): void {
         $this->actingAs($atendente);
-        Livewire::test(Show::class, ['customer' => $c])->assertSee('Histórico de ordens de serviço')->assertSee('Nenhuma ordem de serviço ainda.')
-            ->assertDontSee('CPF')->assertDontSee('Senha do aparelho');
+        $tela = Livewire::test(Show::class, ['customer' => $c])->assertSee('Histórico de ordens de serviço')->assertSee('Nenhuma ordem de serviço ainda.')
+            ->assertDontSee('Senha do aparelho');
+        // O texto visivel nao oferece CPF. Confere a palavra inteira no texto, sem os atributos: o wire:id sorteado pelo
+        // Livewire as vezes contem as letras "CPF" e fazia o teste falhar ao acaso (rodada completa de 2026-11-21).
+        expect(strip_tags($tela->html()))->not->toMatch('/\bCPF\b/i');
     });
 });

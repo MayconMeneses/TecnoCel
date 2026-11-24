@@ -21,4 +21,7 @@
     .camera-quadro video { display: block; width: 100%; height: 100%; object-fit: cover; }
     .camera-mira { position: absolute; inset: 30% 10%; border: 3px solid var(--ok); border-radius: var(--radius-controle); }
     .camera-status { margin: 0.75rem 0 0; font-weight: 600; }
+    /* D-52: linha de servico realizado no relatorio: a linha inteira abre a OS. */
+    .servico-linha { display: flex; flex-direction: column; gap: 0.125rem; min-height: var(--spacing-toque); color: var(--texto); text-decoration: none; overflow-wrap: anywhere; }
+    .servico-linha:hover strong { text-decoration: underline; }
 }

@@ -8,20 +8,12 @@
     @endif
 
     @if ($usesStock)
-        {{-- O leitor USB ou Bluetooth funciona como teclado: le o codigo neste campo e manda Enter. --}}
-        <form wire:submit="scan" class="leitura-codigo" aria-label="Ler código do estoque">
-            <p>
-                <label for="sale-code">Código de barras ou IMEI</label>
-                <input id="sale-code" type="text" wire:model="code" autocomplete="off" maxlength="60" enterkeyhint="search" placeholder="Leia com o leitor ou digite">
-                @error('code') <span class="erro" role="alert">{{ $message }}</span> @enderror
-            </p>
-            <button type="submit">Buscar no estoque</button>
-            <button type="button" class="botao-camera" data-camera-para="sale-code" data-camera-enviar>Ler pela câmera</button>
-        </form>
+        <livewire:finance.cart key="carrinho" />
     @endif
 
     <form wire:submit="record" class="cartao" aria-labelledby="titulo-nova-venda">
-        <h2 id="titulo-nova-venda">Registrar venda</h2>
+        <h2 id="titulo-nova-venda">Venda avulsa ou de aparelho</h2>
+        <p class="dica">Para um item fora do estoque, ou para escolher o item na lista.</p>
         <fieldset class="opcoes-grandes opcoes-linha">
             <legend>Item</legend>
             @foreach ($kinds as $k)

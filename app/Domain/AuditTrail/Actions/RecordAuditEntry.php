@@ -36,7 +36,7 @@ final class RecordAuditEntry
         if ($nomes !== []) {
             $mudancas['campos'] = $nomes;
         }
-        if ($mudancas === [] && $acao !== AuditAction::CustomerCreated) {
+        if ($mudancas === [] && ! in_array($acao, [AuditAction::CustomerCreated, AuditAction::CustomerDeleted, AuditAction::CustomerAnonymized, AuditAction::RecurringExpenseCreated, AuditAction::RecurringExpenseAdjusted], true)) {
             return;
         }
 

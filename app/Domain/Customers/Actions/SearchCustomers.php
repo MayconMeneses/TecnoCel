@@ -18,7 +18,7 @@ class SearchCustomers
         $digitos = (string) preg_replace('/\D+/', '', $busca);
         $like = '%'.addcslashes($busca, '\\%_').'%';
 
-        return Customer::query()
+        return Customer::query()->whereNull('anonymized_at')   // D-54: cliente excluido nao aparece na lista nem na busca
             ->when($busca !== '', function ($q) use ($like, $digitos): void {
                 $q->where(function ($w) use ($like, $digitos): void {
                     $w->where('name', 'ilike', $like);
