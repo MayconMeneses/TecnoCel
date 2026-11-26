@@ -25,7 +25,7 @@
                     <a class="servico-linha" href="{{ route('ordens.show', ['order' => $a['public_id']]) }}">
                         <span class="lancamento-linha">
                             <strong>{{ $a['customer'] }}</strong>
-                            <span class="dica">{{ \App\Domain\ServiceOrders\Models\ServiceOrder::formatProtocol($a['number']) }} · {{ \Carbon\CarbonImmutable::parse($a['concluded_at'])->timezone('America/Fortaleza')->format('d/m/Y') }}</span>
+                            <span class="dica">{{ \App\Domain\ServiceOrders\Models\ServiceOrder::formatProtocol($a['number'], $a['number_year']) }} · {{ \Carbon\CarbonImmutable::parse($a['concluded_at'])->timezone('America/Fortaleza')->format('d/m/Y') }}</span>
                         </span>
                         <span>{{ $a['device'] }}</span>
                         <span class="dica">{{ $a['items'] !== '' ? $a['items'] : 'sem itens no orçamento' }} · {{ \App\Domain\ServiceOrders\Enums\ServiceOrderStatus::from($a['stage'])->label() }}</span>

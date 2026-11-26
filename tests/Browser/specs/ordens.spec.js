@@ -61,8 +61,8 @@ for (const largura of [375, 1280]) {
         await page.getByLabel('IMEI (15 dígitos)').fill('490154203237518');
         await page.getByLabel('Aparelho entregue desbloqueado').check();
         await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
-        await expect(page.getByRole('heading', { name: /Ordem de serviço OS-\d+/ })).toBeVisible();
-        await expect(page.getByText(/Ordem de serviço OS-\d+ aberta\./)).toBeVisible();
+        await expect(page.getByRole('heading', { name: /Ordem de serviço \d{3,}\/\d{2}/ })).toBeVisible();
+        await expect(page.getByText(/Ordem de serviço \d{3,}\/\d{2} aberta\./)).toBeVisible();
         await expect(page.getByText(`Samsung Galaxy <b>${marca}</b>`)).toBeVisible();
         await expect(page.getByText('Status: Recebido')).toBeVisible();
         // D-49: dados completos e historico ficam recolhidos; abrem ao tocar.
@@ -94,10 +94,10 @@ for (const largura of [375, 1280]) {
         await expect(page.locator('li.cartao').first()).toContainText('Samsung');
 
         // Historico na tela do cliente.
-        await page.locator('li.cartao').first().getByRole('link', { name: /OS-\d+/ }).click();
+        await page.locator('li.cartao').first().getByRole('link', { name: /\d{3,}\/\d{2}/ }).click();
         await page.getByRole('link', { name: nome }).click();
         await expect(page.getByRole('heading', { name: nome })).toBeVisible();
-        await expect(page.getByRole('link', { name: /OS-\d+/ })).toBeVisible();
+        await expect(page.getByRole('link', { name: /\d{3,}\/\d{2}/ })).toBeVisible();
         await conferir(page, 'cliente com historico');
     });
 }

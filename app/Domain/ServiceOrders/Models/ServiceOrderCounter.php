@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property int $store_id
  * @property int $last_service_order_number
+ * @property int $service_order_number_year
  */
 final class ServiceOrderCounter extends Model
 {

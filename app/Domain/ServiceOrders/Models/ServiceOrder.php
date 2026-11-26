@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int $store_id
  * @property string $public_id
  * @property int $number
+ * @property int $number_year
  * @property string $creation_key
  * @property int $customer_id
  * @property string $device_brand
@@ -66,6 +67,8 @@ final class ServiceOrder extends Model
             'status' => ServiceOrderStatus::class,
             'outcome' => ServiceOrderOutcome::class,
             'version' => 'integer',
+            'number' => 'integer',
+            'number_year' => 'integer',
             'lock_access_status' => LockAccessStatus::class,
             'received_at' => 'datetime',
             'expected_at' => 'datetime',
@@ -103,14 +106,14 @@ final class ServiceOrder extends Model
         return $this->belongsTo(User::class, 'assigned_technician_id');
     }
 
-    /** Protocolo exibido ao cliente e ao balcao (numero sequencial da loja). */
+    /** Protocolo exibido ao cliente e ao balcao (D-58): numero do ano na loja e o ano com dois digitos, ex.: 001/26. */
     public function protocol(): string
     {
-        return self::formatProtocol($this->number);
+        return self::formatProtocol($this->number, $this->number_year);
     }
 
-    public static function formatProtocol(int $numero): string
+    public static function formatProtocol(int $numero, int $ano): string
     {
-        return 'OS-'.str_pad((string) $numero, 4, '0', STR_PAD_LEFT);
+        return str_pad((string) $numero, 3, '0', STR_PAD_LEFT).'/'.str_pad((string) ($ano % 100), 2, '0', STR_PAD_LEFT);
     }
 }

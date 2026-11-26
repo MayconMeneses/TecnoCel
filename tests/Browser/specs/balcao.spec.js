@@ -48,7 +48,7 @@ test('abrir OS no celular com orcamento aprovado no balcao', async ({ page }) =>
     await page.getByLabel('Valor da peça (R$)').fill('210,00');
     await page.getByLabel('Disponível: vai para o conserto').check();
     await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
-    await expect(page.getByRole('heading', { name: /Ordem de serviço OS-\d+/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Ordem de serviço \d{3,}\/\d{2}/ })).toBeVisible();
     await expect(page.getByText('Status: Em conserto')).toBeVisible();
     await expect(page.locator('[data-technician]')).toContainText(tecnico);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);

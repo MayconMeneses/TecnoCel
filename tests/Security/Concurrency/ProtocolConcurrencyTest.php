@@ -59,7 +59,7 @@ function reservar(): int
 {
     $r = app(ReserveProtocolNumber::class);
 
-    return $r->advance($r->lock());
+    return $r->advance($r->lock(), ReserveProtocolNumber::currentYear());
 }
 
 it('a segunda conexao espera o lock do contador: sem lock liberado ela estoura o tempo, nao fura a fila', function () {
@@ -133,7 +133,7 @@ it('o banco recusa protocolo repetido na mesma loja, mesmo se a aplicacao falhar
 
     F::em(F::LOJA_A, function () use ($os, $ator): void {
         $linha = S::linha(F::LOJA_A, $os->customer_id, $ator->id, ['number' => $os->number]);
-        expect(fn () => DB::table('service_orders')->insert($linha))->toThrow(QueryException::class, 'service_orders_store_number_unique');
+        expect(fn () => DB::table('service_orders')->insert($linha))->toThrow(QueryException::class, 'service_orders_store_year_number_unique');
     });
     expect(F::em(F::LOJA_A, fn () => ServiceOrder::query()->where('number', $os->number)->count()))->toBe(1);
 });

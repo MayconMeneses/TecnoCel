@@ -34,7 +34,7 @@ it('abre a OS com os campos obrigatorios: status recebido, protocolo da loja, se
         ->and($gravada->device_imei)->toBeNull()
         ->and($gravada->lock_access_status)->toBe(LockAccessStatus::NotInformed)
         ->and($gravada->number)->toBeGreaterThanOrEqual(1)
-        ->and($gravada->protocol())->toMatch('/^OS-\d{4,}$/')
+        ->and($gravada->protocol())->toMatch('#^\d{3,}/\d{2}$#')
         ->and($gravada->received_at)->not->toBeNull();
     $linha = F::em(F::LOJA_A, fn () => DB::table('service_orders')->where('id', $os->id)->first());
     expect($linha->kind)->toBe('standard')->and($linha->outcome)->toBeNull()->and((int) $linha->version)->toBe(1);

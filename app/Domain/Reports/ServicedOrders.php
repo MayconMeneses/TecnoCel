@@ -17,7 +17,7 @@ final class ServicedOrders
 
     public function __construct(private readonly CurrentStore $loja) {}
 
-    /** @return list<array{public_id: string, number: int, customer: string, device: string, items: string, stage: string, concluded_at: string}> */
+    /** @return list<array{public_id: string, number: int, number_year: int, customer: string, device: string, items: string, stage: string, concluded_at: string}> */
     public function list(Period $p): array
     {
         $sql = <<<'SQL'
@@ -29,7 +29,7 @@ final class ServicedOrders
               SELECT DISTINCT ON (v.service_order_id) v.id, v.service_order_id FROM service_order_quote_versions v, p
               WHERE v.store_id = p.loja AND v.status = 'approved' ORDER BY v.service_order_id, v.number DESC
             )
-            SELECT so.public_id, so.number, c.name AS customer, trim(so.device_brand || ' ' || so.device_model) AS device, so.status,
+            SELECT so.public_id, so.number, so.number_year, c.name AS customer, trim(so.device_brand || ' ' || so.device_model) AS device, so.status,
                    k.primeira AS concluded_at,
                    coalesce((SELECT string_agg(CASE WHEN i.quantity > 1 THEN i.quantity || ' × ' ELSE '' END || i.description, ', ' ORDER BY i.id)
                              FROM service_order_quote_items i WHERE i.store_id = so.store_id AND i.quote_version_id = v.id), '') AS items
@@ -43,7 +43,7 @@ final class ServicedOrders
             SQL.' LIMIT '.self::LIMITE;
 
         return array_map(fn (object $l): array => [
-            'public_id' => (string) $l->public_id, 'number' => (int) $l->number, 'customer' => (string) $l->customer, 'device' => (string) $l->device,
+            'public_id' => (string) $l->public_id, 'number' => (int) $l->number, 'number_year' => (int) $l->number_year, 'customer' => (string) $l->customer, 'device' => (string) $l->device,
             'items' => (string) $l->items, 'stage' => (string) $l->status, 'concluded_at' => (string) $l->concluded_at,
         ], DB::select($sql, [$this->loja->require(), $p->from(), $p->until()]));
     }

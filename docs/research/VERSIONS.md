@@ -46,6 +46,7 @@ Pest 5 exige PHP ^8.4: sem conflito com PHP 8.5; PHP 8.3 não serve ao conjunto.
 | Node.js (imagem node:24-alpine) | 24.22.3 |
 | nginx | stable-alpine (tag móvel; fixar no lote 6) |
 | web-auth/webauthn-lib (dependência do laravel/passkeys) | 5.3.17 em 2026-11-24 (era 5.3.12; seis avisos de segurança publicados em 2026-11-17 afetavam versões abaixo de 5.3.13; composer audit sem advisories depois da atualização) |
+| symfony/http-kernel, mailer, routing, serializer (dependências do Laravel) | 8.1.12 em 2026-11-26 (eram 8.1.10 e 8.1.11; sete avisos de segurança publicados em 2026-11-25; subiram juntos, só em versão de correção: http-foundation, mime e var-dumper 8.1.12, polyfill-php85 1.44.0, egulias/email-validator 4.0.5; composer audit sem advisories depois da atualização) |
 | dompdf/dompdf (D-56, termo de garantia em PDF) | ^3.1.6 (LGPL-2.1; publicada em 2026-07-20; corrige os avisos de segurança abaixo de 3.1.6; composer audit sem advisories em 2026-11-24) |
 | zxing-wasm (D-53, leitura pela câmera) | 3.1.6, versão exata (MIT; publicada em 2026-10-19; dependências type-fest e @types/emscripten; npm audit sem advisories em 2026-11-21) |
 

@@ -11,7 +11,8 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Fluxo de estados: decisõe
 | id | bigint identity | não | PK; UNIQUE (store_id, id) |
 | store_id | bigint | não | FK → stores(id) |
 | public_id | uuid | não | gen_random_uuid(); UNIQUE |
-| number | bigint | não | protocolo por loja, vindo de store_settings; CHECK ≥ 1 |
+| number | bigint | não | número do protocolo no ano, por loja, vindo de store_settings; CHECK ≥ 1 (D-58) |
+| number_year | smallint | não | ano completo do protocolo (fuso da loja); exibido como 001/26; CHECK 1900 a 9999 (D-58) |
 | kind | text | não | `'standard'`; CHECK IN ('standard','warranty_return') |
 | origin_service_order_id | bigint | sim | FK composta (store_id, origin_service_order_id) → service_orders(store_id,id) |
 | creation_key | varchar(64) | não | idempotência de criação (duplo clique) |
@@ -54,7 +55,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Fluxo de estados: decisõe
 
 **Chaves e índices:**
 
-- UNIQUE (store_id, number) — protocolo único por loja (OS-M01, DB-M02); UNIQUE (store_id, creation_key); UNIQUE (public_id).
+- UNIQUE (store_id, number_year, number) — protocolo único por loja e ano (OS-M01, DB-M02, D-58); UNIQUE (store_id, creation_key); UNIQUE (public_id).
 - (store_id, status, received_at DESC) — fila por status.
 - (store_id, customer_id, received_at DESC) — histórico do cliente (§10).
 - Parcial (store_id, assigned_technician_id) WHERE status IN ('em_diagnostico','aguardando_peca','em_conserto') — tela do técnico.

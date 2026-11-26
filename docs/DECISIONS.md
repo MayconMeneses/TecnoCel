@@ -70,6 +70,7 @@ Convenções:
 | D-54 | Excluir cliente: apagar sem histórico, anonimizar com OS | DECIDIDO |
 | D-56 | Termo de garantia em PDF na venda de aparelho | DECIDIDO |
 | D-57 | Logotipo da loja no termo de garantia | DECIDIDO |
+| D-58 | Protocolo da OS por ano (001/26) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -594,6 +595,13 @@ Convenções:
 - **Decisão:** em "Dados da loja", o administrador envia o logotipo (com senha recente). A imagem passa pela mesma validação e recodificação das fotos da OS (tipo real JPEG, PNG ou WebP, tamanho, sem metadados nem bytes alheios; transparência vira branco), tem as bordas brancas cortadas e é reduzida a 600 px no maior lado. Fica um JPEG por loja no disco de anexos, fora da pasta pública, com caminho montado só pelo `store_id` da sessão. O termo de garantia mostra o logotipo no canto direito do cabeçalho das duas páginas; sem logotipo, o cabeçalho fica só com os dados. Trocar ou remover fica na auditoria (`store_logo_changed`).
 - **Logo feito para fundo escuro:** o dono mostrou que o logotipo do modelo tem letras brancas sobre fundo transparente; no papel branco elas sumiam. Quando o logotipo é transparente e a maior parte do desenho visível é clara (25% ou mais), ele vai sobre um fundo quase preto (#111418), com margem, como foi desenhado; logotipo de letras escuras continua no branco.
 - **Consequências:** `StoreLogo`, `UpdateStoreLogo`, componente `StoreLogoForm`, cabeçalho em tabela na view do termo; StoreLogoTest.
+
+## D-58 — Protocolo da OS por ano (001/26)
+
+- **Status / data:** DECIDIDO, 2026-11-26 (dono: cada celular que entrar para manutenção tem um código "000/26", que recomeça do zero a cada ano e aparece sempre no pedido).
+- **Decisão:** o protocolo da OS passa a ser número do ano com pelo menos três dígitos, barra e o ano com dois dígitos (001/26, 002/26 ... 1000/26). A primeira OS de cada ano, no fuso da loja (America/Fortaleza), recebe 001; cada loja tem a sua contagem. O ano completo fica em `service_orders.number_year` e a unicidade passa a ser `(store_id, number_year, number)`. O contador em `store_settings` guarda o ano da última reserva; se o ano mudou (ou o relógio voltou), a reserva segue do maior número já usado naquele ano, sob a mesma trava de linha. O protocolo aparece onde já aparecia o antigo "OS-0001": título e mensagem de abertura da OS, quadro, lista, ficha do cliente, orçamento, retorno em garantia, auditoria e relatório de serviços realizados. A busca aceita "12/26" (ou "012/2026"); só o número acha esse número em qualquer ano.
+- **Dados existentes:** as OS já abertas ficam com o mesmo número e o ano de 2026 (todas foram abertas em 2026); a contagem de 2026 continua de onde parou.
+- **Consequências:** migration `number_service_orders_by_year`, `ReserveProtocolNumber::advance($contador, $ano)`, `ServiceOrder::formatProtocol($numero, $ano)`, busca em `SearchServiceOrders`; YearlyProtocolTest.
 
 ## Decisões técnicas (T-xx)
 

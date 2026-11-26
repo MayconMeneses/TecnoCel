@@ -57,7 +57,7 @@ for (const largura of [375, 1280]) {
         await page.getByLabel('Modelo', { exact: true }).fill('G54');
         await page.getByLabel('Defeito informado pelo cliente').fill('Nao liga');
         await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
-        await expect(page.getByRole('heading', { name: /Ordem de serviço OS-\d+/ })).toBeVisible();
+        await expect(page.getByRole('heading', { name: /Ordem de serviço \d{3,}\/\d{2}/ })).toBeVisible();
 
         // D-49: as fotos ficam recolhidas em "Ver fotos".
         await page.getByText('Ver fotos').click();

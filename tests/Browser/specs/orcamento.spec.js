@@ -45,7 +45,7 @@ async function osComOrcamentoEnviado(page, marca) {
     await page.getByLabel('Modelo', { exact: true }).fill('G54');
     await page.getByLabel('Defeito informado pelo cliente').fill('Nao liga');
     await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
-    await expect(page.getByRole('heading', { name: /Ordem de serviço OS-\d+/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Ordem de serviço \d{3,}\/\d{2}/ })).toBeVisible();
 
     // D-49: bloco recolhido aberto continua aberto (e com o mesmo conteudo) depois de uma acao que insere outro bloco.
     await page.getByText('Ver fotos').click();

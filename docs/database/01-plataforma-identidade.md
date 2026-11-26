@@ -41,7 +41,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Padrões P1 a P4 e conven�
 | updated_at / updated_by_user_id | timestamptz / bigint | não / sim | now() / FK composta users |
 
 - **Chaves:** PK (store_id); UNIQUE (store_id, id) não se aplica (1:1).
-- **Numeração da OS:** `UPDATE store_settings SET next_service_order_number = next_service_order_number + 1 WHERE store_id = ctx RETURNING next_service_order_number - 1`, dentro da transação de criação da OS. A trava de linha serializa criações concorrentes e um rollback devolve o número (sem lacunas). OS-M01. PROVÁVEL.
+- **Numeração da OS:** `UPDATE store_settings SET next_service_order_number = next_service_order_number + 1 WHERE store_id = ctx RETURNING next_service_order_number - 1`, dentro da transação de criação da OS. A trava de linha serializa criações concorrentes e um rollback devolve o número (sem lacunas). OS-M01. PROVÁVEL. **Implementado (D-58):** colunas `last_service_order_number` e `service_order_number_year`; a primeira OS de cada ano recebe 1 e a reserva roda com `SELECT ... FOR UPDATE` na linha da loja.
 - **Fuso e moeda:** não há colunas; são fixos America/Fortaleza e BRL na v1 (FIN-M02, G-01e). Nome do produto: configuração da aplicação (D-12), não tabela.
 - **RLS:** P1. Linha criada junto com a loja pelo comando artisan.
 - **Auditoria:** mudança em warranty_terms_text, contractual_warranty_days e whatsapp_after_sales_enabled gera `security_events` com valor anterior (sem o texto completo).

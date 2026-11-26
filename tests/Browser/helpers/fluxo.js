@@ -29,7 +29,7 @@ export async function osAprovada(page, marca, valor) {
     await page.getByLabel('Modelo', { exact: true }).fill('A15');
     await page.getByLabel('Defeito informado pelo cliente').fill('Tela quebrada');
     await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
-    await expect(page.getByRole('heading', { name: /Ordem de serviço OS-\d+/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Ordem de serviço \d{3,}\/\d{2}/ })).toBeVisible();
 
     await page.getByLabel('Atribuir técnico').selectOption({ label: tecnico });
     await page.getByRole('button', { name: 'Atribuir técnico' }).click();

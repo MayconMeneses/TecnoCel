@@ -67,10 +67,12 @@ class OpenServiceOrder
         if ($existente !== null) {
             return $existente;
         }
+        $ano = ReserveProtocolNumber::currentYear();
         $os = new ServiceOrder;
         $os->forceFill([
             'public_id' => (string) Str::uuid(),
-            'number' => $this->protocolo->advance($contador),
+            'number' => $this->protocolo->advance($contador, $ano),
+            'number_year' => $ano,
             'kind' => $tipo,
             'origin_service_order_id' => $origemId,
             'creation_key' => $creationKey,
