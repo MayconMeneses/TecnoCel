@@ -38,7 +38,8 @@ it('lista a OS concluida com cliente, aparelho, item e link; outra loja e outro 
     expect($minha)->not->toBeNull()->and($minha['customer'])->toBe($cliente)->and($minha['items'])->toBe($item)
         ->and($minha['device'])->toBe(trim($os->device_brand.' '.$os->device_model))
         ->and(collect($linhas)->pluck('public_id'))->not->toContain($outraLoja->public_id)
-        ->and(F::em(F::LOJA_A, fn () => app(ServicedOrders::class)->list(Period::month($this->ano, 6))))->toBe([]);
+        // Outro periodo: a OS concluida em maio nao entra em junho (o ano sorteado pode ter OS de outros testes).
+        ->and(collect(F::em(F::LOJA_A, fn () => app(ServicedOrders::class)->list(Period::month($this->ano, 6))))->pluck('public_id'))->not->toContain($os->public_id);
 
     F::em(F::LOJA_A, function () use ($admin, $os, $cliente, $item): void {
         $this->actingAs($admin);

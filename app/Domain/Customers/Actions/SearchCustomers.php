@@ -15,7 +15,8 @@ class SearchCustomers
     {
         Gate::forUser($ator)->authorize('viewAny', Customer::class);
         $busca = trim($busca);
-        $digitos = (string) preg_replace('/\D+/', '', $busca);
+        // Telefone so quando o texto nao tem letras: "Maria 2" procura o nome, nao todo telefone com o digito 2.
+        $digitos = preg_match('/\p{L}/u', $busca) === 1 ? '' : (string) preg_replace('/\D+/', '', $busca);
         $like = '%'.addcslashes($busca, '\\%_').'%';
 
         return Customer::query()->whereNull('anonymized_at')   // D-54: cliente excluido nao aparece na lista nem na busca

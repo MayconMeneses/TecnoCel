@@ -21,7 +21,8 @@ class SearchServiceOrders
     {
         Gate::forUser($ator)->authorize('viewAny', ServiceOrder::class);
         $busca = trim($busca);
-        $digitos = (string) preg_replace('/\D+/', '', $busca);
+        // Telefone, IMEI e numero so quando o texto nao tem letras: "Maria 2" procura o nome, nao a OS 2 nem telefones com 2.
+        $digitos = preg_match('/\p{L}/u', $busca) === 1 ? '' : (string) preg_replace('/\D+/', '', $busca);
         $protocolo = self::protocolo($busca);
         $like = '%'.addcslashes($busca, '\\%_').'%';
         $statusValido = $status === null ? null : ServiceOrderStatus::tryFrom($status);
