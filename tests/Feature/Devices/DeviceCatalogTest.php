@@ -122,3 +122,20 @@ it('o estoque guarda o tipo e a venda do item copia o tipo; a OS guarda tipo e a
         ->and($os->device_type)->toBe(DeviceType::Tablet)->and($os->device_storage)->toBe('256 GB')
         ->and(S::criar()->device_type)->toBe(DeviceType::Phone);
 });
+
+it('marca e modelo novos entram sozinhos na lista ao salvar pela venda, pelo estoque e pela OS, cada um uma vez', function () {
+    $admin = X::admin();
+    $fim = substr((string) hrtime(true), -6);
+    $na = fn (string $marca): array => F::em(F::LOJA_A, fn () => (new DeviceCatalog)->models(DeviceType::Phone, $marca));
+
+    vendaDoTipo($admin, 'phone', "Venda{$fim}", 'Modelo V1');
+    F::em(F::LOJA_A, fn () => app(CreateStockItem::class)->handle($admin, ['kind' => 'device'], [
+        'type' => 'phone', 'brand' => "Estoque{$fim}", 'model' => 'Modelo E1', 'condition' => 'new',
+    ]));
+    S::criar(F::LOJA_A, ['type' => 'phone', 'brand' => "Ordem{$fim}", 'model' => 'Modelo O1']);
+    S::criar(F::LOJA_A, ['type' => 'phone', 'brand' => "ordem{$fim}", 'model' => ' modelo  o1 ']);   // mesmo, outra grafia
+
+    expect($na("Venda{$fim}"))->toBe(['Modelo V1'])->and($na("Estoque{$fim}"))->toBe(['Modelo E1'])->and($na("Ordem{$fim}"))->toBe(['Modelo O1'])
+        ->and(F::em(F::LOJA_A, fn () => (new DeviceCatalog)->brands(DeviceType::Phone)))->toContain("Venda{$fim}", "Estoque{$fim}", "Ordem{$fim}")
+        ->and(F::em(F::LOJA_B, fn () => (new DeviceCatalog)->brands(DeviceType::Phone)))->not->toContain("Venda{$fim}");
+});

@@ -51,3 +51,35 @@ for (const largura of [375, 1280]) {
         await conferir(page, 'relogio');
     });
 }
+
+// Dono (2026-11-27): marca e modelo que nao existem entram sozinhos na lista ao salvar, e aparecem na venda e na OS.
+test('marca e modelo novos, salvos no estoque, aparecem na pesquisa e nas listas da venda e da OS', async ({ page }) => {
+    const fim = String(Date.now()).slice(-6);
+    const marca = `Marcanova${fim}`;
+    const modelo = `Modelo X${fim}`;
+    await abrir(page, '/estoque/novo');
+    await page.getByLabel('Aparelho', { exact: true }).check();
+    await page.getByLabel('Pesquisar marca e modelo').fill(marca);
+    await expect(page.getByText('Nenhum modelo na lista')).toBeVisible();
+    await page.getByLabel('Marca', { exact: true }).fill(marca);
+    await page.getByLabel('Modelo', { exact: true }).fill(modelo);
+    await page.getByLabel('Novo', { exact: true }).check();
+    await page.getByRole('button', { name: 'Cadastrar item' }).click();
+    await expect(page.getByRole('heading', { name: new RegExp(modelo) })).toBeVisible();
+
+    await abrir(page, '/vendas');
+    await page.getByLabel('Aparelho', { exact: true }).check();
+    await page.getByLabel('Pesquisar marca e modelo').fill(modelo.toLowerCase());
+    await expect(page.locator('.aparelho-resultados').getByRole('button', { name: `${marca} ${modelo}`, exact: true })).toBeVisible();
+    await expect(page.locator(`datalist option[value="${marca}"]`)).toHaveCount(1);
+    await page.getByLabel('Marca', { exact: true }).fill(marca);
+    await expect(page.locator(`datalist option[value="${modelo}"]`)).toHaveCount(1);
+
+    await abrir(page, '/clientes/novo');
+    await page.getByLabel('Nome', { exact: true }).fill(`Cliente Catalogo ${fim}`);
+    await page.getByLabel('Telefone com DDD').fill(`(85) 95${fim.slice(0, 3)}-${fim.slice(2, 6)}`);
+    await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
+    await page.getByRole('link', { name: 'Abrir ordem de serviço' }).click();
+    await page.getByLabel('Pesquisar marca e modelo').fill(marca);
+    await expect(page.locator('.aparelho-resultados').getByRole('button', { name: `${marca} ${modelo}`, exact: true })).toBeVisible();
+});

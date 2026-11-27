@@ -6,6 +6,7 @@ use App\Domain\ServiceOrders\Enums\ServiceOrderTransition as T;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\Stock\Models\StockItem;
 use App\Livewire\Devices\PicksDevice;
+use App\Livewire\Finance\Sales;
 use App\Livewire\ServiceOrders\Form;
 use App\Livewire\Stock\Create;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +79,7 @@ it('a sugestao funciona igual na venda e na abertura da OS, e texto com codigo n
     $cliente = C::criar(F::LOJA_A);
     F::em(F::LOJA_A, function () use ($atd, $cliente): void {
         $this->actingAs($atd);
-        Livewire::test(\App\Livewire\Finance\Sales::class)->set('kind', 'device')
+        Livewire::test(Sales::class)->set('kind', 'device')
             ->set('deviceSearch', 'motorla g54')->assertSee('Motorola G54')->call('useDeviceSuggestion')
             ->call('pickDevice', PicksDevice::deviceKey('Motorola', 'Moto G54 5G'))->assertSet('deviceBrand', 'Motorola')->assertSet('deviceModel', 'Moto G54 5G');
         Livewire::test(Form::class, ['customer' => $cliente])->set('deviceType', 'tablet')
