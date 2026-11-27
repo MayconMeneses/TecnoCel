@@ -17,6 +17,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -69,8 +70,13 @@ class CheckoutCart
 
                 return $fechamento->refresh();
             });
-        } catch (UniqueConstraintViolationException) {
-            return StoreCheckout::query()->where('request_key', $requestKey)->firstOrFail();   // o mesmo envio chegou duas vezes
+        } catch (UniqueConstraintViolationException $e) {
+            // So a chave do carrinho repetida e o mesmo envio chegando duas vezes; outra restricao sobe como erro.
+            if (! str_contains($e->getMessage(), 'store_checkouts_key_unique')) {
+                throw $e;
+            }
+
+            return StoreCheckout::query()->where('request_key', $requestKey)->firstOrFail();
         }
     }
 
@@ -104,7 +110,7 @@ class CheckoutCart
         }
         $pedido = [];
         foreach ($linhas as $i => $l) {
-            $item = preg_match('/^[0-9a-f-]{36}$/', $l['item']) === 1 ? StockItem::query()->where('public_id', $l['item'])->first() : null;
+            $item = Str::isUuid($l['item']) ? StockItem::query()->where('public_id', $l['item'])->first() : null;
             $qtd = preg_match('/^\d{1,4}$/', trim($l['quantity'])) === 1 ? (int) trim($l['quantity']) : 0;
             $preco = MoneyParser::tryParse($l['price']);
             if ($item === null) {
@@ -115,6 +121,10 @@ class CheckoutCart
             }
             if ($preco === null || ! $preco->isPositive() || $preco->cents() > RecordStoreSale::MAX_UNIT_CENTS) {
                 throw ValidationException::withMessages(["cartPrice.{$i}" => 'Informe o preço de R$ 0,01 a R$ 100.000,00.']);
+            }
+            // O mesmo item em duas linhas soma a quantidade so com o mesmo preco: cada item vira uma venda com um preco.
+            if (isset($pedido[$item->id]) && ! $pedido[$item->id]['preco']->equals($preco)) {
+                throw ValidationException::withMessages(["cartPrice.{$i}" => "O item {$item->name} está em duas linhas com preços diferentes: deixe uma linha só."]);
             }
             $qtdTotal = ($pedido[$item->id]['qtd'] ?? 0) + $qtd;
             $pedido[$item->id] = ['qtd' => $qtdTotal, 'preco' => $preco];

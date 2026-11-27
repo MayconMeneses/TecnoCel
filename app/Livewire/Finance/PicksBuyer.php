@@ -6,6 +6,7 @@ use App\Domain\Customers\Actions\SearchCustomers;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Identity\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Escolha do cliente comprador na venda (D-56): pesquisa no cadastro da loja e guarda so o public_id; a Action confere
@@ -21,7 +22,7 @@ trait PicksBuyer
 
     public function pickBuyer(string $publicId): void
     {
-        $cliente = Customer::query()->where('public_id', $publicId)->whereNull('anonymized_at')->first();
+        $cliente = ! Str::isUuid($publicId) ? null : Customer::query()->where('public_id', $publicId)->whereNull('anonymized_at')->first();
         if ($cliente !== null) {
             $this->buyer = $cliente->public_id;
             $this->buyerName = $cliente->name.' · '.$cliente->phone;

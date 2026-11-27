@@ -15,9 +15,10 @@
     </p>
     @if ($picker['results'] !== [])
         <ul class="aparelho-resultados" aria-label="Modelos encontrados">
-            @foreach ($picker['results'] as $i => $r)
-                <li wire:key="{{ $prefixo }}-r-{{ $i }}-{{ md5($r['brand'].'|'.$r['model']) }}">
-                    <button type="button" wire:click="pickDevice({{ $i }})"><span class="dica">{{ $r['brand'] }}</span> {{ $r['model'] }}</button>
+            @foreach ($picker['results'] as $r)
+                @php($chave = \App\Livewire\Devices\PicksDevice::deviceKey($r['brand'], $r['model']))
+                <li wire:key="{{ $prefixo }}-r-{{ $chave }}">
+                    <button type="button" wire:click="pickDevice('{{ $chave }}')"><span class="dica">{{ $r['brand'] }}</span> {{ $r['model'] }}</button>
                 </li>
             @endforeach
         </ul>

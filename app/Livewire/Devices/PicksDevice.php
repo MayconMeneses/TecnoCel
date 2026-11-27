@@ -19,10 +19,18 @@ trait PicksDevice
     /** @return array{brand: string, model: string, storage: string, imei: string} nomes das propriedades da tela */
     abstract protected function deviceFields(): array;
 
-    /** Escolhe o resultado da pesquisa pela posicao (a lista e refeita no servidor; nada de texto vindo do navegador). */
-    public function pickDevice(int $posicao): void
+    /**
+     * Escolhe o resultado da pesquisa pela chave dele (hash de marca e modelo). A lista e refeita no servidor e so um
+     * item dela pode ser escolhido: se o texto pesquisado mudou e o item nao esta mais na lista, nada e preenchido.
+     */
+    public function pickDevice(string $chave): void
     {
-        $achado = $this->deviceResults()[$posicao] ?? null;
+        $achado = null;
+        foreach ($this->deviceResults() as $r) {
+            if (hash_equals(self::deviceKey($r['brand'], $r['model']), $chave)) {
+                $achado = $r;
+            }
+        }
         if ($achado === null) {
             return;
         }
@@ -44,6 +52,12 @@ trait PicksDevice
         if (! $this->deviceTypeEnum()->hasImei()) {
             $this->{$campos['imei']} = '';
         }
+    }
+
+    /** Chave do resultado na tela: estavel enquanto marca e modelo forem os mesmos. */
+    public static function deviceKey(string $marca, string $modelo): string
+    {
+        return md5($marca.'|'.$modelo);
     }
 
     protected function deviceTypeEnum(): DeviceType

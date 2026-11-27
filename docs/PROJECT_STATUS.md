@@ -56,6 +56,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Correções (2026-11-26, EV-D58b):** testes de relatório que supunham o ano sorteado vazio passam a comparar a variação; busca de cliente e de OS com letras não procura mais telefone, IMEI nem número.
 - **D-58 (2026-11-26, EV-D58):** protocolo da OS por ano (001/26), recomeçando em 001 a cada ano por loja; busca por "12/26".
 - **D-59 (2026-11-26, EV-D59):** telas que se ajustam a computador, tablet e celular: menu lateral a partir de 1024 px, conteúdo fluido e menu em grade de atalhos no celular.
+- **Auditoria (2026-11-27, EV-AUD-2026-11-27):** 8 defeitos de venda, carrinho, busca e escolha do aparelho corrigidos, com testes.
 - **D-62 (2026-11-27, EV-D62):** vendas no balcão e receita total no resumo do painel; logo do sistema no termo e na marca d'água até a loja enviar a dela; barra só com a logo.
 - **D-61 (2026-11-27, EV-D61):** escolha de tipo, marca, modelo e armazenamento do aparelho na venda, no estoque e na OS, com lista pronta e os modelos que a loja acrescenta; termo de garantia e IMEI só para celular e tablet.
 - **D-60 (2026-11-26, EV-D60):** marca d'água com o logotipo da loja no termo de garantia e aviso na venda quando a loja ainda não enviou o logotipo.

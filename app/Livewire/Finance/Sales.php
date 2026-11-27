@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Finance;
 
+use App\Domain\Devices\Enums\DeviceType;
 use App\Domain\Finance\Actions\RecordStoreSale;
 use App\Domain\Finance\Actions\VoidStoreEntry;
 use App\Domain\Finance\Enums\PaymentMethod;
@@ -18,6 +19,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
@@ -68,8 +70,7 @@ final class Sales extends Component
         $this->feedback = '';
         $this->resetErrorBag();
         $this->termUrl = '';
-        $aparelho = $this->kind === 'device';
-        if ($aparelho && $this->buyer === '') {
+        if ($this->buyer === '' && $this->vendaComTermo()) {
             $this->addError('customer', 'Escolha o cliente: ele sai no termo de garantia do aparelho.');
 
             return;
@@ -82,8 +83,23 @@ final class Sales extends Component
         if ($venda->hasWarrantyTerm()) {
             // D-56: venda de aparelho ja sai com o termo de garantia pronto para baixar.
             $this->termUrl = route('vendas.termo', ['sale' => $venda->public_id]);
-            $this->clearBuyer();
         }
+        $this->clearBuyer();
+    }
+
+    /**
+     * A venda vai ter termo de garantia (D-56): aparelho celular ou tablet (D-61), escolhido do estoque ou digitado.
+     * So entao o cliente e obrigatorio, porque ele sai no termo.
+     */
+    private function vendaComTermo(): bool
+    {
+        if ($this->stockItem !== '') {
+            $item = Str::isUuid($this->stockItem) ? StockItem::query()->where('public_id', $this->stockItem)->first() : null;
+
+            return $item?->kind === SaleKind::Device && DeviceType::orPhone($item->device_type?->value)->hasWarrantyTerm();
+        }
+
+        return $this->kind === 'device' && $this->deviceTypeEnum()->hasWarrantyTerm();
     }
 
     /** O carrinho fechou uma venda: atualiza a lista e o total do mes. */
@@ -95,7 +111,7 @@ final class Sales extends Component
 
     public function updatedStockItem(): void
     {
-        $item = $this->stockItem === '' ? null : StockItem::query()->where('public_id', $this->stockItem)->first();
+        $item = ! Str::isUuid($this->stockItem) ? null : StockItem::query()->where('public_id', $this->stockItem)->first();
         if ($item !== null) {
             $this->escolher($item);
         }

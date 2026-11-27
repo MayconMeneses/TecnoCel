@@ -17,6 +17,7 @@ use App\Support\Money\MoneyParser;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -86,7 +87,7 @@ class RecordStoreSale
     private function itemDoEstoque(User $ator, string $publicId): StockItem
     {
         Gate::forUser($ator)->authorize('viewAny', StockItem::class);
-        $item = preg_match('/^[0-9a-f-]{36}$/', $publicId) === 1 ? StockItem::query()->where('public_id', $publicId)->first() : null;
+        $item = Str::isUuid($publicId) ? StockItem::query()->where('public_id', $publicId)->first() : null;
         if ($item === null || $item->archived_at !== null) {
             throw ValidationException::withMessages(['stockItem' => 'Escolha um item do estoque desta loja.']);
         }

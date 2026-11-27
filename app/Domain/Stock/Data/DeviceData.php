@@ -3,6 +3,7 @@
 namespace App\Domain\Stock\Data;
 
 use App\Domain\Devices\Enums\DeviceType;
+use App\Domain\Devices\StorageText;
 use App\Domain\ServiceOrders\Imei;
 use App\Domain\Stock\Enums\DeviceCondition;
 use Illuminate\Validation\ValidationException;
@@ -33,7 +34,7 @@ final readonly class DeviceData
         $marca = $texto($in['brand'] ?? '');
         $modelo = $texto($in['model'] ?? '');
         $cor = $texto($in['color'] ?? '');
-        $memoria = $texto($in['storage'] ?? '');
+        $memoria = StorageText::normalize($in['storage'] ?? '');
         $imeiDigitado = trim($in['imei'] ?? '');
         $tipo = array_key_exists('type', $in) ? DeviceType::tryFrom($in['type']) : DeviceType::Phone;
         if ($tipo === null) {

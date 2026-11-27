@@ -2,16 +2,20 @@
 
 namespace App\Livewire\Finance;
 
+use App\Domain\Devices\Enums\DeviceType;
 use App\Domain\Finance\Actions\CheckoutCart;
 use App\Domain\Finance\Enums\PaymentMethod;
+use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Models\User;
 use App\Domain\Settings\StoreLogo;
 use App\Domain\Stock\Actions\FindStockItemByCode;
 use App\Domain\Stock\Enums\DeviceCondition;
+use App\Domain\Stock\Models\StockItem;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyParser;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -83,7 +87,11 @@ final class Cart extends Component
     {
         $this->resetErrorBag();
         $this->termUrls = [];
-        if ($this->buyer === '' && collect($this->lines)->contains('device', true)) {
+        // Quem decide se o carrinho tem aparelho com termo e o estoque, no servidor (as linhas vem do navegador).
+        $ids = array_values(array_filter(array_column($this->lines, 'item'), fn (mixed $id): bool => Str::isUuid($id)));
+        $comTermo = StockItem::query()->whereIn('public_id', $ids)->get()
+            ->contains(fn (StockItem $i): bool => $i->kind === SaleKind::Device && DeviceType::orPhone($i->device_type?->value)->hasWarrantyTerm());
+        if ($this->buyer === '' && $comTermo) {
             $this->addError('customer', 'O carrinho tem aparelho: escolha o cliente, que sai no termo de garantia.');
 
             return;

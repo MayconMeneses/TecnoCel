@@ -22,8 +22,9 @@ class SearchServiceOrders
         Gate::forUser($ator)->authorize('viewAny', ServiceOrder::class);
         $busca = trim($busca);
         // Telefone, IMEI e numero so quando o texto nao tem letras: "Maria 2" procura o nome, nao a OS 2 nem telefones com 2.
-        $digitos = preg_match('/\p{L}/u', $busca) === 1 ? '' : (string) preg_replace('/\D+/', '', $busca);
         $protocolo = self::protocolo($busca);
+        // Protocolo ("12/26") procura so a OS daquele numero e ano: os digitos nao viram busca de telefone.
+        $digitos = $protocolo !== null || preg_match('/\p{L}/u', $busca) === 1 ? '' : (string) preg_replace('/\D+/', '', $busca);
         $like = '%'.addcslashes($busca, '\\%_').'%';
         $statusValido = $status === null ? null : ServiceOrderStatus::tryFrom($status);
         // Fila "sem tecnico" (lote 2.4): so para quem atribui; OS encerrada sem tecnico (cancelada em recebido) fica de fora.

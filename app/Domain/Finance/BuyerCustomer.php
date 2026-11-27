@@ -3,6 +3,7 @@
 namespace App\Domain\Finance;
 
 use App\Domain\Customers\Models\Customer;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -16,7 +17,7 @@ final class BuyerCustomer
         if ($publicId === '') {
             return null;
         }
-        $cliente = preg_match('/^[0-9a-f-]{36}$/', $publicId) === 1
+        $cliente = Str::isUuid($publicId)
             ? Customer::query()->where('public_id', $publicId)->whereNull('anonymized_at')->first()
             : null;
         if ($cliente === null) {

@@ -5,6 +5,7 @@ use App\Domain\ServiceOrders\Actions\DeliverServiceOrder;
 use App\Domain\ServiceOrders\Enums\ServiceOrderTransition as T;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\Stock\Models\StockItem;
+use App\Livewire\Devices\PicksDevice;
 use App\Livewire\ServiceOrders\Form;
 use App\Livewire\Stock\Create;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ it('estoque: pesquisar e escolher preenche marca e modelo e mostra so as capacid
         $this->actingAs($atd);
         Livewire::test(Create::class)->set('kind', 'device')
             ->set('deviceSearch', 'iphone 16 pro max')->assertSee('iPhone 16 Pro Max')
-            ->call('pickDevice', 0)->assertSet('deviceBrand', 'Apple')->assertSet('deviceModel', 'iPhone 16 Pro Max')->assertSet('deviceSearch', '')
+            ->call('pickDevice', PicksDevice::deviceKey('Apple', 'iPhone 16 Pro Max'))->assertSet('deviceBrand', 'Apple')->assertSet('deviceModel', 'iPhone 16 Pro Max')->assertSet('deviceSearch', '')
             ->assertSeeHtml('value="1 TB"')->assertDontSeeHtml('value="128 GB"')
             ->set('deviceStorage', '512 GB')->set('deviceCondition', 'new')->set('deviceImei', $imei)->set('unitCost', '5.000,00')->set('salePrice', '7.000,00')
             ->call('save')->assertHasNoErrors()->assertRedirect();
@@ -54,7 +55,7 @@ it('trocar o tipo limpa a escolha; relogio e fone escondem o IMEI e a pesquisa s
             ->assertDontSeeHtml('id="device-imei"')
             ->set('deviceSearch', 'galaxy a15')->assertSee('Nenhum modelo na lista')
             ->set('deviceSearch', 'galaxy watch')->assertSee('Galaxy Watch7')
-            ->call('pickDevice', 99)->assertSet('deviceBrand', '');
+            ->call('pickDevice', PicksDevice::deviceKey('Samsung', 'Galaxy A15'))->assertSet('deviceBrand', '');
     });
 });
 
@@ -64,7 +65,7 @@ it('OS: a abertura grava tipo e armazenamento escolhidos; o retorno em garantia 
     F::em(F::LOJA_A, function () use ($atd, $cliente): void {
         $this->actingAs($atd);
         Livewire::test(Form::class, ['customer' => $cliente])->set('deviceType', 'tablet')
-            ->set('deviceSearch', 'tab s9')->call('pickDevice', 0)->assertSet('brand', 'Samsung')->assertSet('model', 'Galaxy Tab S9 FE')
+            ->set('deviceSearch', 'tab s9')->call('pickDevice', PicksDevice::deviceKey('Samsung', 'Galaxy Tab S9 FE'))->assertSet('brand', 'Samsung')->assertSet('model', 'Galaxy Tab S9 FE')
             ->set('storage', '256 GB')->set('reportedDefect', 'Tela riscada')->call('save')->assertHasNoErrors()->assertRedirect();
     });
     $os = F::em(F::LOJA_A, fn () => ServiceOrder::query()->where('customer_id', $cliente->id)->firstOrFail());

@@ -3,6 +3,7 @@
 namespace App\Domain\ServiceOrders\Data;
 
 use App\Domain\Devices\Enums\DeviceType;
+use App\Domain\Devices\StorageText;
 use App\Domain\ServiceOrders\Enums\LockAccessStatus;
 use App\Domain\ServiceOrders\Imei;
 use Carbon\CarbonImmutable;
@@ -52,7 +53,7 @@ final readonly class IntakeData
         $condicao = self::texto($physicalCondition);
         $acessorios = self::texto($accessories);
         $defeito = self::texto($reportedDefect);
-        $memoria = self::linha($storage);
+        $memoria = StorageText::normalize(self::linha($storage));
         $tipo = DeviceType::tryFrom($type);
         if ($tipo === null) {
             $erros['deviceType'] = 'Escolha o tipo do aparelho.';
