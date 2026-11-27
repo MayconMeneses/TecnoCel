@@ -52,6 +52,17 @@ it('a pesquisa acha por pedacos de marca e modelo, sem diferenca de maiusculas e
         ->and($achar(DeviceType::Phone, '   '))->toBe([]);
 });
 
+it('pesquisa com erro de digitacao sugere a forma da lista, so quando ela acha modelos', function () {
+    $sugestao = fn (DeviceType $t, string $texto): ?string => F::em(F::LOJA_A, fn () => (new DeviceCatalog)->suggest($t, $texto));
+
+    expect($sugestao(DeviceType::Phone, 'motorla g54'))->toBe('Motorola G54')
+        ->and($sugestao(DeviceType::Phone, 'Xiomi'))->toBe('Xiaomi')
+        ->and($sugestao(DeviceType::Phone, 'galaxy a15'))->toBeNull()      // ja acha: sem sugestao
+        ->and($sugestao(DeviceType::Phone, 'galaxy a99'))->toBeNull()      // "a99" curto nao vira outro modelo
+        ->and($sugestao(DeviceType::Phone, 'qwerty uiop'))->toBeNull()
+        ->and($sugestao(DeviceType::Watch, 'samsumg'))->toBe('Samsung');
+});
+
 it('modelo novo vendido fica no catalogo da loja; a outra loja nao ve (escopo e RLS)', function () {
     $admin = X::admin();
     $marca = 'Marca'.bin2hex(random_bytes(3));

@@ -87,6 +87,26 @@ final class DeviceCatalog
         return $achados;
     }
 
+    /**
+     * Texto corrigido para a pesquisa que nao achou nada ("samsumg galxy" vira "Samsung Galaxy"), so se o texto
+     * corrigido acha modelos. Null quando a pesquisa ja acha algo ou nao ha correcao.
+     */
+    public function suggest(DeviceType $tipo, string $texto): ?string
+    {
+        if ($this->search($tipo, $texto, 1) !== []) {
+            return null;
+        }
+        $nomes = [];
+        foreach ($this->lista($tipo) as $marca => $modelos) {
+            foreach (array_keys($modelos) as $modelo) {
+                $nomes[] = $marca.' '.$modelo;
+            }
+        }
+        $corrigido = SpellingSuggestion::for($nomes, $texto);
+
+        return $corrigido !== null && $this->search($tipo, $corrigido, 1) !== [] ? $corrigido : null;
+    }
+
     /** Forma de comparar: minusculas, sem acento e com um espaco entre palavras. */
     public static function chave(string $valor): string
     {

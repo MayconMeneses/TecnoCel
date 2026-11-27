@@ -20,6 +20,15 @@ for (const largura of [375, 1280]) {
         await page.getByLabel('Aparelho', { exact: true }).check();
         await expect(page.getByText('Tipo do aparelho')).toBeVisible();
 
+        // Erro de digitacao: aparece a forma certa; tocar nela mostra os modelos.
+        await page.getByLabel('Pesquisar marca e modelo').fill('samsumg galxy a15');
+        const sugestao = page.locator('[data-sugestao]').getByRole('button', { name: 'Samsung Galaxy A15', exact: true });
+        await expect(sugestao).toBeVisible();
+        await conferir(page, 'sugestao');
+        await sugestao.click();
+        await expect(page.getByLabel('Pesquisar marca e modelo')).toHaveValue('Samsung Galaxy A15');
+        await expect(page.locator('.aparelho-resultados').getByRole('button', { name: 'Samsung Galaxy A15', exact: true })).toBeVisible();
+
         await page.getByLabel('Pesquisar marca e modelo').fill('a15 samsung');
         const resultado = page.locator('.aparelho-resultados').getByRole('button', { name: 'Samsung Galaxy A15', exact: true });
         await expect(resultado).toBeVisible();

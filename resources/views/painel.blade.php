@@ -1,22 +1,54 @@
 @extends('layouts.app')
 @section('titulo', 'Painel')
 @section('conteudo')
-    <p class="painel-saudacao">Olá, {{ auth()->user()->name }}. Aqui está o andamento da loja.</p>
+    {{-- Abertura do painel: saudacao pela hora da loja, cartao da loja, a acao principal em destaque e os atalhos. --}}
+    @php($hora = (int) now(\App\Domain\Reports\Period::TIMEZONE)->format('G'))
+    @php($nome = \Illuminate\Support\Str::before(trim(auth()->user()->name).' ', ' '))
+    <div class="painel-saudacao">
+        <span class="painel-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($nome, 0, 1)) }}</span>
+        <p><span class="painel-hora">{{ $hora < 12 ? 'Bom dia' : ($hora < 18 ? 'Boa tarde' : 'Boa noite') }},</span>
+            <strong>Bem-vindo, {{ $nome }}</strong></p>
+    </div>
+
+    <section class="painel-loja" aria-label="Loja">
+        <span class="painel-loja-icone"><x-icone nome="loja" /></span>
+        <p><strong>{{ $nomeDaLoja ?? $produto }}</strong>
+            <span>Assistência técnica e vendas da loja, tudo em um lugar.</span></p>
+    </section>
+
+    @canany(['service_order.create', 'sale.record'])
+        <section class="painel-secao" aria-labelledby="titulo-principais" data-painel-principais>
+            <h2 id="titulo-principais">Ações principais</h2>
+            <div class="acoes-principais">
+                @can('service_order.create')
+                    <a class="acao-principal" href="{{ route('ordens.nova') }}"><span class="acao-icone"><x-icone nome="ordens" /></span>
+                        <span><strong>Abrir ordem de serviço</strong><span>Receber um aparelho para conserto</span></span></a>
+                @endcan
+                @can('sale.record')
+                    <a class="acao-principal" href="{{ route('vendas.index') }}" data-tom="ok"><span class="acao-icone"><x-icone nome="vendas" /></span>
+                        <span><strong>Nova venda</strong><span>Registrar uma venda no balcão</span></span></a>
+                @endcan
+            </div>
+        </section>
+    @endcanany
 
     <section class="painel-secao" aria-labelledby="titulo-acoes" data-painel-acoes>
-        <h2 id="titulo-acoes">Ações rápidas</h2>
-        <div class="acoes">
-            @can('service_order.create')
-                <a class="botao principal" href="{{ route('ordens.nova') }}">Abrir ordem de serviço</a>
-            @endcan
-            @can('customers.manage')
-                <a class="botao" href="{{ route('clientes.novo') }}">Cadastrar cliente</a>
-            @endcan
+        <h2 id="titulo-acoes">Acesso rápido</h2>
+        <div class="atalhos">
             @if ($fluxo !== null)
-                <a class="botao" href="{{ route('ordens.index') }}">Ver ordens de serviço</a>
+                <a class="atalho" href="{{ route('ordens.index') }}"><span class="atalho-icone"><x-icone nome="ordens" /></span>Ver ordens de serviço</a>
             @endif
+            @can('customers.manage')
+                <a class="atalho" href="{{ route('clientes.novo') }}" data-tom="sinal"><span class="atalho-icone"><x-icone nome="cliente-novo" /></span>Cadastrar cliente</a>
+            @endcan
+            @can('stock.view')
+                <a class="atalho" href="{{ route('estoque.index') }}" data-tom="sinal"><span class="atalho-icone"><x-icone nome="estoque" /></span>Peças e aparelhos</a>
+            @endcan
+            @can('expense.record')
+                <a class="atalho" href="{{ route('despesas.index') }}" data-tom="atencao"><span class="atalho-icone"><x-icone nome="despesas" /></span>Registrar despesa</a>
+            @endcan
             @can('report.view')
-                <a class="botao" href="{{ route('relatorios.index') }}">Relatórios</a>
+                <a class="atalho" href="{{ route('relatorios.index') }}" data-tom="ok"><span class="atalho-icone"><x-icone nome="relatorios" /></span>Relatórios</a>
             @endcan
         </div>
     </section>

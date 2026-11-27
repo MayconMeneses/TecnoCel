@@ -21,7 +21,7 @@ use Tests\Support\TransitionFixture as X;
 use Tests\Support\WarrantyFixture as W;
 
 // D-61 (telas): tipo, pesquisa, listas de marca e modelo e as capacidades do modelo escolhido, iguais no estoque, na
-// venda e na OS. O resultado e escolhido pela posicao; o texto do aparelho nunca vem do navegador.
+// venda e na OS. O resultado e escolhido pela chave; o texto do aparelho nunca vem do navegador.
 beforeEach(function () {
     A::isolarCache();
     R::senhaRecente();
@@ -56,6 +56,20 @@ it('trocar o tipo limpa a escolha; relogio e fone escondem o IMEI e a pesquisa s
             ->set('deviceSearch', 'galaxy a15')->assertSee('Nenhum modelo na lista')
             ->set('deviceSearch', 'galaxy watch')->assertSee('Galaxy Watch7')
             ->call('pickDevice', PicksDevice::deviceKey('Samsung', 'Galaxy A15'))->assertSet('deviceBrand', '');
+    });
+});
+
+it('pesquisa com erro de digitacao mostra a forma certa; tocar nela troca a pesquisa e mostra os modelos', function () {
+    $atd = S::atendente();
+    F::em(F::LOJA_A, function () use ($atd): void {
+        $this->actingAs($atd);
+        Livewire::test(Create::class)->set('kind', 'device')
+            ->set('deviceSearch', 'samsumg galxy a15')->assertSee('Você quis dizer')->assertSee('Samsung Galaxy A15')->assertDontSee('Nenhum modelo na lista')
+            ->call('useDeviceSuggestion')->assertSet('deviceSearch', 'Samsung Galaxy A15')->assertDontSee('Você quis dizer')
+            ->call('pickDevice', PicksDevice::deviceKey('Samsung', 'Galaxy A15'))->assertSet('deviceBrand', 'Samsung')->assertSet('deviceModel', 'Galaxy A15')
+            ->set('deviceSearch', 'iphnoe 13')->assertSee('iPhone 13')->call('useDeviceSuggestion')->assertSet('deviceSearch', 'iPhone 13')
+            ->set('deviceSearch', 'xpto zzzz')->assertDontSee('Você quis dizer')->assertSee('Nenhum modelo na lista')
+            ->call('useDeviceSuggestion')->assertSet('deviceSearch', 'xpto zzzz');
     });
 });
 

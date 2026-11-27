@@ -6,7 +6,8 @@ import { expect, test } from '../helpers/fixtures.js';
 const AMOSTRAS = ['body', 'h1', '.painel-saudacao', '.painel-secao > h2', '.dica', '.botao', '.principal', '.etapa-nome',
     '.etapa-numero', '.resumo dt', '.resumo dd', '.menu-principal a', '.menu-principal a[aria-current="page"]', '.topo-loja',
     '.relatorio-cabeca h3', '.relatorio h4', '.linhas dt', '.linhas dd', '.linha-saida dd', '.tabela td', '.tabela th',
-    '.quadro-abas button', '.etiqueta', '.quadro-dias', '.quadro-cartao strong'];
+    '.quadro-abas button', '.etiqueta', '.quadro-dias', '.quadro-cartao strong', '.painel-hora', '.painel-saudacao strong',
+    '.painel-loja strong', '.painel-loja p span', '.acao-principal strong', '.acao-principal > span:last-child > span', '.atalho'];
 
 /** Menor contraste de cada seletor: cor do texto contra o primeiro fundo opaco dos ancestrais. */
 async function contrastes(page) {

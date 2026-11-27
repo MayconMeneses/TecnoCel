@@ -75,6 +75,7 @@ Convenções:
 | D-60 | Marca d'água com o logotipo no termo de garantia | DECIDIDO |
 | D-61 | Escolha de tipo, marca, modelo e armazenamento do aparelho | DECIDIDO |
 | D-62 | Logo do sistema no termo, vendas no resumo do painel e barra só com a logo | DECIDIDO |
+| D-63 | Painel com ações em cartões e menu com a tela atual em pílula | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -627,7 +628,8 @@ Convenções:
 - **Status / data:** DECIDIDO, 2026-11-26, implementado em 2026-11-27 (dono: "melhorar a parte de venda e cadastro de celular, com tipo de aparelhos com uma aba de pesquisa e uma opção de selecionar a marca e modelo, depois de armazenamento").
 - **Escolhas do dono (2026-11-26):** (1) lista pronta com as marcas e modelos mais vendidos no Brasil, à qual a loja acrescenta os que faltarem; (2) tipos: celular, tablet, relógio inteligente, fone e caixa de som; (3) armazenamento por modelo: depois do modelo aparecem só as capacidades que ele tem; (4) a mesma escolha vale na venda, no cadastro do estoque e na abertura da OS.
 - **Garantia por tipo (dono, 2026-11-27):** só celular e tablet geram o termo de garantia da D-56 e têm IMEI; relógio e fone/caixa de som vendem sem termo e sem IMEI. A opção "Aparelho celular" da venda e do estoque passa a se chamar "Aparelho".
-- **Decisão técnica:** o catálogo só sugere. Venda, estoque e OS continuam gravando marca, modelo e armazenamento como texto (relatórios, busca, termo e retorno em garantia leem esse texto) e ganham `device_type`; a OS ganha `device_storage`. As linhas antigas ficam sem tipo e contam como celular; nada é reescrito. A lista pronta fica no código, um arquivo por marca (`app/Domain/Devices/Catalog/Brands`), com fonte e data em `docs/research/DEVICE_CATALOG.md` (dados PROVÁVEIS). O que a loja acrescenta fica em `device_models` (`store_id`, RLS forçada, índice único sem diferença de maiúsculas), gravado só dentro da transação da venda, do estoque ou da OS, com a permissão delas: sem tela nem permissão nova. Na tela, o resultado da pesquisa é escolhido pela posição; nenhum texto do aparelho vem pronto do navegador para uma ação.
+- **Decisão técnica:** o catálogo só sugere. Venda, estoque e OS continuam gravando marca, modelo e armazenamento como texto (relatórios, busca, termo e retorno em garantia leem esse texto) e ganham `device_type`; a OS ganha `device_storage`. As linhas antigas ficam sem tipo e contam como celular; nada é reescrito. A lista pronta fica no código, um arquivo por marca (`app/Domain/Devices/Catalog/Brands`), com fonte e data em `docs/research/DEVICE_CATALOG.md` (dados PROVÁVEIS). O que a loja acrescenta fica em `device_models` (`store_id`, RLS forçada, índice único sem diferença de maiúsculas), gravado só dentro da transação da venda, do estoque ou da OS, com a permissão delas: sem tela nem permissão nova. Na tela, o resultado da pesquisa é escolhido pela chave de marca e modelo (auditoria de 2026-11-27); nenhum texto do aparelho vem pronto do navegador para uma ação.
+- **Erro de digitação (dono, 2026-11-27: "mesmo que escreva errado quero que apareça a forma correta para a pessoa clicar e aparecer os modelos"):** quando a pesquisa não acha nada, a tela mostra "Você quis dizer" com o texto corrigido pela lista ("samsumg galxy a15" vira "Samsung Galaxy A15"); tocar nele troca a pesquisa e mostra os modelos. A correção troca só palavras que não aparecem na lista, por distância de edição (1 erro em palavra de 4 ou 5 letras, 2 em 6 ou mais), não mexe em palavras de até 3 letras ("a15" não vira "a16") e só aparece se o texto corrigido achar modelos. O texto é refeito no servidor ao tocar (`SpellingSuggestion`, `DeviceCatalog::suggest`).
 - **Consequências:** migration `create_device_catalog` (tabela, colunas e o gatilho de venda imutável com `device_type`), `DeviceType`, `BuiltInCatalog`, `DeviceCatalog`, `DeviceModel`, `RememberDeviceModel`, trait `PicksDevice` e parcial `devices/escolha` (estoque, venda e OS), `DeviceData` e `IntakeData` com tipo e armazenamento, `StoreSale::hasWarrantyTerm()`; testes DeviceCatalogTest, DevicePickerTest e aparelho.spec.js.
 
 ## D-62 — Logo do sistema no termo, vendas no resumo do painel e barra só com a logo
@@ -654,3 +656,11 @@ Modelo para nova entrada:
 - **Consequências:**
 - **Requisitos afetados:** (IDs)
 ~~~
+
+## D-63 — Painel com ações em cartões e menu com a tela atual em pílula
+
+- **Status / data:** DECIDIDO, 2026-11-27 (dono, com imagem de referência: "quero que o sistema tenha esse estilo de layout, as opções que tenham botões referentes às coisas nesse estilo também"; "a questão da coloração iremos manter as que temos").
+- **O que muda:** no menu, a tela atual vira uma pílula cheia no azul da marca, com brilho suave e um ponto branco no fim (no computador). O painel abre com saudação pela hora da loja ("Bom dia / Boa tarde / Boa noite, Bem-vindo, nome"), um cartão escuro com o nome da loja, as **Ações principais** em cartões grandes (Abrir ordem de serviço em azul; Nova venda em verde) e o **Acesso rápido** em cartões com ícone em quadro colorido (ver ordens, cadastrar cliente, peças e aparelhos, registrar despesa, relatórios), cada um só para quem tem a permissão. O botão principal das outras telas ganha o mesmo acabamento (degradê azul e brilho suave).
+- **Cores:** as da identidade (D-35): azul da marca, ciano do sinal e as cores de estado (verde, âmbar). Os quadros dos ícones usam o tom forte fixo, com contraste nos dois temas. A imagem de referência serviu só de estilo: nada de nome, marca ou texto dela foi copiado.
+- **Consequências:** `resources/css/painel.css`, `layout.css` (item ativo), `app.css` (`.principal`), `painel.blade.php`, ícones `estoque` e `cliente-novo`, `LayoutComposer` também no painel; PanelTest e as amostras de contraste do tema.spec.
+

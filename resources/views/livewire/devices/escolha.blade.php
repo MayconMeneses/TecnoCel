@@ -22,6 +22,11 @@
                 </li>
             @endforeach
         </ul>
+    @elseif ($picker['suggestion'] !== null)
+        <p class="aparelho-sugestao" role="status" data-sugestao>Você quis dizer
+            <button type="button" wire:click="useDeviceSuggestion">{{ $picker['suggestion'] }}</button>?
+            Toque para ver os modelos.
+        </p>
     @elseif ($picker['searching'])
         <p class="dica" role="status">Nenhum modelo na lista. Escreva a marca e o modelo abaixo: ele fica guardado para a próxima vez.</p>
     @endif

@@ -1,0 +1,42 @@
+/* Abertura do painel: saudacao, cartao da loja, acoes principais em destaque e atalhos com icone em quadro colorido.
+   Cores da identidade (D-35): azul da marca, ciano do sinal e as cores de estado; os quadros dos icones usam o tom
+   forte fixo (texto e icone brancos com contraste nos dois temas). */
+@layer components {
+    .painel-saudacao { display: flex; align-items: center; gap: 0.875rem; margin: 0 0 1.25rem; }
+    .painel-saudacao p { display: flex; flex-direction: column; margin: 0; }
+    .painel-hora { font-size: 0.9375rem; color: var(--texto-suave); }
+    .painel-saudacao strong { font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem); line-height: 1.2; color: var(--texto); }
+    .painel-avatar { display: grid; flex: none; place-items: center; width: 3.25rem; height: 3.25rem; font-size: 1.375rem; font-weight: 700; color: #fff; background: #0b4f9c linear-gradient(145deg, #1767c2, #0b4f9c); border-radius: 999px; box-shadow: 0 6px 16px rgb(11 79 156 / 0.35); }
+
+    .painel-loja { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.5rem; padding: 1.125rem 1.25rem; color: #fff; background: var(--barra) linear-gradient(120deg, var(--barra) 0%, #0b2a52 100%); border-radius: 1.125rem; box-shadow: 0 8px 24px rgb(10 20 38 / 0.25); overflow-wrap: anywhere; }
+    .painel-loja p { display: flex; flex-direction: column; gap: 0.125rem; margin: 0; }
+    .painel-loja strong { font-size: 1.125rem; }
+    .painel-loja p span { font-size: 0.875rem; color: var(--barra-suave); }
+    .painel-loja-icone { display: grid; flex: none; place-items: center; width: 3.25rem; height: 3.25rem; color: #fff; background: #0b4f9c; border: 1px solid rgb(255 255 255 / 0.25); border-radius: 0.875rem; }
+    .painel-loja-icone .icone, .acao-icone .icone, .atalho-icone .icone { width: 1.625rem; height: 1.625rem; }
+
+    /* Acao principal: cartao grande no tom da marca (venda no verde do "ok"), icone em quadro claro. */
+    .acoes-principais { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.875rem; margin-top: 0.625rem; }
+    .acao-principal { --de: #1767c2; --ate: #0b4f9c; --brilho: rgb(11 79 156 / 0.35); display: flex; align-items: center; gap: 1rem; min-height: 5.5rem; padding: 1rem 1.25rem; color: #fff; text-decoration: none; background: var(--ate) linear-gradient(135deg, var(--de), var(--ate)); border-radius: 1.125rem; box-shadow: 0 8px 20px var(--brilho); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    /* Vence a regra geral de link (a:not(.botao) centraliza o conteudo). */
+    .acoes-principais > .acao-principal { justify-content: flex-start; text-align: left; }
+    .atalhos > .atalho { display: flex; }
+    .acao-principal[data-tom='ok'] { --de: #1a9a4b; --ate: #15803d; --brilho: rgb(21 128 61 / 0.32); }
+    .acao-principal:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 12px 26px var(--brilho); }
+    .acao-principal > span:last-child { display: flex; flex-direction: column; gap: 0.125rem; }
+    .acao-principal strong { font-size: 1.125rem; }
+    .acao-principal > span:last-child > span { font-size: 0.875rem; opacity: 0.92; }
+    .acao-icone { display: grid; flex: none; place-items: center; width: 3.25rem; height: 3.25rem; background: rgb(255 255 255 / 0.18); border: 1px solid rgb(255 255 255 / 0.25); border-radius: 0.875rem; }
+
+    /* Acesso rapido: grade de cartoes com icone em quadro colorido e o nome embaixo. */
+    .atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.75rem; margin-top: 0.625rem; }
+    .atalho { --cor: #0b4f9c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.625rem; min-height: 7.5rem; padding: 1rem 0.75rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; text-align: center; color: var(--texto); text-decoration: none; background: var(--superficie); border: 1px solid var(--borda); border-radius: 1.125rem; box-shadow: var(--sombra); transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+    .atalho[data-tom='sinal'] { --cor: #0e7490; }
+    .atalho[data-tom='ok'] { --cor: #15803d; }
+    .atalho[data-tom='atencao'] { --cor: #b45309; }
+    .atalho:hover { color: var(--texto); border-color: var(--cor); box-shadow: var(--sombra-ergue); transform: translateY(-2px); }
+    .atalho-icone { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; color: #fff; background: var(--cor); border-radius: 0.875rem; box-shadow: 0 6px 14px color-mix(in srgb, var(--cor) 35%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .acao-principal:hover, .atalho:hover { transform: none; }
+}

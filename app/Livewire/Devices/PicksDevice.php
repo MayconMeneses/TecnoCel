@@ -41,6 +41,15 @@ trait PicksDevice
         $this->deviceSearch = '';
     }
 
+    /** "Voce quis dizer": troca a pesquisa pelo texto corrigido, refeito no servidor, e a lista mostra os modelos. */
+    public function useDeviceSuggestion(): void
+    {
+        $sugestao = $this->deviceSuggestion();
+        if ($sugestao !== null) {
+            $this->deviceSearch = $sugestao;
+        }
+    }
+
     /** Trocar o tipo limpa marca, modelo e armazenamento; relogio e fone nao tem IMEI. */
     public function updatedDeviceType(): void
     {
@@ -68,7 +77,7 @@ trait PicksDevice
     /**
      * Tudo que a parcial da escolha precisa para desenhar.
      *
-     * @return array{types: list<DeviceType>, type: DeviceType, results: list<array{brand: string, model: string}>, brands: list<string>, models: list<string>, storages: list<string>, searching: bool}
+     * @return array{types: list<DeviceType>, type: DeviceType, results: list<array{brand: string, model: string}>, brands: list<string>, models: list<string>, storages: list<string>, searching: bool, suggestion: string|null}
      */
     protected function devicePicker(): array
     {
@@ -86,7 +95,17 @@ trait PicksDevice
             'models' => trim($marca) === '' ? [] : $catalogo->models($tipo, $marca),
             'storages' => trim($modelo) === '' ? [] : $catalogo->storages($tipo, $marca, $modelo),
             'searching' => mb_strlen(trim($this->deviceSearch)) >= 2,
+            'suggestion' => $this->deviceSuggestion($catalogo),
         ];
+    }
+
+    private function deviceSuggestion(?DeviceCatalog $catalogo = null): ?string
+    {
+        if (mb_strlen(trim($this->deviceSearch)) < 2) {
+            return null;
+        }
+
+        return ($catalogo ?? new DeviceCatalog)->suggest($this->deviceTypeEnum(), mb_substr($this->deviceSearch, 0, 60));
     }
 
     /** @return list<array{brand: string, model: string}> */

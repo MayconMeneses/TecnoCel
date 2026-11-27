@@ -57,7 +57,8 @@ it('tecnico ve so as OS atribuidas a ele e nao ve a fila; a tela mostra o painel
 
     C::como($tec);
     $this->get('/painel')->assertOk()->assertSee('Ordens em andamento')->assertSee('data-etapa="em_diagnostico"', false)
-        ->assertDontSee('data-painel-mes', false)->assertDontSee('data-sem-tecnico', false)->assertDontSee('R$');
+        ->assertDontSee('data-painel-mes', false)->assertDontSee('data-sem-tecnico', false)->assertDontSee('R$')
+        ->assertDontSee('Nova venda')->assertDontSee('Registrar despesa')->assertDontSee('data-tom="ok"', false);
 });
 
 it('administrador ve acoes rapidas, as seis etapas com link filtrado e o resumo do mes; atendente ve fluxo e fila sem valores', function () {
@@ -66,7 +67,8 @@ it('administrador ve acoes rapidas, as seis etapas com link filtrado e o resumo 
     foreach (SummarizeOpenOrders::ETAPAS as $s) {
         expect($html)->toContain('data-etapa="'.$s->value.'"')->toContain('/ordens?status='.$s->value);
     }
-    expect($html)->toContain('data-painel-mes')->toContain('Faturamento (recebido)')->toContain('Abrir ordem de serviço')->toContain('data-sem-tecnico');
+    expect($html)->toContain('data-painel-mes')->toContain('Faturamento (recebido)')->toContain('Abrir ordem de serviço')->toContain('data-sem-tecnico')
+        ->toContain('data-painel-principais')->toContain('Nova venda')->toContain('Peças e aparelhos')->toContain('Registrar despesa')->toContain('Bem-vindo,');
 
     C::como(R::usuario([Role::Attendant], F::LOJA_A, mfa: false));
     $this->get('/painel')->assertOk()->assertSee('data-sem-tecnico', false)->assertDontSee('data-painel-mes', false)->assertDontSee('Faturamento');

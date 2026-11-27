@@ -30,4 +30,6 @@
     .aparelho-resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.5rem; list-style: none; margin: 0 0 1rem; padding: 0; }
     .aparelho-resultados button { justify-content: flex-start; width: 100%; text-align: left; }
     .aparelho-resultados .dica { display: inline; margin: 0; }
+    /* Pesquisa com erro de digitacao: a forma certa num botao que mostra os modelos. */
+    .aparelho-sugestao { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1rem; }
 }

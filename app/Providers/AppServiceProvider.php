@@ -24,6 +24,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Auth::provider('tenant', fn ($app, array $config) => new TenantUserProvider($app['hash'], $config['model']));
-        View::composer('layouts.app', LayoutComposer::class);
+        View::composer(['layouts.app', 'painel'], LayoutComposer::class);
     }
 }

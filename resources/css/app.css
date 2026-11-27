@@ -2,6 +2,7 @@
 @import './quadro.css';
 @import './estoque.css';
 @import './layout.css';
+@import './painel.css';
 
 @source '../../storage/framework/views/*.php';
 
@@ -137,8 +138,9 @@
     button:hover, .botao:hover { color: var(--texto); background: var(--superficie-2); border-color: var(--marca); box-shadow: var(--sombra-ergue); transform: translateY(-1px); }
     button:active, .botao:active { transform: translateY(0); box-shadow: var(--sombra); }
     button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    .principal { color: var(--no-principal); background: #0b4f9c; border-color: #0b4f9c; }
-    .principal:hover { color: var(--no-principal); background: #0a3f7d; border-color: #0a3f7d; }
+    /* Botao principal: mesmo acabamento dos cartoes de acao do painel (azul da marca em degrade e brilho suave). */
+    .principal { color: var(--no-principal); background: #0b4f9c linear-gradient(135deg, #1767c2, #0b4f9c); border-color: #0b4f9c; box-shadow: 0 4px 12px rgb(11 79 156 / 0.3); }
+    .principal:hover { color: var(--no-principal); background: #0a3f7d linear-gradient(135deg, #0b4f9c, #0a3f7d); border-color: #0a3f7d; box-shadow: 0 6px 16px rgb(11 79 156 / 0.4); }
     .perigo { color: var(--erro); border-color: var(--erro); }
     .lista { list-style: none; padding: 0; margin: 0; }
     .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--radius-cartao); padding: 1.125rem; margin: 0 0 0.875rem; overflow-wrap: anywhere; box-shadow: var(--sombra); }
@@ -161,7 +163,6 @@
     .aviso-versao { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem; color: var(--aviso-versao-texto); background: var(--aviso-versao-fundo); border-bottom: 2px solid var(--foco); }
 
     /* Painel (D-35): etapas do fluxo das OS e resumo do mes. Cor da etapa = significado (trabalho, espera, pronto). */
-    .painel-saudacao { margin: -0.5rem 0 1rem; color: var(--texto-suave); }
     .painel-secao { margin: 0 0 1.5rem; }
     .painel-secao > h2 { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-suave); }
     /* Seis etapas: 2 colunas no celular, 3 no computador (3 + 3, sem sobra de uma sozinha). */
