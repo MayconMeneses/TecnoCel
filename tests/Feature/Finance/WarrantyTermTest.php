@@ -48,7 +48,7 @@ it('o termo usa o prazo do estado, a data da compra, o cliente e o nome da loja;
 
         $html = F::em(F::LOJA_A, fn () => view('pdf.termo-garantia', [
             'sale' => $venda->refresh(), 'store' => StoreSettings::query()->first(), 'customer' => $venda->customer,
-            'condition' => $venda->device_condition, 'boughtAt' => $hoje, 'validUntil' => $hoje->addMonthsNoOverflow($meses), 'issuedAt' => $hoje, 'logo' => null,
+            'condition' => $venda->device_condition, 'boughtAt' => $hoje, 'validUntil' => $hoje->addMonthsNoOverflow($meses), 'issuedAt' => $hoje, 'logo' => null, 'watermark' => null,
         ])->render());
         expect($html)->toContain('Prazo de garantia:</strong> '.$prazo)->toContain($nomeLoja)->toContain($cliente->name)
             ->toContain($hoje->addMonthsNoOverflow($meses)->format('d/m/Y'))->toContain('sem prejuízo da garantia legal')

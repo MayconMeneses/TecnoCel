@@ -15,6 +15,9 @@
         @foreach ($termUrls as $i => $url)
             <p><a class="botao principal" href="{{ $url }}" target="_blank" rel="noopener" data-termo>Baixar termo de garantia (PDF){{ count($termUrls) > 1 ? ' '.($i + 1) : '' }}</a></p>
         @endforeach
+        @if ($termUrls !== [])
+            @include('livewire.finance.partials.aviso-logo')
+        @endif
     @endif
     @error('cart') <p class="erro" role="alert">{{ $message }}</p> @enderror
 

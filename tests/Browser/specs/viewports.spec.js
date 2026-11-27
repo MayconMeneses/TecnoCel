@@ -1,17 +1,18 @@
 import { PRODUTO, abrir } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
-const LARGURAS = [320, 375, 768, 1280, 1920];
-const TELAS = ['/painel', '/usuarios', '/usuarios/novo', '/conta/seguranca'];
+const LARGURAS = [320, 375, 768, 1024, 1280, 1920];
+const TELAS = ['/painel', '/usuarios', '/usuarios/novo', '/conta/seguranca', '/ordens', '/ordens/nova', '/clientes', '/vendas', '/despesas', '/relatorios', '/clientes/novo', '/estoque', '/estoque/novo', '/auditoria'];
 
 async function semRolagemHorizontal(page) {
     return page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth && document.body.scrollWidth <= document.documentElement.clientWidth);
 }
 
-/** Controles visiveis com menos de 44 x 44 px (WCAG 2.5.5); o link de pular so aparece com foco e fica fora. */
+/** Controles visiveis com menos de 44 x 44 px (WCAG 2.5.5); o link de pular so aparece com foco e fica fora. Caixa de
+ * marcar e opcao contam pelo rotulo que as envolve, que e onde se toca. */
 async function alvosPequenos(page) {
     return page.evaluate(() => {
-        const alvos = document.querySelectorAll('a:not(.pular), button, input:not([type=hidden]):not([type=checkbox]), label:has(input[type=checkbox])');
+        const alvos = document.querySelectorAll('a:not(.pular), button, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), label:has(input[type=checkbox]), label:has(input[type=radio])');
         const pequenos = [];
         for (const el of alvos) {
             const r = el.getBoundingClientRect();
@@ -36,6 +37,26 @@ for (const largura of LARGURAS) {
             expect(await alvosPequenos(page), 'alvos de toque pequenos').toEqual([]);
         });
     }
+}
+
+// O conteudo acompanha a tela: no computador o menu vai para a lateral e a area de trabalho usa a largura que sobra
+// (antes ficava presa em 832 px no meio do monitor); no celular o menu inteiro cabe sem empurrar o painel para baixo.
+for (const [largura, lateral] of [[375, false], [768, false], [1024, true], [1366, true], [1920, true]]) {
+    test(`/painel em ${largura}px: menu ${lateral ? 'lateral' : 'no topo'} e conteudo na largura da tela`, async ({ page }) => {
+        await page.setViewportSize({ width: largura, height: 900 });
+        await abrir(page, '/painel');
+        const menu = await page.locator('#menu-principal').boundingBox();
+        const conteudo = await page.locator('#conteudo').boundingBox();
+        if (lateral) {
+            expect(menu.x, 'menu na esquerda').toBeLessThan(10);
+            expect(conteudo.x, 'conteudo ao lado do menu').toBeGreaterThanOrEqual(menu.x + menu.width);
+            expect(conteudo.width, 'conteudo usa a largura que sobra').toBeGreaterThanOrEqual(Math.min(largura - 260, 1472) - 2);
+        } else {
+            expect(conteudo.y, 'conteudo abaixo do menu').toBeGreaterThanOrEqual(menu.y + menu.height);
+            expect(conteudo.width, 'conteudo na largura toda').toBeGreaterThanOrEqual(largura - 2);
+            expect(menu.height, 'menu compacto').toBeLessThanOrEqual(largura < 600 ? 200 : 140);
+        }
+    });
 }
 
 test.describe('telas sem login', () => {

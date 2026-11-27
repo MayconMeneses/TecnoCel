@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#0a1426">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body @class(['com-menu' => $usuarioDoLayout])>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <div role="status" aria-live="polite">
         <div class="aviso-versao" data-aviso-versao hidden>
@@ -44,37 +44,37 @@
             <nav id="menu-principal" class="menu-principal" aria-label="Principal">
                 <ul>
                     @if (! $usuarioDoLayout->password_must_change)
-                        <li><a href="{{ route('painel') }}" @if (request()->routeIs('painel')) aria-current="page" @endif>Painel</a></li>
+                        <li><a href="{{ route('painel') }}" @if (request()->routeIs('painel')) aria-current="page" @endif><x-icone nome="painel" />Painel</a></li>
                         @can('users.view')
-                            <li><a href="{{ route('usuarios.index') }}" @if (request()->routeIs('usuarios.*')) aria-current="page" @endif>Usuários</a></li>
+                            <li><a href="{{ route('usuarios.index') }}" @if (request()->routeIs('usuarios.*')) aria-current="page" @endif><x-icone nome="usuarios" />Usuários</a></li>
                         @endcan
                         @can('customers.view')
-                            <li><a href="{{ route('clientes.index') }}" @if (request()->routeIs('clientes.*')) aria-current="page" @endif>Clientes</a></li>
+                            <li><a href="{{ route('clientes.index') }}" @if (request()->routeIs('clientes.*')) aria-current="page" @endif><x-icone nome="clientes" />Clientes</a></li>
                         @endcan
                         @can('viewAny', \App\Domain\ServiceOrders\Models\ServiceOrder::class)
-                            <li><a href="{{ route('ordens.index') }}" @if (request()->routeIs('ordens.*')) aria-current="page" @endif>Ordens de serviço</a></li>
+                            <li><a href="{{ route('ordens.index') }}" @if (request()->routeIs('ordens.*')) aria-current="page" @endif><x-icone nome="ordens" />Ordens de serviço</a></li>
                         @endcan
                         @can('sale.record')
-                            <li><a href="{{ route('vendas.index') }}" @if (request()->routeIs('vendas.*', 'estoque.*')) aria-current="page" @endif>Vendas</a></li>
+                            <li><a href="{{ route('vendas.index') }}" @if (request()->routeIs('vendas.*', 'estoque.*')) aria-current="page" @endif><x-icone nome="vendas" />Vendas</a></li>
                         @endcan
                         @can('expense.record')
-                            <li><a href="{{ route('despesas.index') }}" @if (request()->routeIs('despesas.*')) aria-current="page" @endif>Despesas</a></li>
+                            <li><a href="{{ route('despesas.index') }}" @if (request()->routeIs('despesas.*')) aria-current="page" @endif><x-icone nome="despesas" />Despesas</a></li>
                         @endcan
                         @can('report.view')
-                            <li><a href="{{ route('relatorios.index') }}" @if (request()->routeIs('relatorios.*')) aria-current="page" @endif>Relatórios</a></li>
+                            <li><a href="{{ route('relatorios.index') }}" @if (request()->routeIs('relatorios.*')) aria-current="page" @endif><x-icone nome="relatorios" />Relatórios</a></li>
                         @endcan
                         @can('security_event.view')
-                            <li><a href="{{ route('auditoria.index') }}" @if (request()->routeIs('auditoria.*')) aria-current="page" @endif>Auditoria</a></li>
+                            <li><a href="{{ route('auditoria.index') }}" @if (request()->routeIs('auditoria.*')) aria-current="page" @endif><x-icone nome="auditoria" />Auditoria</a></li>
                         @endcan
                         @can('store.settings.manage')
-                            <li><a href="{{ route('loja.dados') }}" @if (request()->routeIs('loja.*')) aria-current="page" @endif>Dados da loja</a></li>
+                            <li><a href="{{ route('loja.dados') }}" @if (request()->routeIs('loja.*')) aria-current="page" @endif><x-icone nome="loja" />Dados da loja</a></li>
                         @endcan
-                        <li><a href="{{ route('conta.seguranca') }}" @if (request()->routeIs('conta.seguranca')) aria-current="page" @endif>Segurança da conta</a></li>
+                        <li><a href="{{ route('conta.seguranca') }}" @if (request()->routeIs('conta.seguranca')) aria-current="page" @endif><x-icone nome="seguranca" />Segurança da conta</a></li>
                     @endif
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit">Sair</button>
+                            <button type="submit" class="menu-sair"><x-icone nome="sair" />Sair</button>
                         </form>
                     </li>
                 </ul>

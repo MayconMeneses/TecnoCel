@@ -71,6 +71,9 @@ Convenções:
 | D-56 | Termo de garantia em PDF na venda de aparelho | DECIDIDO |
 | D-57 | Logotipo da loja no termo de garantia | DECIDIDO |
 | D-58 | Protocolo da OS por ano (001/26) | DECIDIDO |
+| D-59 | Telas que se ajustam ao computador, tablet e celular (menu lateral) | DECIDIDO |
+| D-60 | Marca d'água com o logotipo no termo de garantia | DECIDIDO |
+| D-61 | Escolha de tipo, marca, modelo e armazenamento do aparelho | DECIDIDO, a implementar |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -602,6 +605,27 @@ Convenções:
 - **Decisão:** o protocolo da OS passa a ser número do ano com pelo menos três dígitos, barra e o ano com dois dígitos (001/26, 002/26 ... 1000/26). A primeira OS de cada ano, no fuso da loja (America/Fortaleza), recebe 001; cada loja tem a sua contagem. O ano completo fica em `service_orders.number_year` e a unicidade passa a ser `(store_id, number_year, number)`. O contador em `store_settings` guarda o ano da última reserva; se o ano mudou (ou o relógio voltou), a reserva segue do maior número já usado naquele ano, sob a mesma trava de linha. O protocolo aparece onde já aparecia o antigo "OS-0001": título e mensagem de abertura da OS, quadro, lista, ficha do cliente, orçamento, retorno em garantia, auditoria e relatório de serviços realizados. A busca aceita "12/26" (ou "012/2026"); só o número acha esse número em qualquer ano.
 - **Dados existentes:** as OS já abertas ficam com o mesmo número e o ano de 2026 (todas foram abertas em 2026); a contagem de 2026 continua de onde parou.
 - **Consequências:** migration `number_service_orders_by_year`, `ReserveProtocolNumber::advance($contador, $ano)`, `ServiceOrder::formatProtocol($numero, $ano)`, busca em `SearchServiceOrders`; YearlyProtocolTest.
+
+## D-59 — Telas que se ajustam ao computador, tablet e celular (menu lateral)
+
+- **Status / data:** DECIDIDO, 2026-11-26 (dono: "o sistema não está se adaptando à tela do computador, quero que ele se adapte a todos os tipos de telas: computador, tablet, celular"; "está muito simples... muito genérico").
+- **Causa:** o conteúdo de todas as telas tinha largura máxima fixa de 52rem (832 px) e a barra 64rem; num monitor de 1366 a 1920 px tudo ficava numa coluna estreita no meio, e no celular o menu ocupava cerca de 330 px antes do conteúdo.
+- **Decisão:** a partir de 64rem (1024 px), menu lateral fixo de 15rem com ícone e nome de cada tela, "Sair" no pé, e o conteúdo fluido até 92rem com respiro lateral proporcional. No celular e no tablet, a barra fica no topo e o menu vira uma grade de atalhos (ícone sobre o nome), todos à vista. A D-35 continua valendo: o menu fica sempre visível, sem botão de abrir e fechar (uma gaveta escondida exigiria nova decisão). No monitor largo, as seis etapas do painel ficam numa linha só. Rótulos de caixa de marcar e de opção passam a ter 44 px de alvo em toda tela, e as abas do quadro de OS cabem em 320 px.
+- **Referências consultadas (padrões, não regra):** guias de layout de painel administrativo (menu lateral fixo no computador e compacto em telas menores) e textos sobre a reforma visual do Linear (navegação densa, pouco ruído). As fontes encontradas são em boa parte material de fornecedores de modelos prontos.
+- **Consequências:** `resources/css/layout.css` (estrutura da tela, saiu do `app.css`), componente `x-icone` (um conjunto de ícones de traço único), classe `com-menu` no `body` do layout; `viewports.spec.js` passa a cobrir 14 telas em 320, 375, 768, 1024, 1280 e 1920 px e confere menu lateral e largura do conteúdo; `visual.spec.js` captura em 375, 768, 1366 e 1920 px.
+
+## D-60 — Marca d'água com o logotipo no termo de garantia
+
+- **Status / data:** DECIDIDO, 2026-11-26 (dono: "a logo não está saindo na garantia, verifique e corrija"; "pode colocar também como marca d'água a logo pegando toda a folha da garantia").
+- **Diagnóstico:** o termo já imprimia o logotipo da loja quando ele existe (teste da D-57). Na homologação, o disco de anexos não tem logotipo nenhum: ele nunca foi enviado em "Dados da loja". A logo que aparece na barra do sistema é a marca do sistema (`public/brand`, D-36), outra coisa.
+- **Decisão:** (1) com logotipo, o termo leva também uma marca d'água: o logotipo em cinza bem claro (12% do desenho sobre o branco), ocupando a largura útil da folha A4 (ou a altura, se for alto), centrado, nas duas páginas e atrás do texto. Logotipo feito para fundo escuro é invertido antes, para não virar um bloco escuro. A imagem é feita na hora a partir do JPEG já guardado; nada novo é gravado. (2) Na venda, depois de registrar aparelho, se a loja não tem logotipo, aparece o aviso de que o termo sai sem ele e onde enviar (o administrador vê o link para "Dados da loja").
+- **Consequências:** `StoreLogoWatermark`, `WarrantyTermPdf`, view do termo, parcial `aviso-logo` nas telas de venda e carrinho; StoreLogoWatermarkTest.
+
+## D-61 — Escolha de tipo, marca, modelo e armazenamento do aparelho
+
+- **Status / data:** DECIDIDO, a implementar (próximo lote), 2026-11-26 (dono: "melhorar a parte de venda e cadastro de celular, com tipo de aparelhos com uma aba de pesquisa e uma opção de selecionar a marca e modelo, depois de armazenamento").
+- **Escolhas do dono (2026-11-26):** (1) lista pronta com as marcas e modelos mais vendidos no Brasil, à qual a loja acrescenta os que faltarem; (2) tipos: celular, tablet, relógio inteligente, fone e caixa de som; (3) armazenamento por modelo: depois do modelo aparecem só as capacidades que ele tem; (4) a mesma escolha vale na venda, no cadastro do estoque e na abertura da OS.
+- **A definir no lote:** tabelas do catálogo (lista da plataforma e acréscimos por loja, com `store_id` e RLS nos acréscimos), fonte e data dos dados da lista pronta, e o que acontece com aparelhos já gravados como texto livre.
 
 ## Decisões técnicas (T-xx)
 

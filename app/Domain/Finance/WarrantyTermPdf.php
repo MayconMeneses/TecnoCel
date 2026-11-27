@@ -6,6 +6,7 @@ use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Settings\Models\StoreSettings;
 use App\Domain\Settings\StoreLogo;
+use App\Domain\Settings\StoreLogoWatermark;
 use Carbon\CarbonImmutable;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -16,7 +17,8 @@ use InvalidArgumentException;
  * Termo de garantia da venda de aparelho celular (D-56), em PDF: pagina 1 com o comprovante da venda e pagina 2 com o
  * termo. Prazo pelo estado do aparelho (novo 1 ano, seminovo 6 meses, usado 3 meses), contado da data da compra. Nome e
  * dados da loja vem do cadastro da loja. O dompdf roda sem acesso a rede, sem PHP nem JavaScript no documento e lendo so
- * a pasta propria (chroot); todo texto do cadastro entra escapado pelo Blade.
+ * a pasta propria (chroot); todo texto do cadastro entra escapado pelo Blade. Com logotipo, ele tambem vai como marca
+ * d'agua clara ocupando a folha, nas duas paginas.
  */
 final class WarrantyTermPdf
 {
@@ -37,6 +39,7 @@ final class WarrantyTermPdf
             'validUntil' => $compra->addMonthsNoOverflow($venda->device_condition->warrantyMonths()),
             'issuedAt' => CarbonImmutable::now(self::TIMEZONE),
             'logo' => StoreLogo::dataUri($venda->store_id),
+            'watermark' => StoreLogoWatermark::for($venda->store_id),
         ])->render();
 
         $pasta = storage_path('app/dompdf');

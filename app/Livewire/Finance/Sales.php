@@ -10,6 +10,7 @@ use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordRequiredException;
+use App\Domain\Settings\StoreLogo;
 use App\Domain\Stock\Enums\DeviceCondition;
 use App\Domain\Stock\Models\StockItem;
 use App\Support\Money\Money;
@@ -137,6 +138,7 @@ final class Sales extends Component
             'conditions' => DeviceCondition::cases(),
             'methods' => PaymentMethod::cases(),
             'canVoid' => $this->ator()->hasPermission(Permission::SaleVoid),
+            'storeHasLogo' => StoreLogo::exists($this->ator()->store_id),
             'usesStock' => $usaEstoque,
             'buyerOptions' => $this->buyerOptions($this->ator()),
             'buyerId' => 'sale-buyer',

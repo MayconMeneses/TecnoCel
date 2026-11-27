@@ -7,6 +7,7 @@
         <p class="aviso sucesso" role="status">{{ $feedback }}</p>
         @if ($termUrl !== '')
             <p><a class="botao principal" href="{{ $termUrl }}" target="_blank" rel="noopener" data-termo>Baixar termo de garantia (PDF)</a></p>
+            @include('livewire.finance.partials.aviso-logo')
         @endif
     @endif
 

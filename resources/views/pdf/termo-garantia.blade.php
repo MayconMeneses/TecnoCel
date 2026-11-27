@@ -32,9 +32,15 @@
     .assinaturas td { border: none; width: 50%; padding: 0 4mm; text-align: center; vertical-align: top; }
     .linha { border-top: 1px solid #1b1f24; margin: 0 4mm 1mm; padding-top: 1mm; }
     .rodape { margin-top: 5mm; font-size: 8pt; color: #5b6573; }
+    /* Marca d'agua: fixa, repete em todas as paginas, atras do texto (vem antes no documento). */
+    .marca-dagua { position: fixed; z-index: -1; }
+    .marca-dagua img { display: block; }
 </style>
 </head>
 <body>
+    @if ($watermark)
+        <div class="marca-dagua" style="top: {{ $watermark['top'] }}mm; left: {{ $watermark['left'] }}mm;"><img src="{{ $watermark['uri'] }}" alt="" style="width: {{ $watermark['width'] }}mm; height: {{ $watermark['height'] }}mm;"></div>
+    @endif
     {{-- Pagina 1: comprovante da venda --}}
     <table class="cabeca-tabela"><tr>
         <td class="cabeca-dados">

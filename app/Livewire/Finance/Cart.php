@@ -5,6 +5,7 @@ namespace App\Livewire\Finance;
 use App\Domain\Finance\Actions\CheckoutCart;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Identity\Models\User;
+use App\Domain\Settings\StoreLogo;
 use App\Domain\Stock\Actions\FindStockItemByCode;
 use App\Domain\Stock\Enums\DeviceCondition;
 use App\Support\Money\Money;
@@ -104,7 +105,7 @@ final class Cart extends Component
             $soma = $preco === null ? $soma : $soma->add($preco->multiply($qtd));
         }
 
-        return view('livewire.finance.cart', ['total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($this->ator()), 'buyerId' => 'cart-buyer']);
+        return view('livewire.finance.cart', ['total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($this->ator()), 'buyerId' => 'cart-buyer', 'storeHasLogo' => StoreLogo::exists($this->ator()->store_id)]);
     }
 
     private function ator(): User
