@@ -6,7 +6,7 @@
     @php($nome = trim((string) preg_replace('/\s+/u', ' ', auth()->user()->name)))
     <div class="painel-saudacao">
         <span class="painel-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($nome, 0, 1)) }}</span>
-        <p><span class="painel-hora">{{ $hora < 12 ? 'Bom dia' : ($hora < 18 ? 'Boa tarde' : 'Boa noite') }},</span>
+        <p><span class="painel-hora">{{ $hora >= 5 && $hora < 12 ? 'Bom dia' : ($hora >= 12 && $hora < 18 ? 'Boa tarde' : 'Boa noite') }},</span>
             <strong>Bem-vindo, <span data-nome-usuario>{{ $nome }}</span></strong></p>
     </div>
 

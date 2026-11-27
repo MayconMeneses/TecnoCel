@@ -73,6 +73,23 @@ it('pesquisa com erro de digitacao mostra a forma certa; tocar nela troca a pesq
     });
 });
 
+it('a sugestao funciona igual na venda e na abertura da OS, e texto com codigo nao vira HTML', function () {
+    $atd = S::atendente();
+    $cliente = C::criar(F::LOJA_A);
+    F::em(F::LOJA_A, function () use ($atd, $cliente): void {
+        $this->actingAs($atd);
+        Livewire::test(\App\Livewire\Finance\Sales::class)->set('kind', 'device')
+            ->set('deviceSearch', 'motorla g54')->assertSee('Motorola G54')->call('useDeviceSuggestion')
+            ->call('pickDevice', PicksDevice::deviceKey('Motorola', 'Moto G54 5G'))->assertSet('deviceBrand', 'Motorola')->assertSet('deviceModel', 'Moto G54 5G');
+        Livewire::test(Form::class, ['customer' => $cliente])->set('deviceType', 'tablet')
+            ->set('deviceSearch', 'galxy tab s9')->assertSee('Você quis dizer')->call('useDeviceSuggestion')
+            ->assertSee('Galaxy Tab S9 FE')->call('pickDevice', PicksDevice::deviceKey('Samsung', 'Galaxy Tab S9 FE'))->assertSet('brand', 'Samsung');
+        Livewire::test(Create::class)->set('kind', 'device')
+            ->set('deviceSearch', '<img src=x onerror=alert(1)> samsumg')->assertDontSeeHtml('<img src=x')
+            ->set('deviceSearch', str_repeat('samsumg ', 40))->assertOk();
+    });
+});
+
 it('OS: a abertura grava tipo e armazenamento escolhidos; o retorno em garantia copia os dois', function () {
     $atd = S::atendente();
     $cliente = C::criar(F::LOJA_A);
