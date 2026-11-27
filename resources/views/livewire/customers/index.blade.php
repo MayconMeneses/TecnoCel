@@ -1,10 +1,10 @@
 <div>
-    <h1>Clientes</h1>
+    <x-titulo icone="clientes">Clientes</x-titulo>
     @if (session('clientes'))
         <p class="aviso sucesso" role="status">{{ session('clientes') }}</p>
     @endif
     @if ($canManage)
-        <p><a class="botao principal" href="{{ route('clientes.novo') }}">Cadastrar cliente</a></p>
+        <p><a class="botao principal" href="{{ route('clientes.novo') }}"><x-icone nome="mais" />Cadastrar cliente</a></p>
     @endif
     <p>
         <label for="busca">Pesquisar por nome ou telefone</label>
@@ -24,10 +24,10 @@
     @if ($customers->currentPage() > 1 || $customers->hasMorePages())
         <nav class="acoes" aria-label="Páginas">
             @if ($customers->currentPage() > 1)
-                <button type="button" wire:click="previousPage">Página anterior</button>
+                <button type="button" wire:click="previousPage"><x-icone nome="seta-esq" />Página anterior</button>
             @endif
             @if ($customers->hasMorePages())
-                <button type="button" wire:click="nextPage">Próxima página</button>
+                <button type="button" wire:click="nextPage"><x-icone nome="seta-dir" />Próxima página</button>
             @endif
         </nav>
     @endif

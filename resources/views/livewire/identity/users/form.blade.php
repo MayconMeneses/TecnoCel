@@ -1,5 +1,5 @@
 <div>
-    <h1>{{ $editing ? 'Editar usuário' : 'Criar usuário' }}</h1>
+    <x-titulo icone="usuarios">{{ $editing ? 'Editar usuário' : 'Criar usuário' }}</x-titulo>
     @if ($message !== '')
         <p class="aviso" role="status">{{ $message }}</p>
     @endif
@@ -40,7 +40,7 @@
     @if ($editing)
         <div class="acoes">
             <button type="button" wire:click="resetPassword" wire:confirm="Gerar uma nova senha temporária? As sessões do usuário serão encerradas.">Gerar nova senha temporária</button>
-            <button type="button" class="perigo" wire:click="resetMfa" wire:confirm="Redefinir a verificação em duas etapas deste usuário?">Redefinir verificação em duas etapas</button>
+            <button type="button" class="perigo" wire:click="resetMfa" wire:confirm="Redefinir a verificação em duas etapas deste usuário?"><x-icone nome="bloquear" />Redefinir verificação em duas etapas</button>
         </div>
     @endif
 </div>

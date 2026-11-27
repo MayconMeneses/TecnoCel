@@ -1,5 +1,5 @@
 <div>
-    <h1>Orçamento da ordem {{ $order->protocol() }}</h1>
+    <x-titulo icone="ordens">Orçamento da ordem {{ $order->protocol() }}</x-titulo>
     <p>Status da ordem: <strong>{{ $order->status->label() }}</strong> · <a href="{{ route('ordens.show', ['order' => $order->public_id]) }}">Voltar à ordem</a></p>
     @if (session('status'))
         <p class="aviso" role="status">{{ session('status') }}</p>
@@ -39,11 +39,11 @@
                             <input id="unit-price-{{ $i }}" type="text" inputmode="decimal" wire:model="items.{{ $i }}.unitPrice" maxlength="14" autocomplete="off">
                             @error("items.$i.unitPrice") <span class="erro" role="alert">{{ $message }}</span> @enderror
                         </p>
-                        <button class="perigo" type="button" wire:click="removeItem({{ $i }})">Remover item {{ $i + 1 }}</button>
+                        <button class="perigo" type="button" wire:click="removeItem({{ $i }})"><x-icone nome="lixeira" />Remover item {{ $i + 1 }}</button>
                     </fieldset>
                 @endforeach
                 @error('items') <p class="erro" role="alert">{{ $message }}</p> @enderror
-                <p><button type="button" wire:click="addItem">Adicionar item</button></p>
+                <p><button type="button" wire:click="addItem"><x-icone nome="mais" />Adicionar item</button></p>
                 <p>
                     <label for="discountMode">Desconto</label>
                     <select id="discountMode" wire:model.live="discountMode">
@@ -68,15 +68,15 @@
                     <p data-quote-totals>Subtotal {{ $preview->subtotal->format() }} · Desconto {{ $preview->discount->format() }} · <strong>Total {{ $preview->total->format() }}</strong></p>
                 @endif
                 <div class="acoes">
-                    <button type="submit">Salvar rascunho</button>
+                    <button type="submit"><x-icone nome="salvar" />Salvar rascunho</button>
                     @if ($canSend)
-                        <button type="button" class="principal" wire:click="send">Enviar orçamento</button>
+                        <button type="button" class="principal" wire:click="send"><x-icone nome="enviar" />Enviar orçamento</button>
                     @endif
                 </div>
             </form>
         </section>
     @elseif (! $hasOpen && $canDraft && $order->status === \App\Domain\ServiceOrders\Enums\ServiceOrderStatus::InDiagnosis)
-        <p><button type="button" class="principal" wire:click="createDraft">Criar rascunho de orçamento</button></p>
+        <p><button type="button" class="principal" wire:click="createDraft"><x-icone nome="mais" />Criar rascunho de orçamento</button></p>
     @endif
 
     <section class="cartao" aria-labelledby="titulo-versoes">
@@ -93,7 +93,7 @@
                 </ul>
                 @if ($v->notes !== null) <p>Observação: {{ $v->notes }}</p> @endif
                 @if ($v->status === \App\Domain\Quotes\Enums\QuoteStatus::Sent && $canRevise)
-                    <button type="button" wire:click="revise({{ $v->id }})">Revisar orçamento</button>
+                    <button type="button" wire:click="revise({{ $v->id }})"><x-icone nome="lapis" />Revisar orçamento</button>
                 @endif
                 @if ($v->status === \App\Domain\Quotes\Enums\QuoteStatus::Sent && $canDecide)
                     <livewire:quotes.decision :order-id="$order->id" :version-id="$v->id" wire:key="decisao-{{ $v->id }}" />

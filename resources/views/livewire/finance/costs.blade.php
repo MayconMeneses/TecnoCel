@@ -19,7 +19,7 @@
                         <span>
                             <label for="void-reason-{{ $c->id }}">Motivo da anulação</label>
                             <input id="void-reason-{{ $c->id }}" type="text" maxlength="200" wire:model="voidReasons.{{ $c->id }}">
-                            <button class="perigo" type="button" wire:click="void({{ $c->id }})" wire:confirm="Anular este custo? A linha fica no histórico e o valor sai do total.">Anular</button>
+                            <button class="perigo" type="button" wire:click="void({{ $c->id }})" wire:confirm="Anular este custo? A linha fica no histórico e o valor sai do total."><x-icone nome="bloquear" />Anular</button>
                         </span>
                     @endif
                 </li>
@@ -53,6 +53,6 @@
             <input id="cost-amount" type="text" inputmode="decimal" maxlength="14" wire:model="amount" placeholder="150,00">
             @error('amount') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
-        <button type="submit" wire:loading.attr="disabled" wire:target="record">Lançar custo</button>
+        <button type="submit" wire:loading.attr="disabled" wire:target="record"><x-icone nome="check" />Lançar custo</button>
     </form>
 </section>

@@ -1,5 +1,5 @@
 <div>
-    <h1>{{ $item->name }}</h1>
+    <x-titulo icone="estoque">{{ $item->name }}</x-titulo>
     @include('livewire.finance.partials.abas-vendas')
     @if ($feedback !== '')
         <p class="aviso sucesso" role="status">{{ $feedback }}</p>
@@ -49,7 +49,7 @@
                 @error('entryQuantity') <p class="erro" role="alert">{{ $message }}</p> @enderror
                 <p class="dica">Aparelho é uma unidade: a entrada vale para quando ele volta para a loja.</p>
             @endif
-            <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="entry">Registrar entrada</button></p>
+            <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="entry"><x-icone nome="check" />Registrar entrada</button></p>
         </form>
     @endif
 
@@ -75,7 +75,7 @@
                     </p>
                 </div>
                 <p class="dica">O ajuste pede a senha de novo e fica no histórico com o motivo.</p>
-                <button type="submit" wire:confirm="Registrar o ajuste? O lançamento não pode ser editado depois.">Registrar ajuste</button>
+                <button type="submit" wire:confirm="Registrar o ajuste? O lançamento não pode ser editado depois."><x-icone nome="check" />Registrar ajuste</button>
             </form>
         </details>
     @endif

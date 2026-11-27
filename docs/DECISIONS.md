@@ -77,6 +77,7 @@ Convenções:
 | D-62 | Logo do sistema no termo, vendas no resumo do painel e barra só com a logo | DECIDIDO |
 | D-63 | Painel com ações em cartões e menu com a tela atual em pílula | DECIDIDO |
 | D-64 | Estilo de botão por função e nome completo no Bem-vindo | DECIDIDO |
+| D-65 | Estilo do painel em todas as telas: cabeçalho com ícone e ícone em cada botão | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -671,4 +672,10 @@ Modelo para nova entrada:
 - **Botões:** pesquisa em 11 sistemas de design (`docs/research/BOTOES.md`). Cinco funções, cada uma com um estilo: principal (cheio, degradê azul), padrão (contorno), suave (tom claro da marca, para ferramentas e saídas), perigo (contorno vermelho, cheio só no toque, para toda ação destrutiva) e fantasma. Estados: desabilitado apagado e "enviando" com um aro girando no próprio botão, marcado pelo Livewire (`data-loading`), sem script novo. Tudo em `resources/css/botoes.css`; um teste lê as telas e exige o estilo perigo em todo botão destrutivo.
 - **Bem-vindo:** o painel mostra o nome completo de quem entrou (espaços repetidos viram um).
 - **Cores:** as da identidade (D-35).
+
+## D-65 — Estilo do painel em todas as telas: cabeçalho com ícone e ícone em cada botão
+
+- **Status / data:** DECIDIDO, 2026-11-27 (dono: "você só atualizou a parte do painel com botões, faltou as outras partes").
+- **O que muda:** toda tela abre com o cabeçalho do painel: o ícone da seção num quadro azul ao lado do título (componente `x-titulo`). Os botões levam o ícone da função antes do rótulo: adicionar (cadastrar, criar, abrir, pôr no carrinho), salvar, confirmar (registrar, lançar, finalizar, confirmar, ativar), excluir (lixeira: excluir, remover, tirar, arquivar), bloquear (anular, estornar, recusar, revogar, encerrar, desativar, redefinir), câmera, baixar (baixar, exportar), páginas (setas), editar, enviar, entrar, ver em lista ou em quadro e iniciar. Enquanto o botão envia, o aro de "enviando" toma o lugar do ícone. As abas Vendas e Estoque ganham ícone e a pílula do menu.
+- **Regras mantidas:** cores da identidade (D-35), funções de botão da D-64, ícones de um só conjunto (traço 1.8, decorativos, `aria-hidden`), o nome do botão continua sendo o texto. Um teste exige o cabeçalho em toda tela e o ícone nos botões de salvar, registrar, cadastrar, anular, excluir, remover e câmera.
 

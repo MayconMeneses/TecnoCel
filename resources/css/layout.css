@@ -35,6 +35,13 @@
     /* Caixa de marcar e opcao fora de fieldset: o rotulo inteiro e o alvo de toque (44 px). */
     label:has(> input[type='checkbox']), label:has(> input[type='radio']) { display: flex; align-items: center; gap: 0.5rem; min-height: var(--spacing-toque); }
 
+    /* Cabecalho da tela (D-65): icone da secao em quadro azul ao lado do titulo, como no painel. */
+    .cabecalho-tela { display: flex; align-items: center; gap: 0.875rem; margin: 0.25rem 0 1.25rem; min-width: 0; }
+    .cabecalho-tela h1 { margin: 0; font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem); line-height: 1.15; overflow-wrap: anywhere; }
+    .cabecalho-icone { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; color: #fff; background: #0b4f9c linear-gradient(145deg, #1767c2, #0b4f9c); border-radius: 0.875rem; box-shadow: 0 6px 16px rgb(11 79 156 / 0.3); }
+    .cabecalho-icone .icone { width: 1.5rem; height: 1.5rem; }
+    .cabecalho-sub { margin: 0.25rem 0 0; font-size: 0.9375rem; color: var(--texto-suave); }
+
     /* Conteudo: ocupa a largura da tela com respiro lateral proporcional. */
     .conteudo { width: 100%; max-width: 52rem; margin: 0 auto; padding: 1rem; box-sizing: border-box; }
     .com-menu .conteudo { max-width: 92rem; padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 3rem; }

@@ -2,7 +2,7 @@
     @php($S = \App\Domain\ServiceOrders\Enums\ServiceOrderStatus::class)
     {{-- D-49: o essencial no topo (resumo e acoes da etapa atual); o resto fica recolhido em "detalhes", aberto so quando
          precisar. wire:ignore.self guarda o aberto/fechado de cada bloco quando a tela se atualiza depois de uma acao. --}}
-    <h1>Ordem de serviço {{ $order->protocol() }}</h1>
+    <x-titulo icone="ordens">Ordem de serviço {{ $order->protocol() }}</x-titulo>
     <p><strong>Status: {{ $order->status->label() }}</strong></p>
     @if ($order->outcome !== null)
         <p data-outcome>Desfecho: {{ $order->outcome->label() }}</p>
@@ -52,11 +52,11 @@
                         <textarea id="planned-service" rows="3" maxlength="1000" wire:model="plannedService"></textarea>
                         @error('plannedService') <span class="erro" role="alert">{{ $message }}</span> @enderror
                     </p>
-                    <button type="submit">Salvar diagnóstico</button>
+                    <button type="submit"><x-icone nome="salvar" />Salvar diagnóstico</button>
                 </form>
             @endif
             @if ($canStartDiagnosis)
-                <button type="button" wire:click="startDiagnosis">Iniciar diagnóstico</button>
+                <button type="button" wire:click="startDiagnosis"><x-icone nome="play" />Iniciar diagnóstico</button>
             @elseif ($order->status === $S::Received && $order->technician === null)
                 <p class="aviso" role="status">Atribua um técnico antes de iniciar o diagnóstico.</p>
             @endif

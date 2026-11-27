@@ -18,7 +18,7 @@
             @error('termsText') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
         <div class="acoes">
-            <button type="submit" wire:loading.attr="disabled" wire:target="save">Salvar garantia da loja</button>
+            <button type="submit" wire:loading.attr="disabled" wire:target="save"><x-icone nome="salvar" />Salvar garantia da loja</button>
         </div>
     </form>
 </section>

@@ -44,7 +44,7 @@
                 <textarea id="claim-reason" rows="2" maxlength="500" wire:model="coverageReason"></textarea>
                 @error('coverageReason') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
-            <button type="submit" wire:loading.attr="disabled" wire:target="decide" wire:confirm="Registrar a decisão de cobertura? Ela não pode ser mudada depois.">Registrar decisão</button>
+            <button type="submit" wire:loading.attr="disabled" wire:target="decide" wire:confirm="Registrar a decisão de cobertura? Ela não pode ser mudada depois."><x-icone nome="check" />Registrar decisão</button>
         </form>
     @endif
     @if ($canStartRepair)

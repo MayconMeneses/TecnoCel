@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('titulo', 'Painel')
+@section('icone', 'painel')
 @section('conteudo')
     {{-- Abertura do painel: saudacao pela hora da loja, cartao da loja, a acao principal em destaque e os atalhos. --}}
     @php($hora = (int) now(\App\Domain\Reports\Period::TIMEZONE)->format('G'))

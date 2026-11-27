@@ -1,5 +1,5 @@
 <div>
-    <h1>{{ $editing ? 'Editar cliente' : 'Cadastrar cliente' }}</h1>
+    <x-titulo icone="cliente-novo">{{ $editing ? 'Editar cliente' : 'Cadastrar cliente' }}</x-titulo>
     <form wire:submit="save">
         <p>
             <label for="name">Nome</label>

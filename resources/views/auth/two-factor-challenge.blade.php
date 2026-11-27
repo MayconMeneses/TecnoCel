@@ -14,6 +14,6 @@
         @if ($errors->any())
             <p role="alert">Código inválido. Confira e tente de novo.</p>
         @endif
-        <p><button type="submit">Confirmar</button></p>
+        <p><button type="submit"><x-icone nome="check" />Confirmar</button></p>
     </form>
 @endsection

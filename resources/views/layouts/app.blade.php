@@ -92,7 +92,11 @@
         @isset($slot)
             {{ $slot }}
         @else
-            <h1>@yield('titulo')</h1>
+            @hasSection('icone')
+                <x-titulo :icone="trim($__env->yieldContent('icone'))">@yield('titulo')</x-titulo>
+            @else
+                <h1>@yield('titulo')</h1>
+            @endif
             @yield('conteudo')
         @endisset
     </main>

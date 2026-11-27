@@ -11,6 +11,6 @@
         @error('password')
             <p role="alert">{{ $message }}</p>
         @enderror
-        <p><button type="submit">Confirmar senha</button></p>
+        <p><button type="submit"><x-icone nome="check" />Confirmar senha</button></p>
     </form>
 @endsection

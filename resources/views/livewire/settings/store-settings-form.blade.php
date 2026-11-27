@@ -1,5 +1,5 @@
 <div>
-    <h1>Dados da loja</h1>
+    <x-titulo icone="loja">Dados da loja</x-titulo>
     @if ($message !== '')
         <p class="aviso sucesso" role="status">{{ $message }}</p>
     @endif
@@ -30,7 +30,7 @@
             @error('address') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
         <div class="acoes">
-            <button type="submit" class="principal">Salvar dados da loja</button>
+            <button type="submit" class="principal"><x-icone nome="salvar" />Salvar dados da loja</button>
         </div>
     </form>
     <livewire:settings.store-logo-form />

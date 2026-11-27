@@ -1,13 +1,13 @@
 <div>
-    <h1>Ordens de serviço</h1>
+    <x-titulo icone="ordens">Ordens de serviço</x-titulo>
     <div class="acoes">
         @if ($canCreate)
-            <a class="botao principal" href="{{ route('ordens.nova') }}">Abrir ordem de serviço</a>
+            <a class="botao principal" href="{{ route('ordens.nova') }}"><x-icone nome="mais" />Abrir ordem de serviço</a>
         @endif
         @if ($board !== null)
-            <a class="botao" href="{{ route('ordens.index', ['view' => 'lista']) }}">Ver em lista</a>
+            <a class="botao" href="{{ route('ordens.index', ['view' => 'lista']) }}"><x-icone nome="lista" />Ver em lista</a>
         @else
-            <a class="botao" href="{{ route('ordens.index') }}">Ver em quadro</a>
+            <a class="botao" href="{{ route('ordens.index') }}"><x-icone nome="painel" />Ver em quadro</a>
         @endif
     </div>
 
@@ -54,10 +54,10 @@
         @if ($orders->currentPage() > 1 || $orders->hasMorePages())
             <nav class="acoes" aria-label="Páginas">
                 @if ($orders->currentPage() > 1)
-                    <button type="button" wire:click="previousPage">Página anterior</button>
+                    <button type="button" wire:click="previousPage"><x-icone nome="seta-esq" />Página anterior</button>
                 @endif
                 @if ($orders->hasMorePages())
-                    <button type="button" wire:click="nextPage">Próxima página</button>
+                    <button type="button" wire:click="nextPage"><x-icone nome="seta-dir" />Próxima página</button>
                 @endif
             </nav>
         @endif

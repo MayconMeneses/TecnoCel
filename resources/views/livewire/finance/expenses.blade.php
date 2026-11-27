@@ -1,6 +1,6 @@
 @php($meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'])
 <div>
-    <h1>Despesas da loja</h1>
+    <x-titulo icone="despesas">Despesas da loja</x-titulo>
     <p class="dica">Aluguel, energia, salários e outros gastos da loja. Peça usada numa OS entra como custo da OS; peça vendida no balcão leva o custo na própria venda. Compra de mercadoria para o estoque não é despesa: o custo entra no lucro quando o item é vendido.</p>
     @if ($feedback !== '')
         <p class="aviso sucesso" role="status">{{ $feedback }}</p>
@@ -37,7 +37,7 @@
                 @error('day') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
         </div>
-        <p class="acoes"><button type="submit" class="principal">Lançar despesa</button></p>
+        <p class="acoes"><button type="submit" class="principal"><x-icone nome="check" />Lançar despesa</button></p>
     </form>
 
     <section class="cartao" aria-labelledby="titulo-despesas-mes">
@@ -61,7 +61,7 @@
                             <form wire:submit="void({{ $e->id }})" class="anular">
                                 <label for="motivo-despesa-{{ $e->id }}">Motivo para anular</label>
                                 <input id="motivo-despesa-{{ $e->id }}" type="text" wire:model="voidReasons.{{ $e->id }}" maxlength="200" autocomplete="off">
-                                <button class="perigo" type="submit">Anular despesa</button>
+                                <button class="perigo" type="submit"><x-icone nome="bloquear" />Anular despesa</button>
                             </form>
                         @endif
                     </li>

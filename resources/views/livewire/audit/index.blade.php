@@ -1,5 +1,5 @@
 <div>
-    <h1>Auditoria</h1>
+    <x-titulo icone="auditoria">Auditoria</x-titulo>
     <p class="dica">Quem fez o quê e quando. Os registros não podem ser alterados nem apagados por ninguém. Dados pessoais de clientes não aparecem: mostra só quais campos mudaram.</p>
 
     <nav class="abas-paginas" aria-label="O que ver">
@@ -60,7 +60,7 @@
                     @endif
                     <span class="dica">Página {{ $rows->currentPage() }} de {{ $rows->lastPage() }}</span>
                     @if ($rows->hasMorePages())
-                        <button type="button" wire:click="irPara({{ $rows->currentPage() + 1 }})">Próximos</button>
+                        <button type="button" wire:click="irPara({{ $rows->currentPage() + 1 }})"><x-icone nome="seta-dir" />Próximos</button>
                     @endif
                 </p>
             @endif

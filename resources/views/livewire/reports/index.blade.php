@@ -1,5 +1,5 @@
 <div>
-    <h1>Relatórios</h1>
+    <x-titulo icone="relatorios">Relatórios</x-titulo>
     <form wire:submit="$refresh" class="cartao" aria-label="Escolha do período">
         <fieldset class="escolha-linha">
             <legend>Tipo de relatório</legend>
@@ -34,7 +34,7 @@
             </p>
         @endif
         </div>
-        <p class="acoes"><button type="submit" class="botao principal">Mostrar relatório</button></p>
+        <p class="acoes"><button type="submit" class="botao principal"><x-icone nome="relatorios" />Mostrar relatório</button></p>
     </form>
 
     @if ($erro !== '')
@@ -47,7 +47,7 @@
             </div>
             @if ($canExport)
                 <div>
-                    <a class="botao suave" href="{{ route('relatorios.exportar', $escolha->query()) }}">Exportar CSV</a>
+                    <a class="botao suave" href="{{ route('relatorios.exportar', $escolha->query()) }}"><x-icone nome="baixar" />Exportar CSV</a>
                     <p class="dica">Pede a senha de novo se a confirmação venceu.</p>
                 </div>
             @endif

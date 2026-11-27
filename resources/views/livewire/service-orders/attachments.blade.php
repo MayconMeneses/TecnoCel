@@ -21,7 +21,7 @@
                             @error('reasons.'.$a->public_id)
                                 <p class="erro" role="alert">{{ $message }}</p>
                             @enderror
-                            <button class="perigo" type="submit">Remover foto {{ $loop->iteration }}</button>
+                            <button class="perigo" type="submit"><x-icone nome="lixeira" />Remover foto {{ $loop->iteration }}</button>
                         </form>
                     @endif
                 </li>

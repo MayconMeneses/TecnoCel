@@ -35,8 +35,8 @@
                             </div>
                             <p class="dica">Deixe os dois em branco para manter o valor neste ano.</p>
                             <p class="acoes">
-                                <button type="submit">Salvar reajuste</button>
-                                <button class="perigo" type="button" wire:click="end({{ $f->id }})" wire:confirm="Encerrar esta despesa fixa? Ela para de ser lançada; o que já foi lançado fica.">Encerrar</button>
+                                <button type="submit"><x-icone nome="salvar" />Salvar reajuste</button>
+                                <button class="perigo" type="button" wire:click="end({{ $f->id }})" wire:confirm="Encerrar esta despesa fixa? Ela para de ser lançada; o que já foi lançado fica."><x-icone nome="bloquear" />Encerrar</button>
                             </p>
                         </form>
                     </details>
@@ -84,7 +84,7 @@
                     @error('fixedAdjustmentMonth') <span class="erro" role="alert">{{ $message }}</span> @enderror
                 </p>
             </div>
-            <p class="acoes"><button type="submit" class="principal">Cadastrar despesa fixa</button></p>
+            <p class="acoes"><button type="submit" class="principal"><x-icone nome="mais" />Cadastrar despesa fixa</button></p>
         </form>
     </details>
 </section>

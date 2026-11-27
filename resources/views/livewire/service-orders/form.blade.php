@@ -1,5 +1,5 @@
 <div>
-    <h1>Abrir ordem de serviço</h1>
+    <x-titulo icone="ordens">Abrir ordem de serviço</x-titulo>
     <p>Cliente: <a href="{{ route('clientes.show', ['customer' => $customer->public_id]) }}">{{ $customer->name }}</a> · {{ $customer->phone }}</p>
     {{-- D-39: na tela so o essencial; os opcionais ficam em "Mais detalhes" e o orcamento pode entrar aqui mesmo. --}}
     <form wire:submit="save" class="form-os">
@@ -59,7 +59,7 @@
         @error('creationKey') <p class="erro" role="alert">{{ $message }}</p> @enderror
         @error('customer') <p class="erro" role="alert">{{ $message }}</p> @enderror
         <div class="acoes">
-            <button type="submit" class="principal">Abrir ordem de serviço</button>
+            <button type="submit" class="principal"><x-icone nome="mais" />Abrir ordem de serviço</button>
             <a class="botao" href="{{ route('ordens.nova') }}">Escolher outro cliente</a>
         </div>
     </form>

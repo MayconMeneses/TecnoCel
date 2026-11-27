@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('titulo', 'Segurança da conta')
+@section('icone', 'seguranca')
 @section('conteudo')
     @if ($obrigatorio)
         <p role="alert">Seu acesso exige verificação em duas etapas. Ative abaixo para continuar usando o sistema.</p>
@@ -23,7 +24,7 @@
         <form method="POST" action="{{ url('/user/two-factor-authentication') }}">
             @csrf
             @method('DELETE')
-            <button class="perigo" type="submit">Desativar verificação em duas etapas</button>
+            <button class="perigo" type="submit"><x-icone nome="bloquear" />Desativar verificação em duas etapas</button>
         </form>
     @elseif ($pendente)
         <p>Leia o QR code no aplicativo autenticador ou digite a chave <code>{{ $chave }}</code> e informe o código gerado.</p>
@@ -37,13 +38,13 @@
             @if ($errors->hasBag('confirmTwoFactorAuthentication'))
                 <p role="alert">Código inválido. Confira o aplicativo e tente de novo.</p>
             @endif
-            <button type="submit">Ativar</button>
+            <button type="submit"><x-icone nome="check" />Ativar</button>
         </form>
     @else
         <p>A verificação em duas etapas está desativada.</p>
         <form method="POST" action="{{ url('/user/two-factor-authentication') }}">
             @csrf
-            <button type="submit">Ativar verificação em duas etapas</button>
+            <button type="submit"><x-icone nome="check" />Ativar verificação em duas etapas</button>
         </form>
     @endif
     <p><a href="{{ route('painel') }}">Voltar ao painel</a></p>

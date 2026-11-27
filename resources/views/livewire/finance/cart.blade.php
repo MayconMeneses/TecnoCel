@@ -7,13 +7,13 @@
             <input id="sale-code" type="text" wire:model="code" autocomplete="off" maxlength="60" enterkeyhint="search" placeholder="Leia com o leitor ou digite">
             @error('code') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
-        <button type="submit">Pôr no carrinho</button>
-        <button type="button" class="botao-camera suave" data-camera-para="sale-code" data-camera-enviar>Ler pela câmera</button>
+        <button type="submit"><x-icone nome="mais" />Pôr no carrinho</button>
+        <button type="button" class="botao-camera suave" data-camera-para="sale-code" data-camera-enviar><x-icone nome="camera" />Ler pela câmera</button>
     </form>
     @if ($cartFeedback !== '')
         <p class="aviso sucesso" role="status">{{ $cartFeedback }}</p>
         @foreach ($termUrls as $i => $url)
-            <p><a class="botao principal" href="{{ $url }}" target="_blank" rel="noopener" data-termo>Baixar termo de garantia (PDF){{ count($termUrls) > 1 ? ' '.($i + 1) : '' }}</a></p>
+            <p><a class="botao principal" href="{{ $url }}" target="_blank" rel="noopener" data-termo><x-icone nome="baixar" />Baixar termo de garantia (PDF){{ count($termUrls) > 1 ? ' '.($i + 1) : '' }}</a></p>
         @endforeach
         @if ($termUrls !== [])
             @include('livewire.finance.partials.aviso-logo')
@@ -29,7 +29,7 @@
                 @foreach ($lines as $i => $l)
                     <li wire:key="carrinho-{{ $l['item'] }}">
                         <p class="lancamento-linha"><strong>{{ $l['name'] }}</strong>
-                            <button class="perigo" type="button" wire:click="remove({{ $i }})" aria-label="Tirar {{ $l['name'] }} do carrinho">Tirar</button>
+                            <button class="perigo" type="button" wire:click="remove({{ $i }})" aria-label="Tirar {{ $l['name'] }} do carrinho"><x-icone nome="lixeira" />Tirar</button>
                         </p>
                         <div class="campos-linha">
                             <p>
@@ -54,7 +54,7 @@
                     <label><input type="radio" name="cartMethod" wire:model="cartMethod" value="{{ $m->value }}"> {{ $m->label() }}</label>
                 @endforeach
             </fieldset>
-            <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="checkout">Finalizar venda</button></p>
+            <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="checkout"><x-icone nome="check" />Finalizar venda</button></p>
         </form>
     @endif
 </section>

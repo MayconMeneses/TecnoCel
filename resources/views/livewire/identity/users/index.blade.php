@@ -1,10 +1,10 @@
 <div>
-    <h1>Usuários da loja</h1>
+    <x-titulo icone="usuarios">Usuários da loja</x-titulo>
     @if ($message !== '')
         <p class="aviso" role="status">{{ $message }}</p>
     @endif
     @if ($canManage)
-        <p><a class="botao principal" href="{{ route('usuarios.novo') }}">Criar usuário</a></p>
+        <p><a class="botao principal" href="{{ route('usuarios.novo') }}"><x-icone nome="mais" />Criar usuário</a></p>
     @endif
     <ul class="lista">
         @foreach ($users as $u)
@@ -18,9 +18,9 @@
                 </p>
                 @if ($canManage && ! $u['self'])
                     <div class="acoes">
-                        <a class="botao" href="{{ route('usuarios.editar', ['user' => $u['id']]) }}">Editar</a>
+                        <a class="botao" href="{{ route('usuarios.editar', ['user' => $u['id']]) }}"><x-icone nome="lapis" />Editar</a>
                         @if ($u['active'])
-                            <button type="button" class="perigo" wire:click="deactivate({{ $u['id'] }})" wire:confirm="Desativar {{ $u['name'] }}? O usuário perde o acesso agora.">Desativar</button>
+                            <button type="button" class="perigo" wire:click="deactivate({{ $u['id'] }})" wire:confirm="Desativar {{ $u['name'] }}? O usuário perde o acesso agora."><x-icone nome="bloquear" />Desativar</button>
                         @endif
                     </div>
                 @endif

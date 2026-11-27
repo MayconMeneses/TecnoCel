@@ -14,10 +14,10 @@
                 {{ $p['current']?->status === 'granted' ? 'autorizado' : ($p['current'] === null ? 'sem registro (não envia)' : 'revogado (não envia)') }}
                 @if ($canManage)
                     @if ($p['current']?->status !== 'granted' && $customer->whatsapp_phone !== null)
-                        <button type="button" wire:click="record('{{ $p['purpose']->value }}', 'granted')" wire:loading.attr="disabled">Registrar autorização</button>
+                        <button type="button" wire:click="record('{{ $p['purpose']->value }}', 'granted')" wire:loading.attr="disabled"><x-icone nome="check" />Registrar autorização</button>
                     @endif
                     @if ($p['current']?->status === 'granted')
-                        <button class="perigo" type="button" wire:click="record('{{ $p['purpose']->value }}', 'revoked')" wire:loading.attr="disabled" wire:confirm="Revogar esta autorização? As mensagens dessa finalidade param.">Revogar</button>
+                        <button class="perigo" type="button" wire:click="record('{{ $p['purpose']->value }}', 'revoked')" wire:loading.attr="disabled" wire:confirm="Revogar esta autorização? As mensagens dessa finalidade param."><x-icone nome="bloquear" />Revogar</button>
                     @endif
                 @endif
             </li>

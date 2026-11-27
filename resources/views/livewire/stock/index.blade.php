@@ -1,5 +1,5 @@
 <div>
-    <h1>Estoque</h1>
+    <x-titulo icone="estoque">Estoque</x-titulo>
     @include('livewire.finance.partials.abas-vendas')
     <p class="dica">Peças, acessórios e aparelhos da loja. O saldo muda com as entradas, as vendas do estoque e os ajustes; tudo fica no histórico do item. Compra de mercadoria não é despesa: o custo entra no lucro quando o item é vendido.</p>
 
@@ -11,14 +11,14 @@
             @error('code') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
         <button type="submit">Abrir item</button>
-        <button type="button" class="botao-camera suave" data-camera-para="stock-code" data-camera-enviar>Ler pela câmera</button>
+        <button type="button" class="botao-camera suave" data-camera-para="stock-code" data-camera-enviar><x-icone nome="camera" />Ler pela câmera</button>
     </form>
 
     <section class="cartao" aria-labelledby="titulo-itens">
         <header class="relatorio-cabeca">
             <h2 id="titulo-itens">Itens</h2>
             @if ($canCreate)
-                <a class="botao principal" href="{{ route('estoque.novo') }}">Cadastrar item</a>
+                <a class="botao principal" href="{{ route('estoque.novo') }}"><x-icone nome="mais" />Cadastrar item</a>
             @endif
         </header>
         <div class="estoque-filtros">

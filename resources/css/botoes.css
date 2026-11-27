@@ -24,6 +24,10 @@
     .fantasma { background: transparent; border-color: transparent; box-shadow: none; }
     .fantasma:hover { background: var(--superficie-2); border-color: var(--borda); box-shadow: none; }
 
+    /* Icone da funcao antes do rotulo (D-65); enquanto envia, o aro ocupa o lugar dele. */
+    button > .icone, .botao > .icone { flex: none; width: 1.125rem; height: 1.125rem; }
+    button[data-loading] > .icone { display: none; }
+
     button:disabled, .botao[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
     button[data-loading] { cursor: progress; }
     button[data-loading]::before { content: ''; flex: none; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 999px; animation: girar 0.7s linear infinite; }

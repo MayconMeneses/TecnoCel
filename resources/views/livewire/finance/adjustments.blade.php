@@ -35,6 +35,6 @@
             <input id="adjustment-reason" type="text" maxlength="300" wire:model="adjustmentReason">
             @error('adjustmentReason') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
-        <button type="submit" wire:loading.attr="disabled" wire:target="save" wire:confirm="Registrar o ajuste? Ele não pode ser editado depois.">Registrar ajuste</button>
+        <button type="submit" wire:loading.attr="disabled" wire:target="save" wire:confirm="Registrar o ajuste? Ele não pode ser editado depois."><x-icone nome="check" />Registrar ajuste</button>
     </form>
 </section>

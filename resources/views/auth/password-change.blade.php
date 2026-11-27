@@ -18,6 +18,6 @@
         @foreach ($errors->all() as $erro)
             <p role="alert">{{ $erro }}</p>
         @endforeach
-        <p><button type="submit">Salvar nova senha</button></p>
+        <p><button type="submit"><x-icone nome="salvar" />Salvar nova senha</button></p>
     </form>
 @endsection

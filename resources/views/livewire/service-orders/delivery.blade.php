@@ -33,7 +33,7 @@
                         @error('deliveredToName') <span class="erro" role="alert">{{ $message }}</span> @enderror
                     </p>
                     <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="deliver"
-                        wire:confirm="Registrar a entrega? Depois disso a ordem não muda mais.">Registrar entrega</button>
+                        wire:confirm="Registrar a entrega? Depois disso a ordem não muda mais."><x-icone nome="check" />Registrar entrega</button>
                 </form>
             @endif
         </section>

@@ -25,7 +25,7 @@
                         <span>Motivo: {{ $p->reason }}</span>
                     @endif
                     @if ($canRefund && $p->type === \App\Domain\Finance\Enums\PaymentType::Payment)
-                        <button class="perigo" type="button" wire:click="startRefund({{ $p->id }})">Estornar</button>
+                        <button class="perigo" type="button" wire:click="startRefund({{ $p->id }})"><x-icone nome="bloquear" />Estornar</button>
                     @endif
                 </li>
             @endforeach
@@ -43,7 +43,7 @@
                 <input id="refund-reason" type="text" maxlength="300" wire:model="refundReason">
                 @error('refundReason') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
-            <button type="submit" wire:loading.attr="disabled" wire:target="refund" wire:confirm="Registrar o estorno? O lançamento não pode ser editado depois.">Registrar estorno</button>
+            <button type="submit" wire:loading.attr="disabled" wire:target="refund" wire:confirm="Registrar o estorno? O lançamento não pode ser editado depois."><x-icone nome="check" />Registrar estorno</button>
         </form>
     @endif
     @if ($canRecord && $balance->acceptsMoney && $balance->limit->isPositive())
@@ -64,7 +64,7 @@
                 <input id="payment-amount" type="text" inputmode="decimal" maxlength="14" wire:model="amount" placeholder="150,00">
                 @error('amount') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
-            <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="record">Registrar pagamento</button>
+            <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="record"><x-icone nome="check" />Registrar pagamento</button>
         </form>
     @elseif (! $balance->acceptsMoney)
         <p class="aviso" role="status">Esta ordem não recebe pagamento: é preciso orçamento aprovado e a ordem não pode estar sem conserto nem ser retorno coberto pela garantia.</p>

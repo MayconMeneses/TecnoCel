@@ -1,12 +1,12 @@
 @php($meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'])
 <div>
-    <h1>Vendas no balcão</h1>
+    <x-titulo icone="vendas">Vendas no balcão</x-titulo>
     @include('livewire.finance.partials.abas-vendas')
     <p class="dica">Peças, acessórios e aparelhos vendidos fora de ordem de serviço. Escolhendo do estoque, a quantidade sai sozinha. Não é nota fiscal.</p>
     @if ($feedback !== '')
         <p class="aviso sucesso" role="status">{{ $feedback }}</p>
         @if ($termUrl !== '')
-            <p><a class="botao principal" href="{{ $termUrl }}" target="_blank" rel="noopener" data-termo>Baixar termo de garantia (PDF)</a></p>
+            <p><a class="botao principal" href="{{ $termUrl }}" target="_blank" rel="noopener" data-termo><x-icone nome="baixar" />Baixar termo de garantia (PDF)</a></p>
             @include('livewire.finance.partials.aviso-logo')
         @endif
     @endif
@@ -81,7 +81,7 @@
             @endforeach
             @error('method') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </fieldset>
-        <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="record">Registrar venda</button></p>
+        <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="record"><x-icone nome="check" />Registrar venda</button></p>
     </form>
 
     <section class="cartao" aria-labelledby="titulo-vendas-mes">
@@ -111,7 +111,7 @@
                             <form wire:submit="void({{ $s->id }})" class="anular">
                                 <label for="motivo-venda-{{ $s->id }}">Motivo para anular</label>
                                 <input id="motivo-venda-{{ $s->id }}" type="text" wire:model="voidReasons.{{ $s->id }}" maxlength="200" autocomplete="off">
-                                <button class="perigo" type="submit">Anular venda</button>
+                                <button class="perigo" type="submit"><x-icone nome="bloquear" />Anular venda</button>
                             </form>
                         @endif
                     </li>

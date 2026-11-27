@@ -1,5 +1,5 @@
 <div>
-    <h1>Cadastrar item no estoque</h1>
+    <x-titulo icone="estoque">Cadastrar item no estoque</x-titulo>
     @include('livewire.finance.partials.abas-vendas')
     <form wire:submit="save" class="cartao" aria-labelledby="titulo-novo-item">
         <h2 id="titulo-novo-item">Novo item</h2>
@@ -24,7 +24,7 @@
                     <label for="item-barcode">Código de barras (opcional)</label>
                     {{-- O Enter do leitor so confirma o campo: nao envia o cadastro. --}}
                     <input id="item-barcode" type="text" wire:model="barcode" wire:keydown.enter.prevent autocomplete="off" maxlength="60" placeholder="Leia com o leitor ou digite">
-                    <button type="button" class="botao-camera suave" data-camera-para="item-barcode">Ler pela câmera</button>
+                    <button type="button" class="botao-camera suave" data-camera-para="item-barcode"><x-icone nome="camera" />Ler pela câmera</button>
                     @error('barcode') <span class="erro" role="alert">{{ $message }}</span> @enderror
                 </p>
                 <p>
@@ -53,7 +53,7 @@
         </div>
         <p class="dica">Não lance esta compra também em Despesas: o custo do item entra no lucro quando ele for vendido.</p>
         <p class="acoes">
-            <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="save">Cadastrar item</button>
+            <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="save"><x-icone nome="mais" />Cadastrar item</button>
             <a class="botao" href="{{ route('estoque.index') }}">Voltar ao estoque</a>
         </p>
     </form>

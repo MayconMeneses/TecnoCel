@@ -14,6 +14,6 @@
         @error('email')
             <p role="alert">{{ $message }}</p>
         @enderror
-        <p><button type="submit">Entrar</button></p>
+        <p><button type="submit"><x-icone nome="entrar" />Entrar</button></p>
     </form>
 @endsection

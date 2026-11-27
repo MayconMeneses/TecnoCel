@@ -16,9 +16,9 @@
             @error('logo') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
         <p class="acoes">
-            <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="logo,save">Salvar logotipo</button>
+            <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="logo,save"><x-icone nome="salvar" />Salvar logotipo</button>
             @if ($preview)
-                <button class="perigo" type="button" wire:click="remove" wire:confirm="Remover o logotipo da loja?">Remover logotipo</button>
+                <button class="perigo" type="button" wire:click="remove" wire:confirm="Remover o logotipo da loja?"><x-icone nome="lixeira" />Remover logotipo</button>
             @endif
         </p>
     </form>

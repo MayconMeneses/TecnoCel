@@ -1,5 +1,5 @@
 <div>
-    <h1>{{ $customer->name }}</h1>
+    <x-titulo icone="clientes">{{ $customer->name }}</x-titulo>
     @if ($customer->anonymized_at)
         <p class="aviso" role="status">Cliente excluído em {{ $customer->anonymized_at->timezone('America/Fortaleza')->format('d/m/Y') }}: os dados pessoais foram apagados; as ordens de serviço ficam guardadas.</p>
     @endif
@@ -42,7 +42,7 @@
             </ul>
         @endif
         @if ($canOpenOrder)
-            <p><a class="botao principal" href="{{ route('ordens.abrir', ['customer' => $customer->public_id]) }}">Abrir ordem de serviço</a></p>
+            <p><a class="botao principal" href="{{ route('ordens.abrir', ['customer' => $customer->public_id]) }}"><x-icone nome="mais" />Abrir ordem de serviço</a></p>
         @endif
     </section>
     @if ($canDelete)
@@ -50,7 +50,7 @@
     @endif
     <div class="acoes">
         @if ($canManage)
-            <a class="botao principal" href="{{ route('clientes.editar', ['customer' => $customer->public_id]) }}">Editar cliente</a>
+            <a class="botao principal" href="{{ route('clientes.editar', ['customer' => $customer->public_id]) }}"><x-icone nome="lapis" />Editar cliente</a>
         @endif
         <a class="botao" href="{{ route('clientes.index') }}">Voltar à lista</a>
     </div>
