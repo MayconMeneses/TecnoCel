@@ -7,6 +7,6 @@
             <input id="delete-reason" type="text" wire:model="deleteReason" maxlength="200" autocomplete="off" placeholder="Ex.: o cliente pediu a exclusão dos dados">
             @error('deleteReason') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
-        <button type="submit" wire:confirm="Excluir este cliente? Não dá para desfazer.">Excluir cliente</button>
+        <button class="perigo" type="submit" wire:confirm="Excluir este cliente? Não dá para desfazer.">Excluir cliente</button>
     </form>
 </details>

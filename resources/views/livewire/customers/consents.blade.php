@@ -17,7 +17,7 @@
                         <button type="button" wire:click="record('{{ $p['purpose']->value }}', 'granted')" wire:loading.attr="disabled">Registrar autorização</button>
                     @endif
                     @if ($p['current']?->status === 'granted')
-                        <button type="button" wire:click="record('{{ $p['purpose']->value }}', 'revoked')" wire:loading.attr="disabled" wire:confirm="Revogar esta autorização? As mensagens dessa finalidade param.">Revogar</button>
+                        <button class="perigo" type="button" wire:click="record('{{ $p['purpose']->value }}', 'revoked')" wire:loading.attr="disabled" wire:confirm="Revogar esta autorização? As mensagens dessa finalidade param.">Revogar</button>
                     @endif
                 @endif
             </li>

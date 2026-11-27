@@ -61,7 +61,7 @@
                             <form wire:submit="void({{ $e->id }})" class="anular">
                                 <label for="motivo-despesa-{{ $e->id }}">Motivo para anular</label>
                                 <input id="motivo-despesa-{{ $e->id }}" type="text" wire:model="voidReasons.{{ $e->id }}" maxlength="200" autocomplete="off">
-                                <button type="submit">Anular despesa</button>
+                                <button class="perigo" type="submit">Anular despesa</button>
                             </form>
                         @endif
                     </li>

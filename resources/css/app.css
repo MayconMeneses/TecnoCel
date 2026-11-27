@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './quadro.css';
 @import './estoque.css';
+@import './botoes.css';
 @import './layout.css';
 @import './painel.css';
 
@@ -133,15 +134,6 @@
 }
 
 @layer components {
-    /* Botoes: cor solida, borda nitida e resposta curta ao toque (120 a 150 ms), sem gradiente nem brilho. */
-    button, .botao { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--spacing-toque); padding: 0 1.125rem; font: inherit; font-weight: 600; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda-forte); border-radius: var(--radius-controle); box-shadow: var(--sombra); cursor: pointer; text-decoration: none; transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
-    button:hover, .botao:hover { color: var(--texto); background: var(--superficie-2); border-color: var(--marca); box-shadow: var(--sombra-ergue); transform: translateY(-1px); }
-    button:active, .botao:active { transform: translateY(0); box-shadow: var(--sombra); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    /* Botao principal: mesmo acabamento dos cartoes de acao do painel (azul da marca em degrade e brilho suave). */
-    .principal { color: var(--no-principal); background: #0b4f9c linear-gradient(135deg, #1767c2, #0b4f9c); border-color: #0b4f9c; box-shadow: 0 4px 12px rgb(11 79 156 / 0.3); }
-    .principal:hover { color: var(--no-principal); background: #0a3f7d linear-gradient(135deg, #0b4f9c, #0a3f7d); border-color: #0a3f7d; box-shadow: 0 6px 16px rgb(11 79 156 / 0.4); }
-    .perigo { color: var(--erro); border-color: var(--erro); }
     .lista { list-style: none; padding: 0; margin: 0; }
     .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--radius-cartao); padding: 1.125rem; margin: 0 0 0.875rem; overflow-wrap: anywhere; box-shadow: var(--sombra); }
     .cartao h2 { margin: 0; }

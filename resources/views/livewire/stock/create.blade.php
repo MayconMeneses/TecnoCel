@@ -24,7 +24,7 @@
                     <label for="item-barcode">Código de barras (opcional)</label>
                     {{-- O Enter do leitor so confirma o campo: nao envia o cadastro. --}}
                     <input id="item-barcode" type="text" wire:model="barcode" wire:keydown.enter.prevent autocomplete="off" maxlength="60" placeholder="Leia com o leitor ou digite">
-                    <button type="button" class="botao-camera" data-camera-para="item-barcode">Ler pela câmera</button>
+                    <button type="button" class="botao-camera suave" data-camera-para="item-barcode">Ler pela câmera</button>
                     @error('barcode') <span class="erro" role="alert">{{ $message }}</span> @enderror
                 </p>
                 <p>

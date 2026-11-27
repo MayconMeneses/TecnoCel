@@ -1,0 +1,34 @@
+/* Botoes por funcao (D-64). Pesquisa em 11 sistemas de design (Material 3, Apple HIG, IBM Carbon, Atlassian, GitHub
+   Primer, Microsoft Fluent 2, Ant Design, GOV.UK, shadcn/ui, DaisyUI e Radix Themes), ver docs/research/BOTOES.md:
+   - principal (cheio, degrade azul): a acao mais provavel da area; uma por area.
+   - padrao (contorno sobre a superficie): acoes secundarias, navegacao entre paginas.
+   - suave (tom claro da marca, sem borda): ferramentas e saidas, como ler pela camera, baixar e exportar.
+   - perigo (contorno vermelho; cheio so no toque): anular, estornar, excluir, arquivar, remover. Sempre com confirmacao.
+   - fantasma (sem fundo): a acao de menor peso, ao lado de outras.
+   Estados: foco visivel (base), desabilitado apagado e sem sombra, e "enviando" com um aro girando, marcado pelo
+   proprio Livewire (data-loading), sem script. Alvo de toque de 44 px em todos. */
+@layer components {
+    button, .botao { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--spacing-toque); padding: 0 1.125rem; font: inherit; font-weight: 600; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda-forte); border-radius: 0.625rem; box-shadow: var(--sombra); cursor: pointer; text-decoration: none; transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+    button:hover, .botao:hover { color: var(--texto); background: var(--marca-fundo); border-color: var(--marca); box-shadow: var(--sombra-ergue); transform: translateY(-1px); }
+    button:active, .botao:active { transform: translateY(0) scale(0.98); box-shadow: var(--sombra); }
+
+    .principal { color: var(--no-principal); background: #0b4f9c linear-gradient(135deg, #1767c2, #0b4f9c); border-color: #0b4f9c; box-shadow: 0 4px 12px rgb(11 79 156 / 0.3); }
+    .principal:hover { color: var(--no-principal); background: #0a3f7d linear-gradient(135deg, #0b4f9c, #0a3f7d); border-color: #0a3f7d; box-shadow: 0 6px 16px rgb(11 79 156 / 0.4); }
+
+    .suave { color: var(--marca); background: var(--marca-fundo); border-color: transparent; box-shadow: none; }
+    .suave:hover { color: var(--marca); background: var(--marca-fundo); border-color: var(--marca); }
+
+    .perigo { color: var(--erro); background: var(--superficie); border-color: var(--erro); }
+    .perigo:hover { color: #fff; background: #9c1c1c; border-color: #9c1c1c; box-shadow: 0 4px 12px rgb(156 28 28 / 0.3); }
+
+    .fantasma { background: transparent; border-color: transparent; box-shadow: none; }
+    .fantasma:hover { background: var(--superficie-2); border-color: var(--borda); box-shadow: none; }
+
+    button:disabled, .botao[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+    button[data-loading] { cursor: progress; }
+    button[data-loading]::before { content: ''; flex: none; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 999px; animation: girar 0.7s linear infinite; }
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    button[data-loading]::before { animation: none; border-right-color: currentColor; opacity: 0.6; }
+}

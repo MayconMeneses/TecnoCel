@@ -76,6 +76,7 @@ Convenções:
 | D-61 | Escolha de tipo, marca, modelo e armazenamento do aparelho | DECIDIDO |
 | D-62 | Logo do sistema no termo, vendas no resumo do painel e barra só com a logo | DECIDIDO |
 | D-63 | Painel com ações em cartões e menu com a tela atual em pílula | DECIDIDO |
+| D-64 | Estilo de botão por função e nome completo no Bem-vindo | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -663,4 +664,11 @@ Modelo para nova entrada:
 - **O que muda:** no menu, a tela atual vira uma pílula cheia no azul da marca, com brilho suave e um ponto branco no fim (no computador). O painel abre com saudação pela hora da loja ("Bom dia / Boa tarde / Boa noite, Bem-vindo, nome"), um cartão escuro com o nome da loja, as **Ações principais** em cartões grandes (Abrir ordem de serviço em azul; Nova venda em verde) e o **Acesso rápido** em cartões com ícone em quadro colorido (ver ordens, cadastrar cliente, peças e aparelhos, registrar despesa, relatórios), cada um só para quem tem a permissão. O botão principal das outras telas ganha o mesmo acabamento (degradê azul e brilho suave).
 - **Cores:** as da identidade (D-35): azul da marca, ciano do sinal e as cores de estado (verde, âmbar). Os quadros dos ícones usam o tom forte fixo, com contraste nos dois temas. A imagem de referência serviu só de estilo: nada de nome, marca ou texto dela foi copiado.
 - **Consequências:** `resources/css/painel.css`, `layout.css` (item ativo), `app.css` (`.principal`), `painel.blade.php`, ícones `estoque` e `cliente-novo`, `LayoutComposer` também no painel; PanelTest e as amostras de contraste do tema.spec.
+
+## D-64 — Estilo de botão por função e nome completo no Bem-vindo
+
+- **Status / data:** DECIDIDO, 2026-11-27 (dono: "pesquisar em no mínimo 10 sites e escolher os ideais para cada função (botão)"; "coloca o nome da pessoa que acessou ao lado do bem-vindo").
+- **Botões:** pesquisa em 11 sistemas de design (`docs/research/BOTOES.md`). Cinco funções, cada uma com um estilo: principal (cheio, degradê azul), padrão (contorno), suave (tom claro da marca, para ferramentas e saídas), perigo (contorno vermelho, cheio só no toque, para toda ação destrutiva) e fantasma. Estados: desabilitado apagado e "enviando" com um aro girando no próprio botão, marcado pelo Livewire (`data-loading`), sem script novo. Tudo em `resources/css/botoes.css`; um teste lê as telas e exige o estilo perigo em todo botão destrutivo.
+- **Bem-vindo:** o painel mostra o nome completo de quem entrou (espaços repetidos viram um).
+- **Cores:** as da identidade (D-35).
 

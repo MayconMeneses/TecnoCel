@@ -18,7 +18,7 @@
         <p class="acoes">
             <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="logo,save">Salvar logotipo</button>
             @if ($preview)
-                <button type="button" wire:click="remove" wire:confirm="Remover o logotipo da loja?">Remover logotipo</button>
+                <button class="perigo" type="button" wire:click="remove" wire:confirm="Remover o logotipo da loja?">Remover logotipo</button>
             @endif
         </p>
     </form>

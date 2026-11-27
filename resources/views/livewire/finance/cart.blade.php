@@ -8,7 +8,7 @@
             @error('code') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
         <button type="submit">Pôr no carrinho</button>
-        <button type="button" class="botao-camera" data-camera-para="sale-code" data-camera-enviar>Ler pela câmera</button>
+        <button type="button" class="botao-camera suave" data-camera-para="sale-code" data-camera-enviar>Ler pela câmera</button>
     </form>
     @if ($cartFeedback !== '')
         <p class="aviso sucesso" role="status">{{ $cartFeedback }}</p>
@@ -29,7 +29,7 @@
                 @foreach ($lines as $i => $l)
                     <li wire:key="carrinho-{{ $l['item'] }}">
                         <p class="lancamento-linha"><strong>{{ $l['name'] }}</strong>
-                            <button type="button" wire:click="remove({{ $i }})" aria-label="Tirar {{ $l['name'] }} do carrinho">Tirar</button>
+                            <button class="perigo" type="button" wire:click="remove({{ $i }})" aria-label="Tirar {{ $l['name'] }} do carrinho">Tirar</button>
                         </p>
                         <div class="campos-linha">
                             <p>

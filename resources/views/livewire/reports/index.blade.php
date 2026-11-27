@@ -47,7 +47,7 @@
             </div>
             @if ($canExport)
                 <div>
-                    <a class="botao" href="{{ route('relatorios.exportar', $escolha->query()) }}">Exportar CSV</a>
+                    <a class="botao suave" href="{{ route('relatorios.exportar', $escolha->query()) }}">Exportar CSV</a>
                     <p class="dica">Pede a senha de novo se a confirmação venceu.</p>
                 </div>
             @endif

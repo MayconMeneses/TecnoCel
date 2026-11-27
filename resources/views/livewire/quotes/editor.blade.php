@@ -39,7 +39,7 @@
                             <input id="unit-price-{{ $i }}" type="text" inputmode="decimal" wire:model="items.{{ $i }}.unitPrice" maxlength="14" autocomplete="off">
                             @error("items.$i.unitPrice") <span class="erro" role="alert">{{ $message }}</span> @enderror
                         </p>
-                        <button type="button" wire:click="removeItem({{ $i }})">Remover item {{ $i + 1 }}</button>
+                        <button class="perigo" type="button" wire:click="removeItem({{ $i }})">Remover item {{ $i + 1 }}</button>
                     </fieldset>
                 @endforeach
                 @error('items') <p class="erro" role="alert">{{ $message }}</p> @enderror

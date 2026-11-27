@@ -3,11 +3,11 @@
 @section('conteudo')
     {{-- Abertura do painel: saudacao pela hora da loja, cartao da loja, a acao principal em destaque e os atalhos. --}}
     @php($hora = (int) now(\App\Domain\Reports\Period::TIMEZONE)->format('G'))
-    @php($nome = \Illuminate\Support\Str::before(trim(auth()->user()->name).' ', ' '))
+    @php($nome = trim((string) preg_replace('/\s+/u', ' ', auth()->user()->name)))
     <div class="painel-saudacao">
         <span class="painel-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($nome, 0, 1)) }}</span>
         <p><span class="painel-hora">{{ $hora < 12 ? 'Bom dia' : ($hora < 18 ? 'Boa tarde' : 'Boa noite') }},</span>
-            <strong>Bem-vindo, {{ $nome }}</strong></p>
+            <strong>Bem-vindo, <span data-nome-usuario>{{ $nome }}</span></strong></p>
     </div>
 
     <section class="painel-loja" aria-label="Loja">

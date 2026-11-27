@@ -23,7 +23,7 @@
         <form method="POST" action="{{ url('/user/two-factor-authentication') }}">
             @csrf
             @method('DELETE')
-            <button type="submit">Desativar verificação em duas etapas</button>
+            <button class="perigo" type="submit">Desativar verificação em duas etapas</button>
         </form>
     @elseif ($pendente)
         <p>Leia o QR code no aplicativo autenticador ou digite a chave <code>{{ $chave }}</code> e informe o código gerado.</p>

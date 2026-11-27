@@ -70,6 +70,11 @@ it('administrador ve acoes rapidas, as seis etapas com link filtrado e o resumo 
     expect($html)->toContain('data-painel-mes')->toContain('Faturamento (recebido)')->toContain('Abrir ordem de serviço')->toContain('data-sem-tecnico')
         ->toContain('data-painel-principais')->toContain('Nova venda')->toContain('Peças e aparelhos')->toContain('Registrar despesa')->toContain('Bem-vindo,');
 
+    $maria = R::usuario([Role::Attendant], F::LOJA_A, mfa: false);
+    F::em(F::LOJA_A, fn () => $maria->forceFill(['name' => 'Maria   da Silva Souza'])->save());
+    C::como($maria);
+    $this->get('/painel')->assertOk()->assertSeeHtml('Bem-vindo, <span data-nome-usuario>Maria da Silva Souza</span>');
+
     C::como(R::usuario([Role::Attendant], F::LOJA_A, mfa: false));
     $this->get('/painel')->assertOk()->assertSee('data-sem-tecnico', false)->assertDontSee('data-painel-mes', false)->assertDontSee('Faturamento');
 });

@@ -25,7 +25,7 @@
                         <span>Motivo: {{ $p->reason }}</span>
                     @endif
                     @if ($canRefund && $p->type === \App\Domain\Finance\Enums\PaymentType::Payment)
-                        <button type="button" wire:click="startRefund({{ $p->id }})">Estornar</button>
+                        <button class="perigo" type="button" wire:click="startRefund({{ $p->id }})">Estornar</button>
                     @endif
                 </li>
             @endforeach

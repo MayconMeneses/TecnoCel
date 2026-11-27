@@ -28,7 +28,7 @@
         </p>
         <div class="acoes">
             <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="approve,refuse">Aprovar orçamento</button>
-            <button type="button" wire:click="refuse" wire:confirm="Recusar este orçamento? A ordem segue para retirada sem conserto." wire:loading.attr="disabled" wire:target="approve,refuse">Recusar orçamento</button>
+            <button class="perigo" type="button" wire:click="refuse" wire:confirm="Recusar este orçamento? A ordem segue para retirada sem conserto." wire:loading.attr="disabled" wire:target="approve,refuse">Recusar orçamento</button>
         </div>
     </form>
 </div>

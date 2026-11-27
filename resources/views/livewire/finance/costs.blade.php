@@ -19,7 +19,7 @@
                         <span>
                             <label for="void-reason-{{ $c->id }}">Motivo da anulação</label>
                             <input id="void-reason-{{ $c->id }}" type="text" maxlength="200" wire:model="voidReasons.{{ $c->id }}">
-                            <button type="button" wire:click="void({{ $c->id }})" wire:confirm="Anular este custo? A linha fica no histórico e o valor sai do total.">Anular</button>
+                            <button class="perigo" type="button" wire:click="void({{ $c->id }})" wire:confirm="Anular este custo? A linha fica no histórico e o valor sai do total.">Anular</button>
                         </span>
                     @endif
                 </li>
