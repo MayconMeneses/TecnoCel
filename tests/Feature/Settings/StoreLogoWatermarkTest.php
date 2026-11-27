@@ -117,3 +117,14 @@ it('na venda, sem logotipo da loja, o aviso diz onde enviar; com logotipo, nao a
     expect($aviso(false))->toContain('data-sem-logo')->toContain(route('loja.dados'))
         ->and($aviso(true))->not->toContain('data-sem-logo');
 });
+
+it('o fundo da marca d\'agua e transparente: nenhum retangulo cinza na folha, so o desenho', function () {
+    logoDaLojaB(400, 200, 254, 0);
+    $uri = StoreLogoWatermark::for(F::LOJA_B)['uri'] ?? '';
+    $img = imagecreatefromstring(base64_decode(substr($uri, strlen('data:image/png;base64,'))));
+    $transparente = imagecolortransparent($img);
+
+    expect($transparente)->not->toBe(-1)
+        ->and(imagecolorat($img, 0, 0))->toBe($transparente)->and(imagecolorat($img, 399, 199))->toBe($transparente)
+        ->and(imagecolorat($img, 200, 100))->not->toBe($transparente);
+});

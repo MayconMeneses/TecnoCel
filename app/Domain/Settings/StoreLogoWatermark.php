@@ -20,6 +20,9 @@ final class StoreLogoWatermark
     /** Quanto do desenho sobra sobre o branco: 0 seria invisivel, 1 o logotipo original em cinza. */
     public const INTENSITY = 0.12;
 
+    /** Tom a partir do qual o ponto ja e fundo (o desenho mais claro fica abaixo disso depois da mistura). */
+    public const BACKGROUND_THRESHOLD = 252;
+
     /** @return array{uri: string, width: float, height: float, top: float, left: float}|null */
     public static function for(int $storeId): ?array
     {
@@ -56,6 +59,16 @@ final class StoreLogoWatermark
         $branco = imagecreatetruecolor(imagesx($img), imagesy($img));
         imagefill($branco, 0, 0, (int) imagecolorallocate($branco, 255, 255, 255));
         imagecopymerge($branco, $img, 0, 0, 0, 0, imagesx($img), imagesy($img), (int) round(self::INTENSITY * 100));
+        // O fundo (quase branco, com ruido do JPEG) vira branco puro e transparente: sem retangulo cinza na folha.
+        $transparente = (int) imagecolorallocate($branco, 255, 255, 255);
+        for ($y = 0; $y < imagesy($branco); $y++) {
+            for ($x = 0; $x < imagesx($branco); $x++) {
+                if ((imagecolorat($branco, $x, $y) & 0xFF) >= self::BACKGROUND_THRESHOLD) {
+                    imagesetpixel($branco, $x, $y, $transparente);
+                }
+            }
+        }
+        imagecolortransparent($branco, $transparente);
         ob_start();
         imagepng($branco, null, 9);
 
