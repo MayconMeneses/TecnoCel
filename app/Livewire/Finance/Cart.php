@@ -4,6 +4,7 @@ namespace App\Livewire\Finance;
 
 use App\Domain\Finance\Actions\CheckoutCart;
 use App\Domain\Finance\Enums\PaymentMethod;
+use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Models\User;
 use App\Domain\Settings\StoreLogo;
 use App\Domain\Stock\Actions\FindStockItemByCode;
@@ -88,7 +89,7 @@ final class Cart extends Component
             return;
         }
         $fechamento = $fechar->handle($this->ator(), array_map(fn (array $l): array => ['item' => $l['item'], 'quantity' => $l['quantity'], 'price' => $l['price']], $this->lines), $this->cartMethod, $this->requestKey, $this->buyer);
-        $this->termUrls = $fechamento->sales()->whereNotNull('device_condition')->pluck('public_id')->map(fn (string $id): string => route('vendas.termo', ['sale' => $id]))->values()->all();
+        $this->termUrls = $fechamento->sales()->get()->filter(fn (StoreSale $v): bool => $v->hasWarrantyTerm())->map(fn (StoreSale $v): string => route('vendas.termo', ['sale' => $v->public_id]))->values()->all();
         $this->clearBuyer();
         $this->lines = [];
         $this->requestKey = bin2hex(random_bytes(16));

@@ -59,7 +59,7 @@ for (const largura of [375, 1280]) {
         await page.getByRole('button', { name: 'Finalizar venda' }).click();
         await expect(page.getByText('Venda registrada: 1 item, R$ 50,00.')).toBeVisible();
 
-        await page.getByLabel('Aparelho celular', { exact: true }).check();
+        await page.getByLabel('Aparelho', { exact: true }).check();
         await expect(page.getByLabel('Marca', { exact: true })).toBeVisible();
         await expect(page.getByText('Estado do aparelho')).toBeVisible();
         await conferir(page, 'venda de aparelho');

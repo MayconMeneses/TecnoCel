@@ -2,6 +2,7 @@
 
 namespace App\Domain\Warranty\Actions;
 
+use App\Domain\Devices\Enums\DeviceType;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Quotes\Enums\QuoteStatus;
@@ -45,7 +46,8 @@ class OpenWarrantyReturn
                 throw ValidationException::withMessages(['reportedDefect' => 'Retorno em garantia só para ordem entregue e consertada.']);
             }
             $dados = IntakeData::make($original->device_brand, $original->device_model, $original->device_imei ?? '', $original->device_color ?? '',
-                $physicalCondition, $accessories, $original->lock_access_status->value, $reportedDefect, '');
+                $physicalCondition, $accessories, $original->lock_access_status->value, $reportedDefect, '',
+                DeviceType::orPhone($original->device_type?->value)->value, $original->device_storage ?? '');
             $item = $this->itemReclamado($original, $claimedItemId);
             $constatado = $this->data($defectNoticedDate);
 

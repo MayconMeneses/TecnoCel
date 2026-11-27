@@ -73,7 +73,7 @@ Convenções:
 | D-58 | Protocolo da OS por ano (001/26) | DECIDIDO |
 | D-59 | Telas que se ajustam ao computador, tablet e celular (menu lateral) | DECIDIDO |
 | D-60 | Marca d'água com o logotipo no termo de garantia | DECIDIDO |
-| D-61 | Escolha de tipo, marca, modelo e armazenamento do aparelho | DECIDIDO, a implementar |
+| D-61 | Escolha de tipo, marca, modelo e armazenamento do aparelho | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -623,9 +623,11 @@ Convenções:
 
 ## D-61 — Escolha de tipo, marca, modelo e armazenamento do aparelho
 
-- **Status / data:** DECIDIDO, a implementar (próximo lote), 2026-11-26 (dono: "melhorar a parte de venda e cadastro de celular, com tipo de aparelhos com uma aba de pesquisa e uma opção de selecionar a marca e modelo, depois de armazenamento").
+- **Status / data:** DECIDIDO, 2026-11-26, implementado em 2026-11-27 (dono: "melhorar a parte de venda e cadastro de celular, com tipo de aparelhos com uma aba de pesquisa e uma opção de selecionar a marca e modelo, depois de armazenamento").
 - **Escolhas do dono (2026-11-26):** (1) lista pronta com as marcas e modelos mais vendidos no Brasil, à qual a loja acrescenta os que faltarem; (2) tipos: celular, tablet, relógio inteligente, fone e caixa de som; (3) armazenamento por modelo: depois do modelo aparecem só as capacidades que ele tem; (4) a mesma escolha vale na venda, no cadastro do estoque e na abertura da OS.
-- **A definir no lote:** tabelas do catálogo (lista da plataforma e acréscimos por loja, com `store_id` e RLS nos acréscimos), fonte e data dos dados da lista pronta, e o que acontece com aparelhos já gravados como texto livre.
+- **Garantia por tipo (dono, 2026-11-27):** só celular e tablet geram o termo de garantia da D-56 e têm IMEI; relógio e fone/caixa de som vendem sem termo e sem IMEI. A opção "Aparelho celular" da venda e do estoque passa a se chamar "Aparelho".
+- **Decisão técnica:** o catálogo só sugere. Venda, estoque e OS continuam gravando marca, modelo e armazenamento como texto (relatórios, busca, termo e retorno em garantia leem esse texto) e ganham `device_type`; a OS ganha `device_storage`. As linhas antigas ficam sem tipo e contam como celular; nada é reescrito. A lista pronta fica no código, um arquivo por marca (`app/Domain/Devices/Catalog/Brands`), com fonte e data em `docs/research/DEVICE_CATALOG.md` (dados PROVÁVEIS). O que a loja acrescenta fica em `device_models` (`store_id`, RLS forçada, índice único sem diferença de maiúsculas), gravado só dentro da transação da venda, do estoque ou da OS, com a permissão delas: sem tela nem permissão nova. Na tela, o resultado da pesquisa é escolhido pela posição; nenhum texto do aparelho vem pronto do navegador para uma ação.
+- **Consequências:** migration `create_device_catalog` (tabela, colunas e o gatilho de venda imutável com `device_type`), `DeviceType`, `BuiltInCatalog`, `DeviceCatalog`, `DeviceModel`, `RememberDeviceModel`, trait `PicksDevice` e parcial `devices/escolha` (estoque, venda e OS), `DeviceData` e `IntakeData` com tipo e armazenamento, `StoreSale::hasWarrantyTerm()`; testes DeviceCatalogTest, DevicePickerTest e aparelho.spec.js.
 
 ## Decisões técnicas (T-xx)
 

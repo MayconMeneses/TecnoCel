@@ -21,6 +21,8 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Fluxo de estados: decisõe
 | device_model | varchar(80) | não | |
 | device_imei | varchar(15) | sim | CHECK ~ '^[0-9]{15}$' (a validação Luhn fica na aplicação) |
 | device_color | varchar(40) | sim | |
+| device_type | text | sim | D-61: CHECK IN ('phone','tablet','watch','audio'); nulo nas OS anteriores (contam como celular) |
+| device_storage | varchar(20) | sim | D-61: armazenamento (texto, ex.: 128 GB) |
 | physical_condition | varchar(1000) | sim | condições físicas |
 | accessories | varchar(500) | sim | acessórios recebidos |
 | lock_access_status | text | não | `'not_informed'`; CHECK IN ('not_informed','unlocked_by_customer','informed_by_customer'). **Só o indicador; nunca a senha** (D-06) |
@@ -117,3 +119,20 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Fluxo de estados: decisõe
 - **Privilégios:** SELECT, INSERT e `UPDATE (deleted_at, deleted_by_user_id, deleted_reason)`; sem DELETE. Download só por rota autenticada com Policy; cada acesso grava `security_events`.
 - **Reprocessamento:** a imagem é recodificada (remove EXIF/GPS); `sha256` é do arquivo já reprocessado.
 - **RLS:** P1. **Requisitos:** OS-007, SEC-014, SEC-015, SEC-M03, DB-M01.
+
+## device_models (D-61)
+
+Modelos e capacidades que a loja acrescentou ao catálogo de aparelhos (a lista pronta fica no código). Gravada só pelas Actions de venda, estoque e OS, na mesma transação. `store_sales` e `stock_items` ganharam `device_type` (nulo fora de aparelho, CHECK pelo `kind`).
+
+| Coluna | Tipo | Nulo | Observação |
+|---|---|---|---|
+| id | bigint identity | não | PK |
+| store_id | bigint | não | FK → stores; RLS ENABLE + FORCE |
+| type | text | não | CHECK IN ('phone','tablet','watch','audio') |
+| brand | varchar(60) | não | CHECK ≥ 2 caracteres |
+| model | varchar(80) | não | CHECK ≥ 1 caractere |
+| storages | jsonb | não | lista de textos (`[]`), no máximo 20 |
+| created_at | timestamptz | não | `now()` |
+
+- UNIQUE (store_id, id); UNIQUE INDEX (store_id, type, lower(brand), lower(model)).
+- `tecnocel_app`: SELECT e INSERT; UPDATE só de `storages`; sem DELETE nem TRUNCATE.

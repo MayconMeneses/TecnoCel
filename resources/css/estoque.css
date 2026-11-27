@@ -26,4 +26,8 @@
     .servico-linha:hover strong { text-decoration: underline; }
     /* D-57: previa do logotipo da loja (proporcao mantida). */
     .logo-previa { max-width: 200px; max-height: 120px; width: auto; height: auto; background: #fff; border: 1px solid var(--borda); border-radius: var(--radius-controle); padding: 0.5rem; }
+    /* Escolha do aparelho (D-61): resultados da pesquisa em botoes de toque, marca em tom suave antes do modelo. */
+    .aparelho-resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.5rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+    .aparelho-resultados button { justify-content: flex-start; width: 100%; text-align: left; }
+    .aparelho-resultados .dica { display: inline; margin: 0; }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Stock\Actions;
 
+use App\Domain\Devices\Actions\RememberDeviceModel;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Identity\Models\User;
 use App\Domain\Stock\Data\DeviceData;
@@ -25,7 +26,7 @@ class CreateStockItem
 
     /**
      * @param  array{kind?: string, name?: string, barcode?: string, quantity?: string, unitCost?: string, salePrice?: string, minQuantity?: string}  $in
-     * @param  array{brand?: string, model?: string, condition?: string, imei?: string, color?: string, storage?: string}  $aparelho
+     * @param  array{type?: string, brand?: string, model?: string, condition?: string, imei?: string, color?: string, storage?: string}  $aparelho
      */
     public function handle(User $ator, array $in, array $aparelho = []): StockItem
     {
@@ -71,6 +72,9 @@ class CreateStockItem
                     'created_by_user_id' => $ator->id,
                 ]);
                 $item->save();
+                if ($device !== null) {
+                    app(RememberDeviceModel::class)->handle($device->type, $device->brand, $device->model, $device->storage);
+                }
                 $this->livro->record($this->livro->lock($item->id), MovementType::Entry, $qtd, $ator, $custo);
 
                 return $item->refresh();

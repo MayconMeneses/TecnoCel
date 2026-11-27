@@ -2,7 +2,6 @@
 
 namespace App\Domain\Finance;
 
-use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Settings\Models\StoreSettings;
 use App\Domain\Settings\StoreLogo;
@@ -26,8 +25,8 @@ final class WarrantyTermPdf
 
     public function render(StoreSale $venda): string
     {
-        if ($venda->kind !== SaleKind::Device || $venda->device_condition === null) {
-            throw new InvalidArgumentException('Termo de garantia so para venda de aparelho.');
+        if (! $venda->hasWarrantyTerm() || $venda->device_condition === null) {
+            throw new InvalidArgumentException('Termo de garantia so para venda de celular ou tablet.');
         }
         $compra = CarbonImmutable::parse($venda->sold_at)->setTimezone(self::TIMEZONE);
         $html = view('pdf.termo-garantia', [

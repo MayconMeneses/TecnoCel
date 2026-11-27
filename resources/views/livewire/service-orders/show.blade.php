@@ -21,7 +21,7 @@
         @else
             <p>Cliente: {{ $order->customer->name }}</p>
         @endif
-        <p>Aparelho: {{ $order->device_brand }} {{ $order->device_model }}</p>
+        <p>Aparelho: {{ $order->device_brand }} {{ $order->device_model }}@if ($order->device_storage) {{ $order->device_storage }}@endif @if ($order->device_type) <span class="dica">· {{ $order->device_type->label() }}</span>@endif</p>
         <p>Defeito: {{ $order->reported_defect }}</p>
         @if ($order->planned_service !== null)
             <p>Serviço a realizar: {{ $order->planned_service }}</p>

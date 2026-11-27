@@ -14,7 +14,7 @@ enum SaleKind: string
         return match ($this) {
             self::Part => 'Peça',
             self::Accessory => 'Acessório',
-            self::Device => 'Aparelho celular',
+            self::Device => 'Aparelho',
         };
     }
 }

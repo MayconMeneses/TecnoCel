@@ -16,7 +16,8 @@ use Livewire\Component;
 
 /**
  * Cadastro de item no estoque com a entrada inicial (D-50). Peca e acessorio: nome, quantidade e codigo de barras
- * opcional (o leitor preenche o campo). Aparelho: um por cadastro, com marca, modelo, estado e IMEI. A Action valida.
+ * opcional (o leitor preenche o campo). Aparelho: um por cadastro, com tipo, marca, modelo, estado e IMEI (D-61: escolha
+ * pela pesquisa ou pelas listas). A Action valida.
  */
 #[Layout('layouts.app')]
 #[Title('Cadastrar item no estoque')]
@@ -64,6 +65,7 @@ final class Create extends Component
         return view('livewire.stock.create', [
             'kinds' => SaleKind::cases(),
             'conditions' => DeviceCondition::cases(),
+            'picker' => $this->devicePicker(),
         ]);
     }
 

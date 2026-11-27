@@ -1,0 +1,113 @@
+<?php
+
+use App\Domain\Devices\Catalog\BuiltInCatalog;
+use App\Domain\Devices\Catalog\DeviceCatalog;
+use App\Domain\Devices\Enums\DeviceType;
+use App\Domain\Devices\Models\DeviceModel;
+use App\Domain\Finance\Actions\RecordStoreSale;
+use App\Domain\Finance\Models\StoreSale;
+use App\Domain\Identity\Models\User;
+use App\Domain\Stock\Actions\CreateStockItem;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Tests\Support\AuthFixture as A;
+use Tests\Support\CustomerFixture as C;
+use Tests\Support\RlsFixture as F;
+use Tests\Support\RoleFixture as R;
+use Tests\Support\ServiceOrderFixture as S;
+use Tests\Support\StockFixture as K;
+use Tests\Support\TransitionFixture as X;
+
+// D-61: lista pronta de marcas, modelos e capacidades, mais o que cada loja acrescenta (so a propria loja ve).
+// A escolha so sugere: venda, estoque e OS gravam o texto; modelo ou capacidade nova fica guardada para a proxima vez.
+beforeEach(function () {
+    A::isolarCache();
+    R::senhaRecente();
+});
+
+/** Venda avulsa de aparelho com tipo, marca, modelo e armazenamento informados. */
+function vendaDoTipo(User $ator, string $tipo, string $marca, string $modelo, string $capacidade = '', string $imei = ''): void
+{
+    F::em($ator->store_id, fn () => app(RecordStoreSale::class)->handle($ator, 'device', '', '1', '300,00', '', 'pix',
+        ['type' => $tipo, 'brand' => $marca, 'model' => $modelo, 'condition' => 'new', 'imei' => $imei, 'storage' => $capacidade]));
+}
+
+it('a lista pronta traz marcas, modelos e as capacidades de cada modelo, em ordem de tamanho', function () {
+    $cat = F::em(F::LOJA_A, fn () => new DeviceCatalog);
+
+    expect(F::em(F::LOJA_A, fn () => $cat->brands(DeviceType::Phone)))->toContain('Samsung', 'Apple', 'Motorola', 'Xiaomi', 'Realme')
+        ->and(F::em(F::LOJA_A, fn () => $cat->models(DeviceType::Phone, ' samsung ')))->toContain('Galaxy A15', 'Galaxy S25 Ultra')
+        ->and(F::em(F::LOJA_A, fn () => $cat->storages(DeviceType::Phone, 'Apple', 'iphone 17 pro max')))->toBe(['256 GB', '512 GB', '1 TB', '2 TB'])
+        ->and(F::em(F::LOJA_A, fn () => $cat->brands(DeviceType::Audio)))->toContain('JBL', 'Apple')
+        ->and(BuiltInCatalog::storageLabel(64))->toBe('64 GB')->and(BuiltInCatalog::storageLabel(2048))->toBe('2 TB');
+});
+
+it('a pesquisa acha por pedacos de marca e modelo, sem diferenca de maiusculas e acentos, so do tipo escolhido', function () {
+    $achar = fn (DeviceType $t, string $q): array => F::em(F::LOJA_A, fn () => array_map(fn (array $r): string => $r['brand'].' '.$r['model'], (new DeviceCatalog)->search($t, $q, 50)));
+
+    expect($achar(DeviceType::Phone, 'a15 SAM'))->toContain('Samsung Galaxy A15', 'Samsung Galaxy A15 5G')
+        ->and($achar(DeviceType::Phone, 'iphone se (3'))->toBe(['Apple iPhone SE (3ª geração)'])
+        ->and($achar(DeviceType::Phone, 'ipad'))->toBe([])
+        ->and($achar(DeviceType::Tablet, 'ipad air'))->toContain('Apple iPad Air (M2)')
+        ->and($achar(DeviceType::Phone, '   '))->toBe([]);
+});
+
+it('modelo novo vendido fica no catalogo da loja; a outra loja nao ve (escopo e RLS)', function () {
+    $admin = X::admin();
+    $marca = 'Marca'.bin2hex(random_bytes(3));
+    vendaDoTipo($admin, 'phone', $marca, 'Modelo X1', '64 GB');
+
+    $cat = fn (int $loja): array => F::em($loja, fn () => (new DeviceCatalog)->models(DeviceType::Phone, $marca));
+    expect($cat(F::LOJA_A))->toBe(['Modelo X1'])
+        ->and(F::em(F::LOJA_A, fn () => (new DeviceCatalog)->storages(DeviceType::Phone, strtolower($marca), 'modelo x1')))->toBe(['64 GB'])
+        ->and($cat(F::LOJA_B))->toBe([])
+        ->and(F::em(F::LOJA_B, fn () => DB::table('device_models')->where('brand', $marca)->count()))->toBe(0);
+});
+
+it('capacidade nova de um modelo da lista pronta entra na lista dele, sem repetir as que ja existem', function () {
+    $admin = X::admin(F::LOJA_B);
+    // Capacidade sorteada (entre 65 e 999 GB): o teste nao depende do que rodadas anteriores guardaram na loja B.
+    $nova = random_int(65, 999).' GB';
+    $antes = F::em(F::LOJA_B, fn () => (new DeviceCatalog)->storages(DeviceType::Phone, 'Motorola', 'Moto E13'));
+    vendaDoTipo($admin, 'phone', 'motorola', 'moto e13', $nova);
+    vendaDoTipo($admin, 'phone', 'Motorola', 'Moto E13', strtolower($nova));
+    vendaDoTipo($admin, 'phone', 'Motorola', 'Moto E13', '64 GB');
+
+    $depois = F::em(F::LOJA_B, fn () => (new DeviceCatalog)->storages(DeviceType::Phone, 'Motorola', 'Moto E13'));
+    $linha = F::em(F::LOJA_B, fn () => DeviceModel::query()->where('type', 'phone')->get()->first(fn (DeviceModel $m): bool => $m->model === 'Moto E13'));
+
+    expect($antes)->toContain('64 GB')->not->toContain($nova)
+        ->and($depois)->toHaveCount(count($antes) + 1)->toContain($nova)
+        ->and(array_search($nova, $depois, true))->toBeGreaterThan(array_search('64 GB', $depois, true))
+        ->and($linha?->brand)->toBe('Motorola')->and(array_count_values($linha === null ? [] : $linha->storages)[$nova] ?? 0)->toBe(1);
+});
+
+it('relogio e fone nao aceitam IMEI e vendem sem termo de garantia; tablet tem termo', function () {
+    $admin = X::admin();
+
+    expect(fn () => vendaDoTipo($admin, 'watch', 'Apple', 'Apple Watch Series 10', '', K::imei()))->toThrow(ValidationException::class)
+        ->and(fn () => vendaDoTipo($admin, 'relogio', 'Apple', 'Apple Watch Series 10'))->toThrow(ValidationException::class);
+
+    vendaDoTipo($admin, 'audio', 'JBL', 'Tune 520BT');
+    vendaDoTipo($admin, 'tablet', 'Samsung', 'Galaxy Tab A9', '64 GB', K::imei());
+    $vendas = F::em(F::LOJA_A, fn () => StoreSale::query()->orderByDesc('id')->limit(2)->get());
+
+    expect($vendas[0]->device_type)->toBe(DeviceType::Tablet)->and($vendas[0]->hasWarrantyTerm())->toBeTrue()
+        ->and($vendas[1]->device_type)->toBe(DeviceType::Audio)->and($vendas[1]->hasWarrantyTerm())->toBeFalse();
+    C::como($admin);
+    $this->get(route('vendas.termo', ['sale' => $vendas[1]->public_id]))->assertNotFound();
+    $this->get(route('vendas.termo', ['sale' => $vendas[0]->public_id]))->assertOk();
+});
+
+it('o estoque guarda o tipo e a venda do item copia o tipo; a OS guarda tipo e armazenamento', function () {
+    $admin = X::admin();
+    $item = F::em(F::LOJA_A, fn () => app(CreateStockItem::class)->handle($admin, ['kind' => 'device', 'unitCost' => '900,00', 'salePrice' => '1.500,00'], [
+        'type' => 'tablet', 'brand' => 'Apple', 'model' => 'iPad (A16)', 'condition' => 'new', 'imei' => K::imei(), 'storage' => '128 GB',
+    ]));
+    $venda = F::em(F::LOJA_A, fn () => app(RecordStoreSale::class)->handle($admin, '', '', '1', '1.500,00', '', 'pix', [], $item->public_id));
+    $os = S::criar(F::LOJA_A, ['type' => 'tablet', 'brand' => 'Samsung', 'model' => 'Galaxy Tab S9 FE', 'storage' => '256 GB']);
+
+    expect($item->device_type)->toBe(DeviceType::Tablet)->and($venda->device_type)->toBe(DeviceType::Tablet)
+        ->and($os->device_type)->toBe(DeviceType::Tablet)->and($os->device_storage)->toBe('256 GB')
+        ->and(S::criar()->device_type)->toBe(DeviceType::Phone);
+});

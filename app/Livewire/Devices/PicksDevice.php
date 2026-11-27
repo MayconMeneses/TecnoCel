@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Livewire\Devices;
+
+use App\Domain\Devices\Catalog\DeviceCatalog;
+use App\Domain\Devices\Enums\DeviceType;
+
+/**
+ * Escolha do aparelho na tela (D-61): tipo, pesquisa por marca e modelo, listas de marca e modelo e as capacidades do
+ * modelo escolhido. So preenche os campos de texto do formulario (o catalogo so sugere); quem valida e grava e a
+ * Action. Cada tela diz em deviceFields() como se chamam os seus campos de marca, modelo, armazenamento e IMEI.
+ */
+trait PicksDevice
+{
+    public string $deviceType = 'phone';
+
+    public string $deviceSearch = '';
+
+    /** @return array{brand: string, model: string, storage: string, imei: string} nomes das propriedades da tela */
+    abstract protected function deviceFields(): array;
+
+    /** Escolhe o resultado da pesquisa pela posicao (a lista e refeita no servidor; nada de texto vindo do navegador). */
+    public function pickDevice(int $posicao): void
+    {
+        $achado = $this->deviceResults()[$posicao] ?? null;
+        if ($achado === null) {
+            return;
+        }
+        $campos = $this->deviceFields();
+        $this->{$campos['brand']} = $achado['brand'];
+        $this->{$campos['model']} = $achado['model'];
+        $this->{$campos['storage']} = '';
+        $this->deviceSearch = '';
+    }
+
+    /** Trocar o tipo limpa marca, modelo e armazenamento; relogio e fone nao tem IMEI. */
+    public function updatedDeviceType(): void
+    {
+        $campos = $this->deviceFields();
+        $this->{$campos['brand']} = '';
+        $this->{$campos['model']} = '';
+        $this->{$campos['storage']} = '';
+        $this->deviceSearch = '';
+        if (! $this->deviceTypeEnum()->hasImei()) {
+            $this->{$campos['imei']} = '';
+        }
+    }
+
+    protected function deviceTypeEnum(): DeviceType
+    {
+        return DeviceType::orPhone($this->deviceType);
+    }
+
+    /**
+     * Tudo que a parcial da escolha precisa para desenhar.
+     *
+     * @return array{types: list<DeviceType>, type: DeviceType, results: list<array{brand: string, model: string}>, brands: list<string>, models: list<string>, storages: list<string>, searching: bool}
+     */
+    protected function devicePicker(): array
+    {
+        $catalogo = new DeviceCatalog;
+        $tipo = $this->deviceTypeEnum();
+        $campos = $this->deviceFields();
+        $marca = (string) $this->{$campos['brand']};
+        $modelo = (string) $this->{$campos['model']};
+
+        return [
+            'types' => DeviceType::cases(),
+            'type' => $tipo,
+            'results' => $this->deviceResults($catalogo),
+            'brands' => $catalogo->brands($tipo),
+            'models' => trim($marca) === '' ? [] : $catalogo->models($tipo, $marca),
+            'storages' => trim($modelo) === '' ? [] : $catalogo->storages($tipo, $marca, $modelo),
+            'searching' => mb_strlen(trim($this->deviceSearch)) >= 2,
+        ];
+    }
+
+    /** @return list<array{brand: string, model: string}> */
+    private function deviceResults(?DeviceCatalog $catalogo = null): array
+    {
+        if (mb_strlen(trim($this->deviceSearch)) < 2) {
+            return [];
+        }
+
+        return ($catalogo ?? new DeviceCatalog)->search($this->deviceTypeEnum(), mb_substr($this->deviceSearch, 0, 60));
+    }
+}

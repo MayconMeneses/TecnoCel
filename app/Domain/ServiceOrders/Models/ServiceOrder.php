@@ -3,6 +3,7 @@
 namespace App\Domain\ServiceOrders\Models;
 
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Devices\Enums\DeviceType;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Enums\LockAccessStatus;
 use App\Domain\ServiceOrders\Enums\ServiceOrderOutcome;
@@ -23,6 +24,8 @@ use Illuminate\Support\Carbon;
  * @property int $number_year
  * @property string $creation_key
  * @property int $customer_id
+ * @property ?DeviceType $device_type
+ * @property ?string $device_storage
  * @property string $device_brand
  * @property string $device_model
  * @property ?string $device_imei
@@ -70,6 +73,7 @@ final class ServiceOrder extends Model
             'number' => 'integer',
             'number_year' => 'integer',
             'lock_access_status' => LockAccessStatus::class,
+            'device_type' => DeviceType::class,
             'received_at' => 'datetime',
             'expected_at' => 'datetime',
             'delivered_at' => 'datetime',

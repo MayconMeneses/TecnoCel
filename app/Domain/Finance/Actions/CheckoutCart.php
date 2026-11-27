@@ -77,7 +77,7 @@ class CheckoutCart
     private function vender(User $ator, StockItem $item, int $qtd, Money $preco, PaymentMethod $forma, int $fechamentoId, ?int $clienteId): void
     {
         $aparelho = $item->kind === SaleKind::Device ? [
-            'device_brand' => $item->device_brand, 'device_model' => $item->device_model, 'device_condition' => $item->device_condition?->value,
+            'device_type' => $item->device_type?->value, 'device_brand' => $item->device_brand, 'device_model' => $item->device_model, 'device_condition' => $item->device_condition?->value,
             'device_imei' => $item->device_imei, 'device_color' => $item->device_color, 'device_storage' => $item->device_storage,
         ] : [];
         $venda = (new StoreSale)->forceFill([

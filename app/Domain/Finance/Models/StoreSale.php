@@ -3,6 +3,7 @@
 namespace App\Domain\Finance\Models;
 
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Devices\Enums\DeviceType;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Identity\Models\User;
@@ -29,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Money $amount
  * @property ?Money $unit_cost
  * @property ?Money $cost_amount
+ * @property ?DeviceType $device_type
  * @property ?string $device_brand
  * @property ?string $device_model
  * @property ?DeviceCondition $device_condition
@@ -71,10 +73,17 @@ final class StoreSale extends Model
             'cost_amount' => MoneyCast::class,
             'method' => PaymentMethod::class,
             'device_condition' => DeviceCondition::class,
+            'device_type' => DeviceType::class,
             'sold_at' => 'datetime',
             'created_at' => 'datetime',
             'voided_at' => 'datetime',
         ];
+    }
+
+    /** Venda de aparelho com termo de garantia (D-56): so celular e tablet (D-61); venda antiga sem tipo e celular. */
+    public function hasWarrantyTerm(): bool
+    {
+        return $this->kind === SaleKind::Device && $this->device_condition !== null && DeviceType::orPhone($this->device_type?->value)->hasWarrantyTerm();
     }
 
     /** @return BelongsTo<Customer, $this> */

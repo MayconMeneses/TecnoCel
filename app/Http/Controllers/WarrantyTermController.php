@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Finance\WarrantyTermPdf;
 use App\Domain\Identity\Models\User;
@@ -22,7 +21,7 @@ final class WarrantyTermController extends Controller
         $user = $request->user();
         Gate::forUser($user)->authorize('viewAny', StoreSale::class);
         $venda = StoreSale::query()->with('customer')->where('public_id', $sale)->first();
-        abort_if($venda === null || $venda->kind !== SaleKind::Device || $venda->voided_at !== null, 404);
+        abort_if($venda === null || ! $venda->hasWarrantyTerm() || $venda->voided_at !== null, 404);
 
         return response($termo->render($venda), 200, [
             'Content-Type' => 'application/pdf',

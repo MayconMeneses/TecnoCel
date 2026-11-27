@@ -102,7 +102,7 @@
                         @if ($s->device_imei)
                             <p class="dica">IMEI {{ $s->device_imei }}</p>
                         @endif
-                        @if ($s->device_condition && ! $s->voided_at)
+                        @if ($s->hasWarrantyTerm() && ! $s->voided_at)
                             <p><a href="{{ route('vendas.termo', ['sale' => $s->public_id]) }}" target="_blank" rel="noopener">Termo de garantia (PDF)</a></p>
                         @endif
                         @if ($s->voided_at)

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Stock\Models;
 
+use App\Domain\Devices\Enums\DeviceType;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Identity\Models\User;
 use App\Domain\Stock\Enums\DeviceCondition;
@@ -23,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property SaleKind $kind
  * @property string $name
  * @property ?string $barcode
+ * @property ?DeviceType $device_type
  * @property ?string $device_brand
  * @property ?string $device_model
  * @property ?DeviceCondition $device_condition
@@ -84,6 +86,7 @@ final class StockItem extends Model
         return [
             'kind' => SaleKind::class,
             'device_condition' => DeviceCondition::class,
+            'device_type' => DeviceType::class,
             'unit_cost' => MoneyCast::class,
             'sale_price' => MoneyCast::class,
             'min_quantity' => 'integer',

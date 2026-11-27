@@ -3,6 +3,7 @@
 namespace App\Domain\ServiceOrders\Actions;
 
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Devices\Actions\RememberDeviceModel;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Data\IntakeData;
 use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
@@ -77,10 +78,12 @@ class OpenServiceOrder
             'origin_service_order_id' => $origemId,
             'creation_key' => $creationKey,
             'customer_id' => $clienteId,
+            'device_type' => $dados->type->value,
             'device_brand' => $dados->brand,
             'device_model' => $dados->model,
             'device_imei' => $dados->imei,
             'device_color' => $dados->color,
+            'device_storage' => $dados->storage,
             'physical_condition' => $dados->physicalCondition,
             'accessories' => $dados->accessories,
             'lock_access_status' => $dados->lockAccessStatus,
@@ -90,6 +93,7 @@ class OpenServiceOrder
             'received_at' => Carbon::now(),
             'expected_at' => $dados->expectedAt,
         ])->save();
+        app(RememberDeviceModel::class)->handle($dados->type, $dados->brand, $dados->model, $dados->storage);
 
         return $os;
     }

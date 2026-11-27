@@ -79,7 +79,7 @@ final class Sales extends Component
         $this->resetDevice();
         $this->quantity = '1';
         $this->feedback = 'Venda registrada: '.$venda->amount->format().'.';
-        if ($venda->device_condition !== null) {
+        if ($venda->hasWarrantyTerm()) {
             // D-56: venda de aparelho ja sai com o termo de garantia pronto para baixar.
             $this->termUrl = route('vendas.termo', ['sale' => $venda->public_id]);
             $this->clearBuyer();
@@ -136,6 +136,7 @@ final class Sales extends Component
             'month' => $inicio,
             'kinds' => SaleKind::cases(),
             'conditions' => DeviceCondition::cases(),
+            'picker' => $this->devicePicker(),
             'methods' => PaymentMethod::cases(),
             'canVoid' => $this->ator()->hasPermission(Permission::SaleVoid),
             'storeHasLogo' => StoreLogo::exists($this->ator()->store_id),

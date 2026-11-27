@@ -2,9 +2,16 @@
 
 namespace App\Livewire\Finance;
 
-/** Campos do aparelho celular na venda avulsa (D-50). So guarda o que foi digitado; quem valida e a Action. */
+use App\Livewire\Devices\PicksDevice;
+
+/**
+ * Campos do aparelho na venda avulsa e no cadastro do estoque (D-50), com a escolha de tipo, marca, modelo e
+ * armazenamento da D-61. So guarda o que foi escolhido ou digitado; quem valida e a Action.
+ */
 trait SaleDeviceFields
 {
+    use PicksDevice;
+
     public string $deviceBrand = '';
 
     public string $deviceModel = '';
@@ -17,10 +24,17 @@ trait SaleDeviceFields
 
     public string $deviceStorage = '';
 
-    /** @return array{brand: string, model: string, condition: string, imei: string, color: string, storage: string} */
+    /** @return array{brand: string, model: string, storage: string, imei: string} */
+    protected function deviceFields(): array
+    {
+        return ['brand' => 'deviceBrand', 'model' => 'deviceModel', 'storage' => 'deviceStorage', 'imei' => 'deviceImei'];
+    }
+
+    /** @return array{type: string, brand: string, model: string, condition: string, imei: string, color: string, storage: string} */
     private function device(): array
     {
         return [
+            'type' => $this->deviceType,
             'brand' => $this->deviceBrand,
             'model' => $this->deviceModel,
             'condition' => $this->deviceCondition,
@@ -32,6 +46,6 @@ trait SaleDeviceFields
 
     private function resetDevice(): void
     {
-        $this->reset('deviceBrand', 'deviceModel', 'deviceCondition', 'deviceImei', 'deviceColor', 'deviceStorage');
+        $this->reset('deviceType', 'deviceSearch', 'deviceBrand', 'deviceModel', 'deviceCondition', 'deviceImei', 'deviceColor', 'deviceStorage');
     }
 }

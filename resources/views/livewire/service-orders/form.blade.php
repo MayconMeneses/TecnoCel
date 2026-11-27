@@ -3,23 +3,11 @@
     <p>Cliente: <a href="{{ route('clientes.show', ['customer' => $customer->public_id]) }}">{{ $customer->name }}</a> · {{ $customer->phone }}</p>
     {{-- D-39: na tela so o essencial; os opcionais ficam em "Mais detalhes" e o orcamento pode entrar aqui mesmo. --}}
     <form wire:submit="save" class="form-os">
-        <div class="campos-linha">
-            <p>
-                <label for="brand">Marca</label>
-                <input id="brand" type="text" wire:model="brand" list="marcas" autocomplete="off" autocapitalize="words" required maxlength="60">
-                @error('brand') <span class="erro" role="alert">{{ $message }}</span> @enderror
-            </p>
-            <p>
-                <label for="model">Modelo</label>
-                <input id="model" type="text" wire:model="model" autocomplete="off" required maxlength="80">
-                @error('model') <span class="erro" role="alert">{{ $message }}</span> @enderror
-            </p>
-        </div>
-        <datalist id="marcas">
-            @foreach ($brands as $marca)
-                <option value="{{ $marca }}"></option>
-            @endforeach
-        </datalist>
+        @include('livewire.devices.escolha', [
+            'campos' => ['brand' => 'brand', 'model' => 'model', 'storage' => 'storage'],
+            'ids' => ['brand' => 'brand', 'model' => 'model', 'storage' => 'storage'],
+            'prefixo' => 'os-aparelho',
+        ])
         <p>
             <label for="reportedDefect">Defeito informado pelo cliente</label>
             <textarea id="reportedDefect" wire:model="reportedDefect" rows="2" required maxlength="1000"></textarea>
@@ -37,11 +25,13 @@
         @php($detalhesComErro = $errors->hasAny(['imei', 'color', 'physicalCondition', 'accessories', 'expectedDate']))
         <details class="mais-detalhes" @if ($detalhesComErro) open @endif>
             <summary>Mais detalhes (opcional): IMEI, cor, condições, acessórios e prazo</summary>
-            <p>
-                <label for="imei">IMEI (15 dígitos)</label>
-                <input id="imei" type="text" inputmode="numeric" wire:model="imei" autocomplete="off" maxlength="24">
-                @error('imei') <span class="erro" role="alert">{{ $message }}</span> @enderror
-            </p>
+            @if ($picker['type']->hasImei())
+                <p>
+                    <label for="imei">IMEI (15 dígitos)</label>
+                    <input id="imei" type="text" inputmode="numeric" wire:model="imei" autocomplete="off" maxlength="24">
+                    @error('imei') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                </p>
+            @endif
             <p>
                 <label for="color">Cor</label>
                 <input id="color" type="text" wire:model="color" autocomplete="off" maxlength="40">

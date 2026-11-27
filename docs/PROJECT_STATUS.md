@@ -56,6 +56,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Correções (2026-11-26, EV-D58b):** testes de relatório que supunham o ano sorteado vazio passam a comparar a variação; busca de cliente e de OS com letras não procura mais telefone, IMEI nem número.
 - **D-58 (2026-11-26, EV-D58):** protocolo da OS por ano (001/26), recomeçando em 001 a cada ano por loja; busca por "12/26".
 - **D-59 (2026-11-26, EV-D59):** telas que se ajustam a computador, tablet e celular: menu lateral a partir de 1024 px, conteúdo fluido e menu em grade de atalhos no celular.
+- **D-61 (2026-11-27, EV-D61):** escolha de tipo, marca, modelo e armazenamento do aparelho na venda, no estoque e na OS, com lista pronta e os modelos que a loja acrescenta; termo de garantia e IMEI só para celular e tablet.
 - **D-60 (2026-11-26, EV-D60):** marca d'água com o logotipo da loja no termo de garantia e aviso na venda quando a loja ainda não enviou o logotipo.
 - **D-57 (2026-11-24, EV-D57):** logotipo da loja em "Dados da loja" (recodificado, bordas cortadas, 600 px) e no canto direito do cabeçalho do termo de garantia.
 - **D-56 (2026-11-24, EV-D56):** venda de aparelho com o cliente do cadastro e termo de garantia em PDF (novo 1 ano, seminovo 6 meses, usado 3 meses), com dompdf 3.1.6.

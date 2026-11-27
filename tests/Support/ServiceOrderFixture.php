@@ -34,6 +34,8 @@ final class ServiceOrderFixture
             $o['lock'] ?? 'not_informed',
             $o['defect'] ?? 'Nao liga',
             $o['date'] ?? '',
+            $o['type'] ?? 'phone',
+            $o['storage'] ?? '',
         );
     }
 

@@ -9,6 +9,7 @@ use App\Domain\ServiceOrders\Actions\OpenServiceOrderAtCounter;
 use App\Domain\ServiceOrders\Data\IntakeData;
 use App\Domain\ServiceOrders\Enums\LockAccessStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Livewire\Devices\PicksDevice;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -20,11 +21,14 @@ use Livewire\Component;
 /**
  * Recebimento do aparelho para o cliente da rota. Nao ha campo de senha, PIN ou padrao (D-06). D-39: os campos opcionais
  * ficam recolhidos e o orcamento (mao de obra e peca com o valor cobrado) pode entrar ja na abertura.
+ * D-61: tipo, marca, modelo e armazenamento pela mesma escolha da venda e do estoque.
  */
 #[Layout('layouts.app')]
 #[Title('Abrir ordem de serviço')]
 final class Form extends Component
 {
+    use PicksDevice;
+
     #[Locked]
     public int $customerId;
 
@@ -39,6 +43,8 @@ final class Form extends Component
     public string $imei = '';
 
     public string $color = '';
+
+    public string $storage = '';
 
     public string $physicalCondition = '';
 
@@ -70,7 +76,7 @@ final class Form extends Component
         $erros = [];
         $dados = $orcamento = null;
         try {
-            $dados = IntakeData::make($this->brand, $this->model, $this->imei, $this->color, $this->physicalCondition, $this->accessories, $this->lockStatus, $this->reportedDefect, $this->expectedDate);
+            $dados = IntakeData::make($this->brand, $this->model, $this->imei, $this->color, $this->physicalCondition, $this->accessories, $this->lockStatus, $this->reportedDefect, $this->expectedDate, $this->deviceType, $this->storage);
         } catch (ValidationException $e) {
             $erros += $e->errors();
         }
@@ -87,6 +93,12 @@ final class Form extends Component
         $this->redirectRoute('ordens.show', ['order' => $os->public_id]);
     }
 
+    /** @return array{brand: string, model: string, storage: string, imei: string} */
+    protected function deviceFields(): array
+    {
+        return ['brand' => 'brand', 'model' => 'model', 'storage' => 'storage', 'imei' => 'imei'];
+    }
+
     public function render(): View
     {
         $c = Customer::query()->findOrFail($this->customerId);
@@ -96,7 +108,7 @@ final class Form extends Component
             'customer' => $c,
             'lockOptions' => LockAccessStatus::cases(),
             'technicians' => $this->quote->enabled ? app(ListAssignableTechnicians::class)->handle() : collect(),
-            'brands' => ['Samsung', 'Apple', 'Motorola', 'Xiaomi', 'Realme', 'LG', 'Asus', 'Positivo', 'Multilaser', 'Nokia'],
+            'picker' => $this->devicePicker(),
         ]);
     }
 }

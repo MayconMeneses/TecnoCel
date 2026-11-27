@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance\Actions;
 
+use App\Domain\Devices\Actions\RememberDeviceModel;
 use App\Domain\Finance\BuyerCustomer;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
@@ -30,7 +31,7 @@ class RecordStoreSale
 
     public function __construct(private readonly StockLedger $livro) {}
 
-    /** @param  array{brand?: string, model?: string, condition?: string, imei?: string, color?: string, storage?: string}  $device */
+    /** @param  array{type?: string, brand?: string, model?: string, condition?: string, imei?: string, color?: string, storage?: string}  $device */
     public function handle(User $ator, string $kind, string $description, string $quantity, string $unitPrice, string $unitCost, string $method, array $device = [], string $stockItem = '', string $customer = ''): StoreSale
     {
         Gate::forUser($ator)->authorize('create', StoreSale::class);
@@ -71,6 +72,9 @@ class RecordStoreSale
                 $this->livro->assertAvailable($item, $qtd);
             }
             $venda->save();
+            if ($aparelho !== null) {
+                app(RememberDeviceModel::class)->handle($aparelho->type, $aparelho->brand, $aparelho->model, $aparelho->storage);
+            }
             if ($item !== null) {
                 $this->livro->record($item, MovementType::Sale, -$qtd, $ator, vendaId: $venda->id);
             }
@@ -98,6 +102,7 @@ class RecordStoreSale
         }
 
         return [
+            'device_type' => $item->device_type?->value,
             'device_brand' => $item->device_brand,
             'device_model' => $item->device_model,
             'device_condition' => $item->device_condition?->value,

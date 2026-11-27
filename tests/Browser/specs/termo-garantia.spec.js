@@ -16,7 +16,7 @@ test('venda de aparelho gera o termo de garantia em PDF', async ({ page }) => {
     await expect(page.getByRole('heading', { name: nome })).toBeVisible();
 
     await abrir(page, '/vendas');
-    await page.getByLabel('Aparelho celular', { exact: true }).check();
+    await page.getByLabel('Aparelho', { exact: true }).check();
     await page.getByLabel('Marca', { exact: true }).fill('Motorola');
     await page.getByLabel('Modelo', { exact: true }).fill(`G${marca}`);
     await page.getByLabel('Seminovo', { exact: true }).check();
