@@ -47,10 +47,18 @@ function tonsDaMarca(string $uri): array
     return [$menor, imagecolorat($img, 0, 0) & 0xFF, imagecolorat($img, intdiv($w, 2), intdiv($h, 2)) & 0xFF];
 }
 
-it('sem logotipo nao ha marca d\'agua', function () {
+it('sem logotipo da loja a marca d\'agua usa a logo do sistema; com logotipo, a da loja substitui (D-62)', function () {
+    $padraoBytes = (string) file_get_contents(resource_path(StoreLogo::DEFAULT_TERM_LOGO));
     Storage::disk(StoreLogo::DISK)->delete(StoreLogo::path(F::LOJA_B));
+    $padrao = StoreLogoWatermark::for(F::LOJA_B);
+    logoDaLojaB(600, 240, 255, 30);
+    $daLoja = StoreLogoWatermark::for(F::LOJA_B);
 
-    expect(StoreLogoWatermark::for(F::LOJA_B))->toBeNull();
+    expect($padrao)->not->toBeNull()->and(StoreLogo::dataUri(F::LOJA_B))->not->toBeNull()
+        ->and(StoreLogo::termBytes(F::LOJA_B))->not->toBe($padraoBytes)
+        ->and($daLoja['uri'] ?? '')->not->toBe($padrao['uri'] ?? '');
+    Storage::disk(StoreLogo::DISK)->delete(StoreLogo::path(F::LOJA_B));
+    expect(StoreLogo::dataUri(F::LOJA_B))->toBeNull()->and(StoreLogo::termBytes(F::LOJA_B))->toBe($padraoBytes);
 });
 
 it('logotipo largo ocupa a largura util da folha, centrado na altura; alto ocupa a altura, centrado na largura', function () {

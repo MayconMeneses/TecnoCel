@@ -50,9 +50,12 @@
                 <div><dt>Consertos concluídos</dt><dd data-mes="completed">{{ $r->counts['completed'] }}</dd></div>
                 <div><dt>Aparelhos entregues</dt><dd data-mes="delivered">{{ $r->counts['delivered'] }}</dd></div>
                 <div><dt>Faturamento (recebido)</dt><dd data-mes="revenue">{{ $r->result->revenue->format() }}</dd></div>
+                {{-- Vendas no balcao (D-42) e a soma com as OS, os mesmos numeros do relatorio do mes. --}}
+                <div><dt>Vendas no balcão</dt><dd data-mes="sales">{{ $r->operations->sales->format() }}</dd></div>
+                <div><dt>Receita total (OS e vendas)</dt><dd data-mes="total_revenue">{{ $r->operations->totalRevenue->format() }}</dd></div>
                 <div><dt>A receber no fim do mês</dt><dd data-mes="receivable">{{ $r->receivable->format() }}</dd></div>
             </dl>
-            <p class="dica">Faturamento é o que entrou de fato, menos estornos. Detalhes em Relatórios.</p>
+            <p class="dica">Faturamento é o que as ordens de serviço receberam de fato, menos estornos; as vendas no balcão entram na receita total. Detalhes em Relatórios.</p>
         </section>
     @endif
 @endsection

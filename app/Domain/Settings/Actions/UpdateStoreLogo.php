@@ -31,6 +31,20 @@ class UpdateStoreLogo
     public function handle(User $ator, string $caminhoTemporario): void
     {
         $this->autorizar($ator);
+        $bytes = $this->prepare($caminhoTemporario);
+
+        DB::transaction(function () use ($ator, $bytes): void {
+            Storage::disk(StoreLogo::DISK)->put(StoreLogo::path($ator->store_id), $bytes);
+            $this->auditoria->handle($ator, AuditAction::StoreLogoChanged, null, null, 'Logotipo da loja', [], ['logo' => 'imagem '.substr(hash('sha256', $bytes), 0, 12)]);
+        });
+    }
+
+    /**
+     * Valida e prepara a imagem do logotipo (JPEG de ate 600 px, bordas cortadas, fundo escuro quando precisa), sem
+     * gravar nada. Tambem gerou a logo padrao do termo (resources/brand/logo-termo.jpg) a partir da marca do sistema.
+     */
+    public function prepare(string $caminhoTemporario): string
+    {
         $foto = $this->reprocessar->handle($caminhoTemporario);
         $original = @imagecreatefromstring((string) file_get_contents($caminhoTemporario));
         $escuro = $original !== false && $this->feitoParaFundoEscuro($original);
@@ -49,12 +63,8 @@ class UpdateStoreLogo
         $menor = $maior > StoreLogo::MAX_SIDE ? imagescale($img, max(1, intdiv(imagesx($img) * StoreLogo::MAX_SIDE, $maior))) : $img;
         ob_start();
         imagejpeg($menor === false ? $img : $menor, null, 88);
-        $bytes = (string) ob_get_clean();
 
-        DB::transaction(function () use ($ator, $bytes): void {
-            Storage::disk(StoreLogo::DISK)->put(StoreLogo::path($ator->store_id), $bytes);
-            $this->auditoria->handle($ator, AuditAction::StoreLogoChanged, null, null, 'Logotipo da loja', [], ['logo' => 'imagem '.substr(hash('sha256', $bytes), 0, 12)]);
-        });
+        return (string) ob_get_clean();
     }
 
     public function remove(User $ator): void

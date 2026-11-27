@@ -74,6 +74,7 @@ Convenções:
 | D-59 | Telas que se ajustam ao computador, tablet e celular (menu lateral) | DECIDIDO |
 | D-60 | Marca d'água com o logotipo no termo de garantia | DECIDIDO |
 | D-61 | Escolha de tipo, marca, modelo e armazenamento do aparelho | DECIDIDO |
+| D-62 | Logo do sistema no termo, vendas no resumo do painel e barra só com a logo | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -628,6 +629,14 @@ Convenções:
 - **Garantia por tipo (dono, 2026-11-27):** só celular e tablet geram o termo de garantia da D-56 e têm IMEI; relógio e fone/caixa de som vendem sem termo e sem IMEI. A opção "Aparelho celular" da venda e do estoque passa a se chamar "Aparelho".
 - **Decisão técnica:** o catálogo só sugere. Venda, estoque e OS continuam gravando marca, modelo e armazenamento como texto (relatórios, busca, termo e retorno em garantia leem esse texto) e ganham `device_type`; a OS ganha `device_storage`. As linhas antigas ficam sem tipo e contam como celular; nada é reescrito. A lista pronta fica no código, um arquivo por marca (`app/Domain/Devices/Catalog/Brands`), com fonte e data em `docs/research/DEVICE_CATALOG.md` (dados PROVÁVEIS). O que a loja acrescenta fica em `device_models` (`store_id`, RLS forçada, índice único sem diferença de maiúsculas), gravado só dentro da transação da venda, do estoque ou da OS, com a permissão delas: sem tela nem permissão nova. Na tela, o resultado da pesquisa é escolhido pela posição; nenhum texto do aparelho vem pronto do navegador para uma ação.
 - **Consequências:** migration `create_device_catalog` (tabela, colunas e o gatilho de venda imutável com `device_type`), `DeviceType`, `BuiltInCatalog`, `DeviceCatalog`, `DeviceModel`, `RememberDeviceModel`, trait `PicksDevice` e parcial `devices/escolha` (estoque, venda e OS), `DeviceData` e `IntakeData` com tipo e armazenamento, `StoreSale::hasWarrantyTerm()`; testes DeviceCatalogTest, DevicePickerTest e aparelho.spec.js.
+
+## D-62 — Logo do sistema no termo, vendas no resumo do painel e barra só com a logo
+
+- **Status / data:** DECIDIDO, 2026-11-27 (dono: "o valor do resumo referente ao mês não está atualizando, só o relatório"; o termo de uma venda simulada "não saiu a logo do lado direito nem a marca d'água"; "inicialmente use a logo do sistema, mas quero que nos dados da loja tenha a opção de adicionar a logo, onde assim que for adicionada a logo deve ser substituída e a marca d'água também"; "tire esse nome que está acima da logo").
+- **Resumo do painel:** o painel mostrava só o faturamento das OS (D-04); a venda no balcão aparecia só no relatório. O resumo do mês passa a ter "Vendas no balcão" e "Receita total (OS e vendas)", os mesmos números do relatório. O faturamento das OS continua separado.
+- **Logo no termo:** a homologação não tinha logotipo da loja enviado (pasta vazia, nenhum envio no registro do servidor). Agora, sem o logotipo da loja, o termo usa a logo do sistema no cabeçalho e na marca d'água; o logotipo enviado em "Dados da loja" substitui os dois. A logo do sistema para o papel é um JPEG gerado uma vez de `public/brand/logo.svg` (letras brancas em cinza-escuro, mesmo tratamento do envio) por `scripts/brand/logo-termo.sh`, guardado em `resources/brand/logo-termo.jpg`. O aviso da venda diz que o termo sai com a logo do sistema e onde enviar a da loja.
+- **Barra:** com logomarca, o nome do produto e da loja sai da tela e fica só para leitor de tela.
+- **Consequências:** `StoreLogo::termBytes()` e `termDataUri()`, `UpdateStoreLogo::prepare()`, `StoreLogoWatermark`, `WarrantyTermPdf`, `painel.blade.php`, layout; PanelTest, LogoTest, StoreLogoTest e StoreLogoWatermarkTest.
 
 ## Decisões técnicas (T-xx)
 

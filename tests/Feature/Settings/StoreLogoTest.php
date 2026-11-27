@@ -94,7 +94,7 @@ it('recusa arquivo que nao e imagem, atendente e senha vencida', function () {
     expect(fn () => F::em(F::LOJA_A, fn () => app(UpdateStoreLogo::class)->handle($admin, I::arquivo(I::png()))))->toThrow(RecentPasswordRequiredException::class);
 });
 
-it('o termo de garantia leva o logotipo no cabecalho; sem logotipo, o PDF continua saindo', function () {
+it('o termo de garantia leva o logotipo da loja no cabecalho; sem ele, a logo do sistema', function () {
     $admin = X::admin();
     $cliente = C::criar(F::LOJA_A);
     $venda = F::em(F::LOJA_A, fn () => app(RecordStoreSale::class)->handle($admin, 'device', '', '1', '900,00', '', 'pix',
@@ -105,8 +105,13 @@ it('o termo de garantia leva o logotipo no cabecalho; sem logotipo, o PDF contin
     F::em(F::LOJA_A, fn () => app(UpdateStoreLogo::class)->handle($admin, I::arquivo(I::jpeg(300, 120))));
     $com = F::em(F::LOJA_A, fn () => app(WarrantyTermPdf::class)->render($venda->refresh()));
 
-    expect(substr($sem, 0, 5))->toBe('%PDF-')->and($sem)->not->toContain('/Subtype /Image')
-        ->and($com)->toContain('/Subtype /Image');
+    // D-62: sem o logotipo da loja o termo leva a logo do sistema; com ele, o da loja substitui.
+    $padrao = 'data:image/jpeg;base64,'.base64_encode((string) file_get_contents(resource_path(StoreLogo::DEFAULT_TERM_LOGO)));
+    expect(substr($sem, 0, 5))->toBe('%PDF-')->and($sem)->toContain('/Subtype /Image')
+        ->and($com)->toContain('/Subtype /Image')
+        ->and(F::em(F::LOJA_A, fn () => StoreLogo::termDataUri(F::LOJA_A)))->not->toBe($padrao);
+    F::em(F::LOJA_A, fn () => app(UpdateStoreLogo::class)->remove($admin));
+    expect(F::em(F::LOJA_A, fn () => StoreLogo::termDataUri(F::LOJA_A)))->toBe($padrao);
 });
 
 it('tela: o administrador envia e remove o logotipo em Dados da loja', function () {

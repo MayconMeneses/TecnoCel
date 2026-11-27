@@ -1,11 +1,10 @@
-{{-- O termo usa o logotipo da propria loja (D-57), que e diferente da marca do sistema na barra. Sem ele, o termo sai sem
-     logotipo e sem marca d'agua: avisa onde enviar. --}}
+{{-- O termo usa o logotipo da propria loja (D-57); sem ele, a logo do sistema (D-62). Avisa onde enviar o da loja. --}}
 @unless ($storeHasLogo)
-    <p class="dica" data-sem-logo>O termo sai sem o logotipo da loja.
+    <p class="dica" data-sem-logo>O termo sai com a logo do sistema.
         @can('store.settings.manage')
-            Envie o logotipo em <a href="{{ route('loja.dados') }}">Dados da loja</a>.
+            Para usar a logo da loja, envie em <a href="{{ route('loja.dados') }}">Dados da loja</a>.
         @else
-            Peça ao administrador para enviar o logotipo em Dados da loja.
+            Para usar a logo da loja, peça ao administrador para enviar em Dados da loja.
         @endcan
     </p>
 @endunless

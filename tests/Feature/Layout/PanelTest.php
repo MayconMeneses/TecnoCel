@@ -1,7 +1,10 @@
 <?php
 
+use App\Domain\Finance\Actions\RecordStoreSale;
 use App\Domain\Identity\Enums\Role;
 use App\Domain\Identity\Models\User;
+use App\Domain\Reports\PeriodChoice;
+use App\Domain\Reports\StoreReport;
 use App\Domain\ServiceOrders\Actions\SummarizeOpenOrders;
 use App\Livewire\ServiceOrders\Index;
 use Livewire\Livewire;
@@ -81,4 +84,19 @@ it('o link da etapa abre a lista ja filtrada por status (filtro no endereco)', f
             ->set('search', (string) $os->number)->assertSee($os->protocol())
             ->set('search', (string) $outra->number)->assertDontSee($outra->protocol());
     });
+});
+
+it('o resumo do mes do painel muda com a venda no balcao e mostra os mesmos numeros do relatorio', function () {
+    $admin = X::admin();
+    $valor = fn (string $html, string $chave): string => preg_match('#data-mes="'.$chave.'">([^<]*)<#', $html, $m) === 1 ? html_entity_decode($m[1]) : '';
+    C::como($admin);
+    $antes = $this->get('/painel')->assertOk()->getContent();
+
+    F::em(F::LOJA_A, fn () => app(RecordStoreSale::class)->handle($admin, 'accessory', 'Capinha do painel', '1', '37,00', '', 'pix'));
+    $depois = $this->get('/painel')->assertOk()->getContent();
+    $relatorio = F::em(F::LOJA_A, fn () => StoreReport::build(PeriodChoice::currentMonth()->period));
+
+    expect($valor($depois, 'sales'))->toBe($relatorio->operations->sales->format())->not->toBe($valor($antes, 'sales'))
+        ->and($valor($depois, 'total_revenue'))->toBe($relatorio->operations->totalRevenue->format())->not->toBe($valor($antes, 'total_revenue'))
+        ->and($valor($depois, 'revenue'))->toBe($valor($antes, 'revenue'));
 });

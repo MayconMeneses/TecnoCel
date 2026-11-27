@@ -23,7 +23,7 @@ afterEach(function () {
 });
 
 it('sem arquivo de logomarca o cabecalho nao mostra imagem', function () {
-    expect($this->get('/login')->assertOk()->getContent())->not->toContain('data-logo');
+    expect($this->get('/login')->assertOk()->getContent())->not->toContain('data-logo')->not->toContain('<div class="sr-only">');
 });
 
 it('com brand/logo.svg a logomarca aparece abaixo do nome, com texto alternativo', function () {
@@ -31,7 +31,9 @@ it('com brand/logo.svg a logomarca aparece abaixo do nome, com texto alternativo
 
     $html = $this->get('/login')->assertOk()->getContent();
     expect($html)->toContain('class="topo-logo" src="'.asset('brand/logo.svg').'"')
-        ->toContain('alt="'.e(config('tecnocel.logo_alt')).'"');
+        ->toContain('alt="'.e(config('tecnocel.logo_alt')).'"')
+        // Com logomarca, o nome do produto e da loja sai da tela e fica so para leitor de tela (pedido do dono).
+        ->toContain('<div class="sr-only">');
 });
 
 it('as logomarcas publicadas sao SVG sem script, sem evento, sem endereco externo e sem fundo', function () {

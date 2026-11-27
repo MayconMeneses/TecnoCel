@@ -24,7 +24,8 @@
     <header class="topo">
         <div class="topo-faixa">
             <div class="topo-identidade">
-                <div>
+                {{-- Com logomarca, o nome do produto e da loja sai da tela (pedido do dono) e fica so para leitor de tela. --}}
+                <div @class(['sr-only' => $logo])>
                     <span class="topo-marca">{{ $produto }}</span>
                     @if ($nomeDaLoja)
                         <span class="topo-loja"> · {{ $nomeDaLoja }}</span>

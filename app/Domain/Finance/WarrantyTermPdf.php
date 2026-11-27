@@ -37,7 +37,7 @@ final class WarrantyTermPdf
             'boughtAt' => $compra,
             'validUntil' => $compra->addMonthsNoOverflow($venda->device_condition->warrantyMonths()),
             'issuedAt' => CarbonImmutable::now(self::TIMEZONE),
-            'logo' => StoreLogo::dataUri($venda->store_id),
+            'logo' => StoreLogo::termDataUri($venda->store_id),
             'watermark' => StoreLogoWatermark::for($venda->store_id),
         ])->render();
 

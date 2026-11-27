@@ -3,11 +3,10 @@
 namespace App\Domain\Settings;
 
 use GdImage;
-use Illuminate\Support\Facades\Storage;
 
 /**
- * Marca d'agua do termo de garantia: o logotipo da loja (D-57) em tons de cinza bem claros, ocupando a folha. E feita na
- * hora a partir do JPEG ja recodificado da loja, sem gravar nada. O logotipo feito para fundo escuro (letras claras sobre
+ * Marca d'agua do termo de garantia: o logotipo do termo (o da loja, D-57, ou a logo do sistema, D-62) em tons de
+ * cinza bem claros, ocupando a folha. E feita na hora a partir do JPEG ja recodificado, sem gravar nada. O logotipo feito para fundo escuro (letras claras sobre
  * fundo quase preto) e invertido antes, para virar desenho cinza sobre branco e nao um retangulo escuro na pagina.
  * A medida (em mm) cabe na area util da folha A4 e fica centrada, para o texto do termo continuar legivel por cima.
  */
@@ -24,11 +23,8 @@ final class StoreLogoWatermark
     /** @return array{uri: string, width: float, height: float, top: float, left: float}|null */
     public static function for(int $storeId): ?array
     {
-        $disco = Storage::disk(StoreLogo::DISK);
-        if (! $disco->exists(StoreLogo::path($storeId))) {
-            return null;
-        }
-        $img = @imagecreatefromstring((string) $disco->get(StoreLogo::path($storeId)));
+        $bytes = StoreLogo::termBytes($storeId);
+        $img = $bytes === null || $bytes === '' ? false : @imagecreatefromstring($bytes);
         if ($img === false) {
             return null;
         }
