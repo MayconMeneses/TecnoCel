@@ -79,6 +79,10 @@ Convenções:
 | D-64 | Estilo de botão por função e nome completo no Bem-vindo | DECIDIDO |
 | D-65 | Estilo do painel em todas as telas: cabeçalho com ícone e ícone em cada botão | DECIDIDO |
 | D-66 | Aba Garantias, termo de garantia do conserto e valor da peça opcional no balcão | DECIDIDO |
+| D-67 | Pagamentos: maquininha com taxas e parcelas, Pix com QR do valor e troco no dinheiro | DECIDIDO (em implementação) |
+| D-68 | Lembrete de fechamento do mês no painel | DECIDIDO |
+| D-69 | Instalar o sistema pelo navegador (ícone na área de trabalho e janela própria) | DECIDIDO |
+| D-70 | Senha de desbloqueio do aparelho guardada protegida (muda a D-06) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -687,4 +691,33 @@ Modelo para nova entrada:
 - **Termo de garantia do conserto:** PDF emitido depois da entrega da OS consertada (que é quando a garantia existe): dados e logotipo da loja (com a marca d'água da D-62), OS, entrega, garantia até, cliente, aparelho, defeito, itens do orçamento aprovado com o valor e a garantia de cada um, subtotal, desconto e total, o prazo (legal e contratual), as condições, o termo da loja gravado na entrega e as assinaturas. Botão no quadro de Garantia da OS e na aba Garantias. Como traz preços, só baixa quem vê os valores da OS (`service_order.view_values`); o técnico não. Sem garantia, outra loja ou OS fora da visão: 404. O modelo enviado pelo dono serviu só de leiaute; nenhum nome ou dado dele foi copiado.
 - **Valor da peça opcional no balcão:** o campo é o valor cobrado do cliente pela peça, não o custo da loja (o custo fica no livro de custos, que o atendente não vê). Agora é opcional: em branco, a peça entra no orçamento por R$ 0,00, já dentro da mão de obra. Sem mão de obra, a peça precisa do valor. A tela diz isso abaixo do campo.
 - **Consequências:** `SearchWarranties`, `Livewire\Warranty\Index`, `RepairWarrantyTermPdf`, `RepairWarrantyTermController`, `SafePdf` (o gerador comum dos dois termos), partes comuns do PDF em `pdf/partials`, ícone `garantia`; testes WarrantySearchTest, RepairWarrantyTermTest, CounterQuoteTest, varredura.spec e financeiro-relatorios.spec.
+
+## D-67 — Pagamentos: maquininha com taxas e parcelas, Pix com QR do valor e troco no dinheiro
+
+- **Status / data:** DECIDIDO, 2026-11-28; muda a D-21 (que deixava a v1 sem parcelamento, maquininha e taxa). Pedido do dono: no crédito, as parcelas com o juros da maquininha cadastrada, "exatamente como na máquina de cartão"; no Pix, o QR Code; no dinheiro, o valor recebido e o troco; um ícone no menu para cadastrar isso.
+- **Taxas (escolha do dono):** a loja cadastra cada maquininha (empresa, modelo, apelido) com a taxa do débito e a de cada parcela do crédito (1x a 12x). Não há atualização automática: a taxa depende do plano da conta da loja e nenhuma empresa pesquisada publica a tabela do lojista por API (Ton/Stone: só a API da conta, sem as taxas de cartão; pesquisa de 2026-11-28). O sistema avisa para revisar a tabela depois de 30 dias. A maquininha da loja é a Ton com chip, sem impressora e com aproximação (T2); as taxas vêm do app da Ton da própria loja.
+- **Conta igual à máquina:** quando o cliente paga o juros, o valor a digitar na máquina é preço ÷ (1 − taxa da parcela), arredondado para cima no centavo, para a loja receber o preço inteiro; as parcelas são o total dividido, com os centavos que sobram na primeira. Quando a loja paga o juros, o cliente paga o preço e o sistema mostra a taxa estimada e o líquido. Quem paga é escolhido na hora (escolha do dono).
+- **Como grava (escolha do dono):** a venda e o pagamento ficam com o preço (é o que conta como faturamento, D-04); o acréscimo do cartão, a taxa estimada, a maquininha, as parcelas e quem pagou o juros ficam gravados ao lado, no comprovante e no relatório, sem inflar o faturamento nem passar do valor fixado na entrega da OS (D-17).
+- **Quem vê (escolha do dono):** o atendente vê as parcelas e o total que o cliente paga; a taxa e o líquido da loja, só o administrador.
+- **Pix (escolha do dono):** a loja cadastra a chave Pix, o nome e a cidade do recebedor (e pode enviar a imagem do QR da conta como reserva, com limite alto). Em cada venda o sistema gera um QR Code estático do Pix já com o valor (padrão BR Code do Banco Central), mais o "copia e cola". O QR estático não confirma o pagamento sozinho: o atendente confere no app do banco.
+- **Dinheiro:** valor recebido e troco, calculados no servidor.
+- **Onde vale (escolha do dono):** venda no balcão, carrinho e pagamento da OS. Menu "Pagamentos" para o cadastro (quem gerencia os dados da loja).
+
+## D-68 — Lembrete de fechamento do mês no painel
+
+- **Status / data:** DECIDIDO, 2026-11-28 (dono: "todo dia 1 do mês tenha um lembrete na tela principal, de fechamento de mês, para ser verificado as informações; com um x para fechar; ao lado do nome Painel").
+- **Como funciona:** a partir do dia 1, quem vê relatórios vê ao lado do título "Painel" o lembrete "Fechamento do mês: confira as informações de <mês que acabou>", com o link para o relatório desse mês. O "x" fecha só para quem fechou e só naquele mês (tabela `month_close_dismissals`, por loja, com RLS, somente inserção); no mês seguinte volta. Se ninguém entrar no dia 1, o lembrete continua nos dias seguintes até ser fechado. O relatório passou a aceitar o mês pelo endereço (`?ano=2026&mes=11`).
+
+## D-69 — Instalar o sistema pelo navegador
+
+- **Status / data:** DECIDIDO, 2026-11-28 (dono: "gere um instalador para computador quando a pessoa quiser instalar"; escolheu "instalar pelo navegador" em vez de um programa .exe próprio).
+- **Como funciona:** o sistema publica um manifesto de aplicativo (`/manifest.webmanifest`, com o nome do produto da config, D-12, início no painel, janela própria e ícones de 192 e 512 px, um de máscara). No Chrome ou no Edge aparece o ícone de instalar na barra de endereço; instalado, o sistema ganha ícone na área de trabalho e abre numa janela própria. O painel tem a explicação, recolhida. Sem service worker: não funciona sem internet (PWA offline continua fora do escopo); atualiza sozinho como o site. Critério do Chrome consultado em 2026-11-28: desde a versão 112 no computador, instalar pelo menu não exige service worker.
+- **Consequências:** `WebManifestController`, rota pública sem dado de loja, ícones gerados de `public/favicon.svg` por `scripts/brand/icones-app.sh`; testes WebManifestTest e instalar.spec (o próprio Chromium confirma que dá para instalar).
+
+## D-70 — Senha de desbloqueio do aparelho guardada protegida (muda a D-06)
+
+- **Status / data:** DECIDIDO, 2026-11-28 (dono: "quando o cliente informa o desbloqueio, aparecer um campo para adicionar a senha de desbloqueio, porque posso esquecer"; escolheu "guardar protegida" depois de ver o risco).
+- **Risco explicado ao dono:** a senha abre o celular do cliente (fotos, bancos, conversas); vazamento é dano grave ao cliente e à loja (LGPD, necessidade e segurança).
+- **Como funciona:** campo opcional que aparece só quando o cliente informa o desbloqueio. A senha ou o padrão fica numa tabela própria, separada da OS, só criptografada com a chave da aplicação (nunca em texto puro, nunca em log, nunca na lista ou na busca). Só o técnico atribuído à OS e o administrador veem, tocando em "Ver senha", e cada visualização fica registrada na auditoria (quem e quando, sem a senha). A senha é apagada sozinha na entrega do aparelho e no cancelamento da OS.
+- **D-06 continua para o resto:** nenhuma coluna de senha em `service_orders`, `customers` ou `store_settings` (o teste da D-06 segue valendo); a exceção é só a tabela própria, criptografada e temporária.
 

@@ -2,7 +2,11 @@
 
 namespace App\Domain\Devices\Catalog\Brands;
 
-/** Lista pronta (D-61): Samsung. Capacidades em GB (1024 = 1 TB). Fonte e data em docs/research/DEVICE_CATALOG.md. */
+/**
+ * Lista pronta (D-61): Samsung. Capacidades em GB (1024 = 1 TB). Galaxy A em SamsungGalaxyA; aqui S (S10 ao S26), Note e
+ * os dobraveis Z (Flip3/Fold3 ao Flip8/Fold8), atualizacao de 2026-11-28 (Wikipedia e Samsung Brasil). Note10 e Note20
+ * sem capacidade confirmada: a loja digita. Fontes em docs/research/DEVICE_CATALOG.md.
+ */
 final class Samsung
 {
     public const BRAND = 'Samsung';
@@ -12,26 +16,29 @@ final class Samsung
     {
         return [
             'phone' => [
-                'Galaxy A05' => [64, 128],
-                'Galaxy A05s' => [64, 128],
-                'Galaxy A06' => [64, 128],
-                'Galaxy A07' => [64, 128, 256],
-                'Galaxy A14' => [64, 128],
-                'Galaxy A15' => [128, 256],
-                'Galaxy A15 5G' => [128, 256],
-                'Galaxy A16' => [128, 256],
-                'Galaxy A16 5G' => [128, 256],
-                'Galaxy A17 5G' => [128, 256],
-                'Galaxy A24' => [128],
-                'Galaxy A25 5G' => [128, 256],
-                'Galaxy A26 5G' => [128, 256],
-                'Galaxy A34 5G' => [128, 256],
-                'Galaxy A35 5G' => [128, 256],
-                'Galaxy A36 5G' => [128, 256],
-                'Galaxy A54 5G' => [128, 256],
-                'Galaxy A55 5G' => [128, 256],
-                'Galaxy A56 5G' => [128, 256],
+                ...SamsungGalaxyA::phones(),
+                'Galaxy S10e' => [128, 256],
+                'Galaxy S10' => [128, 512],
+                'Galaxy S10+' => [128, 512, 1024],
+                'Galaxy S10 Lite' => [128],
+                'Galaxy Note10' => [],
+                'Galaxy Note10+' => [],
+                'Galaxy S20' => [128],
+                'Galaxy S20+' => [128, 256, 512],
+                'Galaxy S20 Ultra' => [128, 256, 512],
+                'Galaxy S20 FE' => [128, 256],
+                'Galaxy Note20' => [],
+                'Galaxy Note20 Ultra' => [],
+                'Galaxy S21' => [128, 256],
+                'Galaxy S21+' => [128, 256],
+                'Galaxy S21 Ultra' => [128, 256, 512],
+                'Galaxy S21 FE' => [128, 256],
+                'Galaxy S22' => [128, 256],
+                'Galaxy S22+' => [128, 256],
+                'Galaxy S22 Ultra' => [128, 256, 512, 1024],
                 'Galaxy S23' => [128, 256, 512],
+                'Galaxy S23+' => [128, 256, 512],
+                'Galaxy S23 Ultra' => [256, 512, 1024],
                 'Galaxy S23 FE' => [128, 256],
                 'Galaxy S24' => [128, 256, 512],
                 'Galaxy S24+' => [256, 512],
@@ -42,10 +49,25 @@ final class Samsung
                 'Galaxy S25 Ultra' => [256, 512, 1024],
                 'Galaxy S25 Edge' => [256, 512],
                 'Galaxy S25 FE' => [128, 256, 512],
+                'Galaxy S26' => [256, 512],
+                'Galaxy S26+' => [256, 512],
+                'Galaxy S26 Ultra' => [256, 512, 1024],
+                'Galaxy S26 FE' => [128, 256, 512],
+                'Galaxy Z Flip3' => [128, 256],
+                'Galaxy Z Fold3' => [256, 512],
+                'Galaxy Z Flip4' => [128, 256, 512],
+                'Galaxy Z Fold4' => [256, 512, 1024],
+                'Galaxy Z Flip5' => [256, 512],
+                'Galaxy Z Fold5' => [256, 512, 1024],
                 'Galaxy Z Flip6' => [256, 512],
                 'Galaxy Z Fold6' => [256, 512, 1024],
                 'Galaxy Z Flip7' => [256, 512],
+                'Galaxy Z Flip7 FE' => [128, 256],
                 'Galaxy Z Fold7' => [256, 512, 1024],
+                'Galaxy Z TriFold' => [512, 1024],
+                'Galaxy Z Flip8' => [256, 512],
+                'Galaxy Z Fold8' => [256, 512, 1024],
+                'Galaxy Z Fold8 Ultra' => [256, 512, 1024],
             ],
             'tablet' => [
                 'Galaxy Tab A9' => [64, 128],

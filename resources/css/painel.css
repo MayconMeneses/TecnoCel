@@ -40,3 +40,14 @@
 @media (prefers-reduced-motion: reduce) {
     .acao-principal:hover, .atalho:hover { transform: none; }
 }
+/* D-68: titulo da tela com algo ao lado (lembrete de fechamento do mes). No celular, o lembrete desce para baixo do titulo. */
+@layer components {
+    .titulo-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; margin: 0 0 1.25rem; }
+    .titulo-linha > .cabecalho-tela { margin: 0.25rem 0 0; }
+    .lembrete-fechamento { display: flex; align-items: center; gap: 0.75rem; max-width: 34rem; padding: 0.625rem 0.5rem 0.625rem 0.875rem; color: var(--texto); background: var(--superficie); border: 1px solid var(--atencao); border-left-width: 4px; border-radius: 0.875rem; box-shadow: var(--sombra); }
+    .lembrete-fechamento p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; margin: 0; }
+    .lembrete-fechamento a { min-height: var(--spacing-toque); }
+    .lembrete-icone { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; color: #fff; background: #b45309; border-radius: 0.75rem; }
+    .lembrete-fechamento form { margin: 0 0 0 auto; }
+    .lembrete-fechar { width: var(--spacing-toque); padding: 0; }
+}

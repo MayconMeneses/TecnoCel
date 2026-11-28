@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\WebManifestController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('inicio'));
+// D-69: manifesto do aplicativo para instalar pelo navegador (publico, sem dado de loja).
+Route::get('/manifest.webmanifest', WebManifestController::class)->name('manifesto');
 
 require __DIR__.'/identity.php';
 require __DIR__.'/service_orders.php';

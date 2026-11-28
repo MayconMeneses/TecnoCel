@@ -9,6 +9,7 @@ use App\Domain\ServiceOrders\Actions\OpenServiceOrderAtCounter;
 use App\Domain\ServiceOrders\Data\IntakeData;
 use App\Domain\ServiceOrders\Enums\LockAccessStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\ServiceOrders\UnlockSecretVault;
 use App\Livewire\Devices\PicksDevice;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -52,6 +53,9 @@ final class Form extends Component
 
     public string $lockStatus = 'not_informed';
 
+    /** D-70: senha ou padrao informado pelo cliente; so vai para o cofre (criptografado) e some na entrega. */
+    public string $unlockCode = '';
+
     public string $reportedDefect = '';
 
     public string $expectedDate = '';
@@ -85,12 +89,27 @@ final class Form extends Component
         } catch (ValidationException $e) {
             $erros += $e->errors();
         }
+        try {
+            UnlockSecretVault::clean($this->unlockCode);
+        } catch (ValidationException $e) {
+            $erros += $e->errors();
+        }
         if ($erros !== [] || $dados === null) {
             throw ValidationException::withMessages($erros);
         }
-        $os = $abrir->handle($ator, $this->customerId, $dados, $this->creationKey, $orcamento);
+        $senha = $this->lockStatus === LockAccessStatus::InformedByCustomer->value ? $this->unlockCode : '';
+        $os = $abrir->handle($ator, $this->customerId, $dados, $this->creationKey, $orcamento, $senha);
+        $this->unlockCode = '';
         session()->flash('status', 'Ordem de serviço '.$os->protocol().' aberta.');
         $this->redirectRoute('ordens.show', ['order' => $os->public_id]);
+    }
+
+    /** Mudou para "nao informado" ou "desbloqueado": a senha digitada sai da tela na hora. */
+    public function updatedLockStatus(): void
+    {
+        if ($this->lockStatus !== LockAccessStatus::InformedByCustomer->value) {
+            $this->unlockCode = '';
+        }
     }
 
     /** @return array{brand: string, model: string, storage: string, imei: string} */

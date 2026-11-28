@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\CspReportController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
+use App\Http\Controllers\DismissMonthCloseReminderController;
 use App\Http\Controllers\PanelController;
 use App\Livewire\Customers\Form as CustomerForm;
 use App\Livewire\Customers\Index as CustomerIndex;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Route;
 // Rotas de login, logout, TOTP e senha recente vem do Fortify (config/fortify.php). Aqui ficam as telas proprias.
 Route::middleware(['auth', 'password.change'])->group(function () {
     Route::get('/painel', PanelController::class)->name('painel');
+    // D-68: o "x" do lembrete de fechamento do mes.
+    Route::post('/painel/lembrete-fechamento', DismissMonthCloseReminderController::class)->middleware('throttle:30,1')->name('painel.fechamento.fechar');
     Route::get('/conta/seguranca', [TwoFactorSetupController::class, 'show'])->name('conta.seguranca');
     Route::livewire('/usuarios', UserIndex::class)->middleware('can:users.view')->name('usuarios.index');
     Route::livewire('/usuarios/novo', UserForm::class)->middleware(['can:users.manage', 'password.confirm'])->name('usuarios.novo');

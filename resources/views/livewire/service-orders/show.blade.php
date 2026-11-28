@@ -63,6 +63,7 @@
         </section>
     @endif
     {{-- A chave muda com a versao: depois de uma acao deste detalhe, o bloco de andamento remonta com a versao nova. --}}
+    <livewire:service-orders.unlock-secret-panel :order-id="$order->id" :key="'desbloqueio-'.$order->id.'-'.$order->version" />
     <livewire:service-orders.execution :order-id="$order->id" :key="'andamento-'.$order->id.'-'.$order->version" />
     <livewire:service-orders.delivery :order-id="$order->id" :key="'entrega-'.$order->id.'-'.$order->version" />
     @if ($canSeeWarranty && $order->kind === 'warranty_return')

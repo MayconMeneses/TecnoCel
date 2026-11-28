@@ -12,6 +12,7 @@ use App\Domain\Quotes\Enums\QuoteDecisionChannel;
 use App\Domain\Quotes\Models\QuoteVersion;
 use App\Domain\ServiceOrders\Data\IntakeData;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\ServiceOrders\UnlockSecretVault;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,16 +32,24 @@ final class OpenServiceOrderAtCounter
         private readonly UpdateQuoteDraft $itens,
         private readonly SubmitQuote $enviar,
         private readonly ApproveQuote $aprovar,
+        private readonly UnlockSecretVault $cofre,
     ) {}
 
-    public function handle(User $ator, int $customerId, IntakeData $dados, string $creationKey, ?CounterQuoteData $orcamento): ServiceOrder
+    public function handle(User $ator, int $customerId, IntakeData $dados, string $creationKey, ?CounterQuoteData $orcamento, string $unlockCode = ''): ServiceOrder
     {
         if ($orcamento === null) {
-            return $this->abrir->handle($ator, $customerId, $dados, $creationKey);
+            return DB::transaction(function () use ($ator, $customerId, $dados, $creationKey, $unlockCode): ServiceOrder {
+                $os = $this->abrir->handle($ator, $customerId, $dados, $creationKey);
+                // D-70: a senha informada pelo cliente vai para o cofre, na mesma transacao da abertura.
+                $this->cofre->store($ator, $os, $unlockCode);
+
+                return $os;
+            });
         }
 
-        return DB::transaction(function () use ($ator, $customerId, $dados, $creationKey, $orcamento): ServiceOrder {
+        return DB::transaction(function () use ($ator, $customerId, $dados, $creationKey, $orcamento, $unlockCode): ServiceOrder {
             $os = $this->abrir->handle($ator, $customerId, $dados, $creationKey)->refresh();
+            $this->cofre->store($ator, $os, $unlockCode);
             if (QuoteVersion::query()->where('service_order_id', $os->id)->exists()) {
                 return $os;   // mesmo envio repetido (duplo clique): a OS e o orcamento ja existem
             }

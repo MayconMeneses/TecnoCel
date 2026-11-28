@@ -156,6 +156,7 @@ Conferido por `tests/Unit/Audit/AuditCatalogTest.php`: todo tipo abaixo existe n
 | Webhooks inválidos e CSP | security_events | `webhook_invalid`, `csp_violation` |
 | Alertas | security_events | `security_alert_raised` |
 | Eliminação automática (D-46) | security_events | `retention_purged` |
+| Senha de desbloqueio vista (D-70) | security_events | `unlock_secret_viewed` |
 | Alterações de OS, cancelamentos e entregas | service_order_events | `created`, `assigned`, `status_changed`, `diagnosis_saved`, `delivered`, `attachment_added`, `attachment_removed` |
 | Aprovações e recusas | service_order_events | `quote_sent`, `quote_approved`, `quote_refused`, `quote_revised` |
 | Pagamentos, estornos, ajustes e custos | service_order_events | `payment_recorded`, `refund_recorded`, `adjustment_recorded`, `cost_recorded`, `cost_voided` |

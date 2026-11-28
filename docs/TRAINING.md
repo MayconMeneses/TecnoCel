@@ -45,6 +45,12 @@ Cada pessoa tem o próprio usuário. Nunca compartilhe senha. Quem sai da loja �
 
 **Garantias e termo do conserto:** quando a ordem consertada é entregue, a garantia começa. No quadro "Garantia" da ordem, toque em "Baixar termo de garantia (PDF)" para imprimir ou mandar ao cliente: ele traz os serviços, as peças, os valores e até quando vale a garantia. A aba **Garantias** do menu lista todas, com a situação (vigente ou vencida); pesquise pelo número da ordem (ex.: 123/26), pelo nome do cliente ou pelo aparelho (ex.: "Samsung A15").
 
+**Senha de desbloqueio:** ao abrir a ordem, se o cliente informar a senha ou o padrão, marque "Cliente informou o desbloqueio" e anote no campo que aparece (ex.: 1234 ou 1-4-7-8-9). Ela fica protegida: só o técnico da ordem e o administrador veem, tocando em "Ver senha", e cada visualização fica registrada. A senha é apagada sozinha na entrega e no cancelamento.
+
+**Fechamento do mês:** a partir do dia 1, o painel mostra ao lado do título o lembrete para conferir o mês que acabou, com o link do relatório. Toque no X para fechar; ele volta no mês seguinte.
+
+**Instalar no computador:** no Chrome ou no Edge, clique no ícone de instalar no fim da barra de endereço e confirme. O sistema ganha um ícone na área de trabalho e abre numa janela própria (continua precisando de internet).
+
 **Orçamento no balcão:** o valor da peça é opcional e é o que o cliente paga, não o custo da loja. Em branco, a peça entra sem valor separado (já está na mão de obra).
 
 **Termo de garantia do aparelho:** ao vender um aparelho, escolha o cliente (pesquise pelo nome ou telefone; se não houver, cadastre e pesquise de novo). Depois de registrar, toque em "Baixar termo de garantia (PDF)" para imprimir ou mandar ao cliente. O prazo sai sozinho: novo 1 ano, seminovo 6 meses, usado 3 meses, da data da compra. O link fica também na lista de vendas do mês. Os dados da loja no termo vêm de "Dados da loja", onde o administrador também envia o logotipo (sai no canto direito do cabeçalho). Logotipo com letras brancas e fundo transparente sai sobre um fundo escuro, para não sumir no papel.

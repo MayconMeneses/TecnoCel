@@ -39,6 +39,8 @@ const ROTAS_QUE_MUDAM_ESTADO = [
     'POST livewire/upload-file',
     'POST login',
     'POST logout',
+    // D-68: o "x" do lembrete de fechamento (auth, report.view, CSRF).
+    'POST painel/lembrete-fechamento',
     'POST senha/trocar',
     'POST two-factor-challenge',
     'POST user/confirm-password',

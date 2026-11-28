@@ -10,6 +10,8 @@
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    {{-- D-69: instalar pelo navegador (Chrome e Edge: icone na area de trabalho e janela propria). --}}
+    <link rel="manifest" href="{{ route('manifesto') }}">
     <meta name="theme-color" content="#0a1426">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -98,7 +100,11 @@
             {{-- Conteudo que vem antes do titulo da tela (o cartao da loja no painel, pedido do dono). --}}
             @yield('antes-do-titulo')
             @hasSection('icone')
-                <x-titulo :icone="trim($__env->yieldContent('icone'))">@yield('titulo')</x-titulo>
+                {{-- D-68: o que a tela quiser ao lado do titulo (o lembrete de fechamento do mes no painel). --}}
+                <div class="titulo-linha">
+                    <x-titulo :icone="trim($__env->yieldContent('icone'))">@yield('titulo')</x-titulo>
+                    @yield('ao-lado-do-titulo')
+                </div>
             @else
                 <h1>@yield('titulo')</h1>
             @endif

@@ -57,6 +57,10 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **D-58 (2026-11-26, EV-D58):** protocolo da OS por ano (001/26), recomeçando em 001 a cada ano por loja; busca por "12/26".
 - **D-59 (2026-11-26, EV-D59):** telas que se ajustam a computador, tablet e celular: menu lateral a partir de 1024 px, conteúdo fluido e menu em grade de atalhos no celular.
 - **Auditoria (2026-11-27, EV-AUD-2026-11-27):** 8 defeitos de venda, carrinho, busca e escolha do aparelho corrigidos, com testes.
+- **Em andamento (2026-11-28), retomar daqui:**
+  - D-68 lembrete de fechamento do mês, D-69 instalar pelo navegador e D-70 senha de desbloqueio protegida: prontos e testados (EV-D68, EV-D69, EV-D70).
+  - D-67 pagamentos (maquininha com taxas e parcelas, Pix com QR do valor, troco): decisões registradas; implementação a seguir.
+  - Catálogo de aparelhos atualizado (EV-D61-CAT): iPhone 6s ao 18 Pro Max e Duo, Galaxy A de 2019 a 2026, S10 ao S26, Z, Moto E/G de 2019 a 2026, Redmi/Poco até 2026.
 - **D-66 (2026-11-27, EV-D66):** aba Garantias com pesquisa por OS, cliente ou aparelho; termo de garantia do conserto em PDF depois da entrega; valor da peça opcional no orçamento de balcão.
 - **D-65 (2026-11-27, EV-D65):** o estilo do painel em todas as telas: cabeçalho com o ícone da seção e ícone da função em cada botão; abas de Vendas e Estoque em pílula.
 - **Teste das novidades (2026-11-27, EV-NOV-2026-11-27):** testes de borda e de navegador para D-61 a D-64; um ajuste de semântica (de 0 h às 4 h a saudação é "Boa noite").

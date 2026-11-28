@@ -139,3 +139,30 @@ it('marca e modelo novos entram sozinhos na lista ao salvar pela venda, pelo est
         ->and(F::em(F::LOJA_A, fn () => (new DeviceCatalog)->brands(DeviceType::Phone)))->toContain("Venda{$fim}", "Estoque{$fim}", "Ordem{$fim}")
         ->and(F::em(F::LOJA_B, fn () => (new DeviceCatalog)->brands(DeviceType::Phone)))->not->toContain("Venda{$fim}");
 });
+
+it('atualizacao de 2026-11-28: iPhone 18 e Galaxy A10 com as versoes, e a lista sem nome repetido nem capacidade fora de ordem', function () {
+    $achar = fn (string $texto): array => F::em(F::LOJA_A, fn () => array_map(fn (array $r): string => $r['brand'].' '.$r['model'], (new DeviceCatalog)->search(DeviceType::Phone, $texto, 20)));
+
+    expect($achar('iphone 18'))->toBe(['Apple iPhone 18 Pro', 'Apple iPhone 18 Pro Max'])
+        ->and($achar('galaxy a10'))->toBe(['Samsung Galaxy A10', 'Samsung Galaxy A10s'])
+        ->and($achar('iphone duo'))->toBe(['Apple iPhone Duo'])
+        ->and($achar('moto g77'))->toBe(['Motorola Moto G77'])
+        ->and($achar('note 17 pro'))->toBe(['Xiaomi Redmi Note 17 Pro', 'Xiaomi Redmi Note 17 Pro Max 5G'])
+        ->and(F::em(F::LOJA_A, fn () => (new DeviceCatalog)->storages(DeviceType::Phone, 'Apple', 'iPhone 18 Pro Max')))->toBe(['256 GB', '512 GB', '1 TB', '2 TB'])
+        ->and(F::em(F::LOJA_A, fn () => (new DeviceCatalog)->storages(DeviceType::Phone, 'Samsung', 'Galaxy A10')))->toBe(['32 GB']);
+
+    $gb = fn (string $c): int => (int) $c * (str_ends_with($c, 'TB') ? 1024 : 1);
+    foreach (DeviceType::cases() as $tipo) {
+        foreach (BuiltInCatalog::of($tipo) as $marca => $modelos) {
+            $chaves = array_map(fn (string $m): string => DeviceCatalog::chave($m), array_keys($modelos));
+            expect(count($chaves))->toBe(count(array_unique($chaves)), "{$marca}: modelo repetido");
+            foreach ($modelos as $modelo => $capacidades) {
+                $ordenadas = $capacidades;
+                usort($ordenadas, fn (string $a, string $b): int => $gb($a) <=> $gb($b));
+                expect($capacidades)->toBe(array_values(array_unique($ordenadas)), "{$marca} {$modelo}");
+            }
+        }
+    }
+    expect(count(BuiltInCatalog::of(DeviceType::Phone)['Samsung']))->toBeGreaterThan(100)
+        ->and(count(BuiltInCatalog::of(DeviceType::Phone)['Apple']))->toBeGreaterThanOrEqual(45);
+});

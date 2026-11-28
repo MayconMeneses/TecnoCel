@@ -39,6 +39,13 @@ final class Index extends Component
         $atual = PeriodChoice::currentMonth();
         $this->ano = (string) $atual->period->start->year;
         $this->mes = (string) $atual->period->start->month;
+        // D-68: o lembrete de fechamento abre o mes que acabou (?ano=2026&mes=11); valor fora do formato e ignorado.
+        $ano = request()->query('ano');
+        $mes = request()->query('mes');
+        if (is_string($ano) && is_string($mes) && preg_match('/^\d{4}$/', $ano) === 1 && preg_match('/^(?:[1-9]|1[0-2])$/', $mes) === 1) {
+            $this->ano = $ano;
+            $this->mes = $mes;
+        }
         $this->de = $atual->firstDay;
         $this->ate = $atual->lastDay;
     }

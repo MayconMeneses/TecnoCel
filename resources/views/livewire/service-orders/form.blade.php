@@ -16,11 +16,19 @@
         <fieldset class="opcoes-grandes">
             <legend>Desbloqueio do aparelho</legend>
             @foreach ($lockOptions as $opcao)
-                <label><input type="radio" name="lockStatus" wire:model="lockStatus" value="{{ $opcao->value }}"> {{ $opcao->label() }}</label>
+                <label><input type="radio" name="lockStatus" wire:model.live="lockStatus" value="{{ $opcao->value }}"> {{ $opcao->label() }}</label>
             @endforeach
-            <span class="dica">Nunca anote senha, PIN ou padrão.</span>
             @error('lockStatus') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </fieldset>
+        {{-- D-70: so quando o cliente informou o desbloqueio. Guardada criptografada, vista so pelo tecnico da OS e pelo administrador, apagada na entrega. --}}
+        @if ($lockStatus === 'informed_by_customer')
+            <p data-campo-desbloqueio>
+                <label for="unlock-code">Senha ou padrão de desbloqueio (opcional)</label>
+                <input id="unlock-code" type="text" wire:model="unlockCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-describedby="unlock-code-dica" placeholder="Ex.: 1234 ou 1-4-7-8-9">
+                <span class="dica" id="unlock-code-dica">Fica protegida: só o técnico da ordem e o administrador veem, e ela é apagada na entrega do aparelho.</span>
+                @error('unlockCode') <span class="erro" role="alert">{{ $message }}</span> @enderror
+            </p>
+        @endif
 
         @php($detalhesComErro = $errors->hasAny(['imei', 'color', 'physicalCondition', 'accessories', 'expectedDate']))
         <details class="mais-detalhes" @if ($detalhesComErro) open @endif>

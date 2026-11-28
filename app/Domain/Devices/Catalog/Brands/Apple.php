@@ -2,7 +2,10 @@
 
 namespace App\Domain\Devices\Catalog\Brands;
 
-/** Lista pronta (D-61): Apple. Capacidades em GB (1024 = 1 TB). Fonte e data em docs/research/DEVICE_CATALOG.md. */
+/**
+ * Lista pronta (D-61): Apple. Capacidades em GB (1024 = 1 TB). Celulares do iPhone 6s ao iPhone 18 Pro Max e iPhone Duo
+ * (atualizacao de 2026-11-28: Wikipedia, suporte da Apple e Apple Newsroom). Fontes em docs/research/DEVICE_CATALOG.md.
+ */
 final class Apple
 {
     public const BRAND = 'Apple';
@@ -12,6 +15,16 @@ final class Apple
     {
         return [
             'phone' => [
+                'iPhone 6s' => [16, 32, 64, 128],
+                'iPhone 6s Plus' => [16, 32, 64, 128],
+                'iPhone SE (1ª geração)' => [16, 32, 64, 128],
+                'iPhone 7' => [32, 128, 256],
+                'iPhone 7 Plus' => [32, 128, 256],
+                'iPhone 8' => [64, 128, 256],
+                'iPhone 8 Plus' => [64, 128, 256],
+                'iPhone X' => [64, 256],
+                'iPhone XS' => [64, 256, 512],
+                'iPhone XS Max' => [64, 256, 512],
                 'iPhone XR' => [64, 128, 256],
                 'iPhone 11' => [64, 128, 256],
                 'iPhone 11 Pro' => [64, 256, 512],
@@ -43,6 +56,10 @@ final class Apple
                 'iPhone Air' => [256, 512, 1024],
                 'iPhone 17 Pro' => [256, 512, 1024],
                 'iPhone 17 Pro Max' => [256, 512, 1024, 2048],
+                'iPhone 17e' => [256, 512],
+                'iPhone 18 Pro' => [256, 512, 1024, 2048],
+                'iPhone 18 Pro Max' => [256, 512, 1024, 2048],
+                'iPhone Duo' => [256, 512, 1024, 2048],
             ],
             'tablet' => [
                 'iPad (9ª geração)' => [64, 256],

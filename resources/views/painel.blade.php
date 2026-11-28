@@ -9,6 +9,21 @@
             <span>Assistência técnica e vendas da loja, tudo em um lugar.</span></p>
     </section>
 @endsection
+@section('ao-lado-do-titulo')
+    @if ($fechamento)
+        {{-- D-68: lembrete de fechamento do mes, a partir do dia 1, ate a pessoa fechar no "x". --}}
+        <aside class="lembrete-fechamento" role="note" aria-label="Lembrete de fechamento do mês" data-lembrete-fechamento>
+            <span class="lembrete-icone"><x-icone nome="relatorios" /></span>
+            <p><strong>Fechamento do mês</strong>
+                <span>Confira as informações de {{ mb_strtolower($fechamento['mes']) }}.</span>
+                <a href="{{ route('relatorios.index', ['ano' => $fechamento['ano'], 'mes' => $fechamento['numero']]) }}">Ver o relatório</a></p>
+            <form method="POST" action="{{ route('painel.fechamento.fechar') }}">
+                @csrf
+                <button type="submit" class="fantasma lembrete-fechar" aria-label="Fechar o lembrete de fechamento do mês"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            </form>
+        </aside>
+    @endif
+@endsection
 @section('conteudo')
     {{-- Abertura do painel: saudacao pela hora da loja, a acao principal em destaque e os atalhos. --}}
     @php($hora = (int) now(\App\Domain\Reports\Period::TIMEZONE)->format('G'))
@@ -93,4 +108,9 @@
             <p class="dica">Faturamento é o que as ordens de serviço receberam de fato, menos estornos; as vendas no balcão entram na receita total. Detalhes em Relatórios.</p>
         </section>
     @endif
+    {{-- D-69: como instalar no computador (o navegador oferece "Instalar" pelo manifesto). --}}
+    <details class="cartao instalar-app" data-instalar-app>
+        <summary>Instalar o {{ $produto }} no computador</summary>
+        <p>No Google Chrome ou no Microsoft Edge, clique no ícone de instalar no fim da barra de endereço (um monitor com uma seta) e confirme em "Instalar". O sistema ganha um ícone na área de trabalho e abre numa janela própria. Ele continua precisando de internet e atualiza sozinho.</p>
+    </details>
 @endsection

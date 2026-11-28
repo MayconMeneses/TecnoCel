@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
+use App\Domain\Reports\MonthCloseReminder;
 use App\Domain\Reports\PeriodChoice;
 use App\Domain\Reports\StoreReport;
 use App\Domain\ServiceOrders\Actions\SummarizeOpenOrders;
@@ -29,6 +30,6 @@ final class PanelController extends Controller
             $mes = ['titulo' => $escolha->label(), 'relatorio' => StoreReport::build($escolha->period)];
         }
 
-        return view('painel', ['fluxo' => $fluxo, 'mes' => $mes]);
+        return view('painel', ['fluxo' => $fluxo, 'mes' => $mes, 'fechamento' => MonthCloseReminder::for($ator)]);
     }
 }

@@ -38,4 +38,5 @@ enum SecurityEventType: string
     case ExportGenerated = 'export_generated';
     case SecurityAlertRaised = 'security_alert_raised';
     case RetentionPurged = 'retention_purged';
+    case UnlockSecretViewed = 'unlock_secret_viewed';
 }
