@@ -7,7 +7,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Orcamento lancado no balcao, junto da abertura da OS (D-39): uma linha de mao de obra e uma de peca, cada uma com o
- * valor cobrado do cliente. Os itens passam pela mesma validacao do editor (QuoteDraftData). O custo da peca para a
+ * valor cobrado do cliente. O valor da peca e opcional (D-66): peca sem valor entra no orcamento como R$ 0,00, ja
+ * incluida na mao de obra. Os itens passam pela mesma validacao do editor (QuoteDraftData). O custo da peca para a
  * loja nao entra aqui: fica no livro de custos (lote 3.1).
  */
 final readonly class CounterQuoteData
@@ -42,8 +43,9 @@ final readonly class CounterQuoteData
         }
         $temMaoDeObra = trim($laborPrice) !== '';
         $temPeca = trim($partDescription) !== '' || trim($partPrice) !== '';
-        if (! $temMaoDeObra && ! $temPeca) {
-            $erros['quote.items'] = 'Informe o valor da mão de obra ou a peça com o valor.';
+        // D-66: a peca pode ir sem valor (fica dentro da mao de obra); o orcamento precisa de algum valor.
+        if (! $temMaoDeObra && trim($partPrice) === '') {
+            $erros['quote.items'] = 'Informe o valor da mão de obra ou o valor da peça.';
         }
         $nome = trim($approvedByName);
         if ($approvedNow && ($nome === '' || mb_strlen($nome) > 120)) {
@@ -58,7 +60,7 @@ final readonly class CounterQuoteData
             $usadas[self::LINHA_MAO_DE_OBRA] = ['kind' => 'service', 'description' => trim($laborDescription) === '' ? 'Mão de obra' : $laborDescription, 'quantity' => '1', 'unitPrice' => $laborPrice];
         }
         if ($temPeca) {
-            $usadas[self::LINHA_PECA] = ['kind' => 'part', 'description' => $partDescription, 'quantity' => '1', 'unitPrice' => $partPrice];
+            $usadas[self::LINHA_PECA] = ['kind' => 'part', 'description' => $partDescription, 'quantity' => '1', 'unitPrice' => trim($partPrice) === '' ? '0,00' : $partPrice];
         }
         // Cada linha e validada sozinha para o erro voltar com a posicao fixa (items.0 ou items.1) e cair no campo certo.
         foreach ($usadas as $posicao => $linha) {

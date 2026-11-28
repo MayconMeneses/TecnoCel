@@ -31,7 +31,7 @@ test('abrir OS no celular com orcamento aprovado no balcao', async ({ page }) =>
     await page.getByLabel('Lançar orçamento agora (peça e mão de obra)').check();
     await page.getByLabel('Técnico responsável').selectOption({ label: tecnico });
     await page.getByLabel('Mão de obra (serviço)').fill('Troca de tela');
-    await page.getByLabel('Valor da peça (R$)').fill('abc');
+    await page.getByLabel('Valor da peça (R$, opcional)').fill('abc');
     await page.getByLabel('Peça (opcional)').fill('Tela original');
     await page.getByLabel('Cliente aprovou agora, no balcão').check();
 
@@ -45,7 +45,7 @@ test('abrir OS no celular com orcamento aprovado no balcao', async ({ page }) =>
 
     // Correcao e novo envio: os valores digitados chegam ao servidor.
     await page.getByLabel('Valor da mão de obra (R$)').fill('90,00');
-    await page.getByLabel('Valor da peça (R$)').fill('210,00');
+    await page.getByLabel('Valor da peça (R$, opcional)').fill('210,00');
     await page.getByLabel('Disponível: vai para o conserto').check();
     await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click();
     await expect(page.getByRole('heading', { name: /Ordem de serviço \d{3,}\/\d{2}/ })).toBeVisible();

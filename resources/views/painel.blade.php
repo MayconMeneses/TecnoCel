@@ -1,8 +1,16 @@
 @extends('layouts.app')
 @section('titulo', 'Painel')
 @section('icone', 'painel')
+{{-- Ordem pedida pelo dono: cartao da loja no topo, depois o titulo Painel, o Bem-vindo e o resto. --}}
+@section('antes-do-titulo')
+    <section class="painel-loja" aria-label="Loja">
+        <span class="painel-loja-icone"><x-icone nome="loja" /></span>
+        <p><strong>{{ $nomeDaLoja ?? $produto }}</strong>
+            <span>Assistência técnica e vendas da loja, tudo em um lugar.</span></p>
+    </section>
+@endsection
 @section('conteudo')
-    {{-- Abertura do painel: saudacao pela hora da loja, cartao da loja, a acao principal em destaque e os atalhos. --}}
+    {{-- Abertura do painel: saudacao pela hora da loja, a acao principal em destaque e os atalhos. --}}
     @php($hora = (int) now(\App\Domain\Reports\Period::TIMEZONE)->format('G'))
     @php($nome = trim((string) preg_replace('/\s+/u', ' ', auth()->user()->name)))
     <div class="painel-saudacao">
@@ -10,12 +18,6 @@
         <p><span class="painel-hora">{{ $hora >= 5 && $hora < 12 ? 'Bom dia' : ($hora >= 12 && $hora < 18 ? 'Boa tarde' : 'Boa noite') }},</span>
             <strong>Bem-vindo, <span data-nome-usuario>{{ $nome }}</span></strong></p>
     </div>
-
-    <section class="painel-loja" aria-label="Loja">
-        <span class="painel-loja-icone"><x-icone nome="loja" /></span>
-        <p><strong>{{ $nomeDaLoja ?? $produto }}</strong>
-            <span>Assistência técnica e vendas da loja, tudo em um lugar.</span></p>
-    </section>
 
     @canany(['service_order.create', 'sale.record'])
         <section class="painel-secao" aria-labelledby="titulo-principais" data-painel-principais>

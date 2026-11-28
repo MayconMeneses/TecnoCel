@@ -19,6 +19,7 @@ const TELAS = [
     ['Abrir ordem de serviço', '/ordens/nova'],
     ['Ordem de serviço', { lista: '/ordens?view=lista', link: /\/ordens\/[0-9a-f-]{36}$/ }],
     ['Orçamento da ordem', { lista: '/ordens?view=lista', link: /\/ordens\/[0-9a-f-]{36}$/, depois: /\/orcamento$/ }],
+    ['Garantias', '/garantias'],
     ['Vendas no balcão', '/vendas'],
     ['Estoque', '/estoque'],
     ['Cadastrar item no estoque', '/estoque/novo'],

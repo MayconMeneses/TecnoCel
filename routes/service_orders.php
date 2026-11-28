@@ -2,10 +2,12 @@
 
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Http\Controllers\AttachmentDownloadController;
+use App\Http\Controllers\RepairWarrantyTermController;
 use App\Livewire\ServiceOrders\ChooseCustomer;
 use App\Livewire\ServiceOrders\Form as ServiceOrderForm;
 use App\Livewire\ServiceOrders\Index as ServiceOrderIndex;
 use App\Livewire\ServiceOrders\Show as ServiceOrderShow;
+use App\Livewire\Warranty\Index as WarrantyIndex;
 use Illuminate\Support\Facades\Route;
 
 // Ordens de servico (lote 2.1). Identificador na URL e o public_id (uuid); a loja vem da sessao, nunca da URL.
@@ -14,6 +16,9 @@ Route::middleware(['auth', 'password.change'])->group(function () {
     Route::livewire('/ordens/nova', ChooseCustomer::class)->middleware('can:service_order.create')->name('ordens.nova');
     Route::livewire('/clientes/{customer}/ordens/nova', ServiceOrderForm::class)->whereUuid('customer')->middleware('can:service_order.create')->name('ordens.abrir');
     Route::livewire('/ordens/{order}', ServiceOrderShow::class)->whereUuid('order')->middleware('can:viewAny,'.ServiceOrder::class)->name('ordens.show');
+    // D-66: termo de garantia do conserto (PDF) e a aba Garantias com a pesquisa.
+    Route::get('/ordens/{order}/termo-garantia', RepairWarrantyTermController::class)->whereUuid('order')->middleware('throttle:60,1')->name('ordens.termo');
+    Route::livewire('/garantias', WarrantyIndex::class)->middleware('can:warranty.view')->name('garantias.index');
 });
 
 // Download de foto da OS (lote 2.3): link assinado de 5 min (adulterado ou vencido = 403) + sessao + Policy; sem cache.

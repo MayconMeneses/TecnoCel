@@ -6,10 +6,8 @@ use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Settings\Models\StoreSettings;
 use App\Domain\Settings\StoreLogo;
 use App\Domain\Settings\StoreLogoWatermark;
+use App\Support\Pdf\SafePdf;
 use Carbon\CarbonImmutable;
-use Dompdf\Dompdf;
-use Dompdf\Options;
-use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 
 /**
@@ -41,23 +39,7 @@ final class WarrantyTermPdf
             'watermark' => StoreLogoWatermark::for($venda->store_id),
         ])->render();
 
-        $pasta = storage_path('app/dompdf');
-        File::ensureDirectoryExists($pasta);
-        $opcoes = new Options;
-        $opcoes->setIsRemoteEnabled(false);
-        $opcoes->setIsPhpEnabled(false);
-        $opcoes->setIsJavascriptEnabled(false);
-        $opcoes->setChroot([$pasta]);
-        $opcoes->setFontDir($pasta);
-        $opcoes->setFontCache($pasta);
-        $opcoes->setTempDir($pasta);
-        $opcoes->setDefaultFont('DejaVu Sans');
-        $pdf = new Dompdf($opcoes);
-        $pdf->loadHtml($html, 'UTF-8');
-        $pdf->setPaper('A4');
-        $pdf->render();
-
-        return (string) $pdf->output();
+        return SafePdf::render($html);
     }
 
     public static function fileName(StoreSale $venda): string

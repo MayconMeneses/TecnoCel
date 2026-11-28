@@ -9,7 +9,8 @@ test('pagamento, entrega e relatorio do mes: cada indicador muda so no fato regi
     page.on('dialog', (d) => d.accept());
     const antes = await indicadores(page);
 
-    await osAprovada(page, `Fin${Date.now()}`, '400,00');
+    const marca = `Fin${Date.now()}`;
+    await osAprovada(page, marca, '400,00');
     await page.getByRole('button', { name: 'Concluir serviço' }).click();
     await expect(page.getByText('Status: Pronto para retirada')).toBeVisible();
 
@@ -26,6 +27,23 @@ test('pagamento, entrega e relatorio do mes: cada indicador muda so no fato regi
     await page.getByLabel('Quem retirou o aparelho').fill('Maria da Silva');
     await page.getByRole('button', { name: 'Registrar entrega' }).click();
     await expect(page.getByText('Retirado por: Maria da Silva')).toBeVisible();
+
+    // D-66: depois da entrega, o termo de garantia do conserto em PDF e a OS na aba Garantias.
+    const termo = page.locator('[data-termo-conserto]');
+    await expect(termo).toBeVisible();
+    const pdf = await page.request.get(await termo.getAttribute('href'));
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toBe('application/pdf');
+    const corpo = await pdf.body();
+    expect(corpo.subarray(0, 4).toString()).toBe('%PDF');
+    (await import('node:fs')).writeFileSync('./out/termo-conserto.pdf', corpo);
+    const protocolo = (await page.getByRole('heading', { level: 1 }).textContent()).match(/\d{3,}\/\d{2}/)[0];
+    await abrir(page, '/garantias');
+    await page.getByLabel('Pesquisar garantia').fill(protocolo);
+    await expect(page.locator('[data-garantia]')).toHaveCount(1);
+    await expect(page.locator(`[data-garantia="${protocolo}"]`)).toContainText(`Cliente ${marca}`);
+    await page.getByLabel('Pesquisar garantia').fill(`cliente ${marca.toLowerCase()}`);
+    await expect(page.locator(`[data-garantia="${protocolo}"]`)).toBeVisible();
 
     const depois = await indicadores(page);
     const variacao = Object.fromEntries(Object.keys(depois).map((k) => [k, depois[k] - (antes[k] ?? 0)]).filter(([, v]) => v !== 0));

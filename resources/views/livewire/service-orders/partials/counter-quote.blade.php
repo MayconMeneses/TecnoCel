@@ -32,8 +32,9 @@
                 @error('quote.partDescription') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
             <p>
-                <label for="quote-part-price">Valor da peça (R$)</label>
-                <input id="quote-part-price" type="text" inputmode="decimal" wire:model="quote.partPrice" placeholder="0,00" autocomplete="off" maxlength="14">
+                <label for="quote-part-price">Valor da peça (R$, opcional)</label>
+                <input id="quote-part-price" type="text" inputmode="decimal" wire:model="quote.partPrice" placeholder="0,00" autocomplete="off" maxlength="14" aria-describedby="quote-part-price-dica">
+                <span class="dica" id="quote-part-price-dica">É o valor cobrado do cliente, não o custo da loja. Em branco, a peça entra sem valor separado (já está na mão de obra).</span>
                 @error('quote.partPrice') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
         </div>

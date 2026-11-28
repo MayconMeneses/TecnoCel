@@ -70,3 +70,14 @@ it('nome com codigo no Bem-vindo sai escapado, e a inicial do circulo aceita ace
     C::como($ator);
     $this->get('/painel')->assertSeeHtml('<span class="painel-avatar" aria-hidden="true">Á</span>');
 });
+
+it('ordem do topo do painel: cartao da loja, depois o titulo Painel, depois o Bem-vindo e as acoes', function () {
+    C::como(X::admin());
+    $html = $this->get('/painel')->assertOk()->getContent();
+    $pos = fn (string $trecho): int => (int) strpos($html, $trecho);
+
+    expect($pos('class="painel-loja"'))->toBeGreaterThan(0)
+        ->and($pos('class="painel-loja"'))->toBeLessThan($pos('<h1>Painel</h1>'))
+        ->and($pos('<h1>Painel</h1>'))->toBeLessThan($pos('class="painel-saudacao"'))
+        ->and($pos('class="painel-saudacao"'))->toBeLessThan($pos('data-painel-principais'));
+});

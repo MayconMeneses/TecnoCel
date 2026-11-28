@@ -43,6 +43,10 @@ Cada pessoa tem o próprio usuário. Nunca compartilhe senha. Quem sai da loja �
 - **Entrega:** registre quem retirou o aparelho. O valor cobrado fica fixado na entrega; a entrega com saldo pendente é permitida, e o recebimento é lançado depois.
 - **Ajuste** (abatimento ou acréscimo) pede motivo. **Custo** (peça, serviço de terceiro) é lançado com a descrição; anular um custo pede motivo. Tudo fica registrado e nada se apaga.
 
+**Garantias e termo do conserto:** quando a ordem consertada é entregue, a garantia começa. No quadro "Garantia" da ordem, toque em "Baixar termo de garantia (PDF)" para imprimir ou mandar ao cliente: ele traz os serviços, as peças, os valores e até quando vale a garantia. A aba **Garantias** do menu lista todas, com a situação (vigente ou vencida); pesquise pelo número da ordem (ex.: 123/26), pelo nome do cliente ou pelo aparelho (ex.: "Samsung A15").
+
+**Orçamento no balcão:** o valor da peça é opcional e é o que o cliente paga, não o custo da loja. Em branco, a peça entra sem valor separado (já está na mão de obra).
+
 **Termo de garantia do aparelho:** ao vender um aparelho, escolha o cliente (pesquise pelo nome ou telefone; se não houver, cadastre e pesquise de novo). Depois de registrar, toque em "Baixar termo de garantia (PDF)" para imprimir ou mandar ao cliente. O prazo sai sozinho: novo 1 ano, seminovo 6 meses, usado 3 meses, da data da compra. O link fica também na lista de vendas do mês. Os dados da loja no termo vêm de "Dados da loja", onde o administrador também envia o logotipo (sai no canto direito do cabeçalho). Logotipo com letras brancas e fundo transparente sai sobre um fundo escuro, para não sumir no papel.
 
 **Despesas fixas** (tela Despesas, só administrador): cadastre aluguel, internet e outras contas de todo mês com o valor, o dia do vencimento e o mês do reajuste. O sistema lança a despesa sozinho no dia do vencimento. No mês do reajuste aparece um aviso: informe o novo valor ou o percentual, ou mantenha o valor. "Encerrar" para os próximos meses; o que já foi lançado fica. Lançamento errado de um mês: anule; ele não volta sozinho.

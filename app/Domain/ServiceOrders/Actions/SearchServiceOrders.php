@@ -63,7 +63,7 @@ class SearchServiceOrders
      *
      * @return array{0: int, 1: int}|null
      */
-    private static function protocolo(string $busca): ?array
+    public static function protocolo(string $busca): ?array
     {
         if (preg_match('#^0*(\d{1,9})\s*/\s*(\d{2}|\d{4})$#', $busca, $m) !== 1) {
             return null;

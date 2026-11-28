@@ -30,9 +30,13 @@ final class WarrantyPanel extends Component
     public function render(): View
     {
         $ator = auth()->user();
+        $os = $this->ordem();
 
         return view('livewire.service-orders.warranty-panel', [
-            'term' => WarrantyTermCalculator::for($this->ordem()),
+            'term' => WarrantyTermCalculator::for($os),
+            'orderPublicId' => $os->public_id,
+            // D-66: o termo em PDF traz os precos; so quem ve os valores da OS baixa.
+            'canDownloadTerm' => $ator instanceof User && $ator->hasPermission(Permission::ServiceOrderViewValues),
             // Os itens sao conteudo do orcamento: o tecnico (sem quote.view) nao os ve (G-17, G2-10).
             'showItems' => $ator instanceof User && $ator->hasPermission(Permission::QuoteView),
         ]);

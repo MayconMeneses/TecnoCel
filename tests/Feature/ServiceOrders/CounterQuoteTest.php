@@ -120,3 +120,17 @@ it('validacao: sem valor nenhum, sem tecnico, preco invalido da peca no campo ce
         ->and($erros(['laborPrice' => '', 'partPrice' => 'abc']))->toBe(['items.1.unitPrice'])
         ->and($erros(['approved' => true, 'approver' => ' ']))->toContain('quote.approvedByName');
 });
+
+it('D-66: o valor da peca e opcional; sem valor a peca entra por R$ 0,00 e o total e so a mao de obra', function () {
+    $adm = X::admin();
+    $os = abrirNoBalcao($adm, C::criar(F::LOJA_A), orcamentoBalcao(X::tecnico()->id, ['laborDesc' => 'Troca de tela', 'laborPrice' => '180', 'partDesc' => 'Incell', 'partPrice' => '']));
+    $versao = F::em(F::LOJA_A, fn () => QuoteVersion::query()->where('service_order_id', $os->id)->with('items')->firstOrFail());
+
+    expect($versao->total_amount->format())->toBe('R$ 180,00')
+        ->and($versao->items->pluck('description')->all())->toBe(['Troca de tela', 'Incell'])
+        ->and($versao->items[1]->unit_price->format())->toBe('R$ 0,00');
+
+    // Sem mao de obra, a peca precisa do valor; so a descricao da peca nao basta.
+    expect(fn () => orcamentoBalcao(1, ['laborPrice' => '', 'partDesc' => 'Incell', 'partPrice' => '']))
+        ->toThrow(ValidationException::class, 'Informe o valor da mão de obra ou o valor da peça.');
+});

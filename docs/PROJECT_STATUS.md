@@ -57,6 +57,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **D-58 (2026-11-26, EV-D58):** protocolo da OS por ano (001/26), recomeçando em 001 a cada ano por loja; busca por "12/26".
 - **D-59 (2026-11-26, EV-D59):** telas que se ajustam a computador, tablet e celular: menu lateral a partir de 1024 px, conteúdo fluido e menu em grade de atalhos no celular.
 - **Auditoria (2026-11-27, EV-AUD-2026-11-27):** 8 defeitos de venda, carrinho, busca e escolha do aparelho corrigidos, com testes.
+- **D-66 (2026-11-27, EV-D66):** aba Garantias com pesquisa por OS, cliente ou aparelho; termo de garantia do conserto em PDF depois da entrega; valor da peça opcional no orçamento de balcão.
 - **D-65 (2026-11-27, EV-D65):** o estilo do painel em todas as telas: cabeçalho com o ícone da seção e ícone da função em cada botão; abas de Vendas e Estoque em pílula.
 - **Teste das novidades (2026-11-27, EV-NOV-2026-11-27):** testes de borda e de navegador para D-61 a D-64; um ajuste de semântica (de 0 h às 4 h a saudação é "Boa noite").
 - **D-64 (2026-11-27, EV-D64):** estilo de botão por função (principal, padrão, suave, perigo e fantasma, mais enviando e desabilitado), escolhido em 11 sistemas de design; nome completo no Bem-vindo do painel.

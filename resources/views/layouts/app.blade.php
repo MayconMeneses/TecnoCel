@@ -55,6 +55,9 @@
                         @can('viewAny', \App\Domain\ServiceOrders\Models\ServiceOrder::class)
                             <li><a href="{{ route('ordens.index') }}" @if (request()->routeIs('ordens.*')) aria-current="page" @endif><x-icone nome="ordens" />Ordens de serviço</a></li>
                         @endcan
+                        @can('warranty.view')
+                            <li><a href="{{ route('garantias.index') }}" @if (request()->routeIs('garantias.*')) aria-current="page" @endif><x-icone nome="garantia" />Garantias</a></li>
+                        @endcan
                         @can('sale.record')
                             <li><a href="{{ route('vendas.index') }}" @if (request()->routeIs('vendas.*', 'estoque.*')) aria-current="page" @endif><x-icone nome="vendas" />Vendas</a></li>
                         @endcan
@@ -92,6 +95,8 @@
         @isset($slot)
             {{ $slot }}
         @else
+            {{-- Conteudo que vem antes do titulo da tela (o cartao da loja no painel, pedido do dono). --}}
+            @yield('antes-do-titulo')
             @hasSection('icone')
                 <x-titulo :icone="trim($__env->yieldContent('icone'))">@yield('titulo')</x-titulo>
             @else

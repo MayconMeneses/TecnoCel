@@ -78,6 +78,7 @@ Convenções:
 | D-63 | Painel com ações em cartões e menu com a tela atual em pílula | DECIDIDO |
 | D-64 | Estilo de botão por função e nome completo no Bem-vindo | DECIDIDO |
 | D-65 | Estilo do painel em todas as telas: cabeçalho com ícone e ícone em cada botão | DECIDIDO |
+| D-66 | Aba Garantias, termo de garantia do conserto e valor da peça opcional no balcão | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -678,4 +679,12 @@ Modelo para nova entrada:
 - **Status / data:** DECIDIDO, 2026-11-27 (dono: "você só atualizou a parte do painel com botões, faltou as outras partes").
 - **O que muda:** toda tela abre com o cabeçalho do painel: o ícone da seção num quadro azul ao lado do título (componente `x-titulo`). Os botões levam o ícone da função antes do rótulo: adicionar (cadastrar, criar, abrir, pôr no carrinho), salvar, confirmar (registrar, lançar, finalizar, confirmar, ativar), excluir (lixeira: excluir, remover, tirar, arquivar), bloquear (anular, estornar, recusar, revogar, encerrar, desativar, redefinir), câmera, baixar (baixar, exportar), páginas (setas), editar, enviar, entrar, ver em lista ou em quadro e iniciar. Enquanto o botão envia, o aro de "enviando" toma o lugar do ícone. As abas Vendas e Estoque ganham ícone e a pílula do menu.
 - **Regras mantidas:** cores da identidade (D-35), funções de botão da D-64, ícones de um só conjunto (traço 1.8, decorativos, `aria-hidden`), o nome do botão continua sendo o texto. Um teste exige o cabeçalho em toda tela e o ícone nos botões de salvar, registrar, cadastrar, anular, excluir, remover e câmera.
+
+## D-66 — Aba Garantias, termo de garantia do conserto e valor da peça opcional no balcão
+
+- **Status / data:** DECIDIDO, 2026-11-27 (dono: "ter uma aba de garantias, pesquisar pelo número da ordem de serviço (ex: 123/26), nome do cliente ou modelo do aparelho"; "termo de garantia do conserto após finalizar a ordem de serviço", com um modelo de orçamento impresso; "coloque esse valor da peça como opcional").
+- **Aba Garantias:** menu "Garantias" (permissão `warranty.view`, a mesma que já mostrava a garantia na OS). Lista as OS entregues com garantia (tabela `warranties`, lote 3.4), da entrega mais recente para a mais antiga, com a situação (vigente, vencida ou prazo a definir), a data da entrega, a garantia até e o termo. Pesquisa pelo protocolo ("123/26"), pelo cliente ou pelo aparelho, palavra por palavra ("maria a15", "samsung a15"); só números procuram o número da OS ou o telefone. O técnico vê só as das OS dele, como na lista de OS.
+- **Termo de garantia do conserto:** PDF emitido depois da entrega da OS consertada (que é quando a garantia existe): dados e logotipo da loja (com a marca d'água da D-62), OS, entrega, garantia até, cliente, aparelho, defeito, itens do orçamento aprovado com o valor e a garantia de cada um, subtotal, desconto e total, o prazo (legal e contratual), as condições, o termo da loja gravado na entrega e as assinaturas. Botão no quadro de Garantia da OS e na aba Garantias. Como traz preços, só baixa quem vê os valores da OS (`service_order.view_values`); o técnico não. Sem garantia, outra loja ou OS fora da visão: 404. O modelo enviado pelo dono serviu só de leiaute; nenhum nome ou dado dele foi copiado.
+- **Valor da peça opcional no balcão:** o campo é o valor cobrado do cliente pela peça, não o custo da loja (o custo fica no livro de custos, que o atendente não vê). Agora é opcional: em branco, a peça entra no orçamento por R$ 0,00, já dentro da mão de obra. Sem mão de obra, a peça precisa do valor. A tela diz isso abaixo do campo.
+- **Consequências:** `SearchWarranties`, `Livewire\Warranty\Index`, `RepairWarrantyTermPdf`, `RepairWarrantyTermController`, `SafePdf` (o gerador comum dos dois termos), partes comuns do PDF em `pdf/partials`, ícone `garantia`; testes WarrantySearchTest, RepairWarrantyTermTest, CounterQuoteTest, varredura.spec e financeiro-relatorios.spec.
 

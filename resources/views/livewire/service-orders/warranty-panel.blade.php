@@ -3,6 +3,9 @@
         @php($dia = fn ($d) => $d?->format('d/m/Y H:i') ?? 'não registrada')
         <section class="cartao" aria-labelledby="titulo-garantia">
             <h2 id="titulo-garantia">Garantia</h2>
+            @if ($canDownloadTerm)
+                <p><a class="botao principal" href="{{ route('ordens.termo', ['order' => $orderPublicId]) }}" target="_blank" rel="noopener" data-termo-conserto><x-icone nome="baixar" />Baixar termo de garantia (PDF)</a></p>
+            @endif
             <dl>
                 <dt>Conclusão do serviço</dt><dd>{{ $dia($term->completedAt) }}</dd>
                 <dt>Aparelho disponível ao cliente</dt><dd>{{ $dia($term->availableAt) }}</dd>
