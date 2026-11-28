@@ -21,6 +21,10 @@ test('pagamento, entrega e relatorio do mes: cada indicador muda so no fato regi
     await expect(pagamentos.locator('[data-received]')).toHaveText('R$ 150,00');
     await pagamentos.getByLabel('Forma de pagamento').selectOption('cash');
     await pagamentos.getByLabel('Valor recebido (R$)').fill('250,00');
+    // D-67: dinheiro mostra o troco sobre o valor recebido na OS.
+    await pagamentos.getByLabel('Valor que o cliente entregou (R$)').fill('300,00');
+    await pagamentos.getByLabel('Valor que o cliente entregou (R$)').blur();
+    await expect(pagamentos.locator('[data-troco]')).toContainText('R$ 50,00');
     await pagamentos.getByRole('button', { name: 'Registrar pagamento' }).click();
     await expect(pagamentos.locator('[data-received]')).toHaveText('R$ 400,00');
 

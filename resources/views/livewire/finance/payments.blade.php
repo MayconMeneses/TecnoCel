@@ -51,7 +51,7 @@
             <p>Pode receber até {{ $balance->limit->format() }}.</p>
             <p>
                 <label for="payment-method">Forma de pagamento</label>
-                <select id="payment-method" wire:model="method">
+                <select id="payment-method" wire:model.live="method">
                     <option value="">Escolha a forma</option>
                     @foreach ($methods as $m)
                         <option value="{{ $m->value }}">{{ $m->label() }}</option>
@@ -61,9 +61,10 @@
             </p>
             <p>
                 <label for="payment-amount">Valor recebido (R$)</label>
-                <input id="payment-amount" type="text" inputmode="decimal" maxlength="14" wire:model="amount" placeholder="150,00">
+                <input id="payment-amount" type="text" inputmode="decimal" maxlength="14" wire:model.blur="amount" placeholder="150,00">
                 @error('amount') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
+            @include('livewire.finance.partials.pagamento')
             <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="record"><x-icone nome="check" />Registrar pagamento</button>
         </form>
     @elseif (! $balance->acceptsMoney)

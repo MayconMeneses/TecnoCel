@@ -83,6 +83,7 @@ Detalhes de papéis, funções e gatilhos: [07-papeis-rls-funcoes.md](database/0
 | `job_batches` | Não criada: não usaremos `Bus::batch`. |
 | `platform_admins` | Não criada: administração da plataforma por comandos artisan (D-13), executados com credencial de servidor, auditados em `security_events`. |
 | `payment_methods`, `products`, `notifications` | Não criadas: métodos são lista fechada no CHECK (D-21); sem notificação interna no escopo. O estoque entrou pela D-50 como `stock_items` (cadastro do item: peça, acessório ou aparelho com IMEI; código de barras único na loja) e `stock_movements` (livro somente inserção; o saldo é a soma), com RLS forçada; `store_sales` ganhou os campos do aparelho e `stock_item_id`. |
+| `card_machines` (D-67) | Criada: maquininhas da loja (apelido único na loja, empresa, modelo, `debit_rate_bp`, `credit_rates` jsonb com 12 posições em pontos-base, `active`, `rates_reviewed_at`), com RLS forçada. `store_settings` ganhou `pix_key`, `pix_merchant_name` e `pix_merchant_city` (os três ou nenhum). `store_sales`, `store_checkouts` e `payments` ganharam `card_machine_id`, `card_installments`, `card_fee_payer`, `card_surcharge`, `card_fee` e `cash_tendered`, com CHECKs (detalhe de cartão só em cartão, débito só 1x, valor entregue só em dinheiro); na venda, as colunas novas entram na trava de somente inserção. Migrations `2026_12_08_100000` e `2026_12_08_110000`. |
 | `password_history`, `personal_access_tokens` | Não criadas: sem API pública nem política de histórico pedida. |
 
 ## 5. Diagrama ER (Mermaid)

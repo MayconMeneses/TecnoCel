@@ -108,6 +108,8 @@ Todos os instantes ficam em UTC no banco (DB-004) e são agrupados por dia e mê
 **Devolver sem conserto (D-15) e voltar para conserto (D-16).** Devolver sem conserto leva a OS a Pronto para retirada com outcome = not_repaired: cobrado 0, sem garantia, custos já lançados permanecem como custo direto, e é bloqueado se houver pagamento confirmado até o estorno. Voltar para conserto, antes da entrega, não tem efeito financeiro, porque o cobrado só se fixa na entrega.
 
 **Cancelamento.** OS cancelada tem cobrado 0. Custos já lançados permanecem e continuam sendo custo direto do período em que foram lançados.
+- **Cartão com maquininha (D-67):** `amount` é sempre o preço (o que conta como faturamento). Se o cliente paga o juros, o total na máquina é ⌈preço × 10000 ÷ (10000 − taxa em pontos-base)⌉ em centavos; o acréscimo (`card_surcharge`) é total − preço e a taxa estimada (`card_fee`) é a taxa sobre o total, arredondada meio para cima. Se a loja paga, o total é o preço, o acréscimo é zero e a taxa é sobre o preço. Débito é sempre 1x pago pela loja. Parcelas: total ÷ n, com os centavos que sobram na primeira. Tudo refeito no servidor com a taxa guardada.
+- **Dinheiro com troco (D-67):** `cash_tendered` guarda o que o cliente entregou (≥ valor); o troco é a diferença e não é lançamento.
 
 ## 9. Exemplos numéricos de teste
 
@@ -185,6 +187,10 @@ OS-H aprovada por 800,00 em 01/11; sinal de 300,00 em 02/11 (permitido, pois já
 - Faturamento de novembro = 300,00 pelo sinal. Entre 02/11 e 12/11: cobrado inexistente, a_receber 0.
 - Em 12/11, na entrega: a_receber = 800,00 − 300,00 = 500,00. Se o cliente pagar 500,00 nesse dia, o faturamento de novembro fecha em 800,00.
 - Se em 11/11 a OS voltar para conserto (D-16), nada muda no financeiro: o cobrado ainda não existe.
+
+### EX-10 — Crédito parcelado com o juros do cliente (D-67)
+
+Preço 100,00; taxa de 3x = 5,09% (509 pontos-base). Total = ⌈10000 × 10000 ÷ 9491⌉ = 10537 centavos = 105,37. Parcelas: 35,13 + 35,12 + 35,12. Acréscimo = 5,37; taxa estimada = 5,09% de 105,37 = 5,36; a loja recebe 100,01. Grava `amount` 100,00. Com o juros da loja: total 100,00, acréscimo 0,00, taxa 5,09. Teste: `InstallmentQuoteTest`, `PaymentDetailsTest`.
 
 ## 10. Pendências
 

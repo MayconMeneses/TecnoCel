@@ -3,6 +3,8 @@
 namespace App\Domain\Finance\Actions;
 
 use App\Domain\Finance\BuyerCustomer;
+use App\Domain\Finance\Card\PaymentChoice;
+use App\Domain\Finance\Card\PaymentDetails;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreCheckout;
@@ -34,7 +36,7 @@ class CheckoutCart
     public function __construct(private readonly StockLedger $livro) {}
 
     /** @param  list<array{item: string, quantity: string, price: string}>  $linhas */
-    public function handle(User $ator, array $linhas, string $method, string $requestKey, string $customer = ''): StoreCheckout
+    public function handle(User $ator, array $linhas, string $method, string $requestKey, string $customer = '', PaymentChoice $escolha = new PaymentChoice): StoreCheckout
     {
         Gate::forUser($ator)->authorize('create', StoreSale::class);
         Gate::forUser($ator)->authorize('viewAny', StockItem::class);
@@ -48,7 +50,7 @@ class CheckoutCart
         [$pedido, $forma] = $this->validar($linhas, $method);
         $cliente = BuyerCustomer::resolve($customer);
         try {
-            return DB::transaction(function () use ($ator, $pedido, $forma, $requestKey, $cliente): StoreCheckout {
+            return DB::transaction(function () use ($ator, $pedido, $forma, $requestKey, $cliente, $escolha): StoreCheckout {
                 ksort($pedido);
                 $itens = [];
                 foreach (array_keys($pedido) as $id) {
@@ -62,6 +64,8 @@ class CheckoutCart
                 $fechamento = (new StoreCheckout)->forceFill([
                     'store_id' => $ator->store_id, 'request_key' => $requestKey, 'items' => count($pedido), 'total' => $total,
                     'method' => $forma, 'recorded_by_user_id' => $ator->id,
+                    // D-67: detalhes do pagamento no fechamento (um pagamento so); as linhas guardam o preco de cada item.
+                    ...PaymentDetails::resolve($forma, $total, $escolha)->columns(),
                 ]);
                 $fechamento->save();
                 foreach ($pedido as $id => $l) {

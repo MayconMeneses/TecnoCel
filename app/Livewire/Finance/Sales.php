@@ -15,6 +15,7 @@ use App\Domain\Settings\StoreLogo;
 use App\Domain\Stock\Enums\DeviceCondition;
 use App\Domain\Stock\Models\StockItem;
 use App\Support\Money\Money;
+use App\Support\Money\MoneyParser;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -36,6 +37,7 @@ final class Sales extends Component
 {
     use PicksBuyer;
     use SaleDeviceFields;
+    use TakesPayment;
 
     public string $kind = 'accessory';
 
@@ -75,7 +77,7 @@ final class Sales extends Component
 
             return;
         }
-        $venda = $lancar->handle($this->ator(), $this->kind, $this->description, $this->quantity, $this->unitPrice, $this->unitCost, $this->method, $this->device(), $this->stockItem, $this->buyer);
+        $venda = $lancar->handle($this->ator(), $this->kind, $this->description, $this->quantity, $this->unitPrice, $this->unitCost, $this->method, $this->device(), $this->stockItem, $this->buyer, $this->paymentChoice());
         $this->reset('description', 'unitPrice', 'unitCost', 'stockItem');
         $this->resetDevice();
         $this->quantity = '1';
@@ -85,6 +87,7 @@ final class Sales extends Component
             $this->termUrl = route('vendas.termo', ['sale' => $venda->public_id]);
         }
         $this->clearBuyer();
+        $this->resetPayment();
     }
 
     /**
@@ -146,7 +149,11 @@ final class Sales extends Component
         $soma = (clone $doMes())->whereNull('voided_at')->sum('amount');
         $usaEstoque = $this->ator()->hasPermission(Permission::StockView);
 
+        $preco = MoneyParser::tryParse($this->unitPrice);
+        $qtd = ctype_digit($this->quantity) ? (int) $this->quantity : 0;
+
         return view('livewire.finance.sales', [
+            ...$this->paymentPanel($this->ator(), $this->method, $preco?->multiply(max($qtd, 0)), 'sale-pay'),
             'sales' => $doMes()->orderByDesc('sold_at')->orderByDesc('id')->limit(200)->get(),
             'total' => Money::fromDecimalString(is_string($soma) ? $soma : '0.00'),
             'month' => $inicio,

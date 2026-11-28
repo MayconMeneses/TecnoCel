@@ -59,7 +59,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Auditoria (2026-11-27, EV-AUD-2026-11-27):** 8 defeitos de venda, carrinho, busca e escolha do aparelho corrigidos, com testes.
 - **Em andamento (2026-11-28), retomar daqui:**
   - D-68 lembrete de fechamento do mês, D-69 instalar pelo navegador e D-70 senha de desbloqueio protegida: prontos e testados (EV-D68, EV-D69, EV-D70).
-  - D-67 pagamentos (maquininha com taxas e parcelas, Pix com QR do valor, troco): decisões registradas; implementação a seguir.
+  - D-67 pagamentos (maquininha com taxas e parcelas, Pix com QR do valor, troco): implementado e testado (EV-D67); falta mostrar acréscimo, parcelas e troco no comprovante e no relatório, e conferir o QR com um celular.
   - Catálogo de aparelhos atualizado (EV-D61-CAT): iPhone 6s ao 18 Pro Max e Duo, Galaxy A de 2019 a 2026, S10 ao S26, Z, Moto E/G de 2019 a 2026, Redmi/Poco até 2026.
 - **D-66 (2026-11-27, EV-D66):** aba Garantias com pesquisa por OS, cliente ou aparelho; termo de garantia do conserto em PDF depois da entrega; valor da peça opcional no orçamento de balcão.
 - **D-65 (2026-11-27, EV-D65):** o estilo do painel em todas as telas: cabeçalho com o ícone da seção e ícone da função em cada botão; abas de Vendas e Estoque em pílula.

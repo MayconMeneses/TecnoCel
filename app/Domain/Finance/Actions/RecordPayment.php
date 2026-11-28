@@ -2,6 +2,8 @@
 
 namespace App\Domain\Finance\Actions;
 
+use App\Domain\Finance\Card\PaymentChoice;
+use App\Domain\Finance\Card\PaymentDetails;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\PaymentType;
 use App\Domain\Finance\Models\Payment;
@@ -21,11 +23,11 @@ use Illuminate\Validation\ValidationException;
  */
 class RecordPayment
 {
-    public function handle(User $ator, int $orderId, string $method, string $amount, string $idempotencyKey): Payment
+    public function handle(User $ator, int $orderId, string $method, string $amount, string $idempotencyKey, PaymentChoice $escolha = new PaymentChoice): Payment
     {
         $chave = MoneyInput::key($idempotencyKey);
 
-        return DB::transaction(function () use ($ator, $orderId, $method, $amount, $chave): Payment {
+        return DB::transaction(function () use ($ator, $orderId, $method, $amount, $chave, $escolha): Payment {
             $os = ServiceOrder::query()->lockForUpdate()->findOrFail($orderId);
             Gate::forUser($ator)->authorize('create', [Payment::class, $os]);
             $anterior = Payment::query()->where('idempotency_key', $chave)->first();
@@ -50,6 +52,8 @@ class RecordPayment
             if ($valor->greaterThan($saldo->limit)) {
                 throw ValidationException::withMessages(['amount' => "O pagamento passa do saldo da ordem ({$saldo->limit->format()})."]);
             }
+            // D-67: o valor continua o que a OS recebe; acrescimo, taxa e valor entregue ficam ao lado, calculados aqui.
+            $detalhes = PaymentDetails::resolve($metodo, $valor, $escolha);
 
             $pagamento = (new Payment)->forceFill([
                 'store_id' => $os->store_id,
@@ -60,6 +64,7 @@ class RecordPayment
                 'occurred_at' => Carbon::now(),
                 'recorded_by_user_id' => $ator->id,
                 'idempotency_key' => $chave,
+                ...$detalhes->columns(),
             ]);
             $pagamento->save();
 

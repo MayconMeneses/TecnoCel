@@ -20,13 +20,15 @@ enum AuditAction: string
     case RecurringExpenseCreated = 'recurring_expense_created';
     case RecurringExpenseAdjusted = 'recurring_expense_adjusted';
     case RecurringExpenseEnded = 'recurring_expense_ended';
+    case CardMachineSaved = 'card_machine_saved';
+    case PixSettingsChanged = 'pix_settings_changed';
 
     public function subjectType(): string
     {
         return match ($this) {
             self::CustomerCreated, self::CustomerUpdated, self::CustomerDeleted, self::CustomerAnonymized => 'customer',
             self::StockItemUpdated, self::StockItemArchived => 'stock_item',
-            self::StoreSettingsUpdated, self::StoreLogoChanged => 'store_settings',
+            self::StoreSettingsUpdated, self::StoreLogoChanged, self::CardMachineSaved, self::PixSettingsChanged => 'store_settings',
             self::RecurringExpenseCreated, self::RecurringExpenseAdjusted, self::RecurringExpenseEnded => 'recurring_expense',
         };
     }
@@ -42,6 +44,8 @@ enum AuditAction: string
             self::CustomerDeleted, self::CustomerAnonymized => ['reason'],
             self::RecurringExpenseCreated, self::RecurringExpenseAdjusted => ['amount', 'due_day', 'adjustment_month'],
             self::RecurringExpenseEnded => ['ended_at'],
+            self::CardMachineSaved => ['nickname', 'provider', 'model', 'debit', 'credit', 'active'],
+            self::PixSettingsChanged => ['pix_qr'],
             default => [],
         };
     }
@@ -52,6 +56,7 @@ enum AuditAction: string
         return match ($this) {
             self::CustomerCreated, self::CustomerUpdated => ['name', 'phone', 'whatsapp_phone', 'notes'],
             self::StoreSettingsUpdated => ['legal_name', 'tax_id', 'phone', 'address'],
+            self::PixSettingsChanged => ['pix_key', 'pix_merchant_name', 'pix_merchant_city'],
             default => [],
         };
     }
@@ -70,6 +75,8 @@ enum AuditAction: string
             self::RecurringExpenseCreated => 'Despesa fixa cadastrada',
             self::RecurringExpenseAdjusted => 'Despesa fixa reajustada',
             self::RecurringExpenseEnded => 'Despesa fixa encerrada',
+            self::CardMachineSaved => 'Maquininha cadastrada ou alterada',
+            self::PixSettingsChanged => 'Pix da loja alterado',
         };
     }
 

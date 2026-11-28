@@ -56,6 +56,12 @@ for (const largura of [375, 1280]) {
         await expect(page.locator('#cart-qtd-0')).toHaveValue('2');
         await expect(page.locator('[data-cart-total]')).toHaveText('R$ 50,00');
         await conferir(page, 'venda pelo leitor');
+        // D-67: dinheiro no carrinho mostra o troco sobre o total.
+        const carrinho = page.locator('[data-carrinho]');
+        await carrinho.getByLabel('Dinheiro', { exact: true }).check();
+        await carrinho.getByLabel('Valor que o cliente entregou (R$)').fill('100,00');
+        await carrinho.getByLabel('Valor que o cliente entregou (R$)').blur();
+        await expect(carrinho.locator('[data-troco]')).toContainText('R$ 50,00');
         await page.getByRole('button', { name: 'Finalizar venda' }).click();
         await expect(page.getByText('Venda registrada: 1 item, R$ 50,00.')).toBeVisible();
 

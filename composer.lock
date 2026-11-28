@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0ddd4f27074dd4d640103f545459d791",
+    "content-hash": "efd7eeb87ef44bdd52904f8ed842667e",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -9746,7 +9746,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-03T12:14:22+00:00"
+            "time": "2026-11-03T12:14:22+00:00",
+            "published-time": "2026-11-03T12:14:36+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",

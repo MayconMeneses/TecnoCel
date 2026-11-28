@@ -22,6 +22,12 @@ use Illuminate\Support\Carbon;
  * @property PaymentMethod $method
  * @property int $recorded_by_user_id
  * @property Carbon $created_at
+ * @property ?int $card_machine_id
+ * @property ?int $card_installments
+ * @property ?string $card_fee_payer
+ * @property ?Money $card_surcharge
+ * @property ?Money $card_fee
+ * @property ?Money $cash_tendered
  */
 final class StoreCheckout extends Model
 {
@@ -44,6 +50,7 @@ final class StoreCheckout extends Model
     /** @return array<string, mixed> */
     protected function casts(): array
     {
-        return ['total' => MoneyCast::class, 'method' => PaymentMethod::class, 'items' => 'integer', 'created_at' => 'datetime'];
+        return ['total' => MoneyCast::class, 'method' => PaymentMethod::class, 'items' => 'integer', 'created_at' => 'datetime',
+            'card_installments' => 'integer', 'card_surcharge' => MoneyCast::class, 'card_fee' => MoneyCast::class, 'cash_tendered' => MoneyCast::class];
     }
 }

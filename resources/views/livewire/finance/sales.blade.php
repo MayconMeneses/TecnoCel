@@ -52,13 +52,13 @@
             @if ($kind !== 'device')
                 <p>
                     <label for="sale-quantity">Quantidade</label>
-                    <input id="sale-quantity" type="text" inputmode="numeric" wire:model="quantity" autocomplete="off" maxlength="4">
+                    <input id="sale-quantity" type="text" inputmode="numeric" wire:model.blur="quantity" autocomplete="off" maxlength="4">
                     @error('quantity') <span class="erro" role="alert">{{ $message }}</span> @enderror
                 </p>
             @endif
             <p>
                 <label for="sale-price">{{ $kind === 'device' ? 'Valor do aparelho (R$)' : 'Preço de venda, cada (R$)' }}</label>
-                <input id="sale-price" type="text" inputmode="decimal" wire:model="unitPrice" placeholder="0,00" autocomplete="off" maxlength="14">
+                <input id="sale-price" type="text" inputmode="decimal" wire:model.blur="unitPrice" placeholder="0,00" autocomplete="off" maxlength="14">
                 @error('unitPrice') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
             <p>
@@ -77,10 +77,11 @@
         <fieldset class="opcoes-grandes opcoes-linha">
             <legend>Forma de pagamento</legend>
             @foreach ($methods as $m)
-                <label><input type="radio" name="method" wire:model="method" value="{{ $m->value }}"> {{ $m->label() }}</label>
+                <label><input type="radio" name="method" wire:model.live="method" value="{{ $m->value }}"> {{ $m->label() }}</label>
             @endforeach
             @error('method') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </fieldset>
+        @include('livewire.finance.partials.pagamento')
         <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="record"><x-icone nome="check" />Registrar venda</button></p>
     </form>
 

@@ -28,6 +28,7 @@ const TELAS = [
     ['Relatórios', '/relatorios'],
     ['Auditoria', '/auditoria'],
     ['Dados da loja', '/loja/dados'],
+    ['Pagamentos', '/loja/pagamentos'],
     ['Segurança da conta', '/conta/seguranca'],
 ];
 

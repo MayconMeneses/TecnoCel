@@ -51,3 +51,20 @@
     .lembrete-fechamento form { margin: 0 0 0 auto; }
     .lembrete-fechar { width: var(--spacing-toque); padding: 0; }
 }
+/* D-67: taxas das 12 parcelas em grade e previa do QR do Pix. */
+@layer components {
+    .taxas-parcelas { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.5rem 0.75rem; }
+    .taxas-parcelas p { margin: 0; }
+    .pix-previa { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin: 0.75rem 0; }
+    .pix-previa img, .pix-pagamento img { background: #fff; padding: 0.5rem; border: 1px solid var(--borda); border-radius: 0.75rem; }
+    /* D-67: bloco de pagamento das vendas e da OS. */
+    .pagamento-detalhe { display: grid; gap: 0.75rem; margin: 0.75rem 0; padding: 0.75rem 1rem; border: 1px solid var(--borda); border-radius: 0.75rem; }
+    .pagamento-detalhe p { margin: 0; }
+    .parcelas { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.5rem; }
+    .parcelas { margin: 0; }
+    .parcela-texto { display: grid; gap: 0.125rem; font-variant-numeric: tabular-nums; }
+    .parcela-texto strong { font-weight: 700; }
+    .parcelas small { color: var(--texto-suave); }
+    .pagamento-total strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+    .pix-pagamento input[readonly] { width: 100%; font-size: 0.8rem; }
+}

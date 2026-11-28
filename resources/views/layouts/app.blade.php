@@ -73,7 +73,8 @@
                             <li><a href="{{ route('auditoria.index') }}" @if (request()->routeIs('auditoria.*')) aria-current="page" @endif><x-icone nome="auditoria" />Auditoria</a></li>
                         @endcan
                         @can('store.settings.manage')
-                            <li><a href="{{ route('loja.dados') }}" @if (request()->routeIs('loja.*')) aria-current="page" @endif><x-icone nome="loja" />Dados da loja</a></li>
+                            <li><a href="{{ route('loja.dados') }}" @if (request()->routeIs('loja.dados')) aria-current="page" @endif><x-icone nome="loja" />Dados da loja</a></li>
+                            <li><a href="{{ route('loja.pagamentos') }}" @if (request()->routeIs('loja.pagamentos')) aria-current="page" @endif><x-icone nome="cartao" />Pagamentos</a></li>
                         @endcan
                         <li><a href="{{ route('conta.seguranca') }}" @if (request()->routeIs('conta.seguranca')) aria-current="page" @endif><x-icone nome="seguranca" />Segurança da conta</a></li>
                     @endif

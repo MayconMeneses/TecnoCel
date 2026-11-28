@@ -22,8 +22,8 @@
     .topo button:hover { color: var(--barra-texto); background: rgb(255 255 255 / 0.12); border-color: #fff; box-shadow: none; transform: none; }
 
     /* Menu: grade de atalhos no celular. Cada item tem no minimo 44 px de alvo e o nome sempre escrito. */
-    .menu-principal { padding: 0 0.5rem 0.625rem; }
-    .menu-principal ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+    .menu-principal { padding: 0 0.5rem 0.5rem; }
+    .menu-principal ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
     .menu-principal a, .menu-principal button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; width: 100%; min-height: 3.25rem; padding: 0.25rem; font-size: 0.75rem; font-weight: 500; line-height: 1.2; text-align: center; color: var(--barra-texto); text-decoration: none; background: transparent; border: 0; border-radius: var(--radius-controle); box-shadow: none; transition: background-color 0.15s ease, color 0.15s ease; }
     .menu-principal .icone { flex: none; color: var(--barra-suave); }
     .menu-principal a:hover, .menu-principal button:hover { color: var(--barra-texto); background: rgb(255 255 255 / 0.08); border: 0; box-shadow: none; transform: none; }

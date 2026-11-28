@@ -51,9 +51,10 @@
             <fieldset class="opcoes-grandes opcoes-linha">
                 <legend>Forma de pagamento</legend>
                 @foreach ($methods as $m)
-                    <label><input type="radio" name="cartMethod" wire:model="cartMethod" value="{{ $m->value }}"> {{ $m->label() }}</label>
+                    <label><input type="radio" name="cartMethod" wire:model.live="cartMethod" value="{{ $m->value }}"> {{ $m->label() }}</label>
                 @endforeach
             </fieldset>
+            @include('livewire.finance.partials.pagamento')
             <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="checkout"><x-icone nome="check" />Finalizar venda</button></p>
         </form>
     @endif

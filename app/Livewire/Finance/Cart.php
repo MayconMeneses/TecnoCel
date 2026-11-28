@@ -27,6 +27,7 @@ use Livewire\Component;
 final class Cart extends Component
 {
     use PicksBuyer;
+    use TakesPayment;
 
     /** @var list<string> links dos termos de garantia dos aparelhos da ultima venda (D-56) */
     public array $termUrls = [];
@@ -96,9 +97,10 @@ final class Cart extends Component
 
             return;
         }
-        $fechamento = $fechar->handle($this->ator(), array_map(fn (array $l): array => ['item' => $l['item'], 'quantity' => $l['quantity'], 'price' => $l['price']], $this->lines), $this->cartMethod, $this->requestKey, $this->buyer);
+        $fechamento = $fechar->handle($this->ator(), array_map(fn (array $l): array => ['item' => $l['item'], 'quantity' => $l['quantity'], 'price' => $l['price']], $this->lines), $this->cartMethod, $this->requestKey, $this->buyer, $this->paymentChoice());
         $this->termUrls = $fechamento->sales()->get()->filter(fn (StoreSale $v): bool => $v->hasWarrantyTerm())->map(fn (StoreSale $v): string => route('vendas.termo', ['sale' => $v->public_id]))->values()->all();
         $this->clearBuyer();
+        $this->resetPayment();
         $this->lines = [];
         $this->requestKey = bin2hex(random_bytes(16));
         $this->cartFeedback = 'Venda registrada: '.$fechamento->items.' '.($fechamento->items === 1 ? 'item' : 'itens').', '.$fechamento->total->format().'.';
@@ -114,7 +116,7 @@ final class Cart extends Component
             $soma = $preco === null ? $soma : $soma->add($preco->multiply($qtd));
         }
 
-        return view('livewire.finance.cart', ['total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($this->ator()), 'buyerId' => 'cart-buyer', 'storeHasLogo' => StoreLogo::exists($this->ator()->store_id)]);
+        return view('livewire.finance.cart', [...$this->paymentPanel($this->ator(), $this->cartMethod, $soma, 'cart-pay'), 'total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($this->ator()), 'buyerId' => 'cart-buyer', 'storeHasLogo' => StoreLogo::exists($this->ator()->store_id)]);
     }
 
     private function ator(): User

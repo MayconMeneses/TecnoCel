@@ -19,6 +19,9 @@ use Illuminate\Support\Carbon;
  * @property ?string $warranty_terms_text
  * @property int $warranty_terms_version
  * @property bool $whatsapp_after_sales_enabled
+ * @property ?string $pix_key
+ * @property ?string $pix_merchant_name
+ * @property ?string $pix_merchant_city
  * @property ?Carbon $updated_at
  */
 final class StoreSettings extends Model

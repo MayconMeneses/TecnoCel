@@ -4,6 +4,8 @@ namespace App\Domain\Finance\Actions;
 
 use App\Domain\Devices\Actions\RememberDeviceModel;
 use App\Domain\Finance\BuyerCustomer;
+use App\Domain\Finance\Card\PaymentChoice;
+use App\Domain\Finance\Card\PaymentDetails;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
@@ -33,7 +35,7 @@ class RecordStoreSale
     public function __construct(private readonly StockLedger $livro) {}
 
     /** @param  array{type?: string, brand?: string, model?: string, condition?: string, imei?: string, color?: string, storage?: string}  $device */
-    public function handle(User $ator, string $kind, string $description, string $quantity, string $unitPrice, string $unitCost, string $method, array $device = [], string $stockItem = '', string $customer = ''): StoreSale
+    public function handle(User $ator, string $kind, string $description, string $quantity, string $unitPrice, string $unitCost, string $method, array $device = [], string $stockItem = '', string $customer = '', PaymentChoice $pagamento = new PaymentChoice): StoreSale
     {
         Gate::forUser($ator)->authorize('create', StoreSale::class);
         $doEstoque = $stockItem === '' ? null : $this->itemDoEstoque($ator, $stockItem);
@@ -51,7 +53,9 @@ class RecordStoreSale
         [$descricao, $qtd, $preco, $custo, $forma] = $this->validar($tipo, $doEstoque === null ? $description : $doEstoque->name, $quantity, $unitPrice, $unitCost, $method, $erros, $aparelho);
         $custo ??= $doEstoque?->unit_cost;
 
-        return DB::transaction(function () use ($ator, $tipo, $descricao, $qtd, $preco, $custo, $forma, $aparelho, $doEstoque, $cliente): StoreSale {
+        return DB::transaction(function () use ($ator, $tipo, $descricao, $qtd, $preco, $custo, $forma, $aparelho, $doEstoque, $cliente, $pagamento): StoreSale {
+            // D-67: maquininha, parcelas, acrescimo, taxa e valor entregue recalculados aqui, com as taxas guardadas.
+            $detalhes = PaymentDetails::resolve($forma, $preco->multiply($qtd), $pagamento);
             $item = $doEstoque === null ? null : $this->livro->lock($doEstoque->id);
             $venda = (new StoreSale)->forceFill([
                 'store_id' => $ator->store_id,
@@ -63,6 +67,7 @@ class RecordStoreSale
                 'unit_cost' => $custo,
                 'cost_amount' => $custo?->multiply($qtd),
                 'method' => $forma,
+                ...$detalhes->columns(),
                 ...($aparelho?->columns() ?? $this->colunasDoItem($item)),
                 'stock_item_id' => $item?->id,
                 'customer_id' => $cliente?->id,

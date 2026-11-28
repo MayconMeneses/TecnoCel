@@ -10,6 +10,7 @@ use App\Livewire\Customers\Index as CustomerIndex;
 use App\Livewire\Customers\Show as CustomerShow;
 use App\Livewire\Identity\Users\Form as UserForm;
 use App\Livewire\Identity\Users\Index as UserIndex;
+use App\Livewire\Settings\Payments;
 use App\Livewire\Settings\StoreSettingsForm;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,8 @@ Route::middleware(['auth', 'password.change'])->group(function () {
     Route::livewire('/clientes/{customer}/editar', CustomerForm::class)->whereUuid('customer')->middleware('can:customers.manage')->name('clientes.editar');
     Route::livewire('/clientes/{customer}', CustomerShow::class)->whereUuid('customer')->middleware('can:customers.view')->name('clientes.show');
     Route::livewire('/loja/dados', StoreSettingsForm::class)->middleware(['can:store.settings.manage', 'password.confirm'])->name('loja.dados');
+    // D-67: Pix e maquininhas da loja.
+    Route::livewire('/loja/pagamentos', Payments::class)->middleware(['can:store.settings.manage', 'password.confirm'])->name('loja.pagamentos');
 });
 
 Route::middleware('auth')->group(function () {

@@ -11,6 +11,7 @@ use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordRequiredException;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Support\Money\MoneyParser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
@@ -22,6 +23,8 @@ use Livewire\Component;
  */
 final class Payments extends Component
 {
+    use TakesPayment;
+
     #[Locked]
     public int $orderId;
 
@@ -50,8 +53,9 @@ final class Payments extends Component
     public function record(RecordPayment $receber): void
     {
         $this->inicio();
-        $receber->handle($this->ator(), $this->ordem()->id, $this->method, $this->amount, $this->requestKey);
+        $receber->handle($this->ator(), $this->ordem()->id, $this->method, $this->amount, $this->requestKey, $this->paymentChoice());
         $this->reset('method', 'amount');
+        $this->resetPayment();
         $this->concluir('Pagamento registrado.');
     }
 
@@ -83,6 +87,7 @@ final class Payments extends Component
         Gate::authorize('viewAny', [Payment::class, $os]);
 
         return view('livewire.finance.payments', [
+            ...$this->paymentPanel($this->ator(), $this->method, MoneyParser::tryParse($this->amount), 'os-pay'),
             'balance' => OrderBalanceCalculator::for($os),
             'payments' => Payment::query()->with('recordedBy')->where('service_order_id', $os->id)->orderBy('occurred_at')->orderBy('id')->get(),
             'methods' => PaymentMethod::cases(),

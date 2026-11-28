@@ -28,6 +28,12 @@ use Illuminate\Support\Carbon;
  * @property ?string $reason
  * @property string $idempotency_key
  * @property Carbon $created_at
+ * @property ?int $card_machine_id
+ * @property ?int $card_installments
+ * @property ?string $card_fee_payer
+ * @property ?Money $card_surcharge
+ * @property ?Money $card_fee
+ * @property ?Money $cash_tendered
  */
 final class Payment extends Model
 {
@@ -49,6 +55,10 @@ final class Payment extends Model
             'method' => PaymentMethod::class,
             'amount' => MoneyCast::class,
             'occurred_at' => 'datetime',
+            'card_installments' => 'integer',
+            'card_surcharge' => MoneyCast::class,
+            'card_fee' => MoneyCast::class,
+            'cash_tendered' => MoneyCast::class,
             'created_at' => 'datetime',
         ];
     }
