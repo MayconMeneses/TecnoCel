@@ -21,6 +21,9 @@
                 <li wire:key="pagamento-{{ $p->id }}">
                     <strong>{{ $p->type->label() }}: {{ $p->amount->format() }}</strong>
                     <span>{{ $p->method->label() }} · {{ $p->occurred_at->timezone('America/Fortaleza')->format('d/m/Y H:i') }} por {{ $p->recordedBy?->name }}</span>
+                    @if ($resumo = \App\Domain\Finance\Card\PaymentSummary::forPayment($p))
+                        <span data-pagamento-resumo>{{ $resumo }}@if ($payShowFee && ($taxa = \App\Domain\Finance\Card\PaymentSummary::fee($p))) · {{ $taxa }}@endif</span>
+                    @endif
                     @if ($p->reason !== null)
                         <span>Motivo: {{ $p->reason }}</span>
                     @endif

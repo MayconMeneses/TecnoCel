@@ -18,6 +18,7 @@ final readonly class StoreReport
      * @param  list<array{service: string, kind: string, items: int, quantity: int}>  $services
      * @param  array{total: int, covered: int, not_covered: int, pending: int}  $returns
      * @param  array<string, Money>  $receipts
+     * @param  array{surcharge: Money, fee: Money}  $card  acrescimo e taxa do cartao (D-67), fora do faturamento
      */
     public function __construct(
         public array $counts,
@@ -30,6 +31,7 @@ final readonly class StoreReport
         public Money $receivable,
         public Money $charged,
         public StoreOperations $operations,
+        public array $card,
     ) {}
 
     public static function build(Period $p): self
@@ -51,6 +53,7 @@ final readonly class StoreReport
             $fin->receivableAtEnd($p),
             $fin->chargedInPeriod($p),
             $fin->operations($p, $resultado),
+            $fin->cardTotals($p),
         );
     }
 }

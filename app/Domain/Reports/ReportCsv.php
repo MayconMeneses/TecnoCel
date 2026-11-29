@@ -44,6 +44,8 @@ final class ReportCsv
             'Recebido no cartão de débito' => $r->receipts['debit_card'],
             'Recebido no cartão de crédito' => $r->receipts['credit_card'],
             'Estornos' => $r->receipts['refunds'],
+            'Acréscimo do cartão pago pelos clientes (fora do faturamento)' => $r->card['surcharge'],
+            'Taxa estimada das maquininhas' => $r->card['fee'],
             'A receber no fim do período (fora do faturamento)' => $r->receivable,
             'Cobrado no período (fora do faturamento)' => $r->charged,
             // D-42: vendas avulsas e despesas; o faturamento acima segue sendo so o das OS (D-04).

@@ -27,6 +27,7 @@ test('pagamento, entrega e relatorio do mes: cada indicador muda so no fato regi
     await expect(pagamentos.locator('[data-troco]')).toContainText('R$ 50,00');
     await pagamentos.getByRole('button', { name: 'Registrar pagamento' }).click();
     await expect(pagamentos.locator('[data-received]')).toHaveText('R$ 400,00');
+    await expect(pagamentos.locator('[data-pagamento-resumo]')).toContainText('Recebido R$ 300,00 · troco R$ 50,00');
 
     await page.getByLabel('Quem retirou o aparelho').fill('Maria da Silva');
     await page.getByRole('button', { name: 'Registrar entrega' }).click();

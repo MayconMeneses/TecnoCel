@@ -3,6 +3,8 @@
 use App\Domain\Customers\Actions\DeleteCustomer;
 use App\Domain\Finance\Actions\RecordStoreSale;
 use App\Domain\Finance\Actions\VoidStoreEntry;
+use App\Domain\Finance\Card\Actions\SaveCardMachine;
+use App\Domain\Finance\Card\PaymentChoice;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Models\User;
 use App\Domain\Settings\Actions\UpdateStoreSettings;
@@ -97,4 +99,23 @@ it('cliente com venda nao e apagado: ao excluir, fica anonimizado e o termo segu
     expect(F::em(F::LOJA_A, fn () => app(DeleteCustomer::class)->handle($admin, $cliente->id, 'Pediu a exclusão')))->toBe('anonymized');
     C::como($admin);
     $this->get(route('vendas.termo', ['sale' => $venda->public_id]))->assertOk();
+});
+
+it('D-67: o comprovante do termo mostra as parcelas e o total passado no cartao', function () {
+    $admin = X::admin();
+    $taxas = [1 => '4,98', 2 => '9,91', 3 => '5,09'] + array_fill(4, 9, '');
+    $maq = F::em(F::LOJA_A, fn () => app(SaveCardMachine::class)->handle($admin, null, 'Termo '.bin2hex(random_bytes(3)), 'Ton', 'T2', '1,99', $taxas, true));
+    $cliente = C::criar(F::LOJA_A, 'Comprador '.bin2hex(random_bytes(3)));
+    $venda = F::em(F::LOJA_A, fn () => app(RecordStoreSale::class)->handle($admin, 'device', '', '1', '100,00', '', 'credit_card',
+        ['brand' => 'Samsung', 'model' => 'Galaxy A06', 'condition' => 'new', 'imei' => K::imei(), 'storage' => '128 GB'], '', $cliente->public_id, new PaymentChoice($maq->public_id, 3)));
+    $hoje = CarbonImmutable::now('America/Fortaleza');
+
+    $html = F::em(F::LOJA_A, fn () => view('pdf.termo-garantia', [
+        'sale' => $venda->refresh(), 'store' => StoreSettings::query()->first(), 'customer' => $venda->customer,
+        'condition' => $venda->device_condition, 'boughtAt' => $hoje, 'validUntil' => $hoje->addYear(), 'issuedAt' => $hoje, 'logo' => null, 'watermark' => null,
+    ])->render());
+    expect($html)->toContain('Cartão de crédito · 3x no cartão: R$ 105,37 (inclui acréscimo de R$ 5,37 pago pelo cliente)')
+        ->not->toContain('taxa estimada');
+    C::como($admin);
+    $this->get(route('vendas.termo', ['sale' => $venda->public_id]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
 });

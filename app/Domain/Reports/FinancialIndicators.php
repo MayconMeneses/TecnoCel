@@ -51,6 +51,34 @@ final class FinancialIndicators
     }
 
     /**
+     * D-67: acrescimo pago pelos clientes no cartao e taxa estimada das maquininhas no periodo, ao lado do faturamento
+     * (nao entram nele). Somam pagamentos da OS, vendas avulsas nao anuladas e fechamentos do carrinho com alguma linha
+     * nao anulada. Estorno nao desconta o acrescimo (a maquininha estorna a parte).
+     *
+     * @return array{surcharge: Money, fee: Money}
+     */
+    public function cardTotals(Period $p): array
+    {
+        $sql = self::PARAMS.<<<'SQL'
+            , t AS (
+              SELECT x.card_surcharge AS s, x.card_fee AS f FROM payments x, p
+               WHERE x.store_id = p.loja AND x.type = 'payment' AND x.occurred_at >= p.de AND x.occurred_at < p.ate AND x.card_machine_id IS NOT NULL
+              UNION ALL
+              SELECT v.card_surcharge, v.card_fee FROM store_sales v, p
+               WHERE v.store_id = p.loja AND v.voided_at IS NULL AND v.sold_at >= p.de AND v.sold_at < p.ate AND v.card_machine_id IS NOT NULL
+              UNION ALL
+              SELECT c.card_surcharge, c.card_fee FROM store_checkouts c, p
+               WHERE c.store_id = p.loja AND c.created_at >= p.de AND c.created_at < p.ate AND c.card_machine_id IS NOT NULL
+                 AND EXISTS (SELECT 1 FROM store_sales v WHERE v.store_id = c.store_id AND v.checkout_id = c.id AND v.voided_at IS NULL)
+            )
+            SELECT COALESCE(sum(s), 0)::numeric(14,2) AS surcharge, COALESCE(sum(f), 0)::numeric(14,2) AS fee FROM t
+            SQL;
+        $l = DB::selectOne($sql, [$this->loja->require(), $p->from(), $p->until()]);
+
+        return ['surcharge' => Money::fromDecimalString((string) $l->surcharge), 'fee' => Money::fromDecimalString((string) $l->fee)];
+    }
+
+    /**
      * A receber no ultimo instante do periodo (indicador 11, D-17): OS entregues ate o fim, cobrado com os ajustes ate
      * o fim, menos o recebido ate o fim, nunca negativo por OS.
      */

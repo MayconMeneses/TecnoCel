@@ -154,7 +154,7 @@ final class Sales extends Component
 
         return view('livewire.finance.sales', [
             ...$this->paymentPanel($this->ator(), $this->method, $preco?->multiply(max($qtd, 0)), 'sale-pay'),
-            'sales' => $doMes()->orderByDesc('sold_at')->orderByDesc('id')->limit(200)->get(),
+            'sales' => $doMes()->with('checkout')->orderByDesc('sold_at')->orderByDesc('id')->limit(200)->get(),
             'total' => Money::fromDecimalString(is_string($soma) ? $soma : '0.00'),
             'month' => $inicio,
             'kinds' => SaleKind::cases(),
@@ -162,6 +162,7 @@ final class Sales extends Component
             'picker' => $this->devicePicker(),
             'methods' => PaymentMethod::cases(),
             'canVoid' => $this->ator()->hasPermission(Permission::SaleVoid),
+            'showFee' => $this->ator()->hasPermission(Permission::ReportView),
             'storeHasLogo' => StoreLogo::exists($this->ator()->store_id),
             'usesStock' => $usaEstoque,
             'buyerOptions' => $this->buyerOptions($this->ator()),

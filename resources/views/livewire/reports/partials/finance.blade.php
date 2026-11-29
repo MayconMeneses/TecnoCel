@@ -21,6 +21,14 @@
             </dl>
         </div>
         <div>
+            <h4>Cartão (maquininhas)</h4>
+            <p class="dica">Fora do faturamento. A taxa é estimada pela tabela cadastrada em Pagamentos.</p>
+            <dl class="linhas">
+                <div><dt>Acréscimo pago pelos clientes</dt><dd data-ind="card_surcharge">{{ $r->card['surcharge']->format() }}</dd></div>
+                <div><dt>Taxa estimada das maquininhas</dt><dd data-ind="card_fee">{{ $r->card['fee']->format() }}</dd></div>
+            </dl>
+        </div>
+        <div>
             <h4>Fora do faturamento</h4>
             <p class="dica">Não é dinheiro recebido.</p>
             <dl class="linhas">

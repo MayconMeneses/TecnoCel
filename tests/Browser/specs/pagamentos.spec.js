@@ -72,4 +72,22 @@ test('Venda: credito mostra as parcelas da maquininha, Pix gera o QR com o valor
     await page.locator('[data-pagamento-dinheiro]').screenshot({ path: './out/capturas/venda-dinheiro-375.png' });
     await page.getByRole('button', { name: 'Registrar venda' }).click();
     await expect(page.getByText('Venda registrada: R$ 100,00.')).toBeVisible();
+    // A lista do mes mostra o que foi recebido e o troco; o relatorio tem o bloco do cartao.
+    const resumo = page.locator('[data-pagamento-resumo]', { hasText: 'Recebido R$ 150,00 · troco R$ 50,00' }).first();
+    await expect(resumo).toBeVisible();
+    await resumo.locator('xpath=ancestor::li').screenshot({ path: './out/capturas/venda-lista-resumo-375.png' });
+
+    await page.getByLabel('Descrição').fill('Capinha credito');
+    await page.getByLabel('Preço de venda, cada (R$)').fill('100,00');
+    await page.getByLabel('Cartão de crédito').check();
+    await page.getByLabel('Maquininha').selectOption({ label: nome });
+    await page.locator('[data-parcelas]').getByLabel(/1x de R\$ 35,13/).check();
+    await page.getByRole('button', { name: 'Registrar venda' }).click();
+    await expect(page.locator('[data-pagamento-resumo]', { hasText: '3x no cartão: R$ 105,37' }).first()).toContainText('taxa estimada da maquininha R$ 5,36');
+
+    await abrir(page, '/relatorios');
+    const cartao = page.locator('[data-ind="card_surcharge"]');
+    await expect(cartao).toBeVisible();
+    await expect(page.locator('[data-ind="card_fee"]')).toBeVisible();
+    await cartao.locator('xpath=ancestor::div[2]').screenshot({ path: './out/capturas/relatorio-cartao-375.png' });
 });

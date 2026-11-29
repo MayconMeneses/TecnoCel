@@ -108,6 +108,12 @@ final class StoreSale extends Model
         return $this->belongsTo(StockItem::class, 'stock_item_id');
     }
 
+    /** @return BelongsTo<StoreCheckout, $this> fechamento do carrinho: e nele que ficam os detalhes do pagamento (D-67) */
+    public function checkout(): BelongsTo
+    {
+        return $this->belongsTo(StoreCheckout::class, 'checkout_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function recordedBy(): BelongsTo
     {

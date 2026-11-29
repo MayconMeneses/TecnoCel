@@ -79,7 +79,7 @@ Convenções:
 | D-64 | Estilo de botão por função e nome completo no Bem-vindo | DECIDIDO |
 | D-65 | Estilo do painel em todas as telas: cabeçalho com ícone e ícone em cada botão | DECIDIDO |
 | D-66 | Aba Garantias, termo de garantia do conserto e valor da peça opcional no balcão | DECIDIDO |
-| D-67 | Pagamentos: maquininha com taxas e parcelas, Pix com QR do valor e troco no dinheiro | IMPLEMENTADO (falta mostrar no comprovante e no relatório) |
+| D-67 | Pagamentos: maquininha com taxas e parcelas, Pix com QR do valor e troco no dinheiro | IMPLEMENTADO |
 | D-68 | Lembrete de fechamento do mês no painel | DECIDIDO |
 | D-69 | Instalar o sistema pelo navegador (ícone na área de trabalho e janela própria) | DECIDIDO |
 | D-70 | Senha de desbloqueio do aparelho guardada protegida (muda a D-06) | DECIDIDO |
@@ -703,7 +703,8 @@ Modelo para nova entrada:
 - **Dinheiro:** valor recebido e troco, calculados no servidor.
 - **Onde vale (escolha do dono):** venda no balcão, carrinho e pagamento da OS. Menu "Pagamentos" para o cadastro (quem gerencia os dados da loja).
 - **Implementação (2026-11-28):** tela `/loja/pagamentos` (menu "Pagamentos", permissão `store.settings.manage` e senha recente) com as maquininhas (`card_machines`, taxas em pontos-base, a de 1x obrigatória) e o Pix da loja (`store_settings.pix_key`, `pix_merchant_name`, `pix_merchant_city`; imagem de reserva PNG de até 1600 px, arquivo de até 25 MB). Conta em `InstallmentQuote` (centavos inteiros, sem `float`); BR Code em `PixBrCode`, conferido com o exemplo oficial do manual do Pix (CRC `1D3D`); QR desenhado por `bacon/bacon-qr-code` 3.1 (BSD-2). As três telas usam o mesmo bloco (`TakesPayment` e o partial `pagamento`); a Action refaz a conta com as taxas guardadas (`PaymentDetails`) e grava em `store_sales`, `store_checkouts` (o carrinho guarda no fechamento) e `payments` as colunas `card_machine_id`, `card_installments`, `card_fee_payer`, `card_surcharge`, `card_fee` e `cash_tendered`; `amount` continua o preço. Cartão sem maquininha escolhida grava como antes. Na auditoria, a chave Pix entra só pelo nome do campo (pode ser CPF ou telefone).
-- **Pendente:** mostrar o acréscimo, as parcelas e o troco no comprovante da venda e no relatório; conferir o QR gerado com um celular de verdade.
+- **Comprovante e relatório (2026-11-28):** a lista de vendas do mês, o comprovante do termo de garantia (PDF) e a lista de pagamentos da OS mostram as parcelas, o total passado no cartão com o acréscimo e quem pagou a taxa, ou o valor recebido e o troco (`PaymentSummary`; a venda do carrinho lê o fechamento). A taxa estimada aparece só para quem vê relatórios. O relatório e o CSV ganharam o bloco "Cartão (maquininhas)": acréscimo pago pelos clientes e taxa estimada do período, fora do faturamento (pagamentos da OS, vendas não anuladas e fechamentos do carrinho com alguma linha não anulada; estorno não desconta o acréscimo).
+- **Pendente:** conferir o QR gerado com um celular e um aplicativo de banco de verdade.
 
 ## D-68 — Lembrete de fechamento do mês no painel
 
