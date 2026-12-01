@@ -11,6 +11,24 @@
             <label for="fiado-busca">Pesquisar pelo nome</label>
             <input id="fiado-busca" type="search" wire:model.live.debounce.300ms="search" autocomplete="off" maxlength="80" placeholder="Nome do cliente">
         </p>
+        <div class="campos-linha" data-fiado-filtros>
+            <p>
+                <label for="fiado-situacao">Situação</label>
+                <select id="fiado-situacao" wire:model.live="status">
+                    <option value="abertos">Em aberto</option>
+                    <option value="pagos">Pagos</option>
+                    <option value="todos">Todos</option>
+                </select>
+            </p>
+            <p>
+                <label for="fiado-de">De</label>
+                <input id="fiado-de" type="date" wire:model.live="from">
+            </p>
+            <p>
+                <label for="fiado-ate">Até</label>
+                <input id="fiado-ate" type="date" wire:model.live="to">
+            </p>
+        </div>
         @if ($customer !== '')
             <p class="dica">Mostrando só o cliente do aviso. <button type="button" class="suave" wire:click="showAll">Ver todos</button></p>
         @endif
@@ -20,17 +38,34 @@
             <article class="fiado-cliente" data-fiado-cliente="{{ $itens[0]['customerId'] }}">
                 <header class="lancamento-linha">
                     <h3><a href="{{ route('clientes.show', ['customer' => $itens[0]['customerId']]) }}">{{ $itens[0]['customer'] }}</a></h3>
-                    <strong data-fiado-total>{{ $total->format() }}</strong>
+                    @if ($total->isPositive())
+                        <strong data-fiado-total>{{ $total->format() }}</strong>
+                    @else
+                        <span class="selo-quitado" data-fiado-total>Quitado</span>
+                    @endif
                 </header>
                 <ul class="lancamentos">
                     @foreach ($itens as $i)
                         <li wire:key="fiado-{{ $i['key'] }}" @if ($i['overdue']) data-tom="erro" @endif>
                             <div class="lancamento-linha">
                                 <span>{{ $i['what'] }} <span class="dica">· desde {{ $i['openedAt']->format('d/m/Y') }} ({{ $i['days'] }} dias)@if ($i['dueOn']) · combinado para {{ $i['dueOn']->format('d/m/Y') }}@endif</span>
-                                    @if ($i['overdue']) <span class="selo-atraso" data-fiado-atrasado>Atrasado</span> @endif</span>
-                                <strong>{{ $i['balance']->format() }}</strong>
+                                    @if ($i['overdue']) <span class="selo-atraso" data-fiado-atrasado>Atrasado</span> @endif
+                                    @if ($i['paid']) <span class="dica" data-fiado-pago>· pago{{ $i['closedAt'] ? ' em '.$i['closedAt']->format('d/m/Y') : '' }} · valor {{ $i['amount']->format() }}</span> @endif</span>
+                                <strong>{{ $i['paid'] ? $i['amount']->format() : $i['balance']->format() }}</strong>
                             </div>
-                            @if ($i['kind'] === 'os')
+                            <details class="fiado-historico" data-fiado-historico wire:ignore.self wire:key="historico-{{ $i['key'] }}">
+                                <summary>Ver histórico</summary>
+                                <ol>
+                                    @foreach ($i['timeline'] as $e)
+                                        <li class="lancamento-linha" data-evento="{{ $e['kind'] }}">
+                                            <span><time datetime="{{ $e['date']->toIso8601String() }}">{{ $e['date']->format('d/m/Y H:i') }}</time> · {{ $e['label'] }}</span>
+                                            @if ($e['amount'] !== null) <strong>{{ $e['amount']->format() }}</strong> @endif
+                                        </li>
+                                    @endforeach
+                                </ol>
+                            </details>
+                            @if ($i['paid'])
+                            @elseif ($i['kind'] === 'os')
                                 <p><a class="botao suave" href="{{ route('ordens.show', ['order' => $i['orderId']]) }}">Receber na ordem de serviço</a></p>
                             @elseif ($receiving === $i['debtId'])
                                 <form wire:submit="receive" class="fiado-receber" data-fiado-receber>
@@ -82,7 +117,7 @@
                 </ul>
             </article>
         @empty
-            <p class="vazio">{{ $search !== '' ? 'Ninguém com esse nome está devendo.' : 'Ninguém está devendo no fiado.' }}</p>
+            <p class="vazio">{{ $search !== '' ? 'Ninguém com esse nome está devendo.' : 'Nada no fiado com esses filtros.' }}</p>
         @endforelse
     </section>
 </div>

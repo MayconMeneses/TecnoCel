@@ -9,8 +9,10 @@ use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordRequiredException;
 use App\Domain\Reports\CreditLedger;
+use App\Domain\Reports\CreditTimeline;
 use App\Livewire\Finance\TakesPayment;
 use App\Support\Money\MoneyParser;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -30,6 +32,13 @@ final class Index extends Component
     use TakesPayment;
 
     public string $search = '';
+
+    /** Historico: situacao (abertos, pagos, todos) e periodo em que o fiado foi aberto (AAAA-MM-DD, opcionais). */
+    public string $status = CreditLedger::OPEN;
+
+    public string $from = '';
+
+    public string $to = '';
 
     /** Filtro vindo do aviso do painel: public_id do cliente (nunca nome ou telefone no endereco). */
     #[Locked]
@@ -113,13 +122,17 @@ final class Index extends Component
         $this->cancel();
     }
 
-    public function render(CreditLedger $livro): View
+    public function render(CreditLedger $livro, CreditTimeline $historico): View
     {
-        $itens = $livro->open($this->search);
+        $data = fn (string $t): ?CarbonImmutable => preg_match('/^\d{4}-\d{2}-\d{2}$/', $t) === 1 ? (CarbonImmutable::createFromFormat('!Y-m-d', $t, 'America/Fortaleza') ?: null) : null;
+        $situacao = in_array($this->status, [CreditLedger::OPEN, CreditLedger::PAID, CreditLedger::ALL], true) ? $this->status : CreditLedger::OPEN;
+        $itens = $livro->items($this->search, $situacao, $data($this->from), $data($this->to));
         if ($this->customer !== '') {
             $itens = array_values(array_filter($itens, fn (array $i): bool => $i['customerId'] === $this->customer));
         }
         $ator = $this->ator();
+        // Historico de cada fiado (o que comprou, valor e data, pagamentos, abatimentos e quitacao).
+        $itens = array_map(fn (array $i): array => [...$i, 'timeline' => $historico->for($i)], $itens);
 
         return view('livewire.credit.index', [
             ...$this->paymentPanel($ator, $this->method, $this->receiving === '' ? null : MoneyParser::tryParse($this->amount), 'credit-pay'),

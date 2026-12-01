@@ -44,7 +44,24 @@ test('venda fiada em parte, pesquisa na aba Fiado e recebimento de uma parte', a
     await page.getByRole('button', { name: 'Registrar recebimento' }).click();
     await expect(page.getByText('Recebido R$ 40,00.')).toBeVisible();
     await expect(cliente.locator('[data-fiado-total]')).toHaveText('R$ 60,00');
+    // Historico do fiado: a compra, o pagamento com a forma; depois de quitar, a data da quitacao (em Pagos).
+    await cliente.getByText('Ver histórico').click();
+    const historico = cliente.locator('[data-fiado-historico]');
+    await expect(historico).toContainText(`Compra: 1 × Capinha fiado ${marca} · total R$ 150,00, pago na hora R$ 50,00, no fiado R$ 100,00`);
+    await expect(historico.locator('[data-evento="pagamento"]')).toContainText('Pagamento (Dinheiro)');
     await cliente.screenshot({ path: './out/capturas/fiado-aba-375.png' });
+    await cliente.getByRole('button', { name: 'Receber' }).click();
+    await page.getByLabel('Valor recebido (R$)').fill('60,00');
+    await page.getByLabel('Dinheiro', { exact: true }).check();
+    await page.getByRole('button', { name: 'Registrar recebimento' }).click();
+    await expect(page.getByText('Recebido R$ 60,00.')).toBeVisible();
+    await expect(page.locator('[data-fiado-cliente]', { hasText: nome })).toHaveCount(0);
+    await page.getByLabel('Situação').selectOption('pagos');
+    const pago = page.locator('[data-fiado-cliente]', { hasText: nome });
+    await expect(pago.locator('[data-fiado-pago]')).toContainText('pago em');
+    await pago.getByText('Ver histórico').click();
+    await expect(pago.locator('[data-evento="quitado"]')).toContainText('Fiado quitado');
+    await pago.screenshot({ path: './out/capturas/fiado-historico-375.png' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
@@ -66,4 +83,6 @@ test('OS entregue com o saldo no fiado aparece na aba Fiado com o link para rece
     await expect(cliente).toContainText('Samsung A15');
     await expect(cliente.locator('[data-fiado-total]')).toHaveText('R$ 300,00');
     await expect(cliente.getByRole('link', { name: 'Receber na ordem de serviço' })).toBeVisible();
+    await cliente.getByText('Ver histórico').click();
+    await expect(cliente.locator('[data-fiado-historico]')).toContainText('Entrega: OS');
 });

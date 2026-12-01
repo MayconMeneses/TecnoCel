@@ -1,6 +1,8 @@
 <?php
 
 use App\Domain\Credit\Actions\MarkServiceOrderCredit;
+use App\Domain\Credit\Actions\ReceiveDebtPayment;
+use App\Domain\Credit\Actions\WriteOffDebt;
 use App\Domain\Credit\Models\CustomerDebt;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Finance\Actions\RecordStoreSale;
@@ -115,4 +117,37 @@ it('aviso no painel: aos 30 dias para o admin, o x fecha ate os 45 dias, e volta
     Carbon::setTestNow(now()->addDays(15));
     expect($aviso())->not->toBeNull();
     Carbon::setTestNow();
+});
+
+it('historico: pagos aparecem so em Pagos e Todos; o periodo filtra pela data em que o fiado abriu', function () {
+    $nome = 'Historico Fiado '.bin2hex(random_bytes(2));
+    [, $v, $atd] = vendaFiada($nome);
+    $id = F::em(F::LOJA_A, fn () => CustomerDebt::query()->where('store_sale_id', $v->id)->value('public_id'));
+    F::em(F::LOJA_A, fn () => app(ReceiveDebtPayment::class)->handle($atd, $id, 'pix', '100,00', bin2hex(random_bytes(16))));
+    $hoje = now('America/Fortaleza')->format('Y-m-d');
+    $ontem = now('America/Fortaleza')->subDay()->format('Y-m-d');
+    F::em(F::LOJA_A, function () use ($atd, $nome, $hoje, $ontem): void {
+        $this->actingAs($atd);
+        Livewire::test(Index::class)->set('search', $nome)->assertDontSee($nome)
+            ->set('status', 'pagos')->assertSee($nome)->assertSeeHtml('data-fiado-pago')->assertDontSee('Receber')
+            ->set('status', 'todos')->set('from', $hoje)->set('to', $hoje)->assertSee($nome)
+            ->set('from', $ontem)->set('to', $ontem)->assertDontSee($nome);
+    });
+});
+
+it('historico do fiado: compra com valor e data, cada pagamento com a forma, o abatimento com o motivo e a quitacao', function () {
+    $nome = 'Linha Fiado '.bin2hex(random_bytes(2));
+    [, $v, $atd] = vendaFiada($nome, '120,00', '20,00');
+    $id = F::em(F::LOJA_A, fn () => CustomerDebt::query()->where('store_sale_id', $v->id)->value('public_id'));
+    F::em(F::LOJA_A, fn () => app(ReceiveDebtPayment::class)->handle($atd, $id, 'cash', '60,00', bin2hex(random_bytes(16))));
+    $admin = X::admin();
+    F::em(F::LOJA_A, fn () => app(WriteOffDebt::class)->handle($admin, $id, '40,00', 'Desconto de cliente antigo'));
+    $hoje = now('America/Fortaleza')->format('d/m/Y');
+    F::em(F::LOJA_A, function () use ($atd, $nome, $hoje): void {
+        $this->actingAs($atd);
+        Livewire::test(Index::class)->set('search', $nome)->set('status', 'pagos')
+            ->assertSee('Ver histórico')->assertSee('Compra: 1 × Carregador · total R$ 120,00, pago na hora R$ 20,00, no fiado R$ 100,00')
+            ->assertSee('Pagamento (Dinheiro)')->assertSee('R$ 60,00')->assertSee('Abatido: Desconto de cliente antigo')->assertSee('R$ 40,00')
+            ->assertSee('Fiado quitado')->assertSee($hoje)->assertSeeHtml('data-evento="quitado"');
+    });
 });
