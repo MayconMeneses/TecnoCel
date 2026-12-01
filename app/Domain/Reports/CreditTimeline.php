@@ -70,8 +70,23 @@ final class CreditTimeline
      */
     private function daOs(int $osId, array $item): array
     {
-        $eventos = [['date' => $item['openedAt'], 'kind' => 'compra', 'amount' => $item['amount'], 'label' => 'Entrega: '.$item['what'].' · valor cobrado '.$item['amount']->format()]];
-        foreach (DB::select('SELECT occurred_at, amount, method, type FROM payments WHERE store_id = ? AND service_order_id = ? ORDER BY occurred_at, id', [$this->loja->require(), $osId]) as $p) {
+        $loja = $this->loja->require();
+        // Abatimento ou acrescimo feito depois da entrega aparece com o motivo, e o valor da entrega e o cobrado sem ele.
+        // Ajuste anterior a entrega ja faz parte do valor cobrado. A entrega vem primeiro (empate no mesmo segundo).
+        $base = $item['amount'];
+        $ajustes = [];
+        foreach (DB::select('SELECT created_at, amount, reason FROM financial_adjustments WHERE store_id = ? AND service_order_id = ? ORDER BY created_at, id', [$loja, $osId]) as $a) {
+            $quando = $this->data($a->created_at);
+            if ($quando->lessThan($item['openedAt'])) {
+                continue;
+            }
+            $valor = Money::fromDecimalString((string) $a->amount);
+            $base = $base->subtract($valor);
+            $ajustes[] = ['date' => $quando, 'kind' => 'ajuste', 'amount' => $valor,
+                'label' => ($valor->isNegative() ? 'Abatimento na OS: ' : 'Acréscimo na OS: ').$a->reason];
+        }
+        $eventos = [['date' => $item['openedAt'], 'kind' => 'compra', 'amount' => $base, 'label' => 'Entrega: '.$item['what'].' · valor cobrado '.$base->format()], ...$ajustes];
+        foreach (DB::select('SELECT occurred_at, amount, method, type FROM payments WHERE store_id = ? AND service_order_id = ? ORDER BY occurred_at, id', [$loja, $osId]) as $p) {
             $forma = PaymentMethod::tryFrom((string) $p->method)?->label() ?? (string) $p->method;
             $eventos[] = ['date' => $this->data($p->occurred_at), 'kind' => $p->type === 'payment' ? 'pagamento' : 'estorno', 'amount' => Money::fromDecimalString((string) $p->amount),
                 'label' => ($p->type === 'payment' ? 'Pagamento' : 'Estorno').' ('.$forma.')'];

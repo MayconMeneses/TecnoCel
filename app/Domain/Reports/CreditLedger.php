@@ -57,7 +57,8 @@ final class CreditLedger
             SELECT * FROM (
               SELECT 'os' AS kind, so.id, NULL AS debt_public_id, so.public_id AS order_public_id, c.public_id AS customer_public_id, c.name AS customer,
                      so.number, so.number_year, so.device_brand, so.device_model, so.delivered_at AS opened_at, t.due_on, t.id AS term_id,
-                     (SELECT max(x.occurred_at) FROM payments x WHERE x.store_id = so.store_id AND x.service_order_id = so.id AND x.type = 'payment') AS closed_at,
+                     GREATEST((SELECT max(x.occurred_at) FROM payments x WHERE x.store_id = so.store_id AND x.service_order_id = so.id AND x.type = 'payment'),
+                              (SELECT max(a.created_at) FROM financial_adjustments a WHERE a.store_id = so.store_id AND a.service_order_id = so.id)) AS closed_at,
                      (so.charged_base_amount
                       + COALESCE((SELECT sum(a.amount) FROM financial_adjustments a WHERE a.store_id = so.store_id AND a.service_order_id = so.id), 0))::numeric(14,2) AS amount,
                      (so.charged_base_amount

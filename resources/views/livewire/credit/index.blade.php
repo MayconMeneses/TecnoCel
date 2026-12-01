@@ -117,7 +117,7 @@
                 </ul>
             </article>
         @empty
-            <p class="vazio">{{ $search !== '' ? 'Ninguém com esse nome está devendo.' : 'Nada no fiado com esses filtros.' }}</p>
+            <p class="vazio">{{ $search === '' ? 'Nada no fiado com esses filtros.' : ($status === 'abertos' && $from === '' && $to === '' ? 'Ninguém com esse nome está devendo.' : 'Ninguém com esse nome nesses filtros.') }}</p>
         @endforelse
     </section>
 </div>
