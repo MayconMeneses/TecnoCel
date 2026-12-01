@@ -2,6 +2,9 @@
 
 namespace App\Livewire\ServiceOrders;
 
+use App\Domain\Credit\Actions\MarkServiceOrderCredit;
+use App\Domain\Credit\CreditSplit;
+use App\Domain\Finance\OrderBalanceCalculator;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Actions\DeliverServiceOrder;
@@ -35,6 +38,11 @@ final class Delivery extends Component
 
     public string $deliveredToName = '';
 
+    /** D-72: deixar o saldo no fiado, com a data combinada (opcional). */
+    public bool $credit = false;
+
+    public string $creditDueOn = '';
+
     public function mount(int $orderId): void
     {
         $this->orderId = $orderId;
@@ -46,6 +54,9 @@ final class Delivery extends Component
     {
         $this->resetErrorBag();
         $this->ordem();
+        if ($this->credit) {
+            CreditSplit::dueDate($this->creditDueOn);   // confere a data antes de entregar
+        }
         try {
             $os = $entregar->handle($this->ator(), $this->orderId, $this->deliveredToName, $this->loadedVersion, $this->requestKey);
         } catch (StaleServiceOrderException) {
@@ -53,7 +64,12 @@ final class Delivery extends Component
 
             return;
         }
-        session()->flash('delivery_status', 'Entrega registrada.');
+        $fiado = '';
+        if ($this->credit && OrderBalanceCalculator::for($os)->receivable?->isPositive()) {
+            app(MarkServiceOrderCredit::class)->handle($this->ator(), $os->id, $this->creditDueOn);
+            $fiado = ' O saldo ficou no fiado.';
+        }
+        session()->flash('delivery_status', 'Entrega registrada.'.$fiado);
         $this->redirectRoute('ordens.show', ['order' => $os->public_id]);
     }
 
@@ -71,6 +87,7 @@ final class Delivery extends Component
             'order' => $os,
             'canDeliver' => $pode,
             'canSeeValues' => $veValores,
+            'canCredit' => $pode && $ator->hasPermission(Permission::PaymentRecord),
             'charged' => $pode && $veValores ? $this->valorPrevisto($os) : null,
             'chargedFixed' => ! $veValores || $os->charged_base_amount === null ? null : Money::fromDecimalString($os->charged_base_amount),
         ]);

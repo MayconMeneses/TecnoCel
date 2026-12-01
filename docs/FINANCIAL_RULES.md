@@ -109,6 +109,7 @@ Todos os instantes ficam em UTC no banco (DB-004) e são agrupados por dia e mê
 
 **Cancelamento.** OS cancelada tem cobrado 0. Custos já lançados permanecem e continuam sendo custo direto do período em que foram lançados.
 - **Cartão com maquininha (D-67):** `amount` é sempre o preço (o que conta como faturamento). Se o cliente paga o juros, o total na máquina é ⌈preço × 10000 ÷ (10000 − taxa em pontos-base)⌉ em centavos; o acréscimo (`card_surcharge`) é total − preço e a taxa estimada (`card_fee`) é a taxa sobre o total, arredondada meio para cima. Se a loja paga, o total é o preço, o acréscimo é zero e a taxa é sobre o preço. Débito é sempre 1x pago pela loja. Parcelas: total ÷ n, com os centavos que sobram na primeira. Tudo refeito no servidor com a taxa guardada.
+- **Fiado (D-72):** a venda e o carrinho guardam o preço em `amount` e a parte fiada em `credit_amount`; vendas contam `amount − credit_amount` no dia, e cada recebimento de fiado conta no dia em que entrou (D-04). Tudo fiado deixa a venda sem forma de pagamento. Cartão, Pix e troco valem só para o pago agora. A OS usa o "a receber" que já existe (D-17).
 - **Dinheiro com troco (D-67):** `cash_tendered` guarda o que o cliente entregou (≥ valor); o troco é a diferença e não é lançamento.
 
 ## 9. Exemplos numéricos de teste
@@ -191,6 +192,10 @@ OS-H aprovada por 800,00 em 01/11; sinal de 300,00 em 02/11 (permitido, pois já
 ### EX-10 — Crédito parcelado com o juros do cliente (D-67)
 
 Preço 100,00; taxa de 3x = 5,09% (509 pontos-base). Total = ⌈10000 × 10000 ÷ 9491⌉ = 10537 centavos = 105,37. Parcelas: 35,13 + 35,12 + 35,12. Acréscimo = 5,37; taxa estimada = 5,09% de 105,37 = 5,36; a loja recebe 100,01. Grava `amount` 100,00. Com o juros da loja: total 100,00, acréscimo 0,00, taxa 5,09. Teste: `InstallmentQuoteTest`, `PaymentDetailsTest`.
+
+### EX-11 — Fiado (D-72)
+
+Venda de 300,00 com 100,00 pagos no Pix e 200,00 fiado. No dia: `amount` 300,00, `credit_amount` 200,00; "Vendas no balcão (pago na hora)" soma 100,00; a dívida do cliente é 200,00 e entra em "Fiado de vendas em aberto" (fora do faturamento). Dias depois o cliente paga 50,00 em dinheiro: "Recebido de fiado" soma 50,00 no mês do recebimento e o aberto cai para 150,00. Abater (perdoar) não é dinheiro: reduz o aberto e não entra no faturamento. O custo da venda conta no dia da venda. Teste: `CustomerDebtTest` (faturamento).
 
 ## 10. Pendências
 

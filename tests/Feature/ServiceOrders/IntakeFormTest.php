@@ -139,3 +139,15 @@ it('Show do Livewire monta a OS da propria loja', function () {
         Livewire::test(Show::class, ['order' => $os])->assertOk()->assertSee($os->protocol());
     });
 });
+
+it('pedido do dono (2026-12-01): o IMEI da OS tem a camera no modo IMEI so para celular e tablet', function () {
+    $ator = S::atendente();
+    $cliente = C::criar(F::LOJA_A);
+    F::em(F::LOJA_A, function () use ($ator, $cliente): void {
+        $this->actingAs($ator);
+        $tela = Livewire::test(Form::class, ['customer' => $cliente]);
+        $tela->set('deviceType', 'phone')->assertSeeHtml('data-camera-tipo="imei"')->assertSee('Ler o IMEI pela câmera');
+        $tela->set('deviceType', 'tablet')->assertSeeHtml('data-camera-tipo="imei"');
+        $tela->set('deviceType', 'audio')->assertDontSeeHtml('data-camera-tipo="imei"');
+    });
+});

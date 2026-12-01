@@ -2,6 +2,8 @@
 
 namespace App\Domain\Finance\Actions;
 
+use App\Domain\Credit\Actions\OpenCustomerDebt;
+use App\Domain\Credit\CreditSplit;
 use App\Domain\Finance\BuyerCustomer;
 use App\Domain\Finance\Card\PaymentChoice;
 use App\Domain\Finance\Card\PaymentDetails;
@@ -61,15 +63,25 @@ class CheckoutCart
                     $this->livro->assertAvailable($itens[$id], $pedido[$id]['qtd'], 'cart');
                 }
                 $total = array_reduce($pedido, fn (Money $s, array $l): Money => $s->add($l['preco']->multiply($l['qtd'])), Money::zero());
+                // D-72: o fiado fica no fechamento (uma divida para o carrinho); tudo fiado fica sem forma de pagamento.
+                $divisao = CreditSplit::resolve($total, $escolha, $cliente);
+                $forma = $divisao->paid->isZero() ? null : $forma;
                 $fechamento = (new StoreCheckout)->forceFill([
                     'store_id' => $ator->store_id, 'request_key' => $requestKey, 'items' => count($pedido), 'total' => $total,
-                    'method' => $forma, 'recorded_by_user_id' => $ator->id,
-                    // D-67: detalhes do pagamento no fechamento (um pagamento so); as linhas guardam o preco de cada item.
-                    ...PaymentDetails::resolve($forma, $total, $escolha)->columns(),
+                    'method' => $forma, 'credit_amount' => $divisao->credit, 'recorded_by_user_id' => $ator->id,
+                    // D-67: detalhes do pagamento no fechamento (um pagamento so), sobre o valor pago agora.
+                    ...($forma === null ? new PaymentDetails : PaymentDetails::resolve($forma, $divisao->paid, $escolha))->columns(),
                 ]);
                 $fechamento->save();
-                foreach ($pedido as $id => $l) {
-                    $this->vender($ator, $itens[$id], $l['qtd'], $l['preco'], $forma, $fechamento->id, $cliente?->id);
+                // A parte fiada e repartida entre as linhas pelo valor de cada uma (a soma e exata, em centavos).
+                $fiado = $divisao->hasCredit() ? $divisao->credit->allocate(array_map(fn (array $l): int => $l['preco']->multiply($l['qtd'])->cents(), array_values($pedido))) : [];
+                foreach (array_keys($pedido) as $n => $id) {
+                    $l = $pedido[$id];
+                    $this->vender($ator, $itens[$id], $l['qtd'], $l['preco'], $forma, $fechamento->id, $cliente?->id, $fiado[$n] ?? Money::zero());
+                }
+                if ($divisao->hasCredit() && $cliente !== null) {
+                    $nomes = implode(', ', array_map(fn (int $id): string => $pedido[$id]['qtd'].' × '.$itens[$id]->name, array_keys($pedido)));
+                    app(OpenCustomerDebt::class)->handle($ator, $cliente, $divisao, $nomes, checkoutId: $fechamento->id);
                 }
 
                 return $fechamento->refresh();
@@ -84,7 +96,7 @@ class CheckoutCart
         }
     }
 
-    private function vender(User $ator, StockItem $item, int $qtd, Money $preco, PaymentMethod $forma, int $fechamentoId, ?int $clienteId): void
+    private function vender(User $ator, StockItem $item, int $qtd, Money $preco, ?PaymentMethod $forma, int $fechamentoId, ?int $clienteId, Money $fiado): void
     {
         $aparelho = $item->kind === SaleKind::Device ? [
             'device_type' => $item->device_type?->value, 'device_brand' => $item->device_brand, 'device_model' => $item->device_model, 'device_condition' => $item->device_condition?->value,
@@ -93,7 +105,7 @@ class CheckoutCart
         $venda = (new StoreSale)->forceFill([
             'store_id' => $ator->store_id, 'kind' => $item->kind, 'description' => $item->name, 'quantity' => $qtd,
             'unit_price' => $preco, 'amount' => $preco->multiply($qtd), 'unit_cost' => $item->unit_cost, 'cost_amount' => $item->unit_cost?->multiply($qtd),
-            'method' => $forma, ...$aparelho, 'stock_item_id' => $item->id, 'checkout_id' => $fechamentoId, 'customer_id' => $clienteId,
+            'method' => $forma, 'credit_amount' => $fiado, ...$aparelho, 'stock_item_id' => $item->id, 'checkout_id' => $fechamentoId, 'customer_id' => $clienteId,
             'sold_at' => Carbon::now(), 'recorded_by_user_id' => $ator->id,
         ]);
         $venda->save();

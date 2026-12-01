@@ -41,6 +41,8 @@ const ROTAS_QUE_MUDAM_ESTADO = [
     'POST logout',
     // D-68: o "x" do lembrete de fechamento (auth, report.view, CSRF).
     'POST painel/lembrete-fechamento',
+    // D-72: o "x" do aviso de fiado (auth, report.view, CSRF).
+    'POST painel/lembrete-fiado',
     'POST senha/trocar',
     'POST two-factor-challenge',
     'POST user/confirm-password',

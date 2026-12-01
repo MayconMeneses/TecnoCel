@@ -37,7 +37,7 @@
             </tr>
         </tbody>
     </table>
-    <p class="faixa"><strong>Total:</strong> {{ $sale->amount->format() }} · <strong>Forma de pagamento:</strong> {{ $sale->method->label() }}@if ($resumo = \App\Domain\Finance\Card\PaymentSummary::forSale($sale)) · {{ $resumo }}@endif</p>
+    <p class="faixa"><strong>Total:</strong> {{ $sale->amount->format() }} · <strong>Forma de pagamento:</strong> {{ $sale->method?->label() ?? 'Fiado' }}@if ($resumo = \App\Domain\Finance\Card\PaymentSummary::forSale($sale)) · {{ $resumo }}@endif</p>
     <p class="rodape">Este comprovante não é nota fiscal. O termo de garantia está na página seguinte.</p>
 
     {{-- Pagina 2: termo de garantia --}}

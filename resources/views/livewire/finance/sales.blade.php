@@ -71,7 +71,7 @@
             @error('quantity') <p class="erro" role="alert">{{ $message }}</p> @enderror
         @endif
         <p class="dica">O custo é quanto a loja pagou pelo item; com ele, o relatório mostra o lucro da venda. Do estoque, em branco usa o custo cadastrado.</p>
-        @if ($kind === 'device')
+        @if ($kind === 'device' || $payCredit)
             @include('livewire.finance.partials.comprador')
         @endif
         <fieldset class="opcoes-grandes opcoes-linha">
@@ -88,7 +88,7 @@
     <section class="cartao" aria-labelledby="titulo-vendas-mes">
         <header class="relatorio-cabeca">
             <h2 id="titulo-vendas-mes">Vendas de {{ $meses[$month->month - 1] }} de {{ $month->year }}</h2>
-            <p class="dica">Total do mês: <strong data-total-vendas>{{ $total->format() }}</strong></p>
+            <p class="dica">Total vendido no mês (com o fiado): <strong data-total-vendas>{{ $total->format() }}</strong></p>
         </header>
         @if ($sales->isEmpty())
             <p class="aviso" role="status">Nenhuma venda neste mês.</p>
@@ -97,7 +97,7 @@
                 @foreach ($sales as $s)
                     <li wire:key="venda-{{ $s->id }}" @if ($s->voided_at) class="anulado" @endif>
                         <div class="lancamento-linha">
-                            <span>{{ $s->quantity }} × {{ $s->description }} <span class="dica">· {{ $s->kind->label() }}@if ($s->device_condition) ({{ $s->device_condition->label() }})@endif @if ($s->stock_item_id) · do estoque @endif · {{ $s->method->label() }} · {{ $s->sold_at->timezone('America/Fortaleza')->format('d/m H:i') }}</span></span>
+                            <span>{{ $s->quantity }} × {{ $s->description }} <span class="dica">· {{ $s->kind->label() }}@if ($s->device_condition) ({{ $s->device_condition->label() }})@endif @if ($s->stock_item_id) · do estoque @endif · {{ $s->method?->label() ?? 'Fiado' }} · {{ $s->sold_at->timezone('America/Fortaleza')->format('d/m H:i') }}</span></span>
                             <strong>{{ $s->amount->format() }}</strong>
                         </div>
                         @if ($s->device_imei)

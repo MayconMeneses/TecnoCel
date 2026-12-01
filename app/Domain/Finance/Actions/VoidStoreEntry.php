@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance\Actions;
 
+use App\Domain\Credit\Actions\CloseDebtOnSaleVoid;
 use App\Domain\Finance\Models\StoreExpense;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Models\User;
@@ -39,6 +40,9 @@ class VoidStoreEntry
             }
             if ($linha->voided_at !== null) {
                 throw ValidationException::withMessages(['voidReason' => 'Este lançamento já foi anulado.']);
+            }
+            if ($linha instanceof StoreSale) {
+                app(CloseDebtOnSaleVoid::class)->handle($linha);   // D-72: fiado recebido ou de carrinho barra a anulacao
             }
             $linha->forceFill(['voided_at' => Carbon::now(), 'voided_by_user_id' => $ator->id, 'voided_reason' => $motivo])->save();
             if ($linha instanceof StoreSale && $linha->stock_item_id !== null) {

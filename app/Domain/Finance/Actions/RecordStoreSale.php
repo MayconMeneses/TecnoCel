@@ -2,6 +2,8 @@
 
 namespace App\Domain\Finance\Actions;
 
+use App\Domain\Credit\Actions\OpenCustomerDebt;
+use App\Domain\Credit\CreditSplit;
 use App\Domain\Devices\Actions\RememberDeviceModel;
 use App\Domain\Finance\BuyerCustomer;
 use App\Domain\Finance\Card\PaymentChoice;
@@ -53,9 +55,13 @@ class RecordStoreSale
         [$descricao, $qtd, $preco, $custo, $forma] = $this->validar($tipo, $doEstoque === null ? $description : $doEstoque->name, $quantity, $unitPrice, $unitCost, $method, $erros, $aparelho);
         $custo ??= $doEstoque?->unit_cost;
 
-        return DB::transaction(function () use ($ator, $tipo, $descricao, $qtd, $preco, $custo, $forma, $aparelho, $doEstoque, $cliente, $pagamento): StoreSale {
-            // D-67: maquininha, parcelas, acrescimo, taxa e valor entregue recalculados aqui, com as taxas guardadas.
-            $detalhes = PaymentDetails::resolve($forma, $preco->multiply($qtd), $pagamento);
+        // D-72: fiado divide o total em pago agora e fiado; tudo fiado fica sem forma de pagamento.
+        $divisao = CreditSplit::resolve($preco->multiply($qtd), $pagamento, $cliente);
+        $forma = $divisao->paid->isZero() ? null : $forma;
+
+        return DB::transaction(function () use ($ator, $tipo, $descricao, $qtd, $preco, $custo, $forma, $aparelho, $doEstoque, $cliente, $pagamento, $divisao): StoreSale {
+            // D-67: maquininha, parcelas, acrescimo, taxa e valor entregue recalculados aqui, sobre o valor pago agora.
+            $detalhes = $forma === null ? new PaymentDetails : PaymentDetails::resolve($forma, $divisao->paid, $pagamento);
             $item = $doEstoque === null ? null : $this->livro->lock($doEstoque->id);
             $venda = (new StoreSale)->forceFill([
                 'store_id' => $ator->store_id,
@@ -67,6 +73,7 @@ class RecordStoreSale
                 'unit_cost' => $custo,
                 'cost_amount' => $custo?->multiply($qtd),
                 'method' => $forma,
+                'credit_amount' => $divisao->credit,
                 ...$detalhes->columns(),
                 ...($aparelho?->columns() ?? $this->colunasDoItem($item)),
                 'stock_item_id' => $item?->id,
@@ -83,6 +90,9 @@ class RecordStoreSale
             }
             if ($item !== null) {
                 $this->livro->record($item, MovementType::Sale, -$qtd, $ator, vendaId: $venda->id);
+            }
+            if ($divisao->hasCredit() && $cliente !== null) {
+                app(OpenCustomerDebt::class)->handle($ator, $cliente, $divisao, $qtd.' × '.$descricao, vendaId: $venda->id);
             }
 
             return $venda->refresh();

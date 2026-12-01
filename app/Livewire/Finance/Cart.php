@@ -116,7 +116,7 @@ final class Cart extends Component
             $soma = $preco === null ? $soma : $soma->add($preco->multiply($qtd));
         }
 
-        return view('livewire.finance.cart', [...$this->paymentPanel($this->ator(), $this->cartMethod, $soma, 'cart-pay'), 'total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($this->ator()), 'buyerId' => 'cart-buyer', 'storeHasLogo' => StoreLogo::exists($this->ator()->store_id)]);
+        return view('livewire.finance.cart', [...$this->paymentPanel($this->ator(), $this->cartMethod, $soma, 'cart-pay', true, $this->buyer), 'total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($this->ator()), 'buyerId' => 'cart-buyer', 'storeHasLogo' => StoreLogo::exists($this->ator()->store_id)]);
     }
 
     private function ator(): User

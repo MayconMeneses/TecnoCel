@@ -1,0 +1,69 @@
+import { abrir } from '../helpers/app.js';
+import { expect, test } from '../helpers/fixtures.js';
+import { osAprovada } from '../helpers/fluxo.js';
+
+// D-72: fiado pelo celular (375 px). Venda com parte paga e o resto fiado no nome do cliente; a aba Fiado acha o
+// cliente pela pesquisa, mostra o saldo e o que ele comprou, e recebe uma parte. Sem rolagem horizontal; zero violacao
+// de CSP (fixture automatica).
+test.use({ viewport: { width: 375, height: 800 } });
+
+test('venda fiada em parte, pesquisa na aba Fiado e recebimento de uma parte', async ({ page }) => {
+    const marca = String(Date.now()).slice(-6);
+    const nome = `Fiado ${marca}`;
+
+    await abrir(page, '/clientes/novo');
+    await page.getByLabel('Nome', { exact: true }).fill(nome);
+    await page.getByLabel('Telefone com DDD').fill(`(85) 97${marca.slice(0, 3)}-${marca.slice(-4)}`);
+    await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
+    await expect(page.getByRole('heading', { name: nome })).toBeVisible();
+
+    await abrir(page, '/vendas');
+    await page.getByLabel('Descrição').fill(`Capinha fiado ${marca}`);
+    await page.getByLabel('Preço de venda, cada (R$)').fill('150,00');
+    await page.locator('#sale-price').blur();
+    await page.locator('[data-pagamento-fiado] input[type="checkbox"]').check();
+    await page.getByLabel('Pago agora (R$)').fill('50,00');
+    await page.getByLabel('Pago agora (R$)').blur();
+    await expect(page.locator('[data-fica-fiado]')).toContainText('R$ 100,00');
+    await page.getByLabel('Cliente (pesquise pelo nome ou telefone)').first().fill(nome);
+    await page.getByRole('button', { name: new RegExp(nome) }).first().click();
+    await expect(page.locator('[data-comprador]').first()).toContainText(nome);
+    await page.locator('[data-pagamento-fiado]').screenshot({ path: './out/capturas/fiado-venda-375.png' });
+    await page.getByRole('button', { name: 'Registrar venda' }).click();
+    await expect(page.getByText('Ficou no fiado: R$ 100,00.')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Fiado', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Fiado' })).toBeVisible();
+    await page.getByLabel('Pesquisar pelo nome').fill(nome);
+    const cliente = page.locator('[data-fiado-cliente]', { hasText: nome });
+    await expect(cliente).toContainText(`Capinha fiado ${marca}`);
+    await expect(cliente.locator('[data-fiado-total]')).toHaveText('R$ 100,00');
+    await cliente.getByRole('button', { name: 'Receber' }).click();
+    await page.getByLabel('Valor recebido (R$)').fill('40,00');
+    await page.getByLabel('Dinheiro', { exact: true }).check();
+    await page.getByRole('button', { name: 'Registrar recebimento' }).click();
+    await expect(page.getByText('Recebido R$ 40,00.')).toBeVisible();
+    await expect(cliente.locator('[data-fiado-total]')).toHaveText('R$ 60,00');
+    await cliente.screenshot({ path: './out/capturas/fiado-aba-375.png' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('OS entregue com o saldo no fiado aparece na aba Fiado com o link para receber na OS', async ({ page }) => {
+    page.on('dialog', (d) => d.accept());
+    const marca = `Fia${String(Date.now()).slice(-6)}`;
+    await osAprovada(page, marca, '300,00');
+    await page.getByRole('button', { name: 'Concluir serviço' }).click();
+    await expect(page.getByText('Status: Pronto para retirada')).toBeVisible();
+
+    await page.getByLabel('Quem retirou o aparelho').fill('Maria da Silva');
+    await page.locator('[data-entrega-fiado]').check();
+    await page.getByRole('button', { name: 'Registrar entrega' }).click();
+    await expect(page.getByText('O saldo ficou no fiado.')).toBeVisible();
+
+    await abrir(page, '/fiado');
+    await page.getByLabel('Pesquisar pelo nome').fill(`Cliente ${marca}`);
+    const cliente = page.locator('[data-fiado-cliente]', { hasText: `Cliente ${marca}` });
+    await expect(cliente).toContainText('Samsung A15');
+    await expect(cliente.locator('[data-fiado-total]')).toHaveText('R$ 300,00');
+    await expect(cliente.getByRole('link', { name: 'Receber na ordem de serviço' })).toBeVisible();
+});

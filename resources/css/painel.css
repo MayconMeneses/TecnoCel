@@ -57,6 +57,13 @@
     .taxas-parcelas p { margin: 0; }
     .pix-previa { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin: 0.75rem 0; }
     .pix-previa img, .pix-pagamento img { background: #fff; padding: 0.5rem; border: 1px solid var(--borda); border-radius: 0.75rem; }
+    /* D-72: aba Fiado e aviso no painel. */
+    .fiado-cliente { padding: 0.75rem 0; border-top: 1px solid var(--borda); }
+    .fiado-cliente h3 { margin: 0; font-size: 1.05rem; }
+    .selo-atraso { display: inline-block; margin-left: 0.25rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: #9c1c1c; background: #fde8e8; }
+    .fiado-receber { display: grid; gap: 0.75rem; margin: 0.5rem 0; }
+    .lembrete-fiado h2 { display: flex; align-items: center; gap: 0.5rem; }
+    .lembrete-fiado .lancamento-linha { align-items: center; gap: 0.5rem; }
     /* D-67: bloco de pagamento das vendas e da OS. */
     .pagamento-detalhe { display: grid; gap: 0.75rem; margin: 0.75rem 0; padding: 0.75rem 1rem; border: 1px solid var(--borda); border-radius: 0.75rem; }
     .pagamento-detalhe p { margin: 0; }

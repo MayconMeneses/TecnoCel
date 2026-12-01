@@ -10,6 +10,7 @@ use App\Domain\Finance\Card\PaymentChoice;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
+use App\Domain\Reports\CreditLedger;
 use App\Domain\Settings\StorePix;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyParser;
@@ -30,6 +31,13 @@ trait TakesPayment
 
     public string $payTendered = '';
 
+    /** D-72: fiado (venda e carrinho): valor pago agora (vazio = zero) e data combinada. */
+    public bool $payCredit = false;
+
+    public string $payPaidNow = '';
+
+    public string $payDueOn = '';
+
     public function updatedPayMachine(): void
     {
         $this->payInstallments = '1';
@@ -37,21 +45,30 @@ trait TakesPayment
 
     protected function paymentChoice(): PaymentChoice
     {
-        return new PaymentChoice($this->payMachine, (int) $this->payInstallments, $this->payPayer, $this->payTendered);
+        return new PaymentChoice($this->payMachine, (int) $this->payInstallments, $this->payPayer, $this->payTendered, $this->payCredit, $this->payPaidNow, $this->payDueOn);
     }
 
     protected function resetPayment(): void
     {
-        $this->reset('payMachine', 'payInstallments', 'payPayer', 'payTendered');
+        $this->reset('payMachine', 'payInstallments', 'payPayer', 'payTendered', 'payCredit', 'payPaidNow', 'payDueOn');
     }
 
     /** @return array<string, mixed> dados do partial livewire.finance.partials.pagamento */
-    protected function paymentPanel(User $ator, string $metodo, ?Money $valor, string $prefixo): array
+    protected function paymentPanel(User $ator, string $metodo, ?Money $valor, string $prefixo, bool $aceitaFiado = false, string $comprador = ''): array
     {
         $forma = PaymentMethod::tryFrom($metodo);
+        $fiado = $aceitaFiado && $this->payCredit;
+        $total = $valor;
+        if ($fiado) {
+            // D-72: o bloco de pagamento vale so para o valor pago agora; tudo fiado nao mostra forma.
+            $valor = trim($this->payPaidNow) === '' ? Money::zero() : MoneyParser::tryParse($this->payPaidNow);
+            $forma = $valor !== null && $valor->isPositive() ? $forma : null;
+        }
         $valor = $valor !== null && $valor->isPositive() ? $valor : null;
         $dados = ['payPrefix' => $prefixo, 'payMethod' => $forma, 'payAmount' => $valor, 'payMachines' => collect(), 'payPlans' => [],
-            'payPlan' => null, 'payPix' => null, 'payChange' => null, 'payShowFee' => $ator->hasPermission(Permission::ReportView)];
+            'payPlan' => null, 'payPix' => null, 'payChange' => null, 'payShowFee' => $ator->hasPermission(Permission::ReportView),
+            'payAllowsCredit' => $aceitaFiado, 'payCreditOwed' => $fiado ? $this->devidoPor($comprador) : null,
+            'payCreditRest' => $fiado && $total !== null && $total->isPositive() ? $total->subtract($valor ?? Money::zero()) : null];
         if ($forma === PaymentMethod::Pix && $valor !== null) {
             $dados['payPix'] = StorePix::forPayment($ator->store_id, $valor);
         }
@@ -75,6 +92,18 @@ trait TakesPayment
         $dados['payPlan'] = collect($dados['payPlans'])->firstWhere('installments', $forma === PaymentMethod::DebitCard ? 1 : (int) $this->payInstallments);
 
         return $dados;
+    }
+
+    /** @return array{total: Money, overdue: bool}|null o que o cliente ja deve no fiado (aviso, sem limite) */
+    private function devidoPor(string $comprador): ?array
+    {
+        if ($comprador === '') {
+            return null;
+        }
+        $itens = array_filter(app(CreditLedger::class)->open(), fn (array $i): bool => $i['customerId'] === $comprador);
+
+        return ['total' => array_reduce($itens, fn (Money $s, array $i): Money => $s->add($i['balance']), Money::zero()),
+            'overdue' => array_filter($itens, fn (array $i): bool => $i['overdue']) !== []];
     }
 
     /** @return list<InstallmentPlan> */

@@ -37,6 +37,7 @@
                 <p>
                     <label for="imei">IMEI (15 dígitos)</label>
                     <input id="imei" type="text" inputmode="numeric" wire:model="imei" autocomplete="off" maxlength="24">
+                    <button type="button" class="botao-camera suave" data-camera-para="imei" data-camera-tipo="imei"><x-icone nome="camera" />Ler o IMEI pela câmera</button>
                     @error('imei') <span class="erro" role="alert">{{ $message }}</span> @enderror
                 </p>
             @endif

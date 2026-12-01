@@ -24,6 +24,7 @@ const TELAS = [
     ['Estoque', '/estoque'],
     ['Cadastrar item no estoque', '/estoque/novo'],
     ['Item do estoque', { lista: '/estoque', link: /\/estoque\/[0-9a-f-]{36}$/ }],
+    ['Fiado', '/fiado'],
     ['Despesas da loja', '/despesas'],
     ['Relatórios', '/relatorios'],
     ['Auditoria', '/auditoria'],

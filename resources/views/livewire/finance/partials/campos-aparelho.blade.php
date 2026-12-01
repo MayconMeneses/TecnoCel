@@ -16,7 +16,7 @@
             <label for="device-imei">IMEI (opcional)</label>
             {{-- O Enter do leitor so confirma o campo: nao envia o formulario. --}}
             <input id="device-imei" type="text" inputmode="numeric" wire:model="deviceImei" wire:keydown.enter.prevent autocomplete="off" maxlength="20" placeholder="15 dígitos">
-            <button type="button" class="botao-camera suave" data-camera-para="device-imei"><x-icone nome="camera" />Ler pela câmera</button>
+            <button type="button" class="botao-camera suave" data-camera-para="device-imei" data-camera-tipo="imei"><x-icone nome="camera" />Ler o IMEI pela câmera</button>
             @error('deviceImei') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
     @endif

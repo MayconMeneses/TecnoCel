@@ -19,7 +19,8 @@ use Illuminate\Support\Carbon;
  * @property string $request_key
  * @property int $items
  * @property Money $total
- * @property PaymentMethod $method
+ * @property ?PaymentMethod $method null quando tudo ficou fiado (D-72)
+ * @property Money $credit_amount parte fiada (D-72)
  * @property int $recorded_by_user_id
  * @property Carbon $created_at
  * @property ?int $card_machine_id
@@ -51,6 +52,6 @@ final class StoreCheckout extends Model
     protected function casts(): array
     {
         return ['total' => MoneyCast::class, 'method' => PaymentMethod::class, 'items' => 'integer', 'created_at' => 'datetime',
-            'card_installments' => 'integer', 'card_surcharge' => MoneyCast::class, 'card_fee' => MoneyCast::class, 'cash_tendered' => MoneyCast::class];
+            'card_installments' => 'integer', 'card_surcharge' => MoneyCast::class, 'card_fee' => MoneyCast::class, 'cash_tendered' => MoneyCast::class, 'credit_amount' => MoneyCast::class];
     }
 }

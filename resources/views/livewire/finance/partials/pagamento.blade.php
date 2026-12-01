@@ -1,4 +1,31 @@
 {{-- D-67: detalhes da forma escolhida (TakesPayment). So mostra a conta; o servidor refaz tudo ao registrar. --}}
+@if ($payAllowsCredit)
+    {{-- D-72: fiado. O cliente e obrigatorio; o bloco abaixo vale so para o valor pago agora. --}}
+    <div class="pagamento-detalhe" data-pagamento-fiado>
+        <p><label><input type="checkbox" wire:model.live="payCredit"> Fiado: o cliente paga uma parte agora (ou nada) e o resto fica devendo</label></p>
+        @if ($payCredit)
+            <div class="campos-linha">
+                <p>
+                    <label for="{{ $payPrefix }}-paid-now">Pago agora (R$)</label>
+                    <input id="{{ $payPrefix }}-paid-now" type="text" inputmode="decimal" maxlength="14" wire:model.live.blur="payPaidNow" placeholder="0,00" autocomplete="off">
+                    @error('paidNow') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                </p>
+                <p>
+                    <label for="{{ $payPrefix }}-due-on">Data combinada (opcional)</label>
+                    <input id="{{ $payPrefix }}-due-on" type="date" wire:model="payDueOn">
+                    @error('dueOn') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                </p>
+            </div>
+            @if ($payCreditRest !== null && $payCreditRest->isPositive())
+                <p class="pagamento-total" data-fica-fiado>Fica no fiado: <strong>{{ $payCreditRest->format() }}</strong></p>
+            @endif
+            @if ($payCreditOwed !== null && $payCreditOwed['total']->isPositive())
+                <p class="aviso" role="status" data-ja-deve>Este cliente já deve {{ $payCreditOwed['total']->format() }} no fiado{{ $payCreditOwed['overdue'] ? ', com conta atrasada' : '' }}.</p>
+            @endif
+            <p class="dica">Escolha o cliente: o fiado fica no nome dele.</p>
+        @endif
+    </div>
+@endif
 @php($cartao = in_array($payMethod, [\App\Domain\Finance\Enums\PaymentMethod::CreditCard, \App\Domain\Finance\Enums\PaymentMethod::DebitCard], true))
 @if ($cartao)
     <div class="pagamento-detalhe" data-pagamento-cartao>

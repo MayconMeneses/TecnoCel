@@ -81,7 +81,7 @@ final class Sales extends Component
         $this->reset('description', 'unitPrice', 'unitCost', 'stockItem');
         $this->resetDevice();
         $this->quantity = '1';
-        $this->feedback = 'Venda registrada: '.$venda->amount->format().'.';
+        $this->feedback = 'Venda registrada: '.$venda->amount->format().'.'.($venda->credit_amount->isPositive() ? ' Ficou no fiado: '.$venda->credit_amount->format().'.' : '');
         if ($venda->hasWarrantyTerm()) {
             // D-56: venda de aparelho ja sai com o termo de garantia pronto para baixar.
             $this->termUrl = route('vendas.termo', ['sale' => $venda->public_id]);
@@ -153,7 +153,7 @@ final class Sales extends Component
         $qtd = ctype_digit($this->quantity) ? (int) $this->quantity : 0;
 
         return view('livewire.finance.sales', [
-            ...$this->paymentPanel($this->ator(), $this->method, $preco?->multiply(max($qtd, 0)), 'sale-pay'),
+            ...$this->paymentPanel($this->ator(), $this->method, $preco?->multiply(max($qtd, 0)), 'sale-pay', true, $this->buyer),
             'sales' => $doMes()->with('checkout')->orderByDesc('sold_at')->orderByDesc('id')->limit(200)->get(),
             'total' => Money::fromDecimalString(is_string($soma) ? $soma : '0.00'),
             'month' => $inicio,

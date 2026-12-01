@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance;
 
+use App\Domain\Credit\Models\CustomerDebtReceipt;
 use App\Domain\Finance\Data\PeriodResult;
 use App\Domain\Finance\Data\StoreOperations;
 use App\Domain\Finance\Models\StoreExpense;
@@ -27,9 +28,11 @@ final class StoreOperationsCalculator
 
         return StoreOperations::from(
             $os,
-            $liquido(StoreSale::class, 'sold_at', 'amount'),
+            // D-72: so o pago na hora; a parte fiada entra quando for recebida (D-04).
+            $liquido(StoreSale::class, 'sold_at', 'amount')->subtract($liquido(StoreSale::class, 'sold_at', 'credit_amount')),
             $liquido(StoreSale::class, 'sold_at', 'cost_amount'),
             $liquido(StoreExpense::class, 'spent_at', 'amount'),
+            self::soma($noPeriodo(CustomerDebtReceipt::query(), 'occurred_at'), 'amount'),
         );
     }
 

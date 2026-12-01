@@ -63,6 +63,9 @@
                         @can('sale.record')
                             <li><a href="{{ route('vendas.index') }}" @if (request()->routeIs('vendas.*', 'estoque.*')) aria-current="page" @endif><x-icone nome="vendas" />Vendas</a></li>
                         @endcan
+                        @can('payment.record')
+                            <li><a href="{{ route('fiado.index') }}" @if (request()->routeIs('fiado.*')) aria-current="page" @endif><x-icone nome="fiado" />Fiado</a></li>
+                        @endcan
                         @can('expense.record')
                             <li><a href="{{ route('despesas.index') }}" @if (request()->routeIs('despesas.*')) aria-current="page" @endif><x-icone nome="despesas" />Despesas</a></li>
                         @endcan

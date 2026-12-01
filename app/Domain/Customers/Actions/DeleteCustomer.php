@@ -6,6 +6,7 @@ use App\Domain\AuditTrail\Actions\RecordAuditEntry;
 use App\Domain\AuditTrail\Enums\AuditAction;
 use App\Domain\Communication\Models\CommunicationConsent;
 use App\Domain\Communication\Models\CustomerFollowUp;
+use App\Domain\Credit\Models\CustomerDebt;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Enums\Permission;
@@ -51,6 +52,10 @@ class DeleteCustomer
             $c = Customer::query()->lockForUpdate()->findOrFail($customerId);
             if ($c->anonymized_at !== null) {
                 throw ValidationException::withMessages(['deleteReason' => 'Este cliente já foi excluído.']);
+            }
+            // D-72: com fiado em aberto a loja perderia a quem cobrar; primeiro receber ou abater.
+            if (CustomerDebt::query()->where('customer_id', $c->id)->whereNull('closed_at')->exists()) {
+                throw ValidationException::withMessages(['deleteReason' => 'Este cliente tem fiado em aberto: receba ou abata na aba Fiado antes de excluir.']);
             }
             $temHistorico = ServiceOrder::query()->where('customer_id', $c->id)->exists()
                 || CommunicationConsent::query()->where('customer_id', $c->id)->exists()

@@ -25,6 +25,25 @@
     @endif
 @endsection
 @section('conteudo')
+    @if ($fiado !== [])
+        {{-- D-72: fiado com 30 dias ou mais sem quitar; o "x" fecha ate o proximo aviso (15 dias). --}}
+        <section class="cartao lembrete-fiado" aria-labelledby="titulo-lembrete-fiado" data-lembrete-fiado>
+            <h2 id="titulo-lembrete-fiado"><x-icone nome="fiado" />Fiado sem pagamento há 30 dias ou mais</h2>
+            <ul class="lancamentos">
+                @foreach ($fiado as $f)
+                    <li class="lancamento-linha" data-lembrete-fiado-item>
+                        <span><strong>{{ $f['customer'] }}</strong> deve {{ $f['balance']->format() }} há {{ $f['days'] }} dias <span class="dica">· {{ $f['what'] }}</span>
+                            <a href="{{ route('fiado.index', ['cliente' => $f['customerId']]) }}">Ver no fiado</a></span>
+                        <form method="POST" action="{{ route('painel.fiado.fechar') }}">
+                            @csrf
+                            <input type="hidden" name="key" value="{{ $f['key'] }}">
+                            <button type="submit" class="fantasma lembrete-fechar" aria-label="Fechar o aviso de fiado de {{ $f['customer'] }}"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+                        </form>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
     {{-- Abertura do painel: saudacao pela hora da loja, a acao principal em destaque e os atalhos. --}}
     @php($hora = (int) now(\App\Domain\Reports\Period::TIMEZONE)->format('G'))
     @php($nome = trim((string) preg_replace('/\s+/u', ' ', auth()->user()->name)))
@@ -101,7 +120,8 @@
                 <div><dt>Aparelhos entregues</dt><dd data-mes="delivered">{{ $r->counts['delivered'] }}</dd></div>
                 <div><dt>Faturamento (recebido)</dt><dd data-mes="revenue">{{ $r->result->revenue->format() }}</dd></div>
                 {{-- Vendas no balcao (D-42) e a soma com as OS, os mesmos numeros do relatorio do mes. --}}
-                <div><dt>Vendas no balcão</dt><dd data-mes="sales">{{ $r->operations->sales->format() }}</dd></div>
+                <div><dt>Vendas no balcão (pago na hora)</dt><dd data-mes="sales">{{ $r->operations->sales->format() }}</dd></div>
+                <div><dt>Recebido de fiado</dt><dd data-mes="credit_received">{{ $r->operations->creditReceived->format() }}</dd></div>
                 <div><dt>Receita total (OS e vendas)</dt><dd data-mes="total_revenue">{{ $r->operations->totalRevenue->format() }}</dd></div>
                 <div><dt>A receber no fim do mês</dt><dd data-mes="receivable">{{ $r->receivable->format() }}</dd></div>
             </dl>

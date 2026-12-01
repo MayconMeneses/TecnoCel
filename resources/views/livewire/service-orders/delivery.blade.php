@@ -32,6 +32,18 @@
                         <input id="delivered-to-name" type="text" maxlength="120" autocomplete="off" wire:model="deliveredToName">
                         @error('deliveredToName') <span class="erro" role="alert">{{ $message }}</span> @enderror
                     </p>
+                    @if ($canCredit)
+                        {{-- D-72: o saldo que ficar sem pagar vai para a aba Fiado, com a data combinada. --}}
+                        <p><label><input type="checkbox" wire:model.live="credit" data-entrega-fiado> Deixar o saldo que faltar no fiado</label></p>
+                        @if ($credit)
+                            <p>
+                                <label for="delivery-credit-due">Data combinada para pagar (opcional)</label>
+                                <input id="delivery-credit-due" type="date" wire:model="creditDueOn">
+                                @error('dueOn') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                            </p>
+                        @endif
+                        @error('credit') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                    @endif
                     <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="deliver"
                         wire:confirm="Registrar a entrega? Depois disso a ordem não muda mais."><x-icone nome="check" />Registrar entrega</button>
                 </form>

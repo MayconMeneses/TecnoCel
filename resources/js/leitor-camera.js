@@ -4,6 +4,36 @@
 // proprio sistema: nada de imagem vai ao servidor e nada e guardado. Uma leitura fecha a camera, entao um produto
 // parado na frente dela nao e somado varias vezes. Sem codigo inline (CSP, T-12).
 const FORMATOS = ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128'];
+// Modo IMEI (data-camera-tipo="imei", so em celular e tablet): a caixa tem varios codigos (EAN do produto, serie, IMEI 1
+// e 2). Le varios por quadro e aceita so 15 digitos com o digito verificador (Luhn) certo; o resto e ignorado.
+const MAX_SIMBOLOS_IMEI = 8;
+
+/** IMEI valido: 15 digitos e soma de Luhn multipla de 10. */
+export function imeiValido(texto) {
+    if (!/^\d{15}$/.test(texto)) return false;
+    let soma = 0;
+    for (let i = 0; i < 15; i++) {
+        let d = Number(texto[14 - i]);
+        if (i % 2 === 1) {
+            d *= 2;
+            if (d > 9) d -= 9;
+        }
+        soma += d;
+    }
+
+    return soma % 10 === 0;
+}
+
+/** Primeiro IMEI valido entre os textos lidos (o codigo pode vir com prefixo, ex.: "IMEI 35..."). */
+export function escolherImei(textos) {
+    for (const texto of textos) {
+        for (const trecho of String(texto).match(/\d{15,}/g) ?? []) {
+            if (trecho.length === 15 && imeiValido(trecho)) return trecho;
+        }
+    }
+
+    return null;
+}
 const INTERVALO_MS = 180;
 
 let leitor = null;   // { readBarcodes } depois da primeira carga
@@ -109,13 +139,14 @@ async function lerQuadros(s) {
                 tela.width = Math.round(v.videoWidth * escala);
                 tela.height = Math.round(v.videoHeight * escala);
                 ctx.drawImage(v, 0, 0, tela.width, tela.height);
-                const achados = await leitor.readBarcodes(ctx.getImageData(0, 0, tela.width, tela.height), { formats: FORMATOS, tryHarder: true, maxNumberOfSymbols: 1 });
-                const lido = achados.find((r) => r.isValid && r.text);
-                if (lido && !s.parar) {
+                const achados = await leitor.readBarcodes(ctx.getImageData(0, 0, tela.width, tela.height), { formats: FORMATOS, tryHarder: true, maxNumberOfSymbols: s.imei ? MAX_SIMBOLOS_IMEI : 1 });
+                const validos = achados.filter((r) => r.isValid && r.text).map((r) => r.text);
+                const texto = s.imei ? escolherImei(validos) : (validos[0] ?? null);
+                if (texto && !s.parar) {
                     navigator.vibrate?.(60);
                     const { campo, enviar } = s;
                     encerrar();
-                    preencher(campo, lido.text, enviar);
+                    preencher(campo, texto, enviar);
 
                     return;
                 }
@@ -159,7 +190,7 @@ async function abrir(botao) {
     const campo = document.getElementById(botao.dataset.cameraPara ?? '');
     if (!campo || sessao) return;
     const ui = montarDialogo();
-    sessao = { ui, botao, campo, enviar: botao.hasAttribute('data-camera-enviar'), parar: false, fluxo: null };
+    sessao = { ui, botao, campo, enviar: botao.hasAttribute('data-camera-enviar'), imei: botao.dataset.cameraTipo === 'imei', parar: false, fluxo: null };
     const s = sessao;
     ui.fechar.onclick = encerrar;
     ui.dialogo.addEventListener('close', encerrar);
@@ -178,7 +209,7 @@ async function abrir(botao) {
 
             return;
         }
-        ui.status.textContent = 'Procurando o código...';
+        ui.status.textContent = s.imei ? 'Procurando o código do IMEI (os outros códigos da caixa são ignorados)...' : 'Procurando o código...';
         configurarControles(s);
         lerQuadros(s);
     } catch (erro) {

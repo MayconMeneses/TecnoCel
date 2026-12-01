@@ -41,7 +41,8 @@ use Illuminate\Support\Carbon;
  * @property ?int $checkout_id fechamento do carrinho (D-53)
  * @property string $public_id identificador do link do termo de garantia (D-56)
  * @property ?int $customer_id cliente comprador, do cadastro (D-56)
- * @property PaymentMethod $method
+ * @property ?PaymentMethod $method null quando tudo ficou fiado (D-72)
+ * @property Money $credit_amount parte fiada (D-72)
  * @property Carbon $sold_at
  * @property int $recorded_by_user_id
  * @property Carbon $created_at
@@ -87,6 +88,7 @@ final class StoreSale extends Model
             'card_surcharge' => MoneyCast::class,
             'card_fee' => MoneyCast::class,
             'cash_tendered' => MoneyCast::class,
+            'credit_amount' => MoneyCast::class,
         ];
     }
 
