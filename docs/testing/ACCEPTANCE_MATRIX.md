@@ -57,7 +57,7 @@ Legenda de camada: U = Unit, F = Feature, L = Livewire, A = Arquitetura, R = RLS
 | 8 | Serviços e custos controlados | PASS | G3-03 |
 | 9 | Pagamentos parciais | PASS | G3-01, G3-04 |
 | 10 | Entregas com responsáveis | PASS | G2-09 |
-| 11 | Garantias e legislação | BLOCKED | G3-09: prazo legal depende do parecer (G-13) |
+| 11 | Garantias e legislação | PASS (decisão do dono) | D-43 e D-71: 90 dias (CDC art. 26, II) a partir da entrega com o termo assinado; validação de advogado recomendada (FINAL_REVIEW.md) |
 | 12 | Retornos vinculados | PASS | G3-06 |
 | 13 | WhatsApp pela API oficial | BLOCKED | G4-09: conta Meta real (D-09) |
 | 14 | Consentimentos | PASS | G4-01, G4-07 |
@@ -74,6 +74,6 @@ Legenda de camada: U = Unit, F = Feature, L = Livewire, A = Arquitetura, R = RLS
 | 25 | Testes críticos aprovados | BLOCKED (parcial) | Suíte 808 (app) e 859 (platform) passed, 59 de navegador, gates G1 a G6 PASS menos G3-09 e G4-09 (dependem de terceiros); G6-08 PASS no ensaio de 2026-11-20; teste de remover foto intermitente (1 falha em 3 rodadas do 6.G) |
 | 26 | Revisões de segurança | PASS | G6-01; seção de revisão em cada EV |
 | 27 | Sem God Files | PASS | FileSizeTest |
-| 28 | Escopo igual ao aprovado | A conferir | RouteInventoryTest PASS; toda mudança depois do plano tem decisão registrada (D-23 a D-38); falta a revisão do diff contra a rastreabilidade com o dono |
+| 28 | Escopo igual ao aprovado | PASS | Revisão final de 2026-11-29 (FINAL_REVIEW.md). Antes: RouteInventoryTest PASS; toda mudança depois do plano tem decisão registrada (D-23 a D-38); falta a revisão do diff contra a rastreabilidade com o dono |
 | 29 | Sem crítica ou alta | PASS | G6-02, G6-03, G6-11 repetidos no 6.G; aceites formais em D-31; DS-0002 do banco tratado na execução (EV-GATE-6) |
-| 30 | Evidências disponíveis | A conferir | TEST_EVIDENCE.md com comando, saída, data e limites por gate; revisão de completude com o dono |
+| 30 | Evidências disponíveis | PASS | Revisão final de 2026-11-29 (FINAL_REVIEW.md). Antes: TEST_EVIDENCE.md com comando, saída, data e limites por gate; revisão de completude com o dono |

@@ -25,7 +25,10 @@ use Illuminate\Support\Facades\Storage;
  *    dias) e marca file_purged_at. Repetir nao muda nada (idempotente).
  * Com $dryRun so conta. Grava um evento retention_purged por loja e execucao, so com as contagens (LGPD art. 37).
  *
- * @phpstan-type Contagem array{photos: int, files: int, messages: int}
+ * 3. apaga a senha de desbloqueio guardada (D-70) das OS entregues com o prazo vencido, o mesmo das fotos (decisao do
+ *    dono de 2026-11-29: senha e fotos ate o fim da garantia).
+ *
+ * @phpstan-type Contagem array{photos: int, files: int, messages: int, unlocks: int}
  */
 final class PurgeExpiredData
 {
@@ -44,12 +47,32 @@ final class PurgeExpiredData
     {
         [$fotos, $mensagens] = $this->contexto->run($storeId, fn (): array => [$this->fotos($agora, $dryRun), $this->mensagens($agora, $dryRun)]);
         $arquivos = $this->contexto->run($storeId, fn (): int => $this->arquivos($agora, $dryRun));
-        $contagem = ['photos' => $fotos, 'files' => $arquivos, 'messages' => $mensagens];
+        $senhas = $this->contexto->run($storeId, fn (): int => $this->senhas($agora, $dryRun));
+        $contagem = ['photos' => $fotos, 'files' => $arquivos, 'messages' => $mensagens, 'unlocks' => $senhas];
         if (! $dryRun && array_sum($contagem) > 0) {
             $this->contexto->run($storeId, fn () => $this->eventos->handle(DB::connection(), SecurityEventType::RetentionPurged, $storeId, $contagem));
         }
 
         return $contagem;
+    }
+
+    /** Senhas de desbloqueio de OS entregues com a garantia vencida; a cancelada ja perdeu a senha pelo gatilho. */
+    private function senhas(CarbonImmutable $agora, bool $dryRun): int
+    {
+        $comSenha = DB::table('service_order_unlock_secrets')->select('service_order_id');
+        $total = 0;
+        foreach (ServiceOrder::query()->where('status', ServiceOrderStatus::Delivered->value)->whereIn('id', $comSenha)->get() as $os) {
+            $ate = PhotoRetention::keepUntil($os);
+            if ($ate === null || $agora->lessThanOrEqualTo($ate)) {
+                continue;
+            }
+            $total++;
+            if (! $dryRun) {
+                DB::table('service_order_unlock_secrets')->where('store_id', $os->store_id)->where('service_order_id', $os->id)->delete();
+            }
+        }
+
+        return $total;
     }
 
     private function fotos(CarbonImmutable $agora, bool $dryRun): int

@@ -6,6 +6,7 @@ use App\Domain\Audit\Actions\RecordSecurityEvent;
 use App\Domain\Audit\Enums\SecurityEventType;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Actions\UploadServiceOrderAttachment;
+use App\Domain\ServiceOrders\Attachments\AttachmentCipher;
 use App\Domain\ServiceOrders\Models\ServiceOrderAttachment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,8 @@ final class AttachmentDownloadController extends Controller
 
         $disco = Storage::disk(UploadServiceOrderAttachment::DISK);
         abort_unless($disco->exists($anexo->storage_key), 404);
-        $bytes = (string) $disco->get($anexo->storage_key);
+        // Decisao do dono (2026-11-29): a foto fica criptografada no disco; aqui e aberta so na memoria.
+        $bytes = AttachmentCipher::open((string) $disco->get($anexo->storage_key));
 
         $registro->handle(DB::connection(), SecurityEventType::AttachmentDownloaded, $anexo->store_id, [
             'attachment_id' => $anexo->id,

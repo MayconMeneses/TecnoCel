@@ -156,7 +156,7 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-13 — Garantia legal (CDC) x campos do prompt
 
-- **Situação:** RESOLVIDO em 2026-11-20 pela D-43: 90 dias (CDC art. 26, II, conferido no Planalto) a partir da retirada, por decisão do dono.
+- **Situação:** RESOLVIDO em 2026-11-20 pela D-43: 90 dias (CDC art. 26, II, conferido no Planalto) a partir da retirada, por decisão do dono. Confirmado pela D-71 (2026-11-29): começa na entrega, quando o cliente assina e recebe o termo.
 
 - **Onde no prompt:** §15: arts. 24, 25, 26 e 50; início da garantia diferente de conclusão, disponibilização e retirada.
 - **Problema/opções:** Art. 26 do CDC (CONFIRMADO em memória, não reconsultado nesta sessão: fonte Lei 8.078/1990, planalto.gov.br, a verificar): 90 dias para serviço e produto duráveis, contados do término da execução do serviço (§1º). O prompt exige distinguir datas; a data inicial a adotar não está definida. Peças trocadas e serviço podem ter prazos distintos.
@@ -174,7 +174,7 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-15 — LGPD: prazo de comunicação de incidente
 
-- **Situação:** RESOLVIDO em 2026-11-20 pela D-44: loja controladora, Tecnocel operador; loja comunica ANPD e titulares em 3 dias úteis (Res. 15/2024); Tecnocel avisa a loja em até 24 horas.
+- **Situação:** confirmado pelo dono na D-71 (2026-11-29). RESOLVIDO em 2026-11-20 pela D-44: loja controladora, Tecnocel operador; loja comunica ANPD e titulares em 3 dias úteis (Res. 15/2024); Tecnocel avisa a loja em até 24 horas.
 
 - **Onde no prompt:** §29.1 manda consultar a Res. CD/ANPD 15/2024 e não fixar prazo sem verificar.
 - **Problema/opções:** Pesquisa feita nesta sessão não retornou texto verificável; nenhum prazo foi aferido.
@@ -183,7 +183,7 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 
 ### G-16 — Retenção e fotos
 
-- **Situação:** RESOLVIDO em 2026-11-20 pela D-44 (tabela de guarda por dado, com base na LGPD, no CDC art. 27 e no Marco Civil art. 15). A eliminação automática é o próximo lote.
+- **Situação:** ajustado pela D-71 (2026-11-29): fotos e senha de desbloqueio criptografadas até o fim da garantia; dados do cliente 5 anos. RESOLVIDO em 2026-11-20 pela D-44 (tabela de guarda por dado, com base na LGPD, no CDC art. 27 e no Marco Civil art. 15). A eliminação automática é o próximo lote.
 
 - **Onde no prompt:** §22 "retenção definida", §29 política de retenção por categoria, sem prazos.
 - **Problema/opções:** Nenhum prazo informado. Prazos legais fiscais/consumeristas dependem de enquadramento.

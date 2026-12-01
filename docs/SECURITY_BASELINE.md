@@ -72,7 +72,7 @@ O contexto é definido por um middleware que abre `DB::transaction` em torno da 
 
 - HTTPS em tudo, com redirecionamento e HSTS. Certificado e renovação automáticos (ferramenta a definir com a hospedagem, DESCONHECIDO).
 - Senhas só com hash. Nada reversível.
-- Dado cifrado pela aplicação (cast `encrypted`, baseado na `APP_KEY`): tokens do WhatsApp por loja e segredo do TOTP. Ao rotacionar a `APP_KEY`, o procedimento de recifrar precisa existir e ser testado (DESCONHECIDO).
+- Dado cifrado pela aplicação (cast `encrypted`, baseado na `APP_KEY`): tokens do WhatsApp por loja, segredo do TOTP, senha de desbloqueio do aparelho (D-70, guardada até o fim da garantia pela D-71) e, desde a D-71, o arquivo de cada foto das OS no disco (`AttachmentCipher`, cabeçalho `TCENC1`). Ao rotacionar a `APP_KEY`, o procedimento de recifrar precisa existir e ser testado (DESCONHECIDO).
 - Criptografia em repouso do disco: quando o provedor suportar. Os backups do provedor não são cifrados em repouso (HOSTING_EVALUATION), então o backup tem cifra independente, com chave guardada fora do servidor.
 - Segredos fora do código e do repositório. `.env` no `.gitignore` e fora da imagem Docker. Em produção, variáveis do ambiente ou arquivo com permissão restrita, nunca no Git.
 - gitleaks no hook de commit e no CI. Segredo exposto é tratado como comprometido e rotacionado.

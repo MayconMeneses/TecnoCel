@@ -47,7 +47,8 @@ it('baixa a foto da propria loja com Cache-Control private, no-store, JPEG e sem
     expect($resp->headers->get('Cache-Control'))->toContain('private')->toContain('no-store')
         ->and($resp->headers->get('Content-Type'))->toBe('image/jpeg')
         ->and($resp->headers->get('X-Content-Type-Options'))->toBe('nosniff')
-        ->and($resp->getContent())->toBe(Storage::disk('attachments')->get($anexo->storage_key));
+        // A foto fica criptografada no disco (decisao do dono, 2026-11-29); o download devolve a imagem original.
+        ->and(hash('sha256', (string) $resp->getContent()))->toBe($anexo->sha256);
 });
 
 it('G2-08: cada download grava security_events com o usuario e sem dado pessoal', function () {

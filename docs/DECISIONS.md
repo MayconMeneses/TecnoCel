@@ -83,6 +83,7 @@ Convenções:
 | D-68 | Lembrete de fechamento do mês no painel | DECIDIDO |
 | D-69 | Instalar o sistema pelo navegador (ícone na área de trabalho e janela própria) | DECIDIDO |
 | D-70 | Senha de desbloqueio do aparelho guardada protegida (muda a D-06) | DECIDIDO |
+| D-71 | Confirmação do dono: garantia, LGPD e guarda; fotos e senha criptografadas até o fim da garantia (muda a D-46 e a D-70) | IMPLEMENTADO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -499,6 +500,7 @@ Convenções:
   - **OS, financeiro e cadastro (5 anos):** os primeiros vencem em novembro de 2031.
   - **Loja suspensa:** o job pula loja suspensa (proteção de isolamento); os dados dela vencem, mas só são eliminados quando a loja é reativada. Lacuna conhecida.
 - **Recuperação:** depois da eliminação, o único caminho de volta é o backup cifrado (rotação de 30 dias).
+- **Mudada pela D-71 (2026-11-29):** fotos da OS entregue até o fim da garantia, sem a folga de 30 dias e sem o mínimo de 120 dias; fotos criptografadas no disco; a senha de desbloqueio entra na eliminação.
 - **Consequências:** migração `2026_11_28_100000`; PhotoRetention, PurgeExpiredData e o comando agendado; tipo `retention_purged` no catálogo de auditoria; PurgeExpiredDataTest (7).
 
 ## D-47 — Quadro das OS como tela padrão de Ordens de serviço
@@ -722,5 +724,17 @@ Modelo para nova entrada:
 - **Status / data:** DECIDIDO, 2026-11-28 (dono: "quando o cliente informa o desbloqueio, aparecer um campo para adicionar a senha de desbloqueio, porque posso esquecer"; escolheu "guardar protegida" depois de ver o risco).
 - **Risco explicado ao dono:** a senha abre o celular do cliente (fotos, bancos, conversas); vazamento é dano grave ao cliente e à loja (LGPD, necessidade e segurança).
 - **Como funciona:** campo opcional que aparece só quando o cliente informa o desbloqueio. A senha ou o padrão fica numa tabela própria, separada da OS, só criptografada com a chave da aplicação (nunca em texto puro, nunca em log, nunca na lista ou na busca). Só o técnico atribuído à OS e o administrador veem, tocando em "Ver senha", e cada visualização fica registrada na auditoria (quem e quando, sem a senha). A senha é apagada sozinha na entrega do aparelho e no cancelamento da OS.
+- **Mudada pela D-71 (2026-11-29):** a senha não some mais na entrega; fica até o fim da garantia e sai pela eliminação automática.
 - **D-06 continua para o resto:** nenhuma coluna de senha em `service_orders`, `customers` ou `store_settings` (o teste da D-06 segue valendo); a exceção é só a tabela própria, criptografada e temporária.
+
+## D-71 — Confirmação do dono sobre garantia, LGPD e guarda; fotos e senha criptografadas até o fim da garantia
+
+- **Status / data:** DECIDIDO, 2026-11-29. Dono: "a garantia começa quando é entregue o aparelho e a pessoa assina e recebe a garantia; LGPD para o cliente e também para a segurança do servidor do produto; guardar as fotos e senhas do dispositivo, criptografadas, até o final da garantia, e dados do cliente por 5 anos". É decisão do dono, não parecer de advogado; a validação jurídica continua recomendada antes do uso por outras lojas.
+- **Garantia:** confirma a D-43. Começa na entrega, quando o cliente assina e recebe o termo (os dois termos em PDF têm a linha de assinatura; não há assinatura eletrônica no sistema).
+- **LGPD:** confirma a D-44 nos dois lados: dados dos clientes (a loja é controladora, o Tecnocel é operador) e segurança do servidor do produto (o Tecnocel é controlador das contas e dos registros da plataforma). Prazos de incidente continuam os da D-44.
+- **Dados do cliente:** 5 anos, como a D-44 (os primeiros vencem em novembro de 2031).
+- **Fotos (muda a D-46):** gravadas criptografadas no disco (`AttachmentCipher`: cabeçalho com versão e AES-256 com MAC da chave da aplicação). Na OS entregue ficam até o fim da garantia, o que vier por último entre a legal e a da loja, **sem a folga de 30 dias e sem o mínimo de 120 dias** que a D-46 tinha. Sem garantia calculada e na OS cancelada continuam 120 dias (o dono não falou desses casos). Retorno em garantia aberto continua segurando as fotos da OS original. Fotos gravadas antes viram criptografadas pelo comando `php artisan attachments:encrypt` (com `--dry-run`; repetir não muda nada).
+- **Senha de desbloqueio (muda a D-70):** continua criptografada na tabela própria, mas não some mais na entrega: fica até o fim da garantia (mesmo prazo das fotos) e sai pela eliminação automática (`retention:purge`); no cancelamento continua sendo apagada na hora. O técnico da OS e o administrador podem ver também depois da entrega (retorno em garantia), sempre com registro na auditoria.
+- **Risco novo:** fotos, senhas, token do WhatsApp e TOTP dependem da `APP_KEY`. Perder ou trocar a chave sem `APP_PREVIOUS_KEYS` deixa tudo ilegível (BACKUP_RECOVERY.md).
+- **Consequências:** migração `2026_12_09_100000` (o gatilho só apaga no cancelamento, função comum, sem SECURITY DEFINER); `AttachmentCipher`, `EncryptAttachmentsCommand`, `PhotoRetention` e `PurgeExpiredData` (contagem `unlocks`); testes AttachmentEncryptionTest, UnlockSecretTest e PurgeExpiredDataTest atualizados pela decisão.
 

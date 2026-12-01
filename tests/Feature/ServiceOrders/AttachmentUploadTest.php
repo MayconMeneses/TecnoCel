@@ -3,6 +3,7 @@
 use App\Domain\Identity\Enums\Role;
 use App\Domain\ServiceOrders\Actions\RemoveServiceOrderAttachment;
 use App\Domain\ServiceOrders\Actions\UploadServiceOrderAttachment;
+use App\Domain\ServiceOrders\Attachments\AttachmentCipher;
 use App\Domain\ServiceOrders\Models\ServiceOrderAttachment;
 use App\Livewire\ServiceOrders\Attachments;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -70,7 +71,8 @@ it('G2-07: arquivo poliglota (imagem com codigo anexado) e neutralizado pela rec
     $os = S::criar(F::LOJA_A, [], null, $ator);
 
     $anexo = I::enviar($ator, $os, I::poliglota());
-    $gravado = Storage::disk('attachments')->get($anexo->storage_key);
+    // A foto fica criptografada no disco (decisao do dono, 2026-11-29); as regras valem para a imagem aberta.
+    $gravado = AttachmentCipher::open((string) Storage::disk('attachments')->get($anexo->storage_key));
 
     expect($gravado)->not->toContain('<?php')->and($gravado)->not->toContain('SEGREDO-ANEXADO')
         ->and(substr($gravado, 0, 3))->toBe("\xFF\xD8\xFF")
@@ -107,7 +109,8 @@ it('G2-07: EXIF e GPS somem do arquivo salvo e a orientacao EXIF e aplicada ante
     expect($original)->toContain(I::MARCADOR_GPS);
 
     $anexo = I::enviar($ator, $os, $original);
-    $gravado = Storage::disk('attachments')->get($anexo->storage_key);
+    // A foto fica criptografada no disco (decisao do dono, 2026-11-29); as regras valem para a imagem aberta.
+    $gravado = AttachmentCipher::open((string) Storage::disk('attachments')->get($anexo->storage_key));
 
     expect($gravado)->not->toContain(I::MARCADOR_GPS)->and($gravado)->not->toContain('Exif')
         ->and([$anexo->width, $anexo->height])->toBe([20, 40]);

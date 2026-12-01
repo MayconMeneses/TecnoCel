@@ -60,6 +60,8 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Em andamento (2026-11-28), retomar daqui:**
   - D-68 lembrete de fechamento do mês, D-69 instalar pelo navegador e D-70 senha de desbloqueio protegida: prontos e testados (EV-D68, EV-D69, EV-D70).
   - D-67 pagamentos (maquininha com taxas e parcelas, Pix com QR do valor, troco): implementado e testado (EV-D67, EV-D67b), inclusive no comprovante, nas listas e no relatório; QR conferido com leitor e com o app do banco do dono (EV-D67c).
+  - D-71 (2026-11-29): o dono confirmou garantia, LGPD e guarda; fotos criptografadas no disco e, com a senha de desbloqueio, guardadas até o fim da garantia (EV-D71).
+  - Revisão final de escopo e evidências feita (docs/testing/FINAL_REVIEW.md): escopo e evidências PASS. Para usar de verdade na loja faltam três ações do dono: chave pública do backup no servidor, `APP_KEY` no cofre e o teste em aparelhos reais (docs/testing/REAL_DEVICES.md). WhatsApp e parecer de advogado não impedem o uso na loja do dono.
   - Catálogo de aparelhos atualizado (EV-D61-CAT): iPhone 6s ao 18 Pro Max e Duo, Galaxy A de 2019 a 2026, S10 ao S26, Z, Moto E/G de 2019 a 2026, Redmi/Poco até 2026.
 - **D-66 (2026-11-27, EV-D66):** aba Garantias com pesquisa por OS, cliente ou aparelho; termo de garantia do conserto em PDF depois da entrega; valor da peça opcional no orçamento de balcão.
 - **D-65 (2026-11-27, EV-D65):** o estilo do painel em todas as telas: cabeçalho com o ícone da seção e ícone da função em cada botão; abas de Vendas e Estoque em pílula.

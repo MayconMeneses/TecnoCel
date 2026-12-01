@@ -3,6 +3,7 @@
 namespace App\Domain\ServiceOrders\Actions;
 
 use App\Domain\Identity\Models\User;
+use App\Domain\ServiceOrders\Attachments\AttachmentCipher;
 use App\Domain\ServiceOrders\Attachments\AttachmentLimits;
 use App\Domain\ServiceOrders\Attachments\ReprocessImage;
 use App\Domain\ServiceOrders\Enums\ServiceOrderEventType;
@@ -20,7 +21,7 @@ use Throwable;
 
 /**
  * Anexa uma foto a OS (OS-007, SEC-014, SEC-015): autoriza por Policy, trava a OS (limite de fotos sem corrida),
- * recodifica a imagem, grava no disco privado com nome sorteado stores/{store_id}/os/{os_id}/{uuid}.jpg (o nome
+ * recodifica a imagem, grava criptografada (AttachmentCipher) no disco privado com nome sorteado stores/{store_id}/os/{os_id}/{uuid}.jpg (o nome
  * original nunca chega aqui), insere os metadados e o evento attachment_added. Falha apos gravar o arquivo apaga o arquivo.
  */
 final class UploadServiceOrderAttachment
@@ -47,7 +48,7 @@ final class UploadServiceOrderAttachment
             $foto = $this->imagem->handle($caminhoTemporario);
             $chave = sprintf('stores/%d/os/%d/%s.jpg', $os->store_id, $os->id, Str::uuid());
             $disco = Storage::disk(self::DISK);
-            if (! $disco->put($chave, $foto->bytes)) {
+            if (! $disco->put($chave, AttachmentCipher::seal($foto->bytes))) {
                 throw ValidationException::withMessages(['photo' => 'Não foi possível guardar a foto. Tente de novo.']);
             }
 

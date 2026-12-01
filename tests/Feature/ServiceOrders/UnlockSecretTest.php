@@ -2,6 +2,8 @@
 
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Identity\Enums\Role;
+use App\Domain\Retention\Actions\PurgeExpiredData;
+use App\Domain\Retention\PhotoRetention;
 use App\Domain\ServiceOrders\Actions\DeliverServiceOrder;
 use App\Domain\ServiceOrders\Enums\ServiceOrderTransition as T;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
@@ -20,7 +22,8 @@ use Tests\Support\ServiceOrderFixture as S;
 use Tests\Support\TransitionFixture as X;
 
 // D-70 (muda a D-06): a senha de desbloqueio informada pelo cliente fica numa tabela propria, so criptografada; so o
-// tecnico da OS e o administrador veem, com registro na auditoria; e apagada na entrega e no cancelamento.
+// tecnico da OS e o administrador veem, com registro na auditoria. Decisao do dono (2026-11-29): apagada no
+// cancelamento; na OS entregue fica ate o fim da garantia e sai pela eliminacao automatica.
 beforeEach(function () {
     A::isolarCache();
     R::senhaRecente();
@@ -102,7 +105,7 @@ it('so o tecnico da OS e o administrador veem; o atendente nao; cada visualizaca
         ->and($eventos->pluck('user_id')->sort()->values()->all())->toBe(collect([$tec->id, $admin->id])->sort()->values()->all());
 });
 
-it('a senha e apagada no cancelamento e na entrega', function () {
+it('a senha e apagada no cancelamento; na entrega fica ate o fim da garantia e depois sai pela eliminacao automatica', function () {
     $cancelada = osComSenha(C::criar(F::LOJA_A), '1111');
     expect(cifraDa($cancelada))->not->toBeNull();
     X::agir(X::admin(), X::recarregar($cancelada), T::Cancel, 'Cliente desistiu');
@@ -117,7 +120,15 @@ it('a senha e apagada no cancelamento e na entrega', function () {
     $pronta = X::agir($admin, X::recarregar($os), T::CompleteService);
     F::em(F::LOJA_A, fn () => app(DeliverServiceOrder::class)->handle($admin, $pronta->id, 'Maria da Silva', $pronta->version));
 
-    expect(cifraDa($os))->toBeNull();
+    $entregue = X::recarregar($os);
+    $fim = F::em(F::LOJA_A, fn () => PhotoRetention::keepUntil($entregue));
+    expect(cifraDa($os))->not->toBeNull()->and($fim)->not->toBeNull()
+        ->and(F::em(F::LOJA_A, fn () => app(UnlockSecretVault::class)->reveal($admin, $entregue)))->toBe('2222');
+
+    app(PurgeExpiredData::class)->handle(F::LOJA_A, $fim->subDay());
+    expect(cifraDa($os))->not->toBeNull();
+    $contagem = app(PurgeExpiredData::class)->handle(F::LOJA_A, $fim->addDay());
+    expect(cifraDa($os))->toBeNull()->and($contagem['unlocks'])->toBeGreaterThanOrEqual(1);
 });
 
 it('a tabela da senha nao aceita alteracao pela aplicacao e a outra loja nao le', function () {

@@ -46,7 +46,7 @@ function fotoNoBanco(ServiceOrderAttachment $foto): object
     return F::em($foto->store_id, fn () => DB::table('service_order_attachments')->where('id', $foto->id)->first());
 }
 
-/** @return array{photos: int, files: int, messages: int} */
+/** @return array{photos: int, files: int, messages: int, unlocks: int} */
 function purgar(int $loja, CarbonImmutable $agora, bool $simulacao = false): array
 {
     return app(PurgeExpiredData::class)->handle($loja, $agora, $simulacao);
@@ -56,7 +56,7 @@ it('dentro do prazo nada muda; passado o prazo a foto e removida pelo sistema e 
     [$os, $foto] = osEntregueComFoto();
     $ate = prazoDaFoto($os);
     $entrega = CarbonImmutable::parse(X::recarregar($os)->delivered_at);
-    expect($ate)->not->toBeNull()->and($ate->greaterThanOrEqualTo($entrega->addDays(120)))->toBeTrue();
+    expect($ate)->not->toBeNull()->and($ate->greaterThan($entrega))->toBeTrue();
     expect(Storage::disk('attachments')->exists($foto->storage_key))->toBeTrue();
 
     purgar(F::LOJA_A, $ate->subMinute());
@@ -76,14 +76,12 @@ it('dentro do prazo nada muda; passado o prazo a foto e removida pelo sistema e 
     expect(fotoNoBanco($foto))->toEqual($antes);
 });
 
-it('a garantia extra da loja estende o prazo das fotos: fim da garantia mais 30 dias', function () {
+it('decisao do dono (2026-11-29): as fotos da OS entregue ficam ate o fim da garantia, sem folga', function () {
     [$os] = osEntregueComFoto();
     $termo = F::em(F::LOJA_A, fn () => WarrantyTermCalculator::for(ServiceOrder::query()->findOrFail($os->id)));
-    $fimGarantia = $termo->contractualEndsOn ?? $termo->legalEndsOn;
-    $entrega = CarbonImmutable::parse(X::recarregar($os)->delivered_at);
+    $fimGarantia = $termo->contractualEndsOn !== null && $termo->contractualEndsOn->greaterThan($termo->legalEndsOn) ? $termo->contractualEndsOn : $termo->legalEndsOn;
 
-    $esperado = $fimGarantia->addDays(30)->greaterThan($entrega->addDays(120)) ? $fimGarantia->addDays(30) : $entrega->addDays(120);
-    expect(prazoDaFoto($os)->equalTo($esperado))->toBeTrue();
+    expect($fimGarantia)->not->toBeNull()->and(prazoDaFoto($os)->equalTo($fimGarantia))->toBeTrue();
 });
 
 it('retorno em garantia aberto segura as fotos da OS original', function () {
@@ -132,5 +130,5 @@ it('a execucao real grava um evento retention_purged so com as contagens', funct
     $c = purgar(F::LOJA_A, $ate->addMinute());
     $evento = F::em(F::LOJA_A, fn () => DB::table('security_events')->where('type', 'retention_purged')->orderByDesc('id')->first());
     expect($c['photos'])->toBeGreaterThanOrEqual(1)->and($evento)->not->toBeNull()
-        ->and(array_keys(json_decode($evento->context, true)))->toEqualCanonicalizing(['photos', 'files', 'messages']);
+        ->and(array_keys(json_decode($evento->context, true)))->toEqualCanonicalizing(['photos', 'files', 'messages', 'unlocks']);
 });

@@ -17,7 +17,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Cofre da senha de desbloqueio do aparelho (D-70). Guarda so o texto criptografado com a chave da aplicacao, numa
  * tabela propria; nunca devolve a senha sem autorizacao e registra na auditoria cada vez que alguem a ve (sem a senha).
- * Quem ve: o tecnico atribuido a OS e o administrador. A senha some na entrega e no cancelamento (gatilho no banco).
+ * Quem ve: o tecnico atribuido a OS e o administrador, tambem depois da entrega (retorno em garantia). A senha some no
+ * cancelamento (gatilho no banco) e, na OS entregue, no fim da garantia (retention:purge; decisao do dono de 2026-11-29).
  * Chamar dentro do contexto da loja (RLS).
  */
 final class UnlockSecretVault
@@ -61,7 +62,7 @@ final class UnlockSecretVault
     {
         return $ator->store_id === $os->store_id
             && (in_array(Role::Administrator, $ator->roles(), true) || ($os->assigned_technician_id !== null && $os->assigned_technician_id === $ator->id))
-            && ! in_array($os->status, [ServiceOrderStatus::Delivered, ServiceOrderStatus::Cancelled], true);
+            && $os->status !== ServiceOrderStatus::Cancelled;
     }
 
     /** Mostra a senha a quem pode e registra a visualizacao. Sem permissao: 403; sem senha guardada: null. */
