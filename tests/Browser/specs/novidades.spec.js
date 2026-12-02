@@ -44,7 +44,7 @@ test('o botao que disparou o envio mostra o aro girando ate o servidor responder
     let liberar;
     const espera = new Promise((r) => { liberar = r; });
     await page.route('**/update', async (rota) => { await espera; await rota.continue(); });
-    const botao = page.getByRole('button', { name: 'Registrar venda' });
+    const botao = page.getByRole('button', { name: 'Adicionar ao carrinho' });
     await botao.click();
     await expect(botao).toHaveAttribute('data-loading', /.*/);
     expect(await botao.evaluate((el) => getComputedStyle(el, '::before').animationName)).toBe('girar');

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  * anulada fica de fora) e a OS entregue com saldo a receber (D-17) ou marcada como fiado. Periodo pela data em que o
  * fiado foi aberto (venda ou entrega), no fuso da loja. Soma em numeric no banco, store_id explicito (camada Reports).
  *
- * @phpstan-type Item array{kind: string, key: string, debtId: ?string, orderId: ?string, customerId: string, customer: string, what: string, amount: Money, balance: Money, openedAt: CarbonImmutable, dueOn: ?CarbonImmutable, closedAt: ?CarbonImmutable, paid: bool, overdue: bool, days: int}
+ * @phpstan-type Item array{kind: string, key: string, debtId: ?string, orderId: ?string, customerId: string, customer: string, address: ?string, what: string, amount: Money, balance: Money, openedAt: CarbonImmutable, dueOn: ?CarbonImmutable, closedAt: ?CarbonImmutable, paid: bool, overdue: bool, days: int}
  */
 final class CreditLedger
 {
@@ -44,7 +44,7 @@ final class CreditLedger
         $fim = ($ate ?? CarbonImmutable::now(Period::TIMEZONE)->addYears(5))->startOfDay()->addDay()->utc()->format('Y-m-d H:i:sP');
         $parametros = [$this->loja->require(), $termo, $inicio, $fim];
         $vendas = DB::select(<<<'SQL'
-            SELECT 'debt' AS kind, d.id, d.public_id AS debt_public_id, NULL AS order_public_id, c.public_id AS customer_public_id, c.name AS customer,
+            SELECT 'debt' AS kind, d.id, d.public_id AS debt_public_id, NULL AS order_public_id, c.public_id AS customer_public_id, c.name AS customer, c.address AS customer_address,
                    d.description AS what, d.opened_at, d.due_on, d.closed_at, d.amount,
                    (d.amount
                     - COALESCE((SELECT sum(r.amount) FROM customer_debt_receipts r WHERE r.store_id = d.store_id AND r.debt_id = d.id), 0)
@@ -55,7 +55,7 @@ final class CreditLedger
             SQL, $parametros);
         $ordens = DB::select(<<<'SQL'
             SELECT * FROM (
-              SELECT 'os' AS kind, so.id, NULL AS debt_public_id, so.public_id AS order_public_id, c.public_id AS customer_public_id, c.name AS customer,
+              SELECT 'os' AS kind, so.id, NULL AS debt_public_id, so.public_id AS order_public_id, c.public_id AS customer_public_id, c.name AS customer, c.address AS customer_address,
                      so.number, so.number_year, so.device_brand, so.device_model, so.delivered_at AS opened_at, t.due_on, t.id AS term_id,
                      GREATEST((SELECT max(x.occurred_at) FROM payments x WHERE x.store_id = so.store_id AND x.service_order_id = so.id AND x.type = 'payment'),
                               (SELECT max(a.created_at) FROM financial_adjustments a WHERE a.store_id = so.store_id AND a.service_order_id = so.id)) AS closed_at,
@@ -101,6 +101,7 @@ final class CreditLedger
             'orderId' => $l->order_public_id === null ? null : (string) $l->order_public_id,
             'customerId' => (string) $l->customer_public_id,
             'customer' => (string) $l->customer,
+            'address' => $l->customer_address === null ? null : (string) $l->customer_address,
             'what' => $oQue,
             'amount' => Money::fromDecimalString((string) $l->amount),
             'balance' => $pago ? Money::zero() : $saldo,

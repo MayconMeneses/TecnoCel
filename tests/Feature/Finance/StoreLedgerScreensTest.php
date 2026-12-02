@@ -2,6 +2,7 @@
 
 use App\Domain\Finance\Models\StoreExpense;
 use App\Domain\Finance\Models\StoreSale;
+use App\Livewire\Finance\Cart;
 use App\Livewire\Finance\Expenses;
 use App\Livewire\Finance\Sales;
 use Livewire\Livewire;
@@ -23,7 +24,7 @@ it('acesso pela rota e pelo menu conforme o papel', function () {
     [$admin, $atd, $tec] = [X::admin(), S::atendente(), X::tecnico()];
 
     C::como($admin);
-    $this->get(route('vendas.index'))->assertOk()->assertSee('Registrar venda');
+    $this->get(route('vendas.index'))->assertOk()->assertSee('Adicionar ao carrinho');
     $this->get(route('despesas.index'))->assertOk()->assertSee('Lançar despesa');
     $this->get(route('painel'))->assertSee(route('vendas.index'))->assertSee(route('despesas.index'));
 
@@ -43,10 +44,10 @@ it('atendente registra venda pela tela; o total do mes aparece e ele nao ve o bo
 
     F::em(F::LOJA_A, function () use ($atd, $item): void {
         $this->actingAs($atd);
-        Livewire::test(Sales::class)
-            ->set('kind', 'accessory')->set('description', $item)->set('quantity', '2')->set('unitPrice', '45,00')->set('method', 'cash')
-            ->call('record')->assertHasNoErrors()
-            ->assertSee('Venda registrada: R$ 90,00.')->assertSee('2 × '.$item)->assertDontSee('Anular venda');
+        Livewire::test(Cart::class)
+            ->set('kind', 'accessory')->set('description', $item)->set('quantity', '2')->set('unitPrice', '45,00')->call('addItem')->set('cartMethod', 'cash')
+            ->call('checkout')->assertHasNoErrors()->assertSee('Venda registrada: 1 item, R$ 90,00.');
+        Livewire::test(Sales::class)->assertSee('2 × '.$item)->assertDontSee('Anular venda');
         expect(StoreSale::query()->where('description', $item)->sole()->amount->cents())->toBe(9000);
     });
 });
@@ -71,8 +72,8 @@ it('erros de validacao aparecem junto do campo e nada e gravado', function () {
 
     F::em(F::LOJA_A, function () use ($admin): void {
         $this->actingAs($admin);
-        Livewire::test(Sales::class)->set('description', 'X')->set('unitPrice', 'abc')->call('record')
-            ->assertHasErrors(['description', 'unitPrice']);
+        Livewire::test(Cart::class)->set('description', 'X')->set('unitPrice', 'abc')->call('addItem')
+            ->assertHasErrors(['description', 'unitPrice'])->assertCount('lines', 0);
         Livewire::test(Expenses::class)->set('amount', '0')->set('day', now('America/Fortaleza')->addDays(2)->format('Y-m-d'))->call('record')
             ->assertHasErrors(['category', 'description', 'amount', 'day']);
         expect(StoreSale::query()->where('description', 'X')->count())->toBe(0);

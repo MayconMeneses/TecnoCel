@@ -44,6 +44,9 @@
                         <span class="selo-quitado" data-fiado-total>Quitado</span>
                     @endif
                 </header>
+                @if ($itens[0]['address'])
+                    <p class="dica" data-fiado-endereco>Endereço: {{ $itens[0]['address'] }}</p>
+                @endif
                 <ul class="lancamentos">
                     @foreach ($itens as $i)
                         <li wire:key="fiado-{{ $i['key'] }}" @if ($i['overdue']) data-tom="erro" @endif>

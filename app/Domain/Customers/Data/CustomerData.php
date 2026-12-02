@@ -5,7 +5,7 @@ namespace App\Domain\Customers\Data;
 use App\Domain\Customers\PhoneNumber;
 use Illuminate\Validation\ValidationException;
 
-/** Dados validados e normalizados do cliente. CPF e endereco nao existem aqui de proposito (minimizacao, REQ-025). */
+/** Dados validados e normalizados do cliente. CPF nao existe aqui de proposito (minimizacao, REQ-025); endereco opcional (D-73). */
 final readonly class CustomerData
 {
     private function __construct(
@@ -14,9 +14,10 @@ final readonly class CustomerData
         public string $phoneDigits,
         public ?string $whatsappPhone,
         public ?string $notes,
+        public ?string $address = null,
     ) {}
 
-    public static function make(string $nome, string $telefone, string $whatsapp, string $observacoes): self
+    public static function make(string $nome, string $telefone, string $whatsapp, string $observacoes, string $endereco = ''): self
     {
         $erros = [];
         $nome = trim((string) preg_replace('/\s+/u', ' ', $nome));
@@ -41,10 +42,14 @@ final readonly class CustomerData
         if (mb_strlen($observacoes) > 1000) {
             $erros['notes'] = 'As observações aceitam até 1000 caracteres.';
         }
+        $endereco = trim((string) preg_replace('/\s+/u', ' ', $endereco));
+        if ($endereco !== '' && (mb_strlen($endereco) < 3 || mb_strlen($endereco) > 300)) {
+            $erros['address'] = 'O endereço deve ter de 3 a 300 caracteres ou ficar em branco.';
+        }
         if ($erros !== []) {
             throw ValidationException::withMessages($erros);
         }
 
-        return new self($nome, $telefone, (string) $digitos, $wa, $observacoes === '' ? null : $observacoes);
+        return new self($nome, $telefone, (string) $digitos, $wa, $observacoes === '' ? null : $observacoes, $endereco === '' ? null : $endereco);
     }
 }

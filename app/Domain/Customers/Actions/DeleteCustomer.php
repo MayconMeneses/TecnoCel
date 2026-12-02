@@ -68,6 +68,7 @@ class DeleteCustomer
                 'phone_digits' => '0000000000',
                 'whatsapp_phone' => null,
                 'notes' => null,
+                'address' => null,
                 'anonymized_at' => Carbon::now(),
             ])->save();
             if ($temHistorico) {

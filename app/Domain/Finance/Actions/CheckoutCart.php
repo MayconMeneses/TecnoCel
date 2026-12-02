@@ -4,9 +4,11 @@ namespace App\Domain\Finance\Actions;
 
 use App\Domain\Credit\Actions\OpenCustomerDebt;
 use App\Domain\Credit\CreditSplit;
+use App\Domain\Devices\Actions\RememberDeviceModel;
 use App\Domain\Finance\BuyerCustomer;
 use App\Domain\Finance\Card\PaymentChoice;
 use App\Domain\Finance\Card\PaymentDetails;
+use App\Domain\Finance\Data\LooseSaleLine;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreCheckout;
@@ -25,7 +27,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Fecha o carrinho (D-53): varios itens do estoque numa venda so, tudo ou nada. Cada item vira uma linha de store_sales
+ * Fecha o carrinho (D-53, D-74): varios itens numa venda so, tudo ou nada. Linha do estoque (com "item") ou avulsa
+ * (peca, acessorio ou aparelho digitado, regra de LooseSaleLine); o mesmo IMEI duas vezes no carrinho e recusado. Cada item vira uma linha de store_sales
  * com a baixa no estoque, como a venda de um item (D-50): tipo, nome, aparelho e custo vem do item, no servidor; o
  * preco digitado vale (desconto no balcao). Os itens sao travados em ordem de id (duas vendas ao mesmo tempo nao se
  * travam uma a outra) e o saldo e conferido na confirmacao. A chave do carrinho e unica na loja: repetir o envio
@@ -37,11 +40,10 @@ class CheckoutCart
 
     public function __construct(private readonly StockLedger $livro) {}
 
-    /** @param  list<array{item: string, quantity: string, price: string}>  $linhas */
+    /** @param  list<array{item?: string, quantity: string, price: string, kind?: string, description?: string, cost?: string, device?: array<string, string>}>  $linhas */
     public function handle(User $ator, array $linhas, string $method, string $requestKey, string $customer = '', PaymentChoice $escolha = new PaymentChoice): StoreCheckout
     {
         Gate::forUser($ator)->authorize('create', StoreSale::class);
-        Gate::forUser($ator)->authorize('viewAny', StockItem::class);
         if (preg_match('/^[0-9a-f]{32}$/', $requestKey) !== 1) {
             throw ValidationException::withMessages(['cart' => 'Recarregue a página e monte o carrinho de novo.']);
         }
@@ -49,10 +51,13 @@ class CheckoutCart
         if ($existente !== null) {
             return $existente;
         }
-        [$pedido, $forma] = $this->validar($linhas, $method);
+        [$pedido, $forma, $avulsos] = $this->validar($linhas, $method);
+        if ($pedido !== []) {
+            Gate::forUser($ator)->authorize('viewAny', StockItem::class);
+        }
         $cliente = BuyerCustomer::resolve($customer);
         try {
-            return DB::transaction(function () use ($ator, $pedido, $forma, $requestKey, $cliente, $escolha): StoreCheckout {
+            return DB::transaction(function () use ($ator, $pedido, $forma, $avulsos, $requestKey, $cliente, $escolha): StoreCheckout {
                 ksort($pedido);
                 $itens = [];
                 foreach (array_keys($pedido) as $id) {
@@ -62,25 +67,32 @@ class CheckoutCart
                     }
                     $this->livro->assertAvailable($itens[$id], $pedido[$id]['qtd'], 'cart');
                 }
-                $total = array_reduce($pedido, fn (Money $s, array $l): Money => $s->add($l['preco']->multiply($l['qtd'])), Money::zero());
+                $valores = [...array_map(fn (array $l): Money => $l['preco']->multiply($l['qtd']), array_values($pedido)),
+                    ...array_map(fn (LooseSaleLine $l): Money => $l->unitPrice->multiply($l->quantity), $avulsos)];
+                $total = array_reduce($valores, fn (Money $s, Money $v): Money => $s->add($v), Money::zero());
                 // D-72: o fiado fica no fechamento (uma divida para o carrinho); tudo fiado fica sem forma de pagamento.
                 $divisao = CreditSplit::resolve($total, $escolha, $cliente);
                 $forma = $divisao->paid->isZero() ? null : $forma;
                 $fechamento = (new StoreCheckout)->forceFill([
-                    'store_id' => $ator->store_id, 'request_key' => $requestKey, 'items' => count($pedido), 'total' => $total,
+                    'store_id' => $ator->store_id, 'request_key' => $requestKey, 'items' => count($valores), 'total' => $total,
                     'method' => $forma, 'credit_amount' => $divisao->credit, 'recorded_by_user_id' => $ator->id,
                     // D-67: detalhes do pagamento no fechamento (um pagamento so), sobre o valor pago agora.
                     ...($forma === null ? new PaymentDetails : PaymentDetails::resolve($forma, $divisao->paid, $escolha))->columns(),
                 ]);
                 $fechamento->save();
                 // A parte fiada e repartida entre as linhas pelo valor de cada uma (a soma e exata, em centavos).
-                $fiado = $divisao->hasCredit() ? $divisao->credit->allocate(array_map(fn (array $l): int => $l['preco']->multiply($l['qtd'])->cents(), array_values($pedido))) : [];
-                foreach (array_keys($pedido) as $n => $id) {
+                $fiado = $divisao->hasCredit() ? $divisao->credit->allocate(array_map(fn (Money $v): int => $v->cents(), $valores)) : [];
+                $n = 0;
+                foreach (array_keys($pedido) as $id) {
                     $l = $pedido[$id];
-                    $this->vender($ator, $itens[$id], $l['qtd'], $l['preco'], $forma, $fechamento->id, $cliente?->id, $fiado[$n] ?? Money::zero());
+                    $this->vender($ator, $itens[$id], $l['qtd'], $l['preco'], $forma, $fechamento->id, $cliente?->id, $fiado[$n++] ?? Money::zero());
+                }
+                foreach ($avulsos as $l) {
+                    $this->venderAvulso($ator, $l, $forma, $fechamento->id, $cliente?->id, $fiado[$n++] ?? Money::zero());
                 }
                 if ($divisao->hasCredit() && $cliente !== null) {
-                    $nomes = implode(', ', array_map(fn (int $id): string => $pedido[$id]['qtd'].' × '.$itens[$id]->name, array_keys($pedido)));
+                    $nomes = implode(', ', [...array_map(fn (int $id): string => $pedido[$id]['qtd'].' × '.$itens[$id]->name, array_keys($pedido)),
+                        ...array_map(fn (LooseSaleLine $l): string => $l->quantity.' × '.$l->description, $avulsos)]);
                     app(OpenCustomerDebt::class)->handle($ator, $cliente, $divisao, $nomes, checkoutId: $fechamento->id);
                 }
 
@@ -112,11 +124,25 @@ class CheckoutCart
         $this->livro->record($item, MovementType::Sale, -$qtd, $ator, vendaId: $venda->id, campo: 'cart');
     }
 
+    /** Linha avulsa (D-74): sem item do estoque e sem baixa; aparelho digitado leva os dados dele. */
+    private function venderAvulso(User $ator, LooseSaleLine $l, ?PaymentMethod $forma, int $fechamentoId, ?int $clienteId, Money $fiado): void
+    {
+        (new StoreSale)->forceFill([
+            'store_id' => $ator->store_id, 'kind' => $l->kind, 'description' => $l->description, 'quantity' => $l->quantity,
+            'unit_price' => $l->unitPrice, 'amount' => $l->unitPrice->multiply($l->quantity), 'unit_cost' => $l->unitCost, 'cost_amount' => $l->unitCost?->multiply($l->quantity),
+            'method' => $forma, 'credit_amount' => $fiado, ...($l->device?->columns() ?? []), 'stock_item_id' => null, 'checkout_id' => $fechamentoId, 'customer_id' => $clienteId,
+            'sold_at' => Carbon::now(), 'recorded_by_user_id' => $ator->id,
+        ])->save();
+        if ($l->device !== null) {
+            app(RememberDeviceModel::class)->handle($l->device->type, $l->device->brand, $l->device->model, $l->device->storage);
+        }
+    }
+
     /**
      * Junta linhas do mesmo item (somam a quantidade) e confere tudo antes de abrir a transacao.
      *
-     * @param  list<array{item: string, quantity: string, price: string}>  $linhas
-     * @return array{0: array<int, array{qtd: int, preco: Money}>, 1: PaymentMethod}
+     * @param  list<array{item?: string, quantity: string, price: string, kind?: string, description?: string, cost?: string, device?: array<string, string>}>  $linhas
+     * @return array{0: array<int, array{qtd: int, preco: Money}>, 1: PaymentMethod, 2: list<LooseSaleLine>}
      */
     private function validar(array $linhas, string $method): array
     {
@@ -125,7 +151,16 @@ class CheckoutCart
             throw ValidationException::withMessages(['cart' => $forma === null ? 'Escolha a forma de pagamento.' : 'O carrinho precisa ter de 1 a 100 itens.']);
         }
         $pedido = [];
+        $avulsos = [];
+        $imeis = [];
         foreach ($linhas as $i => $l) {
+            if (($l['item'] ?? '') === '') {
+                $avulso = $this->avulso($l, $i);
+                $avulsos[] = $avulso;
+                $imeis[] = $avulso->device?->imei;
+
+                continue;
+            }
             $item = Str::isUuid($l['item']) ? StockItem::query()->where('public_id', $l['item'])->first() : null;
             $qtd = preg_match('/^\d{1,4}$/', trim($l['quantity'])) === 1 ? (int) trim($l['quantity']) : 0;
             $preco = MoneyParser::tryParse($l['price']);
@@ -142,10 +177,28 @@ class CheckoutCart
             if (isset($pedido[$item->id]) && ! $pedido[$item->id]['preco']->equals($preco)) {
                 throw ValidationException::withMessages(["cartPrice.{$i}" => "O item {$item->name} está em duas linhas com preços diferentes: deixe uma linha só."]);
             }
+            if (! isset($pedido[$item->id])) {
+                $imeis[] = $item->device_imei;
+            }
             $qtdTotal = ($pedido[$item->id]['qtd'] ?? 0) + $qtd;
             $pedido[$item->id] = ['qtd' => $qtdTotal, 'preco' => $preco];
         }
+        $imeis = array_values(array_filter($imeis, fn (?string $i): bool => $i !== null));
+        $repetidos = array_diff_assoc($imeis, array_unique($imeis));
+        if ($repetidos !== []) {
+            throw ValidationException::withMessages(['cart' => 'O IMEI '.reset($repetidos).' está duas vezes no carrinho: deixe uma linha só.']);
+        }
 
-        return [$pedido, $forma];
+        return [$pedido, $forma, $avulsos];
+    }
+
+    /** @param  array{item?: string, quantity: string, price: string, kind?: string, description?: string, cost?: string, device?: array<string, string>}  $l */
+    private function avulso(array $l, int $i): LooseSaleLine
+    {
+        try {
+            return LooseSaleLine::fromInput($l['kind'] ?? '', $l['description'] ?? '', $l['quantity'], $l['price'], $l['cost'] ?? '', $l['device'] ?? [], $this->livro);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages(['cart' => 'Item '.($i + 1).' do carrinho: '.collect($e->errors())->flatten()->first()]);
+        }
     }
 }

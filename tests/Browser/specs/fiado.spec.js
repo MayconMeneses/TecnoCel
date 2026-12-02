@@ -14,13 +14,19 @@ test('venda fiada em parte, pesquisa na aba Fiado e recebimento de uma parte', a
     await abrir(page, '/clientes/novo');
     await page.getByLabel('Nome', { exact: true }).fill(nome);
     await page.getByLabel('Telefone com DDD').fill(`(85) 97${marca.slice(0, 3)}-${marca.slice(-4)}`);
+    // D-73: endereco opcional no cadastro; aparece na ficha e na aba Fiado.
+    await page.getByLabel('Endereço (opcional)').fill('Rua das Flores, 120 - Centro');
+    await page.getByRole('button', { name: 'Cadastrar cliente' }).locator('xpath=ancestor::form').screenshot({ path: './out/capturas/cliente-endereco-375.png' });
     await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
     await expect(page.getByRole('heading', { name: nome })).toBeVisible();
+    await expect(page.locator('[data-endereco]')).toHaveText('Endereço: Rua das Flores, 120 - Centro');
 
     await abrir(page, '/vendas');
     await page.getByLabel('Descrição').fill(`Capinha fiado ${marca}`);
     await page.getByLabel('Preço de venda, cada (R$)').fill('150,00');
     await page.locator('#sale-price').blur();
+    await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+    await expect(page.locator('[data-cart-total]')).toHaveText('R$ 150,00');
     await page.locator('[data-pagamento-fiado] input[type="checkbox"]').check();
     await page.getByLabel('Pago agora (R$)').fill('50,00');
     await page.getByLabel('Pago agora (R$)').blur();
@@ -29,7 +35,7 @@ test('venda fiada em parte, pesquisa na aba Fiado e recebimento de uma parte', a
     await page.getByRole('button', { name: new RegExp(nome) }).first().click();
     await expect(page.locator('[data-comprador]').first()).toContainText(nome);
     await page.locator('[data-pagamento-fiado]').screenshot({ path: './out/capturas/fiado-venda-375.png' });
-    await page.getByRole('button', { name: 'Registrar venda' }).click();
+    await page.getByRole('button', { name: 'Finalizar venda' }).click();
     await expect(page.getByText('Ficou no fiado: R$ 100,00.')).toBeVisible();
 
     await page.getByRole('link', { name: 'Fiado', exact: true }).click();
@@ -38,6 +44,7 @@ test('venda fiada em parte, pesquisa na aba Fiado e recebimento de uma parte', a
     const cliente = page.locator('[data-fiado-cliente]', { hasText: nome });
     await expect(cliente).toContainText(`Capinha fiado ${marca}`);
     await expect(cliente.locator('[data-fiado-total]')).toHaveText('R$ 100,00');
+    await expect(cliente.locator('[data-fiado-endereco]')).toHaveText('Endereço: Rua das Flores, 120 - Centro');
     await cliente.getByRole('button', { name: 'Receber' }).click();
     await page.getByLabel('Valor recebido (R$)').fill('40,00');
     await page.getByLabel('Dinheiro', { exact: true }).check();

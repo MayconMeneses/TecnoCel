@@ -7,7 +7,6 @@ use App\Domain\Finance\Models\StoreSale;
 use App\Domain\ServiceOrders\Actions\SearchServiceOrders;
 use App\Domain\Stock\Actions\CreateStockItem;
 use App\Livewire\Finance\Cart;
-use App\Livewire\Finance\Sales;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\Support\AuthFixture as A;
@@ -43,13 +42,13 @@ it('venda de relogio ou fone nao pede cliente (nao tem termo); celular pede; o c
 
     F::em(F::LOJA_A, function () use ($atd, $cliente): void {
         $this->actingAs($atd);
-        Livewire::test(Sales::class)
+        Livewire::test(Cart::class)
             ->set('kind', 'device')->set('deviceType', 'audio')->set('deviceBrand', 'JBL')->set('deviceModel', 'Tune 520BT')->set('deviceCondition', 'new')
-            ->set('unitPrice', '250,00')->call('record')->assertHasNoErrors()->assertSet('termUrl', '')
+            ->set('unitPrice', '250,00')->call('addItem')->call('checkout')->assertHasNoErrors()->assertSet('termUrls', [])
             ->set('kind', 'device')->set('deviceBrand', 'Samsung')->set('deviceModel', 'Galaxy A15')->set('deviceCondition', 'new')->set('unitPrice', '900,00')
-            ->call('record')->assertHasErrors('customer')
-            ->call('pickBuyer', $cliente->public_id)->set('deviceType', 'watch')->set('deviceBrand', 'Apple')->set('deviceModel', 'Apple Watch SE (2ª geração)')
-            ->set('deviceCondition', 'used')->set('unitPrice', '800,00')->call('record')->assertHasNoErrors()->assertSet('buyer', '');
+            ->call('addItem')->call('checkout')->assertHasErrors('customer')
+            ->call('remove', 0)->call('pickBuyer', $cliente->public_id)->set('kind', 'device')->set('deviceType', 'watch')->set('deviceBrand', 'Apple')->set('deviceModel', 'Apple Watch SE (2ª geração)')
+            ->set('deviceCondition', 'used')->set('unitPrice', '800,00')->call('addItem')->call('checkout')->assertHasNoErrors()->assertSet('buyer', '');
     });
 });
 
@@ -75,10 +74,10 @@ it('identificador invalido vindo da tela nao derruba a pagina: e so ignorado', f
 
     F::em(F::LOJA_A, function () use ($atd): void {
         $this->actingAs($atd);
-        Livewire::test(Sales::class)->call('pickBuyer', str_repeat('-', 36))->assertSet('buyer', '')
+        Livewire::test(Cart::class)->call('pickBuyer', str_repeat('-', 36))->assertSet('buyer', '')
             ->set('stockItem', str_repeat('-', 36))->assertOk()
             ->set('kind', 'device')->set('deviceBrand', 'Samsung')->set('deviceModel', 'Galaxy A15')->set('deviceCondition', 'new')->set('unitPrice', '900,00')
-            ->call('record')->assertHasErrors();
+            ->call('addItem')->call('checkout')->assertHasErrors();
         Livewire::test(Cart::class)->set('lines', [['item' => 'nao-e-uuid', 'name' => 'x', 'quantity' => '1', 'price' => '10,00', 'device' => true]])
             ->call('checkout')->assertHasErrors('cart');
     });

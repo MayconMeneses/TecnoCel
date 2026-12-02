@@ -29,6 +29,7 @@ class CreateCustomer
                 'phone_digits' => $dados->phoneDigits,
                 'whatsapp_phone' => $dados->whatsappPhone,
                 'notes' => $dados->notes,
+                'address' => $dados->address,
                 'created_by_user_id' => $ator->id,
             ])->save();
             $this->auditoria->handle($ator, AuditAction::CustomerCreated, $c->id, $c->public_id, null, [], $c->only(AuditAction::CustomerCreated->nameOnlyFields()));

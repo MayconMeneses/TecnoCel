@@ -8,16 +8,14 @@ use App\Domain\Devices\Actions\RememberDeviceModel;
 use App\Domain\Finance\BuyerCustomer;
 use App\Domain\Finance\Card\PaymentChoice;
 use App\Domain\Finance\Card\PaymentDetails;
+use App\Domain\Finance\Data\LooseSaleLine;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Models\User;
-use App\Domain\Stock\Data\DeviceData;
 use App\Domain\Stock\Enums\MovementType;
 use App\Domain\Stock\Models\StockItem;
 use App\Domain\Stock\StockLedger;
-use App\Support\Money\Money;
-use App\Support\Money\MoneyParser;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -42,18 +40,24 @@ class RecordStoreSale
         Gate::forUser($ator)->authorize('create', StoreSale::class);
         $doEstoque = $stockItem === '' ? null : $this->itemDoEstoque($ator, $stockItem);
         $cliente = BuyerCustomer::resolve($customer);
-        $tipo = $doEstoque->kind ?? SaleKind::tryFrom($kind);
-        $aparelho = null;
         $erros = [];
-        if ($doEstoque === null && $tipo === SaleKind::Device) {
-            try {
-                $aparelho = DeviceData::fromInput($device);
-            } catch (ValidationException $e) {
-                $erros = array_map(fn (array $m): string => $m[0], $e->errors());
-            }
+        $forma = PaymentMethod::tryFrom($method);
+        if ($forma === null) {
+            $erros['method'] = 'Escolha a forma de pagamento.';
         }
-        [$descricao, $qtd, $preco, $custo, $forma] = $this->validar($tipo, $doEstoque === null ? $description : $doEstoque->name, $quantity, $unitPrice, $unitCost, $method, $erros, $aparelho);
-        $custo ??= $doEstoque?->unit_cost;
+        if ($doEstoque === null) {
+            // Avulsa: a regra do item fica em LooseSaleLine (a mesma da linha avulsa do carrinho, D-74).
+            $linha = LooseSaleLine::fromInput($kind, $description, $quantity, $unitPrice, $unitCost, $device, $this->livro, $erros);
+            [$tipo, $descricao, $qtd, $preco, $custo, $aparelho] = [$linha->kind, $linha->description, $linha->quantity, $linha->unitPrice, $linha->unitCost, $linha->device];
+        } else {
+            [$tipo, $descricao, $aparelho] = [$doEstoque->kind, $doEstoque->name, null];
+            $qtd = LooseSaleLine::quantity($tipo, $quantity, $erros);
+            $preco = LooseSaleLine::price($unitPrice, $erros);
+            $custo = LooseSaleLine::cost($unitCost, $erros) ?? $doEstoque->unit_cost;
+        }
+        if ($erros !== [] || $preco === null || $forma === null) {
+            throw ValidationException::withMessages($erros);
+        }
 
         // D-72: fiado divide o total em pago agora e fiado; tudo fiado fica sem forma de pagamento.
         $divisao = CreditSplit::resolve($preco->multiply($qtd), $pagamento, $cliente);
@@ -126,50 +130,5 @@ class RecordStoreSale
             'device_color' => $item->device_color,
             'device_storage' => $item->device_storage,
         ];
-    }
-
-    /**
-     * @param  array<string, string>  $erros
-     * @return array{0: string, 1: int, 2: Money, 3: ?Money, 4: PaymentMethod}
-     */
-    private function validar(?SaleKind $tipo, string $description, string $quantity, string $unitPrice, string $unitCost, string $method, array $erros, ?DeviceData $aparelho): array
-    {
-        if ($tipo === null) {
-            $erros['kind'] = 'Escolha peça, acessório ou aparelho celular.';
-        }
-        $descricao = $aparelho?->name() ?? trim((string) preg_replace('/\s+/u', ' ', $description));
-        if ($tipo !== SaleKind::Device && (mb_strlen($descricao) < 2 || mb_strlen($descricao) > 200)) {
-            $erros['description'] = 'Descreva o item com 2 a 200 caracteres.';
-        }
-        $qtd = preg_match('/^\d{1,4}$/', trim($quantity)) === 1 ? (int) trim($quantity) : 0;
-        if ($tipo === SaleKind::Device && $qtd !== 1) {
-            $erros['quantity'] = 'Aparelho é vendido um por vez (quantidade 1).';
-        } elseif ($qtd < 1 || $qtd > 1000) {
-            $erros['quantity'] = 'Informe a quantidade de 1 a 1000.';
-        }
-        $preco = MoneyParser::tryParse($unitPrice);
-        if ($preco === null || ! $preco->isPositive() || $preco->cents() > self::MAX_UNIT_CENTS) {
-            $erros['unitPrice'] = 'Informe o preço de venda de R$ 0,01 a R$ 100.000,00 (ex.: 49,90).';
-        }
-        $custo = null;
-        if (trim($unitCost) !== '') {
-            $custo = MoneyParser::tryParse($unitCost);
-            if ($custo === null || $custo->isNegative() || $custo->cents() > self::MAX_UNIT_CENTS) {
-                $erros['unitCost'] = 'Informe o custo de R$ 0,00 a R$ 100.000,00, ou deixe em branco.';
-            }
-        }
-        $forma = PaymentMethod::tryFrom($method);
-        if ($forma === null) {
-            $erros['method'] = 'Escolha a forma de pagamento.';
-        }
-        $noEstoque = $aparelho?->imei === null ? null : StockItem::query()->where('device_imei', $aparelho->imei)->first();
-        if ($noEstoque !== null && $this->livro->balance($noEstoque) > 0) {
-            $erros['deviceImei'] = 'Este aparelho está no estoque: escolha-o em "Do estoque" para dar baixa.';
-        }
-        if ($erros !== [] || $preco === null || $forma === null) {
-            throw ValidationException::withMessages($erros);
-        }
-
-        return [$descricao, $qtd, $preco, $custo, $forma];
     }
 }

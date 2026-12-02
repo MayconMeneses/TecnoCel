@@ -1,15 +1,18 @@
 <section class="cartao" aria-labelledby="titulo-carrinho" data-carrinho>
     <h2 id="titulo-carrinho">Carrinho</h2>
-    {{-- O leitor USB ou Bluetooth funciona como teclado: le o codigo neste campo e manda Enter. --}}
-    <form wire:submit="scan" class="leitura-codigo" aria-label="Ler código para o carrinho">
-        <p>
-            <label for="sale-code">Código de barras ou IMEI</label>
-            <input id="sale-code" type="text" wire:model="code" autocomplete="off" maxlength="60" enterkeyhint="search" placeholder="Leia com o leitor ou digite">
-            @error('code') <span class="erro" role="alert">{{ $message }}</span> @enderror
-        </p>
-        <button type="submit"><x-icone nome="mais" />Pôr no carrinho</button>
-        <button type="button" class="botao-camera suave" data-camera-para="sale-code" data-camera-enviar><x-icone nome="camera" />Ler pela câmera</button>
-    </form>
+    <p class="dica">Ponha no carrinho tudo o que o cliente vai levar e finalize uma vez só, com um pagamento.</p>
+    @if ($usesStock)
+        {{-- O leitor USB ou Bluetooth funciona como teclado: le o codigo neste campo e manda Enter. --}}
+        <form wire:submit="scan" class="leitura-codigo" aria-label="Ler código para o carrinho">
+            <p>
+                <label for="sale-code">Código de barras ou IMEI</label>
+                <input id="sale-code" type="text" wire:model="code" autocomplete="off" maxlength="60" enterkeyhint="search" placeholder="Leia com o leitor ou digite">
+                @error('code') <span class="erro" role="alert">{{ $message }}</span> @enderror
+            </p>
+            <button type="submit"><x-icone nome="mais" />Pôr no carrinho</button>
+            <button type="button" class="botao-camera suave" data-camera-para="sale-code" data-camera-enviar><x-icone nome="camera" />Ler pela câmera</button>
+        </form>
+    @endif
     @if ($cartFeedback !== '')
         <p class="aviso sucesso" role="status">{{ $cartFeedback }}</p>
         @foreach ($termUrls as $i => $url)
@@ -19,15 +22,17 @@
             @include('livewire.finance.partials.aviso-logo')
         @endif
     @endif
-    @error('cart') <p class="erro" role="alert">{{ $message }}</p> @enderror
 
+    @include('livewire.finance.partials.item-carrinho')
+
+    @error('cart') <p class="erro" role="alert">{{ $message }}</p> @enderror
     @if ($lines === [])
-        <p class="dica">Leia os produtos do estoque. Ler o mesmo código de novo soma 1. Nada sai do estoque antes de finalizar.</p>
+        <p class="dica" data-carrinho-vazio>O carrinho está vazio. {{ $usesStock ? 'Leia o código ou escolha o item acima.' : 'Preencha o item acima.' }} Nada sai do estoque antes de finalizar.</p>
     @else
         <form wire:submit="checkout">
             <ul class="lancamentos" data-cart-lines>
                 @foreach ($lines as $i => $l)
-                    <li wire:key="carrinho-{{ $l['item'] }}">
+                    <li wire:key="carrinho-{{ $l['key'] !== '' ? $l['key'] : 'linha-'.$i }}">
                         <p class="lancamento-linha"><strong>{{ $l['name'] }}</strong>
                             <button class="perigo" type="button" wire:click="remove({{ $i }})" aria-label="Tirar {{ $l['name'] }} do carrinho"><x-icone nome="lixeira" />Tirar</button>
                         </p>

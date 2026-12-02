@@ -7,6 +7,7 @@ use App\Domain\Finance\Actions\CheckoutCart;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
+use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Settings\StoreLogo;
 use App\Domain\Stock\Actions\FindStockItemByCode;
@@ -20,12 +21,14 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Carrinho da tela Vendas (D-53): o codigo lido (leitor USB, camera ou digitado) poe o item do estoque no carrinho; ler
- * o mesmo codigo soma 1. Nada sai do estoque ate "Finalizar venda": a Action confere saldo e precos no servidor e grava
- * tudo de uma vez. A chave do carrinho evita venda dupla por duplo clique ou reenvio.
+ * Carrinho da tela Vendas (D-53, D-74): toda venda passa por aqui. O codigo lido (leitor USB, camera ou digitado) poe
+ * o item do estoque; o formulario (CartItemForm) poe o item da lista, o avulso ou o aparelho digitado. Nada sai do
+ * estoque ate "Finalizar venda": a Action confere tudo no servidor e grava de uma vez, com um pagamento so. A chave do
+ * carrinho evita venda dupla por duplo clique ou reenvio.
  */
 final class Cart extends Component
 {
+    use CartItemForm;
     use PicksBuyer;
     use TakesPayment;
 
@@ -34,7 +37,7 @@ final class Cart extends Component
 
     public string $code = '';
 
-    /** @var list<array{item: string, name: string, quantity: string, price: string, device: bool}> */
+    /** @var list<array{key: string, item: string, name: string, quantity: string, price: string, device: bool, kind?: string, description?: string, cost?: string, deviceData?: array<string, string>}> */
     public array $lines = [];
 
     public string $cartMethod = 'pix';
@@ -43,6 +46,9 @@ final class Cart extends Component
     public string $requestKey = '';
 
     public string $cartFeedback = '';
+
+    /** Linha vazia: as linhas vem do navegador e podem chegar sem alguma chave; o servidor confere tudo no fechamento. */
+    private const LINHA = ['key' => '', 'item' => '', 'name' => '', 'quantity' => '', 'price' => '', 'device' => false];
 
     public function mount(): void
     {
@@ -60,22 +66,7 @@ final class Cart extends Component
 
             return;
         }
-        foreach ($this->lines as $i => $l) {
-            if ($l['item'] === $item->public_id) {
-                if (! $l['device']) {
-                    $this->lines[$i]['quantity'] = (string) (max(0, (int) $l['quantity']) + 1);
-                }
-
-                return;
-            }
-        }
-        $this->lines[] = [
-            'item' => $item->public_id,
-            'name' => $item->name.($item->device_imei ? ' · IMEI '.$item->device_imei : '').($item->device_condition instanceof DeviceCondition ? ' ('.$item->device_condition->label().')' : ''),
-            'quantity' => '1',
-            'price' => $item->sale_price === null ? '' : str_replace('.', ',', $item->sale_price->toDecimalString()),
-            'device' => $item->device_imei !== null || $item->device_condition !== null,
-        ];
+        $this->putStockLine($item, 1, $item->sale_price === null ? '' : str_replace('.', ',', $item->sale_price->toDecimalString()));
     }
 
     public function remove(int $indice): void
@@ -86,37 +77,78 @@ final class Cart extends Component
 
     public function checkout(CheckoutCart $fechar): void
     {
+        $this->normalizeLines();
         $this->resetErrorBag();
         $this->termUrls = [];
-        // Quem decide se o carrinho tem aparelho com termo e o estoque, no servidor (as linhas vem do navegador).
+        // Quem decide se o carrinho tem aparelho com termo e o servidor: o estoque e a linha avulsa (D-56, D-61).
         $ids = array_values(array_filter(array_column($this->lines, 'item'), fn (mixed $id): bool => Str::isUuid($id)));
         $comTermo = StockItem::query()->whereIn('public_id', $ids)->get()
-            ->contains(fn (StockItem $i): bool => $i->kind === SaleKind::Device && DeviceType::orPhone($i->device_type?->value)->hasWarrantyTerm());
+            ->contains(fn (StockItem $i): bool => $i->kind === SaleKind::Device && DeviceType::orPhone($i->device_type?->value)->hasWarrantyTerm())
+            || collect($this->lines)->contains(fn (array $l): bool => $this->looseLineHasTerm($l));
         if ($this->buyer === '' && $comTermo) {
             $this->addError('customer', 'O carrinho tem aparelho: escolha o cliente, que sai no termo de garantia.');
 
             return;
         }
-        $fechamento = $fechar->handle($this->ator(), array_map(fn (array $l): array => ['item' => $l['item'], 'quantity' => $l['quantity'], 'price' => $l['price']], $this->lines), $this->cartMethod, $this->requestKey, $this->buyer, $this->paymentChoice());
+        $linhas = array_map(fn (array $l): array => $l['item'] !== ''
+            ? ['item' => $l['item'], 'quantity' => $l['quantity'], 'price' => $l['price']]
+            : ['kind' => $l['kind'] ?? '', 'description' => $l['description'] ?? '', 'quantity' => $l['quantity'], 'price' => $l['price'], 'cost' => $l['cost'] ?? '', 'device' => $l['deviceData'] ?? []],
+            $this->lines);
+        $fechamento = $fechar->handle($this->ator(), $linhas, $this->cartMethod, $this->requestKey, $this->buyer, $this->paymentChoice());
         $this->termUrls = $fechamento->sales()->get()->filter(fn (StoreSale $v): bool => $v->hasWarrantyTerm())->map(fn (StoreSale $v): string => route('vendas.termo', ['sale' => $v->public_id]))->values()->all();
         $this->clearBuyer();
         $this->resetPayment();
         $this->lines = [];
         $this->requestKey = bin2hex(random_bytes(16));
-        $this->cartFeedback = 'Venda registrada: '.$fechamento->items.' '.($fechamento->items === 1 ? 'item' : 'itens').', '.$fechamento->total->format().'.';
+        $this->cartFeedback = 'Venda registrada: '.$fechamento->items.' '.($fechamento->items === 1 ? 'item' : 'itens').', '.$fechamento->total->format().'.'
+            .($fechamento->credit_amount->isPositive() ? ' Ficou no fiado: '.$fechamento->credit_amount->format().'.' : '');
         $this->dispatch('venda-registrada');
     }
 
     public function render(): View
     {
+        $this->normalizeLines();
         $soma = Money::zero();
         foreach ($this->lines as $l) {
             $preco = MoneyParser::tryParse($l['price']);
             $qtd = ctype_digit($l['quantity']) ? (int) $l['quantity'] : 0;
             $soma = $preco === null ? $soma : $soma->add($preco->multiply($qtd));
         }
+        $ator = $this->ator();
 
-        return view('livewire.finance.cart', [...$this->paymentPanel($this->ator(), $this->cartMethod, $soma, 'cart-pay', true, $this->buyer), 'total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($this->ator()), 'buyerId' => 'cart-buyer', 'storeHasLogo' => StoreLogo::exists($this->ator()->store_id)]);
+        return view('livewire.finance.cart', [
+            ...$this->paymentPanel($ator, $this->cartMethod, $soma, 'cart-pay', true, $this->buyer),
+            'total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($ator), 'buyerId' => 'cart-buyer',
+            'storeHasLogo' => StoreLogo::exists($ator->store_id), 'usesStock' => $ator->hasPermission(Permission::StockView),
+            'kinds' => SaleKind::cases(), 'conditions' => DeviceCondition::cases(), 'picker' => $this->devicePicker(), 'stockOptions' => $this->stockOptions(),
+        ]);
+    }
+
+    /** Linha do estoque: ler ou escolher o mesmo item soma a quantidade (aparelho fica em 1). */
+    private function putStockLine(StockItem $item, int $qtd, string $preco): void
+    {
+        foreach ($this->lines as $i => $l) {
+            if ($l['item'] === $item->public_id) {
+                if (! $l['device']) {
+                    $this->lines[$i]['quantity'] = (string) (max(0, (int) $l['quantity']) + $qtd);
+                }
+
+                return;
+            }
+        }
+        $this->lines[] = [
+            'key' => $item->public_id,
+            'item' => $item->public_id,
+            'name' => $item->name.($item->device_imei ? ' · IMEI '.$item->device_imei : '').($item->device_condition instanceof DeviceCondition ? ' ('.$item->device_condition->label().')' : ''),
+            'quantity' => (string) $qtd,
+            'price' => $preco,
+            'device' => $item->device_imei !== null || $item->device_condition !== null,
+        ];
+    }
+
+    private function normalizeLines(): void
+    {
+        $this->lines = array_map(fn (array $l): array => [...self::LINHA, ...$l], $this->lines);
     }
 
     private function ator(): User

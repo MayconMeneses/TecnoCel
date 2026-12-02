@@ -17,6 +17,7 @@
         <h2>Contato</h2>
         <p>Telefone: {{ $customer->phone }}</p>
         <p>WhatsApp: {{ $customer->whatsapp_phone ?? 'não informado' }}</p>
+        <p data-endereco>Endereço: {{ $customer->address ?? 'não informado' }}</p>
         <p>Cadastrado em {{ $customer->created_at->timezone('America/Fortaleza')->format('d/m/Y') }}</p>
     </section>
     <section class="cartao">

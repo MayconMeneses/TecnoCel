@@ -27,6 +27,11 @@
             @error('whatsapp') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
         <p>
+            <label for="address">Endereço (opcional)</label>
+            <input id="address" type="text" wire:model="address" autocomplete="off" maxlength="300" placeholder="Rua, número, bairro e ponto de referência">
+            @error('address') <span class="erro" role="alert">{{ $message }}</span> @enderror
+        </p>
+        <p>
             <label for="notes">Observações (opcional). Não registre senhas.</label>
             <textarea id="notes" wire:model="notes" rows="4" maxlength="1000"></textarea>
             @error('notes') <span class="erro" role="alert">{{ $message }}</span> @enderror

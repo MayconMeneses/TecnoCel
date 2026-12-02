@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Stock\Models\StockItem;
+use App\Livewire\Finance\Cart;
 use App\Livewire\Finance\Sales;
 use App\Livewire\Stock\Create;
 use App\Livewire\Stock\Show;
@@ -46,9 +47,9 @@ it('venda: escolher o item do estoque na lista traz o preco do servidor e baixa 
 
     F::em(F::LOJA_A, function () use ($atd, $item): void {
         $this->actingAs($atd);
-        Livewire::test(Sales::class)
+        Livewire::test(Cart::class)
             ->set('stockItem', $item->public_id)->assertSet('unitPrice', '35,00')->assertSet('quantity', '1')
-            ->set('quantity', '2')->call('record')->assertHasNoErrors()->assertSee('Venda registrada: R$ 70,00.');
+            ->set('quantity', '2')->call('addItem')->call('checkout')->assertHasNoErrors()->assertSee('Venda registrada: 1 item, R$ 70,00.');
     });
     expect(K::saldo($item))->toBe(3);
 });
@@ -60,10 +61,11 @@ it('venda de aparelho: campos de aparelho aparecem e a venda grava marca, modelo
 
     F::em(F::LOJA_A, function () use ($atd, $imei, $cliente): void {
         $this->actingAs($atd);
-        Livewire::test(Sales::class)
+        Livewire::test(Cart::class)
             ->set('kind', 'device')->call('pickBuyer', $cliente->public_id)->assertSee('Estado do aparelho')->assertSee('Valor do aparelho')->assertDontSee('Ex.: capinha')
             ->set('deviceBrand', 'Apple')->set('deviceModel', 'iPhone 12')->set('deviceCondition', 'refurbished')->set('deviceImei', $imei)
-            ->set('unitPrice', '2.100,00')->call('record')->assertHasNoErrors()->assertSee('IMEI '.$imei)->assertSee('Seminovo');
+            ->set('unitPrice', '2.100,00')->call('addItem')->call('checkout')->assertHasNoErrors();
+        Livewire::test(Sales::class)->assertSee('IMEI '.$imei)->assertSee('Seminovo');
     });
 });
 

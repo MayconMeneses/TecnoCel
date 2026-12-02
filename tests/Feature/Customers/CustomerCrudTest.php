@@ -31,10 +31,10 @@ it('cria cliente so com nome e telefone e normaliza o telefone', function () {
     });
 });
 
-it('o cadastro nao tem coluna de CPF, endereco nem senha de aparelho', function () {
+it('o cadastro nao tem coluna de CPF nem senha de aparelho; o endereco e opcional (D-73)', function () {
     $colunas = collect(DB::select("select column_name from information_schema.columns where table_name = 'customers'"))->pluck('column_name')->all();
 
-    expect($colunas)->toEqualCanonicalizing(['id', 'store_id', 'public_id', 'name', 'phone', 'phone_digits', 'whatsapp_phone', 'notes', 'created_by_user_id', 'created_at', 'updated_at', 'anonymized_at']);
+    expect($colunas)->toEqualCanonicalizing(['id', 'store_id', 'public_id', 'name', 'phone', 'phone_digits', 'whatsapp_phone', 'notes', 'address', 'created_by_user_id', 'created_at', 'updated_at', 'anonymized_at']);
 });
 
 it('valida nome, telefone, whatsapp e observacoes sem criar cliente', function () {

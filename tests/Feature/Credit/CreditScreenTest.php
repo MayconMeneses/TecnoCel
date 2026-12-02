@@ -13,7 +13,7 @@ use App\Domain\Reports\CreditLedger;
 use App\Domain\Reports\CreditReminder;
 use App\Domain\ServiceOrders\Enums\ServiceOrderTransition as T;
 use App\Livewire\Credit\Index;
-use App\Livewire\Finance\Sales;
+use App\Livewire\Finance\Cart;
 use App\Livewire\ServiceOrders\Delivery;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -50,11 +50,11 @@ it('venda pela tela: marcar fiado pede o cliente, mostra quanto fica e quanto el
     $atd = S::atendente();
     F::em(F::LOJA_A, function () use ($atd, $cliente): void {
         $this->actingAs($atd);
-        Livewire::test(Sales::class)->set('description', 'Película')->set('unitPrice', '50,00')->set('payCredit', true)
+        Livewire::test(Cart::class)->set('description', 'Película')->set('unitPrice', '50,00')->call('addItem')->set('payCredit', true)
             ->assertSeeHtml('data-pagamento-fiado')->assertDontSee('@endif')->set('payPaidNow', '10,00')->assertSeeHtml('Fica no fiado: <strong>R$ 40,00</strong>')
-            ->call('record')->assertHasErrors('customer')
+            ->call('checkout')->assertHasErrors('customer')
             ->call('pickBuyer', $cliente->public_id)->assertSee('Este cliente já deve R$ 100,00 no fiado')
-            ->call('record')->assertHasNoErrors()->assertSee('Ficou no fiado: R$ 40,00');
+            ->call('checkout')->assertHasNoErrors()->assertSee('Ficou no fiado: R$ 40,00');
     });
 });
 

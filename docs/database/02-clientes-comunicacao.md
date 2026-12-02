@@ -15,6 +15,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md).
 | phone | varchar(20) | não | como digitado/formatado (exibição) |
 | phone_digits | varchar(15) | não | só dígitos, com DDI 55; CHECK ~ '^[0-9]{10,15}$'; preenchido pela aplicação |
 | whatsapp_phone | varchar(20) | sim | E.164 (`+55...`); CHECK ~ '^\+[0-9]{10,15}$'. Se nulo, não há envio por WhatsApp |
+| address | varchar(300) | sim | D-73: endereço opcional em texto livre; CHECK de pelo menos 3 caracteres; apagado na exclusão do cliente |
 | notes | varchar(1000) | sim | observações pertinentes (§10); sem dados de saúde, documentos ou senhas |
 | created_by_user_id | bigint | sim | FK composta users |
 | created_at / updated_at | timestamptz | não | now() |

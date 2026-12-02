@@ -21,10 +21,12 @@ test('venda de aparelho gera o termo de garantia em PDF', async ({ page }) => {
     await page.getByLabel('Modelo', { exact: true }).fill(`G${marca}`);
     await page.getByLabel('Seminovo', { exact: true }).check();
     await page.getByLabel('Valor do aparelho (R$)').fill('900,00');
+    await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+    await expect(page.locator('[data-cart-lines] li')).toContainText(`G${marca}`);
     await page.getByLabel('Cliente (pesquise pelo nome ou telefone)').first().fill(nome);
     await page.getByRole('button', { name: new RegExp(nome) }).first().click();
     await expect(page.locator('[data-comprador]').first()).toContainText(nome);
-    await page.getByRole('button', { name: 'Registrar venda' }).click();
+    await page.getByRole('button', { name: 'Finalizar venda' }).click();
 
     const link = page.locator('[data-termo]');
     await expect(link).toBeVisible();

@@ -9,7 +9,7 @@ use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Models\User;
 use App\Domain\Settings\Actions\UpdateStoreSettings;
 use App\Domain\Settings\Models\StoreSettings;
-use App\Livewire\Finance\Sales;
+use App\Livewire\Finance\Cart;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -81,12 +81,12 @@ it('tela: venda de aparelho pede o cliente; com cliente, o link do termo aparece
 
     F::em(F::LOJA_A, function () use ($atd, $cliente): void {
         $this->actingAs($atd);
-        $tela = Livewire::test(Sales::class)->set('kind', 'device')->set('deviceBrand', 'Apple')->set('deviceModel', 'iPhone 11')
-            ->set('deviceCondition', 'used')->set('unitPrice', '1.500,00')->call('record')->assertHasErrors('customer');
+        $tela = Livewire::test(Cart::class)->set('kind', 'device')->set('deviceBrand', 'Apple')->set('deviceModel', 'iPhone 11')
+            ->set('deviceCondition', 'used')->set('unitPrice', '1.500,00')->call('addItem')->call('checkout')->assertHasErrors('customer');
         $tela->set('buyerSearch', $cliente->name)   // nome unico: o banco de teste guarda clientes de outras rodadas
             ->assertSee($cliente->name)->call('pickBuyer', $cliente->public_id)
-            ->call('record')->assertHasNoErrors()->assertSee('Baixar termo de garantia (PDF)');
-        expect($tela->get('termUrl'))->toContain('/termo-garantia');
+            ->call('checkout')->assertHasNoErrors()->assertSee('Baixar termo de garantia (PDF)');
+        expect($tela->get('termUrls')[0] ?? '')->toContain('/termo-garantia');
     });
     expect(fn () => vendaDeAparelho($atd, 'new', $deB->public_id))->toThrow(ValidationException::class, 'cadastro desta loja');
 });

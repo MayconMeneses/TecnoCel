@@ -2,10 +2,10 @@
 
 use App\Domain\Finance\Card\Actions\SaveCardMachine;
 use App\Domain\Finance\Models\Payment;
-use App\Domain\Finance\Models\StoreSale;
+use App\Domain\Finance\Models\StoreCheckout;
 use App\Domain\Settings\Actions\UpdatePixSettings;
+use App\Livewire\Finance\Cart;
 use App\Livewire\Finance\Payments;
-use App\Livewire\Finance\Sales;
 use Livewire\Livewire;
 use Tests\Support\AuthFixture as A;
 use Tests\Support\FinanceFixture as M;
@@ -34,14 +34,15 @@ it('venda no credito: atendente ve as parcelas e o total a passar, sem a taxa; a
     $atd = S::atendente();
     F::em(F::LOJA_A, function () use ($atd, $maq): void {
         $this->actingAs($atd);
-        Livewire::test(Sales::class)->set('description', 'Capinha')->set('unitPrice', '100,00')->set('method', 'credit_card')
+        Livewire::test(Cart::class)->set('description', 'Capinha')->set('unitPrice', '100,00')->call('addItem')->set('cartMethod', 'credit_card')
             ->set('payMachine', $maq)->assertSee('1x de R$ 35,13 + 2x de R$ 35,12')->assertSee('total R$ 105,37')
             ->set('payInstallments', '3')->assertSeeHtml('data-passar-maquininha')->assertSee('R$ 105,37')->assertDontSee('Taxa estimada')
             ->set('payPayer', 'store')->assertSee('total R$ 100,00')
-            ->set('payPayer', 'customer')->call('record')->assertHasNoErrors()->assertSet('payMachine', '');
+            ->set('payPayer', 'customer')->call('checkout')->assertHasNoErrors()->assertSet('payMachine', '');
     });
-    $venda = F::em(F::LOJA_A, fn () => StoreSale::query()->where('recorded_by_user_id', $atd->id)->latest('id')->first());
-    expect($venda->card_installments)->toBe(3)->and($venda->card_surcharge->toDecimalString())->toBe('5.37')->and($venda->amount->toDecimalString())->toBe('100.00');
+    // D-74: a venda passa pelo carrinho; o pagamento (parcelas e acrescimo) fica no fechamento, como no carrinho da D-67.
+    $venda = F::em(F::LOJA_A, fn () => StoreCheckout::query()->where('recorded_by_user_id', $atd->id)->latest('id')->first());
+    expect($venda->card_installments)->toBe(3)->and($venda->card_surcharge->toDecimalString())->toBe('5.37')->and($venda->total->toDecimalString())->toBe('100.00');
 });
 
 it('admin ve a taxa estimada e o que a loja recebe; debito mostra 1x', function () {
@@ -49,9 +50,9 @@ it('admin ve a taxa estimada e o que a loja recebe; debito mostra 1x', function 
     $admin = X::admin();
     F::em(F::LOJA_A, function () use ($admin, $maq): void {
         $this->actingAs($admin);
-        Livewire::test(Sales::class)->set('description', 'Capinha')->set('unitPrice', '100,00')->set('method', 'credit_card')
+        Livewire::test(Cart::class)->set('description', 'Capinha')->set('unitPrice', '100,00')->call('addItem')->set('cartMethod', 'credit_card')
             ->set('payMachine', $maq)->set('payInstallments', '3')->assertSee('Taxa estimada: R$ 5,36')->assertSee('a loja recebe R$ 100,01')
-            ->set('method', 'debit_card')->assertSee('Taxa estimada: R$ 1,99')->assertDontSeeHtml('data-parcelas');
+            ->set('cartMethod', 'debit_card')->assertSee('Taxa estimada: R$ 1,99')->assertDontSeeHtml('data-parcelas');
     });
 });
 
@@ -60,10 +61,10 @@ it('Pix mostra o QR com o valor e o copia e cola; dinheiro mostra o troco', func
     F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, 'painel@exemplo.com', 'Loja Teste', 'Fortaleza'));
     F::em(F::LOJA_A, function () use ($admin): void {
         $this->actingAs($admin);
-        Livewire::test(Sales::class)->set('description', 'Película')->set('quantity', '2')->set('unitPrice', '25,00')->set('method', 'pix')
+        Livewire::test(Cart::class)->set('description', 'Película')->set('quantity', '2')->set('unitPrice', '25,00')->call('addItem')->set('cartMethod', 'pix')
             ->assertSeeHtml('data-pix-copia')->assertSeeHtml('540550.00')->assertSee('Pix de R$ 50,00')
-            ->set('method', 'cash')->set('payTendered', '100,00')->assertSeeHtml('Troco: <strong>R$ 50,00</strong>')
-            ->set('payTendered', '20,00')->call('record')->assertHasErrors('cashTendered');
+            ->set('cartMethod', 'cash')->set('payTendered', '100,00')->assertSeeHtml('Troco: <strong>R$ 50,00</strong>')
+            ->set('payTendered', '20,00')->call('checkout')->assertHasErrors('cashTendered');
     });
     F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, '', '', ''));
 });

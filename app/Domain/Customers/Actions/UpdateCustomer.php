@@ -31,6 +31,7 @@ class UpdateCustomer
                 'phone_digits' => $dados->phoneDigits,
                 'whatsapp_phone' => $dados->whatsappPhone,
                 'notes' => $dados->notes,
+                'address' => $dados->address,
             ])->save();
             $this->auditoria->handle($ator, AuditAction::CustomerUpdated, $c->id, $c->public_id, null, $antes, $c->only(AuditAction::CustomerUpdated->nameOnlyFields()));
 

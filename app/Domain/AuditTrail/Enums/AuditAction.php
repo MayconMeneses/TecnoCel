@@ -54,7 +54,7 @@ enum AuditAction: string
     public function nameOnlyFields(): array
     {
         return match ($this) {
-            self::CustomerCreated, self::CustomerUpdated => ['name', 'phone', 'whatsapp_phone', 'notes'],
+            self::CustomerCreated, self::CustomerUpdated => ['name', 'phone', 'whatsapp_phone', 'notes', 'address'],
             self::StoreSettingsUpdated => ['legal_name', 'tax_id', 'phone', 'address'],
             self::PixSettingsChanged => ['pix_key', 'pix_merchant_name', 'pix_merchant_city'],
             default => [],

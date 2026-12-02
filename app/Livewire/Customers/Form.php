@@ -15,7 +15,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/** Criar (sem id) ou editar (com id) um cliente. CPF e endereco nao fazem parte do cadastro. */
+/** Criar (sem id) ou editar (com id) um cliente. CPF nao faz parte do cadastro; endereco e opcional (D-73). */
 #[Layout('layouts.app')]
 #[Title('Cliente')]
 final class Form extends Component
@@ -31,6 +31,8 @@ final class Form extends Component
 
     public string $notes = '';
 
+    public string $address = '';
+
     public function mount(?Customer $customer = null): void
     {
         if ($customer === null) {
@@ -45,12 +47,13 @@ final class Form extends Component
         $this->phone = $c->phone;
         $this->whatsapp = $c->whatsapp_phone ?? '';
         $this->notes = $c->notes ?? '';
+        $this->address = $c->address ?? '';
     }
 
     public function save(CreateCustomer $create, UpdateCustomer $update): void
     {
         $ator = $this->actor();
-        $dados = CustomerData::make($this->name, $this->phone, $this->whatsapp, $this->notes);
+        $dados = CustomerData::make($this->name, $this->phone, $this->whatsapp, $this->notes, $this->address);
         if ($this->customerId === null) {
             $c = $create->handle($ator, $dados);
             $mensagem = 'Cliente cadastrado.';

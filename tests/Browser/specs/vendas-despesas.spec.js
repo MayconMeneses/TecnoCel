@@ -19,9 +19,12 @@ test('venda e despesa pelo celular: registrar, ver no mes e anular', async ({ pa
     await page.getByLabel('Quantidade').fill('2');
     await page.getByLabel('Preço de venda, cada (R$)').fill('35,00');
     await page.getByLabel('Custo, cada (R$, opcional)').fill('12,00');
+    // D-74: toda venda pelo carrinho: o item entra e o pagamento e um so, no fim.
+    await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+    await expect(page.locator('[data-cart-lines] li')).toContainText(`Capinha ${marca}`);
     await page.getByLabel('Pix', { exact: true }).check();
-    await page.getByRole('button', { name: 'Registrar venda' }).click();
-    await expect(page.getByText('Venda registrada: R$ 70,00.')).toBeVisible();
+    await page.getByRole('button', { name: 'Finalizar venda' }).click();
+    await expect(page.getByText('Venda registrada: 1 item, R$ 70,00.')).toBeVisible();
     await expect(page.getByText(`2 × Capinha ${marca}`)).toBeVisible();
     expect(await semRolagem(page)).toBe(true);
     const alturas = await page.locator('.opcoes-grandes label').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
