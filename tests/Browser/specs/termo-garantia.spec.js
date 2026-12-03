@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { abrir, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // D-56: venda de aparelho pelo celular (375 px) com o cliente do cadastro; o link do termo de garantia aparece e o PDF
@@ -15,7 +15,7 @@ test('venda de aparelho gera o termo de garantia em PDF', async ({ page }) => {
     await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
     await expect(page.getByRole('heading', { name: nome })).toBeVisible();
 
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await page.getByLabel('Aparelho', { exact: true }).check();
     await page.getByLabel('Marca', { exact: true }).fill('Motorola');
     await page.getByLabel('Modelo', { exact: true }).fill(`G${marca}`);

@@ -38,7 +38,7 @@ Pest 5 exige PHP ^8.4: sem conflito com PHP 8.5; PHP 8.3 não serve ao conjunto.
 | Componente | Versão efetiva |
 |---|---|
 | PHP | 8.5.12 |
-| Laravel | 13.42.0 |
+| Laravel | 13.45.0 |
 | Pest / PHPUnit | 5.3.5 / 13.4.5 |
 | Larastan / PHPStan | 3.15.0 / 2.3.5 |
 | Laravel Pint | 1.32.3 |
@@ -65,8 +65,9 @@ composer audit e npm audit sem advisories na mesma data.
 | GHSA-jh5r-qr3c-85q8 | baixa: XSS na página de debug | <12.69 | 13.30.0 na linha 13 | PROVÁVEL (E6) |
 | GHSA-63hm-g96r-2m2q | baixa: injeção na saída de tarefas concorrentes (publicada 2026-11-13) | <12.71 | 13.40.0 na linha 13 | PROVÁVEL (E6) |
 | GHSA-6rv8-qj5v-p8ch, GHSA-v5ch-g375-82r6 | URL assinada temporária | — | 13.41.0 | PROVÁVEL (E6; a API não os listou) |
+| PKSA-nbbk-znnv-3y2b (CVE-2026-142611) | média: validação contornada com chave de array vazia (2026-12-03) | <12.73.0, >=13.0.0 <13.43.0 | 13.43.0 | CONFIRMADO (`composer audit`) |
 
-**Versão mínima segura: laravel/framework >= 13.41.0**; atual 13.42.0 (fixar ^13.42).
+**Versão mínima segura: laravel/framework >= 13.43.0**; atual 13.45.0 (fixar ^13.43; T-16, 2026-12-03).
 
 ### livewire/livewire
 
@@ -91,7 +92,7 @@ Advisories de PHP 8.5.x, PostgreSQL 18.x, Node, Tailwind, Pest, intervention/ima
 ## 3. Recomendação de conjunto
 
 - PHP 8.5 (8.5.12 ou superior).
-- laravel/framework ^13.42 (mínimo 13.41.0).
+- laravel/framework ^13.43 (mínimo 13.43.0).
 - livewire/livewire ^4.4.8; série 3 descartada.
 - laravel/fortify ^1.42 como candidato a autenticação/2FA; decisão final na fase de autenticação.
 - Dev: pestphp/pest ^5.3, larastan/larastan ^3.15, laravel/pint ^1.32.

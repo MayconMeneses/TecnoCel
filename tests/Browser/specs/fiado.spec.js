@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { abrir, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 import { osAprovada } from '../helpers/fluxo.js';
 
@@ -21,7 +21,7 @@ test('venda fiada em parte, pesquisa na aba Fiado e recebimento de uma parte', a
     await expect(page.getByRole('heading', { name: nome })).toBeVisible();
     await expect(page.locator('[data-endereco]')).toHaveText('Endereço: Rua das Flores, 120 - Centro');
 
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await page.getByLabel('Descrição').fill(`Capinha fiado ${marca}`);
     await page.getByLabel('Preço de venda, cada (R$)').fill('150,00');
     await page.locator('#sale-price').blur();

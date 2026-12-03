@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { abrir, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // D-74: toda venda pelo carrinho, no celular (375 px). O cliente leva um celular digitado, uma capinha e dois
@@ -16,7 +16,7 @@ test('celular, capinha e pendrive numa venda so, com um pagamento', async ({ pag
     await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
     await expect(page.getByRole('heading', { name: nome })).toBeVisible();
 
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await expect(page.getByRole('button', { name: 'Registrar venda' })).toHaveCount(0);
     const adicionar = page.getByRole('button', { name: 'Adicionar ao carrinho' });
 
@@ -55,4 +55,42 @@ test('celular, capinha e pendrive numa venda so, com um pagamento', async ({ pag
     await expect(page.getByText(`2 × Pendrive ${marca}`)).toBeVisible();
     await expect(page.getByText(`1 × Capinha ${marca}`)).toBeVisible();
     await page.locator('[data-carrinho]').screenshot({ path: './out/capturas/carrinho-finalizado-375.png' });
+});
+
+// D-75: o carrinho fica guardado ao sair da tela e ao recarregar; "Tirar" vale para a volta; "Desistir da venda"
+// pede confirmacao e esvazia.
+test('sair da tela e voltar mantem o carrinho; desistir esvazia', async ({ page }) => {
+    const marca = String(Date.now()).slice(-6);
+    const linhas = page.locator('[data-cart-lines] li');
+    const adicionar = page.getByRole('button', { name: 'Adicionar ao carrinho' });
+
+    await abrirVendas(page);
+    await page.getByLabel('Acessório', { exact: true }).check();
+    for (const [nome, preco] of [[`Guardada ${marca}`, '30,00'], [`Tirada ${marca}`, '15,00']]) {
+        await page.getByLabel('Descrição').fill(nome);
+        await page.getByLabel('Preço de venda, cada (R$)').fill(preco);
+        await adicionar.click();
+        await expect(page.getByText(nome)).toBeVisible();
+    }
+    const antes = await linhas.count();
+
+    await abrir(page, '/painel');
+    await abrir(page, '/vendas');
+    await expect(linhas).toHaveCount(antes);
+    await expect(page.getByText(`Guardada ${marca}`)).toBeVisible();
+
+    await page.getByRole('button', { name: `Tirar Tirada ${marca} do carrinho` }).click();
+    await expect(page.getByText(`Tirada ${marca}`)).toHaveCount(0);
+    await page.reload();
+    await expect(linhas).toHaveCount(antes - 1);
+    await expect(page.getByText(`Guardada ${marca}`)).toBeVisible();
+    await expect(page.getByText(`Tirada ${marca}`)).toHaveCount(0);
+    await page.locator('[data-carrinho]').screenshot({ path: './out/capturas/carrinho-guardado-375.png' });
+
+    page.once('dialog', (d) => d.accept());
+    await page.getByRole('button', { name: 'Desistir da venda' }).click();
+    await expect(page.getByText('Venda desistida: o carrinho foi esvaziado.')).toBeVisible();
+    await expect(page.locator('[data-carrinho-vazio]')).toBeVisible();
+    await abrir(page, '/vendas');
+    await expect(page.locator('[data-carrinho-vazio]')).toBeVisible();
 });

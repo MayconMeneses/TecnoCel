@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { abrir, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // Pedido do dono (2026-12-01): no campo de IMEI (so celular e tablet), a camera le o codigo do IMEI, nao o codigo de
@@ -27,8 +27,10 @@ function imei() {
     return corpo + String((10 - (soma % 10)) % 10);
 }
 
-async function cameraComCodigos(page, ean, codigo128) {
-    await page.addInitScript(({ ean, codigo128 }) => {
+async function cameraComCodigos(page, ean, codigo128, tipo = '128') {
+    await page.addInitScript(({ ean, codigo128, tipo }) => {
+        // Code 39 (so digitos e o '*' de inicio e fim): 9 elementos (barra, espaco, ...), n = estreito, w = largo.
+        const C39 = { 0: 'nnnwwnwnn', 1: 'wnnwnnnnw', 2: 'nnwwnnnnw', 3: 'wnwwnnnnn', 4: 'nnnwwnnnw', 5: 'wnnwwnnnn', 6: 'nnwwwnnnn', 7: 'nnnwnnwnw', 8: 'wnnwnnwnn', 9: 'nnwwnnwnn', '*': 'nwnnwnwnn' };
         const L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
         const G = ['0100111', '0110011', '0011011', '0100001', '0011101', '0111001', '0000101', '0010001', '0001001', '0010111'];
         const R = L.map((p) => [...p].map((b) => (b === '0' ? '1' : '0')).join(''));
@@ -44,8 +46,14 @@ async function cameraComCodigos(page, ean, codigo128) {
             for (let i = 7; i <= 12; i++) bits += R[d[i]];
             bits += '101';
             let larguras = '';
-            if (codigo128) {
-                const valores = [104, ...[...codigo128].map((c) => c.charCodeAt(0) - 32)];
+            if (codigo128 && tipo === '39') {
+                // Larguras em modulos (estreito 1, largo 3) com o espaco estreito entre os caracteres.
+                larguras = [...`*${codigo128}*`].map((c) => [...C39[c]].map((e) => (e === 'w' ? '3' : '1')).join('')).join('1');
+            } else if (codigo128) {
+                // '128C': conjunto C (105 = inicio C), pares de digitos, cabe o dobro na mesma largura; senao, conjunto B (104).
+                const valores = tipo === '128C'
+                    ? [105, ...codigo128.match(/\d\d/g).map(Number)]
+                    : [104, ...[...codigo128].map((c) => c.charCodeAt(0) - 32)];
                 const soma = valores.reduce((s, v, i) => s + v * Math.max(i, 1), 0) % 103;
                 larguras = [...valores, soma, 106].map((v) => C128[v]).join('');
             }
@@ -75,12 +83,12 @@ async function cameraComCodigos(page, ean, codigo128) {
 
             return fluxo;
         };
-    }, { ean, codigo128 });
+    }, { ean, codigo128, tipo });
 }
 
 // Venda de aparelho celular (o mesmo campo e botao do cadastro no estoque); a OS usa o mesmo modo do leitor.
 async function abrirCampoImei(page) {
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await page.getByLabel('Aparelho', { exact: true }).check();
     await page.getByRole('button', { name: 'Ler o IMEI pela câmera' }).click();
 }
@@ -93,6 +101,33 @@ test('venda de celular: na caixa com o codigo do produto e o do IMEI, a camera p
     await expect(page.getByLabel('IMEI (opcional)')).toHaveValue(codigo, { timeout: 15000 });
     await expect(page.locator('[data-camera-dialogo]')).toHaveCount(0);
     expect(await page.evaluate(() => window.__cameraLigada)).toBe(0);
+});
+
+// Pedido do dono (2026-12-02): alguns IMEIs nao eram lidos. Cada caso abaixo falhava antes da correcao.
+test('IMEI em Code39 (usado em algumas caixas) e lido', async ({ page }) => {
+    const codigo = imei();
+    await cameraComCodigos(page, ean13(), codigo, '39');
+    await abrirCampoImei(page);
+
+    await expect(page.getByLabel('IMEI (opcional)')).toHaveValue(codigo, { timeout: 15000 });
+});
+
+test('os dois IMEIs colados num codigo so (30 digitos): preenche o primeiro valido', async ({ page }) => {
+    const um = imei();
+    const dois = `86${um.slice(2, 14)}`;
+    const soma = [...dois].reverse().reduce((s, ch, i) => { let d = Number(ch); if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; } return s + d; }, 0);
+    await cameraComCodigos(page, ean13(), um + dois + String((10 - (soma % 10)) % 10), '128C');
+    await abrirCampoImei(page);
+
+    await expect(page.getByLabel('IMEI (opcional)')).toHaveValue(um, { timeout: 15000 });
+});
+
+test('IMEI com espacos no codigo ("35 209006 123456 7") e lido sem os espacos', async ({ page }) => {
+    const codigo = imei();
+    await cameraComCodigos(page, ean13(), `${codigo.slice(0, 2)} ${codigo.slice(2, 8)} ${codigo.slice(8, 14)} ${codigo.slice(14)}`);
+    await abrirCampoImei(page);
+
+    await expect(page.getByLabel('IMEI (opcional)')).toHaveValue(codigo, { timeout: 15000 });
 });
 
 test('venda de celular: so com o codigo do produto na frente, o campo do IMEI fica vazio e a camera continua procurando', async ({ page }) => {

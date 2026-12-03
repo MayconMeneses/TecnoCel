@@ -60,6 +60,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **Em andamento (2026-11-28), retomar daqui:**
   - D-68 lembrete de fechamento do mês, D-69 instalar pelo navegador e D-70 senha de desbloqueio protegida: prontos e testados (EV-D68, EV-D69, EV-D70).
   - D-67 pagamentos (maquininha com taxas e parcelas, Pix com QR do valor, troco): implementado e testado (EV-D67, EV-D67b), inclusive no comprovante, nas listas e no relatório; QR conferido com leitor e com o app do banco do dono (EV-D67c).
+  - D-75 (2026-12-03): o carrinho fica guardado na sessão até finalizar ou desistir ("Desistir da venda"); leitor de IMEI pela câmera lê mais formatos; Laravel 13.45.0 pela falha de validação (T-16). Gates completos PASS (EV-CARRINHO-GUARDADO, EV-IMEI-CAMERA, EV-LARAVEL-13.45).
   - D-72 (2026-12-01): fiado na venda, no carrinho e na OS, aba Fiado com pesquisa, aviso no painel aos 30 dias e de 15 em 15, e a câmera lendo o IMEI em celular e tablet: implementado e testado (EV-D72).
   - D-71 (2026-11-29): o dono confirmou garantia, LGPD e guarda; fotos criptografadas no disco e, com a senha de desbloqueio, guardadas até o fim da garantia (EV-D71).
   - Revisão final de escopo e evidências feita (docs/testing/FINAL_REVIEW.md): escopo e evidências PASS. Para usar de verdade na loja faltam três ações do dono: chave pública do backup no servidor, `APP_KEY` no cofre e o teste em aparelhos reais (docs/testing/REAL_DEVICES.md). WhatsApp e parecer de advogado não impedem o uso na loja do dono.

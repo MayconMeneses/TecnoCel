@@ -17,6 +17,12 @@ final class StoreSuspend extends PlatformCommand
             $id = PlatformInput::storeId($this->argument('id'));
             $operador = PlatformInput::operator($this->option('operator'));
             $motivo = PlatformInput::reason($this->option('reason'));
+            // Sem terminal interativo nao ha quem confirme: recusa antes de perguntar (mesmo padrao do UserResetMfa).
+            if (! $this->option('force') && ! $this->input->isInteractive()) {
+                $this->error('Sem terminal interativo: confirme com --force para executar.');
+
+                return self::FAILURE;
+            }
             if (! $this->option('force') && ! $this->confirm("Suspender a loja {$id}? Usuarios e jobs dela deixam de funcionar.", false)) {
                 $this->warn('Cancelado; nada foi alterado.');
 

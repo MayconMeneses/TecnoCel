@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { abrir, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // D-61: escolha do aparelho no cadastro do estoque, na venda e na OS. Tipo, pesquisa por marca e modelo, escolha do
@@ -67,7 +67,7 @@ test('marca e modelo novos, salvos no estoque, aparecem na pesquisa e nas listas
     await page.getByRole('button', { name: 'Cadastrar item' }).click();
     await expect(page.getByRole('heading', { name: new RegExp(modelo) })).toBeVisible();
 
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await page.getByLabel('Aparelho', { exact: true }).check();
     await page.getByLabel('Pesquisar marca e modelo').fill(modelo.toLowerCase());
     await expect(page.locator('.aparelho-resultados').getByRole('button', { name: `${marca} ${modelo}`, exact: true })).toBeVisible();

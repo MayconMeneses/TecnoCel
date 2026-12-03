@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { abrir, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // D-61 a D-64 no navegador: painel em cartoes, menu com a tela atual em pilula, botao de perigo vermelho, aro de
@@ -20,7 +20,7 @@ test('painel: saudacao, cartoes e atalhos abrem as telas certas; menu marca a te
 });
 
 test('botao de perigo e vermelho e enche no toque; ferramenta e suave', async ({ page }) => {
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     const camera = page.locator('.botao-camera.suave').first();
     await expect(camera).toBeVisible();
     expect(await camera.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe('rgba(0, 0, 0, 0)');
@@ -39,7 +39,7 @@ test('botao de perigo e vermelho e enche no toque; ferramenta e suave', async ({
 });
 
 test('o botao que disparou o envio mostra o aro girando ate o servidor responder', async ({ page }) => {
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await page.getByLabel('Aparelho', { exact: true }).check();
     let liberar;
     const espera = new Promise((r) => { liberar = r; });
@@ -53,7 +53,7 @@ test('o botao que disparou o envio mostra o aro girando ate o servidor responder
 });
 
 test('venda: pesquisa com erro de digitacao mostra a forma certa e o toque mostra os modelos', async ({ page }) => {
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await page.getByLabel('Aparelho', { exact: true }).check();
     await page.getByLabel('Pesquisar marca e modelo').fill('motorla g54');
     const sugestao = page.locator('[data-sugestao]').getByRole('button', { name: 'Motorola G54' });

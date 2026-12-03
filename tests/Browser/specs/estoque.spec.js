@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { abrir, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // D-50: estoque ao lado de Vendas. Cadastrar item com codigo de barras, vender lendo o codigo como o leitor faz
@@ -26,7 +26,7 @@ for (const largura of [375, 1280]) {
         const codigo = ean13();
         const nome = `Película ${codigo.slice(-5)}x${largura}`;
 
-        await abrir(page, '/vendas');
+        await abrirVendas(page);
         await page.locator('.abas-paginas').getByRole('link', { name: 'Estoque', exact: true }).click();
         await expect(page.getByRole('heading', { name: 'Estoque', exact: true })).toBeVisible();
         await conferir(page, 'lista do estoque');

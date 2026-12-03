@@ -27,7 +27,7 @@
 
     @error('cart') <p class="erro" role="alert">{{ $message }}</p> @enderror
     @if ($lines === [])
-        <p class="dica" data-carrinho-vazio>O carrinho está vazio. {{ $usesStock ? 'Leia o código ou escolha o item acima.' : 'Preencha o item acima.' }} Nada sai do estoque antes de finalizar.</p>
+        <p class="dica" data-carrinho-vazio>O carrinho está vazio. {{ $usesStock ? 'Leia o código ou escolha o item acima.' : 'Preencha o item acima.' }} Nada sai do estoque antes de finalizar. O carrinho fica guardado mesmo se você sair da tela.</p>
     @else
         <form wire:submit="checkout">
             <ul class="lancamentos" data-cart-lines>
@@ -60,7 +60,8 @@
                 @endforeach
             </fieldset>
             @include('livewire.finance.partials.pagamento')
-            <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="checkout"><x-icone nome="check" />Finalizar venda</button></p>
+            <p class="acoes"><button type="submit" class="principal" wire:loading.attr="disabled" wire:target="checkout"><x-icone nome="check" />Finalizar venda</button>
+                <button type="button" class="perigo" wire:click="abandon" wire:confirm="Desistir da venda e esvaziar o carrinho?" data-desistir-venda><x-icone nome="lixeira" />Desistir da venda</button></p>
         </form>
     @endif
 </section>

@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { abrir, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // D-53: leitura do codigo pela camera. O Chromium de teste nao tem camera: a camera falsa e um canvas que desenha um
@@ -70,7 +70,7 @@ test('venda: ler pela camera preenche o campo e escolhe o item do estoque; a cam
     await page.getByRole('button', { name: 'Cadastrar item' }).click();
     await expect(page.getByRole('heading', { name: nome })).toBeVisible();
 
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await page.getByRole('button', { name: 'Ler pela câmera' }).click();
     // D-53: a leitura pela camera poe o item no carrinho, com o preco do estoque.
     await expect(page.locator('[data-cart-lines] li')).toContainText(nome, { timeout: 15000 });

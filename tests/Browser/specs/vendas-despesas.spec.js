@@ -1,4 +1,4 @@
-import { abrir, SENHA } from '../helpers/app.js';
+import { abrir, abrirVendas, SENHA } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // D-42: vendas de pecas e acessorios e despesas da loja no celular (375 px): registrar, ver o total do mes, anular com
@@ -12,7 +12,7 @@ async function semRolagem(page) {
 test('venda e despesa pelo celular: registrar, ver no mes e anular', async ({ page }) => {
     const marca = String(Date.now()).slice(-6);
 
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await expect(page.getByRole('heading', { name: 'Vendas no balcão' })).toBeVisible();
     await page.getByLabel('Acessório', { exact: true }).check();
     await page.getByLabel('Descrição').fill(`Capinha ${marca}`);

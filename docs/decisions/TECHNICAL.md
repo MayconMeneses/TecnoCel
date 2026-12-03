@@ -187,3 +187,12 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Alertas:** janela deslizante de 15 minutos; limites padrão: 10 falhas de login por loja, 5 falhas de MFA por usuário, 3 bloqueios por tentativas por loja, 50 downloads e 10 exportações por usuário, e qualquer mudança de papel ou redefinição de senha e MFA. São valores iniciais para revisar com dados reais; o limite de estorno ou ajuste é do dono (G-29).
 - **Consequências:** BACKUP_RECOVERY.md; ensaio em `scripts/backup/drill.sh`; agendamento horário, cópia externa protegida e monitor externo dependem da hospedagem (6.6).
 - **Requisitos afetados:** SEC-021, SEC-027, SEC-M07, DB-M06, QA-022, QA-036, QA-M03.
+
+## T-16 — Laravel 13.45.0 pela falha de validação de 2026-12-03
+
+- **Motivo:** o `composer audit` de 2026-12-03 apontou PKSA-nbbk-znnv-3y2b (CVE-2026-142611, "Empty array key validation bypass", média) em `laravel/framework` >=13.0.0 <13.43.0. O projeto estava em 13.42.0.
+- **Decisão do dono (2026-12-03):** "Sim, atualize antes" (atualizar antes do commit do leitor de IMEI).
+- **O que mudou:** só `laravel/framework`, de 13.42.0 para 13.45.0 (a versão de correção mais nova da linha 13), com `composer update laravel/framework` sem as dependências. Uma primeira tentativa com `--with-dependencies` levava junto o Symfony 8.2 e outras bibliotecas; foi desfeita por ser maior que o pedido. `composer.json` passa a exigir `^13.43`, para o lock não voltar a uma versão afetada.
+- **Verificação:** `composer audit` sem avisos; suítes, Pint e Larastan reexecutados (ver `docs/TEST_EVIDENCE.md`, EV-LARAVEL-13.45).
+- **Rollback:** voltar `composer.json` e `composer.lock` do commit anterior e rodar `composer install`. Não há migração nem mudança de dados.
+

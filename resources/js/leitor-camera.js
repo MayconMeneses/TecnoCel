@@ -6,7 +6,10 @@
 const FORMATOS = ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128'];
 // Modo IMEI (data-camera-tipo="imei", so em celular e tablet): a caixa tem varios codigos (EAN do produto, serie, IMEI 1
 // e 2). Le varios por quadro e aceita so 15 digitos com o digito verificador (Luhn) certo; o resto e ignorado.
-const MAX_SIMBOLOS_IMEI = 8;
+// Pedido do dono (2026-12-02): alguns IMEIs nao eram lidos. As caixas usam Code128 na maioria, mas tambem Code39, Code93,
+// ITF e codigos 2D (DataMatrix, QR, PDF417, as vezes com os dois IMEIs juntos); e ha caixas com mais de 8 codigos.
+const FORMATOS_IMEI = ['Code128', 'Code39', 'Code93', 'ITF', 'DataMatrix', 'QRCode', 'PDF417'];
+const MAX_SIMBOLOS_IMEI = 20;
 
 /** IMEI valido: 15 digitos e soma de Luhn multipla de 10. */
 export function imeiValido(texto) {
@@ -24,11 +27,20 @@ export function imeiValido(texto) {
     return soma % 10 === 0;
 }
 
-/** Primeiro IMEI valido entre os textos lidos (o codigo pode vir com prefixo, ex.: "IMEI 35..."). */
+/**
+ * Primeiro IMEI valido entre os textos lidos. O codigo pode vir com prefixo ("IMEI 35..."), com espacos ou hifens no
+ * meio ("35 209006 123456 7") ou com os dois IMEIs colados (30 digitos, comum em QR e DataMatrix).
+ */
 export function escolherImei(textos) {
     for (const texto of textos) {
-        for (const trecho of String(texto).match(/\d{15,}/g) ?? []) {
-            if (trecho.length === 15 && imeiValido(trecho)) return trecho;
+        const bruto = String(texto);
+        const trechos = [...(bruto.match(/\d+/g) ?? []), ...(bruto.replace(/(\d)[\s-]+(?=\d)/g, '$1').match(/\d+/g) ?? [])];
+        for (const trecho of trechos) {
+            if (trecho.length % 15 !== 0) continue;
+            for (let i = 0; i < trecho.length; i += 15) {
+                const parte = trecho.slice(i, i + 15);
+                if (imeiValido(parte)) return parte;
+            }
         }
     }
 
@@ -97,7 +109,8 @@ function pararFluxo(fluxo) {
 async function abrirFluxo(video, idDaCamera) {
     const fluxo = await navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: idDaCamera ? { deviceId: { exact: idDaCamera } } : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        // 1920 x 1080 quando a camera da: o codigo do IMEI costuma ser pequeno e fino, e mais pixels por barra ajudam.
+        video: idDaCamera ? { deviceId: { exact: idDaCamera }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
     });
     video.srcObject = fluxo;
     await video.play().catch(() => {});
@@ -129,17 +142,24 @@ async function lerQuadros(s) {
     const tela = document.createElement('canvas');
     const ctx = tela.getContext('2d', { willReadFrequently: true });
     let ocupado = false;
+    let quadro = 0;
     const passo = async () => {
         if (s.parar) return;
         const v = s.ui.video;
         if (!ocupado && v.readyState >= 2 && v.videoWidth > 0) {
             ocupado = true;
             try {
-                const escala = Math.min(1, 1280 / v.videoWidth);
-                tela.width = Math.round(v.videoWidth * escala);
-                tela.height = Math.round(v.videoHeight * escala);
-                ctx.drawImage(v, 0, 0, tela.width, tela.height);
-                const achados = await leitor.readBarcodes(ctx.getImageData(0, 0, tela.width, tela.height), { formats: FORMATOS, tryHarder: true, maxNumberOfSymbols: s.imei ? MAX_SIMBOLOS_IMEI : 1 });
+                // Alterna o quadro inteiro (reduzido a ate 1280 px) com o centro, na mira, em resolucao cheia: um codigo
+                // pequeno, que some ao reduzir o quadro, ainda e lido no recorte do centro.
+                const centro = quadro++ % 2 === 1;
+                const lx = centro ? Math.round(v.videoWidth * 0.7) : v.videoWidth;
+                const ly = centro ? Math.round(v.videoHeight * 0.5) : v.videoHeight;
+                const escala = centro ? 1 : Math.min(1, 1280 / v.videoWidth);
+                tela.width = Math.round(lx * escala);
+                tela.height = Math.round(ly * escala);
+                ctx.drawImage(v, (v.videoWidth - lx) / 2, (v.videoHeight - ly) / 2, lx, ly, 0, 0, tela.width, tela.height);
+                const opcoes = s.imei ? { formats: FORMATOS_IMEI, maxNumberOfSymbols: MAX_SIMBOLOS_IMEI } : { formats: FORMATOS, maxNumberOfSymbols: 1 };
+                const achados = await leitor.readBarcodes(ctx.getImageData(0, 0, tela.width, tela.height), { ...opcoes, tryHarder: true });
                 const validos = achados.filter((r) => r.isValid && r.text).map((r) => r.text);
                 const texto = s.imei ? escolherImei(validos) : (validos[0] ?? null);
                 if (texto && !s.parar) {
@@ -165,6 +185,10 @@ async function configurarControles(s) {
     const faixa = s.fluxo.getVideoTracks()[0];
     const capacidades = faixa?.getCapabilities?.() ?? {};
     s.ui.lanterna.hidden = !capacidades.torch;
+    // Foco continuo quando a camera permite: sem ele, alguns celulares ficam com o codigo de perto desfocado.
+    if (capacidades.focusMode?.includes?.('continuous')) {
+        faixa.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+    }
     let acesa = false;
     s.ui.lanterna.onclick = async () => {
         acesa = !acesa;

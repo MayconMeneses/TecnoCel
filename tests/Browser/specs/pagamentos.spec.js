@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { abrir, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // D-67: tela Pagamentos. Cadastra a maquininha com as taxas e o Pix da loja; a previa do QR aparece. Em 375 px, sem
@@ -45,7 +45,7 @@ test('Venda: credito mostra as parcelas da maquininha, Pix gera o QR com o valor
     await page.getByRole('button', { name: 'Salvar maquininha' }).click();
     await expect(page.locator(`[data-maquininha="${nome}"]`)).toBeVisible();
 
-    await abrir(page, '/vendas');
+    await abrirVendas(page);
     await page.getByLabel('Descrição').fill('Capinha navegador');
     await page.getByLabel('Preço de venda, cada (R$)').fill('100,00');
     await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();

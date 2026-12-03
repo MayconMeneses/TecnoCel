@@ -18,6 +18,7 @@ use App\Support\Money\MoneyParser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 
 /**
@@ -25,6 +26,8 @@ use Livewire\Component;
  * o item do estoque; o formulario (CartItemForm) poe o item da lista, o avulso ou o aparelho digitado. Nada sai do
  * estoque ate "Finalizar venda": a Action confere tudo no servidor e grava de uma vez, com um pagamento so. A chave do
  * carrinho evita venda dupla por duplo clique ou reenvio.
+ * D-75: as linhas e a chave ficam na sessao do usuario, entao sair da tela, recarregar ou abrir outra aba nao apaga o
+ * carrinho; ele so esvazia ao finalizar ou ao desistir. Com a chave na sessao, duas abas fecham a mesma venda uma vez so.
  */
 final class Cart extends Component
 {
@@ -38,11 +41,13 @@ final class Cart extends Component
     public string $code = '';
 
     /** @var list<array{key: string, item: string, name: string, quantity: string, price: string, device: bool, kind?: string, description?: string, cost?: string, deviceData?: array<string, string>}> */
+    #[Session(key: 'tecnocel.carrinho.linhas')]
     public array $lines = [];
 
     public string $cartMethod = 'pix';
 
     #[Locked]
+    #[Session(key: 'tecnocel.carrinho.chave')]
     public string $requestKey = '';
 
     public string $cartFeedback = '';
@@ -52,7 +57,9 @@ final class Cart extends Component
 
     public function mount(): void
     {
-        $this->requestKey = bin2hex(random_bytes(16));
+        if (preg_match('/^[0-9a-f]{32}$/', $this->requestKey) !== 1) {
+            $this->requestKey = bin2hex(random_bytes(16));
+        }
     }
 
     public function scan(FindStockItemByCode $achar): void
@@ -73,6 +80,18 @@ final class Cart extends Component
     {
         unset($this->lines[$indice]);
         $this->lines = array_values($this->lines);
+    }
+
+    /** Desistir da venda (D-75): esvazia o carrinho, o cliente e o pagamento; nada foi gravado, entao nada a desfazer. */
+    public function abandon(): void
+    {
+        $this->resetErrorBag();
+        $this->termUrls = [];
+        $this->clearBuyer();
+        $this->resetPayment();
+        $this->lines = [];
+        $this->requestKey = bin2hex(random_bytes(16));
+        $this->cartFeedback = 'Venda desistida: o carrinho foi esvaziado.';
     }
 
     public function checkout(CheckoutCart $fechar): void

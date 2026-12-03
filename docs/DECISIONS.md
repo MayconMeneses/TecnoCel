@@ -85,6 +85,7 @@ Convenções:
 | D-70 | Senha de desbloqueio do aparelho guardada protegida (muda a D-06) | DECIDIDO |
 | D-71 | Confirmação do dono: garantia, LGPD e guarda; fotos e senha criptografadas até o fim da garantia (muda a D-46 e a D-70) | IMPLEMENTADO |
 | D-72 | Fiado (venda, carrinho e OS), aba Fiado com pesquisa, aviso aos 30 dias e de 15 em 15; câmera lê o IMEI | IMPLEMENTADO |
+| D-75 | Carrinho guardado até finalizar ou desistir, com o botão "Desistir da venda" (muda o "Fora" da D-74) | IMPLEMENTADO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -768,3 +769,13 @@ Modelo para nova entrada:
 - **Sem migração:** as tabelas da D-53, D-67 e D-72 já comportam a linha avulsa (`stock_item_id` nulo).
 - **Fora:** desconto no total do carrinho (o preço continua ajustável por item) e guardar o carrinho se a página recarregar.
 - **Implementação:** `LooseSaleLine`, `CheckoutCart` (linhas do estoque e avulsas), `Cart` com `CartItemForm`, e `Sales` só com a lista do mês e a anulação. Testes em `MixedCartTest` e `carrinho.spec`; os testes de tela da venda de um item passaram para o carrinho.
+
+## D-75 — Carrinho guardado até finalizar ou desistir
+
+- **Pedido do dono (2026-12-03):** "se colocar os produtos no carrinho e sair, os produtos são apagados [...] quero que sempre fique salvo até finalizar a venda ou desistir, com a opção de remover o item que quiser antes de finalizar".
+- **Decisão:** os itens do carrinho e a chave contra venda dupla ficam na sessão do usuário (`#[Session]` do Livewire), não só na tela. Sair da tela Vendas, recarregar, abrir outra aba ou fechar o navegador mantém o carrinho. Ele só esvazia ao finalizar a venda ou no botão novo "Desistir da venda" (com confirmação), que também limpa o cliente e o pagamento. O botão "Tirar" de cada item já existia e a remoção também fica guardada.
+- **Duas abas:** como a chave fica na sessão, duas abas com o mesmo carrinho finalizam a venda uma vez só (a `CheckoutCart` devolve o mesmo fechamento para a mesma chave).
+- **Limites:** a sessão é do banco, dura 120 minutos sem uso e não fecha com o navegador. O carrinho se perde ao sair da conta (o logout invalida a sessão), após 2 horas parado e não aparece em outro aparelho. Guardar além disso pediria uma tabela própria com RLS e nova decisão.
+- **Segurança:** a sessão é de cada usuário logado; o servidor continua conferindo estoque, preço e loja de cada linha ao finalizar. Sem migração.
+- **Implementação:** `Cart` (`#[Session]` em `lines` e `requestKey`, `abandon()`), botão em `cart.blade.php`. Testes em `CartPersistenceTest` e `carrinho.spec`.
+
