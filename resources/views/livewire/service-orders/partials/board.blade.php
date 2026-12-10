@@ -38,6 +38,9 @@
                         @if ($o->technician)
                             <p class="dica">Técnico: {{ $o->technician->name }}</p>
                         @endif
+                        @if ($c['delivery'] !== null)
+                            <p class="quadro-entrega" data-entrega-em="{{ $c['delivery']->toIso8601String() }}">Entrega: {{ \App\Domain\ServiceOrders\DeliverySlot::label($c['delivery']) }}</p>
+                        @endif
                         @if ($c['overdue'])
                             <p class="quadro-aviso">Prazo vencido</p>
                         @endif

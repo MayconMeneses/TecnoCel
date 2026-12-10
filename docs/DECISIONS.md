@@ -86,6 +86,8 @@ Convenções:
 | D-71 | Confirmação do dono: garantia, LGPD e guarda; fotos e senha criptografadas até o fim da garantia (muda a D-46 e a D-70) | IMPLEMENTADO |
 | D-72 | Fiado (venda, carrinho e OS), aba Fiado com pesquisa, aviso aos 30 dias e de 15 em 15; câmera lê o IMEI | IMPLEMENTADO |
 | D-75 | Carrinho guardado até finalizar ou desistir, com o botão "Desistir da venda" (muda o "Fora" da D-74) | IMPLEMENTADO |
+| D-76 | Campo da senha de desbloqueio sempre na entrada da OS; escrever marca "cliente informou" (muda a D-70) | IMPLEMENTADO |
+| D-77 | Entrega com dia e hora e aviso 60 minutos antes, com opção de som | IMPLEMENTADO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -779,3 +781,22 @@ Modelo para nova entrada:
 - **Segurança:** a sessão é de cada usuário logado; o servidor continua conferindo estoque, preço e loja de cada linha ao finalizar. Sem migração.
 - **Implementação:** `Cart` (`#[Session]` em `lines` e `requestKey`, `abandon()`), botão em `cart.blade.php`. Testes em `CartPersistenceTest` e `carrinho.spec`.
 
+## D-76 — Campo da senha de desbloqueio sempre na entrada da OS
+
+- **Status / data:** IMPLEMENTADO, 2026-12-07.
+- **Pedido do dono:** "na hora de fazer a entrada da OS, não tem a opção para colocar a senha do aparelho"; tipos citados: numérica, padrão e alfabética. Perguntado, escolheu "mostrar sempre" e "só mostrar sempre" (um campo só para os três tipos, sem botões de tipo).
+- **Decisão:** o campo da senha fica sempre visível na entrada da OS, logo abaixo das opções de desbloqueio, com o rótulo "Senha de desbloqueio: numérica, padrão ou letras (opcional)" e a dica de que o padrão usa os pontos de 1 a 9. Escrever nele já marca "Cliente informou o desbloqueio" (na tela, ao sair do campo, e de novo no servidor ao salvar). Escolher "Não informado" ou "Aparelho entregue desbloqueado" apaga o que foi escrito, como antes.
+- **Muda a D-70** só na visibilidade do campo. Continua igual: tabela própria criptografada, vista só pelo técnico da OS e pelo administrador com registro na auditoria, apagada no cancelamento e no fim da garantia (D-71); sem `type="password"` e sem coluna de senha na OS (teste da D-06).
+- **Implementação:** `Form` (`updatedUnlockCode` e marcação no `save`), `form.blade.php`. Testes em `UnlockSecretTest`, `IntakeFormTest` e `desbloqueio.spec`. Sem migração.
+
+## D-77 — Entrega com hora marcada e aviso 60 minutos antes
+
+- **Status / data:** IMPLEMENTADO, 2026-12-10.
+- **Pedido do dono:** "eu quero que na parte de entrega agendada avise antes do horario chegar marcado, um lembre uns 60 min. quero algo que chame a atenção"; e "deixa uma opção para marcar se quer o aviso com som ou sem som".
+- **Decisão:** a entrada da OS ganha "Entrega combinada" (dia e hora, opcionais), à vista, no lugar do "Prazo previsto". Na OS aberta dá para marcar, remarcar ou desmarcar, por quem abre OS; cada mudança entra no histórico (`delivery_scheduled`).
+- **Aviso:** faixa no topo de todas as telas de quem vê ordens: laranja a partir de 60 minutos, vermelha e pulsando a partir de 15 e quando atrasa; diz se o aparelho ainda não está pronto. No celular mostra uma entrega por vez e quantas mais há. O título da aba mostra a contagem e, no quadro, o cartão sobe para o topo da coluna.
+- **Som:** toca uma vez aos 60 e uma vez aos 15 minutos. A caixa "com som" fica na tela de Ordens e na faixa; a escolha vale para o aparelho. "Estou ciente" encolhe a faixa só naquele aparelho e usuário.
+- **Só o dia, sem hora:** não dispara o aviso. A hora usa a coluna `expected_at`, que já existia: só o dia fica 23:59:59; com hora, os segundos são 00 (`DeliverySlot`).
+- **Limites:** só avisa com o sistema aberto. O navegador segura o som até o primeiro toque na página. A tela parada há mais de 5 minutos não consulta o servidor, para não anular a saída por inatividade de 120 minutos; nesse caso, uma entrega marcada em outro aparelho só aparece quando a tela for usada.
+- **Técnico:** recebe só o aviso das OS dele. Nenhuma loja vê a entrega de outra.
+- **Migração:** `2026_12_10_100000` só amplia a lista de tipos de evento da OS.

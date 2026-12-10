@@ -69,6 +69,10 @@ composer audit e npm audit sem advisories na mesma data.
 
 **Versão mínima segura: laravel/framework >= 13.43.0**; atual 13.45.0 (fixar ^13.43; T-16, 2026-12-03).
 
+### Dependências de passkey (laravel/passkeys)
+
+Avisos de 2026-12-04 e 05 (`composer audit`, CONFIRMADO): `spomky-labs/pki-framework` <1.6.4 (13 avisos), `spomky-labs/cbor-php` <3.4.3 (1) e `web-auth/webauthn-lib` >=5.3.14 <5.3.18 (1). Atual: 1.6.4, 3.5.0 e 5.3.18 (T-17, 2026-12-07). Passkeys desligadas no Fortify (T-06).
+
 ### livewire/livewire
 
 | GHSA | Severidade | Afetadas | Corrigida |

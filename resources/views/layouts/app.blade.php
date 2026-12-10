@@ -17,6 +17,11 @@
 </head>
 <body @class(['com-menu' => $usuarioDoLayout])>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    {{-- D-77: aviso de entrega com hora marcada (aviso-entrega.js), em todas as telas de quem ve ordens. --}}
+    @if ($usuarioDoLayout && ! $usuarioDoLayout->password_must_change && $usuarioDoLayout->can('viewAny', \App\Domain\ServiceOrders\Models\ServiceOrder::class))
+        <section class="aviso-entrega" data-aviso-entrega data-url="{{ route('ordens.entregas') }}" data-ordens="{{ route('ordens.index') }}" data-usuario="{{ substr(hash('sha256', 'aviso-entrega|'.$usuarioDoLayout->id), 0, 12) }}" aria-label="Entregas próximas" hidden></section>
+        <div class="sr-only" aria-live="assertive" data-aviso-entrega-voz></div>
+    @endif
     <div role="status" aria-live="polite">
         <div class="aviso-versao" data-aviso-versao hidden>
             <span>Nova versão do {{ $produto }} disponível</span>

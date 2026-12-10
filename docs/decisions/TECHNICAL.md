@@ -21,6 +21,8 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 | T-13 | Ambiente provisório sem Docker (WSL Ubuntu) | SUBSTITUÍDO por T-14 nos gates |
 | T-14 | Podman sem root no WSL no lugar do Docker Desktop | DECIDIDO |
 | T-15 | Backup cifrado com GnuPG por chave pública e limites dos alertas | DECIDIDO |
+| T-16 | Laravel 13.45.0 pela falha de validação de 2026-12-03 | DECIDIDO |
+| T-17 | Bibliotecas de passkey atualizadas pelos avisos de 2026-12-04 e 05 | DECIDIDO |
 
 ## T-01 — Dinheiro: classe Money em centavos
 
@@ -196,3 +198,10 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Verificação:** `composer audit` sem avisos; suítes, Pint e Larastan reexecutados (ver `docs/TEST_EVIDENCE.md`, EV-LARAVEL-13.45).
 - **Rollback:** voltar `composer.json` e `composer.lock` do commit anterior e rodar `composer install`. Não há migração nem mudança de dados.
 
+## T-17 — Bibliotecas de passkey atualizadas pelos avisos de 2026-12-04 e 05
+
+- **Motivo:** o `composer audit` de 2026-12-07 apontou 15 avisos publicados em 2026-12-04 e 05 em dependências do `laravel/passkeys` 0.2.1 (que vem com o framework): `spomky-labs/pki-framework` 1.6.3 (13 avisos, corrigidos em 1.6.4), `spomky-labs/cbor-php` 3.4.2 (1 aviso, corrigido em 3.4.3) e `web-auth/webauthn-lib` 5.3.17 (1 aviso, x5c em mapa CBOR contorna a validação da cadeia de atestado, corrigido em 5.3.18). As passkeys estão desligadas no Fortify (T-06); o código afetado provavelmente não é alcançável (PROVÁVEL).
+- **Decisão do dono (2026-12-07):** "Sim, atualize antes" (antes do commit da D-76).
+- **O que mudou:** só o `composer.lock`, com `composer update spomky-labs/pki-framework spomky-labs/cbor-php web-auth/webauthn-lib` sem as dependências: pki-framework 1.6.4, cbor-php 3.5.0 (a versão que o Composer resolveu dentro do `^3.4` pedido pela webauthn-lib) e webauthn-lib 5.3.18. Nenhuma outra biblioteca mudou; `composer.json` sem mudança, porque são dependências indiretas.
+- **Verificação:** `composer audit` sem avisos; suítes, Pint, Larastan e navegador reexecutados (ver `docs/TEST_EVIDENCE.md`, EV-DESBLOQUEIO-SEMPRE).
+- **Rollback:** voltar o `composer.lock` do commit anterior e rodar `composer install`. Sem migração nem mudança de dados.

@@ -5,6 +5,7 @@ use App\Domain\Identity\Enums\Role;
 use App\Domain\Retention\Actions\PurgeExpiredData;
 use App\Domain\Retention\PhotoRetention;
 use App\Domain\ServiceOrders\Actions\DeliverServiceOrder;
+use App\Domain\ServiceOrders\Enums\LockAccessStatus;
 use App\Domain\ServiceOrders\Enums\ServiceOrderTransition as T;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\ServiceOrders\UnlockSecretVault;
@@ -48,14 +49,14 @@ function cifraDa(ServiceOrder $os): ?string
     return F::em($os->store_id, fn () => DB::table('service_order_unlock_secrets')->where('service_order_id', $os->id)->value('ciphertext'));
 }
 
-it('a senha so aparece no formulario quando o cliente informa e e guardada so criptografada', function () {
+it('o campo da senha fica sempre na tela (D-76); escrever marca o desbloqueio informado; a senha e guardada so criptografada', function () {
     $cliente = C::criar(F::LOJA_A);
     $atd = S::atendente();
     F::em(F::LOJA_A, function () use ($cliente, $atd): void {
         $this->actingAs($atd);
-        Livewire::test(Form::class, ['customer' => $cliente])->assertDontSeeHtml('data-campo-desbloqueio')
-            ->set('lockStatus', 'informed_by_customer')->assertSeeHtml('data-campo-desbloqueio')
-            ->set('unlockCode', '1-4-7-8-9')->set('lockStatus', 'not_informed')->assertSet('unlockCode', '')->assertDontSeeHtml('data-campo-desbloqueio');
+        Livewire::test(Form::class, ['customer' => $cliente])->assertSeeHtml('data-campo-desbloqueio')->assertSet('lockStatus', 'not_informed')
+            ->set('unlockCode', '1-4-7-8-9')->assertSet('lockStatus', 'informed_by_customer')
+            ->set('lockStatus', 'not_informed')->assertSet('unlockCode', '')->assertSeeHtml('data-campo-desbloqueio');
     });
     $os = osComSenha($cliente, '  4826 ');
     $cifra = cifraDa($os);
@@ -63,9 +64,21 @@ it('a senha so aparece no formulario quando o cliente informa e e guardada so cr
     expect($cifra)->toBeString()->not->toContain('4826')->and(decrypt($cifra, false))->toBe('4826');
 });
 
-it('senha so e guardada com o desbloqueio informado; com outro estado nada vai para o cofre; senha longa demais e recusada', function () {
-    $semInformar = osComSenha(C::criar(F::LOJA_A), '1234', 'unlocked_by_customer');
-    expect(cifraDa($semInformar))->toBeNull();
+it('senha escrita sem marcar a opcao vai para o cofre como informada; trocar para desbloqueado apaga; senha longa demais e recusada', function () {
+    $semMarcar = osComSenha(C::criar(F::LOJA_A), 'abcd', 'not_informed');
+    expect($semMarcar->lock_access_status)->toBe(LockAccessStatus::InformedByCustomer)
+        ->and(decrypt((string) cifraDa($semMarcar), false))->toBe('abcd');
+
+    $desbloqueado = C::criar(F::LOJA_A);
+    $atd0 = S::atendente();
+    F::em(F::LOJA_A, function () use ($desbloqueado, $atd0): void {
+        test()->actingAs($atd0);
+        Livewire::test(Form::class, ['customer' => $desbloqueado])->set('brand', 'Samsung')->set('model', 'Galaxy A15')->set('reportedDefect', 'Sem som')
+            ->set('unlockCode', '1234')->set('lockStatus', 'unlocked_by_customer')->assertSet('unlockCode', '')
+            ->call('save')->assertHasNoErrors()->assertRedirect();
+    });
+    $osDesbloqueada = F::em(F::LOJA_A, fn () => ServiceOrder::query()->where('customer_id', $desbloqueado->id)->firstOrFail());
+    expect($osDesbloqueada->lock_access_status)->toBe(LockAccessStatus::UnlockedByCustomer)->and(cifraDa($osDesbloqueada))->toBeNull();
 
     $cliente = C::criar(F::LOJA_A);
     $atd = S::atendente();

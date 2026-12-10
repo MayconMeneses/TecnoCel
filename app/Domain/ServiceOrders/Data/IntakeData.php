@@ -4,10 +4,9 @@ namespace App\Domain\ServiceOrders\Data;
 
 use App\Domain\Devices\Enums\DeviceType;
 use App\Domain\Devices\StorageText;
+use App\Domain\ServiceOrders\DeliverySlot;
 use App\Domain\ServiceOrders\Enums\LockAccessStatus;
 use App\Domain\ServiceOrders\Imei;
-use Carbon\CarbonImmutable;
-use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -45,6 +44,7 @@ final readonly class IntakeData
         string $expectedDate,
         string $type = 'phone',
         string $storage = '',
+        string $expectedTime = '',
     ): self {
         $erros = [];
         $marca = self::linha($brand);
@@ -95,38 +95,18 @@ final readonly class IntakeData
         }
         $prazo = null;
         if (trim($expectedDate) !== '') {
-            $prazo = self::prazo(trim($expectedDate));
+            $prazo = DeliverySlot::parse(trim($expectedDate), trim($expectedTime));
             if ($prazo === null) {
-                $erros['expectedDate'] = 'Informe um prazo previsto de hoje até dois anos à frente.';
+                $erros['expectedDate'] = 'Informe um dia e uma hora que ainda não passaram, até dois anos à frente.';
             }
+        } elseif (trim($expectedTime) !== '') {
+            $erros['expectedDate'] = 'Informe o dia da entrega.';
         }
         if ($erros !== [] || $bloqueio === null) {
             throw ValidationException::withMessages($erros);
         }
 
-        return new self($marca, $modelo, $imeiValido, $cor === '' ? null : $cor, $condicao === '' ? null : $condicao, $acessorios === '' ? null : $acessorios, $bloqueio, $defeito, $prazo, $tipo, $memoria === '' ? null : $memoria);
-    }
-
-    /** Fim do dia informado no fuso America/Fortaleza; null se a data for invalida, passada ou distante demais. */
-    private static function prazo(string $data): ?Carbon
-    {
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $data) !== 1) {
-            return null;
-        }
-        try {
-            $dia = CarbonImmutable::createFromFormat('!Y-m-d', $data, 'America/Fortaleza');
-        } catch (InvalidFormatException) {
-            return null;
-        }
-        if ($dia->format('Y-m-d') !== $data) {
-            return null;
-        }
-        $hoje = CarbonImmutable::now('America/Fortaleza')->startOfDay();
-        if ($dia < $hoje || $dia > $hoje->addYears(2)) {
-            return null;
-        }
-
-        return Carbon::instance($dia->endOfDay()->setMicroseconds(0));
+        return new self($marca, $modelo, $imeiValido, $cor === '' ? null : $cor, $condicao === '' ? null : $condicao, $acessorios === '' ? null : $acessorios, $bloqueio, $defeito, $prazo === null ? null : Carbon::instance($prazo), $tipo, $memoria === '' ? null : $memoria);
     }
 
     /** Uma linha: sem caracteres de controle, espacos colapsados. */

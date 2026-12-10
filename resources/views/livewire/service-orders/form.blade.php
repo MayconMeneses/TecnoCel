@@ -20,19 +20,34 @@
             @endforeach
             @error('lockStatus') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </fieldset>
-        {{-- D-70: so quando o cliente informou o desbloqueio. Guardada criptografada, vista so pelo tecnico da OS e pelo administrador, apagada no fim da garantia (D-71). --}}
-        @if ($lockStatus === 'informed_by_customer')
-            <p data-campo-desbloqueio>
-                <label for="unlock-code">Senha ou padrão de desbloqueio (opcional)</label>
-                <input id="unlock-code" type="text" wire:model="unlockCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-describedby="unlock-code-dica" placeholder="Ex.: 1234 ou 1-4-7-8-9">
-                <span class="dica" id="unlock-code-dica">Fica protegida: só o técnico da ordem e o administrador veem, e ela é apagada no fim da garantia do conserto.</span>
-                @error('unlockCode') <span class="erro" role="alert">{{ $message }}</span> @enderror
-            </p>
-        @endif
+        {{-- D-70/D-76: sempre na tela; escrever marca "cliente informou". Guardada criptografada, vista so pelo tecnico da OS e pelo administrador, apagada no fim da garantia (D-71). --}}
+        <p data-campo-desbloqueio>
+            <label for="unlock-code">Senha de desbloqueio: numérica, padrão ou letras (opcional)</label>
+            <input id="unlock-code" type="text" wire:model.blur="unlockCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-describedby="unlock-code-dica" placeholder="Ex.: 1234, 1-4-7-8-9 ou abcd">
+            <span class="dica" id="unlock-code-dica">Padrão: os pontos de 1 a 9, como no teclado do telefone. Escrever aqui já marca que o cliente informou o desbloqueio. Fica protegida: só o técnico da ordem e o administrador veem, e ela é apagada no fim da garantia do conserto.</span>
+            @error('unlockCode') <span class="erro" role="alert">{{ $message }}</span> @enderror
+        </p>
 
-        @php($detalhesComErro = $errors->hasAny(['imei', 'color', 'physicalCondition', 'accessories', 'expectedDate']))
+        {{-- D-77: entrega combinada a vista; com hora, o aviso aparece 60 minutos antes em todas as telas. --}}
+        <fieldset data-entrega-combinada>
+            <legend>Entrega combinada (opcional)</legend>
+            <div class="entrega-campos">
+                <p>
+                    <label for="expectedDate">Dia da entrega</label>
+                    <input id="expectedDate" type="date" wire:model="expectedDate">
+                </p>
+                <p>
+                    <label for="expectedTime">Hora da entrega</label>
+                    <input id="expectedTime" type="time" wire:model="expectedTime" aria-describedby="expected-dica">
+                </p>
+            </div>
+            @error('expectedDate') <span class="erro" role="alert">{{ $message }}</span> @enderror
+            <span class="dica" id="expected-dica">Com hora, o sistema avisa 60 minutos antes.</span>
+        </fieldset>
+
+        @php($detalhesComErro = $errors->hasAny(['imei', 'color', 'physicalCondition', 'accessories']))
         <details class="mais-detalhes" @if ($detalhesComErro) open @endif>
-            <summary>Mais detalhes (opcional): IMEI, cor, condições, acessórios e prazo</summary>
+            <summary>Mais detalhes (opcional): IMEI, cor, condições e acessórios</summary>
             @if ($picker['type']->hasImei())
                 <p>
                     <label for="imei">IMEI (15 dígitos)</label>
@@ -55,11 +70,6 @@
                 <label for="accessories">Acessórios recebidos</label>
                 <textarea id="accessories" wire:model="accessories" rows="2" maxlength="500"></textarea>
                 @error('accessories') <span class="erro" role="alert">{{ $message }}</span> @enderror
-            </p>
-            <p>
-                <label for="expectedDate">Prazo previsto</label>
-                <input id="expectedDate" type="date" wire:model="expectedDate">
-                @error('expectedDate') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
         </details>
 

@@ -60,14 +60,14 @@ it('duplo envio do formulario com a mesma chave cria uma OS so', function () {
     });
 });
 
-it('o formulario so mostra o campo da senha quando o cliente informa o desbloqueio (D-06 mudada pela D-70)', function () {
+it('o formulario mostra sempre o campo da senha, sem campo de tipo senha nem nome de senha (D-70, D-76)', function () {
     $ator = S::atendente();
     $cliente = C::criar(F::LOJA_A);
     C::como($ator);
 
     $html = $this->get('/clientes/'.$cliente->public_id.'/ordens/nova')->assertOk()->getContent();
     expect($html)->not->toMatch('/type="password"|name="[^"]*(senha|password|pin|pattern|padrao)/i')
-        ->not->toContain('data-campo-desbloqueio');
+        ->toContain('data-campo-desbloqueio');
 });
 
 it('lista: busca por protocolo, cliente, IMEI e filtro de status', function () {

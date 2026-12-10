@@ -3,6 +3,7 @@
 use App\Http\Controllers\VersionController;
 use App\Http\Middleware\EnsureMfaForAdmins;
 use App\Http\Middleware\PrepareLoginRequest;
+use App\Http\Middleware\ReadOnlySession;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\Tenancy\NoStoreContextException;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -32,6 +34,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['password.change' => RequirePasswordChange::class]);
         // A autenticacao (Authenticate) carrega o usuario: o contexto da loja precisa existir antes dela.
         $middleware->prependToPriorityList(AuthenticatesRequests::class, SetStoreContext::class);
+        // D-77: a consulta em segundo plano so le a sessao; precisa rodar antes do StartSession.
+        $middleware->prependToPriorityList(StartSession::class, ReadOnlySession::class);
         $middleware->prependToPriorityList(SetStoreContext::class, PrepareLoginRequest::class);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureMfaForAdmins::class);
         $middleware->validateCsrfTokens(except: ['csp-report']);

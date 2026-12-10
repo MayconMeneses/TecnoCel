@@ -26,7 +26,7 @@ final class AuditLabels
         'quote_sent' => 'Orçamento enviado', 'quote_approved' => 'Orçamento aprovado', 'quote_refused' => 'Orçamento recusado', 'quote_revised' => 'Orçamento revisado',
         'payment_recorded' => 'Pagamento registrado', 'refund_recorded' => 'Estorno registrado', 'adjustment_recorded' => 'Ajuste de cobrança',
         'cost_recorded' => 'Custo registrado', 'cost_voided' => 'Custo anulado', 'delivered' => 'Aparelho entregue', 'attachment_added' => 'Foto anexada',
-        'attachment_removed' => 'Foto removida', 'warranty_claim_opened' => 'Retorno em garantia aberto',
+        'attachment_removed' => 'Foto removida', 'warranty_claim_opened' => 'Retorno em garantia aberto', 'delivery_scheduled' => 'Entrega marcada',
     ];
 
     public static function security(string $tipo): string

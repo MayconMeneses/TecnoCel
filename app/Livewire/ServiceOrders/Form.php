@@ -60,6 +60,9 @@ final class Form extends Component
 
     public string $expectedDate = '';
 
+    /** D-77: hora combinada da entrega; com ela, o sistema avisa 60 minutos antes. */
+    public string $expectedTime = '';
+
     public CounterQuoteForm $quote;
 
     public function mount(Customer $customer): void
@@ -79,8 +82,9 @@ final class Form extends Component
         // Os erros do aparelho e do orcamento voltam juntos: no celular a pessoa corrige tudo de uma vez.
         $erros = [];
         $dados = $orcamento = null;
+        $this->markInformedWhenCodeGiven();
         try {
-            $dados = IntakeData::make($this->brand, $this->model, $this->imei, $this->color, $this->physicalCondition, $this->accessories, $this->lockStatus, $this->reportedDefect, $this->expectedDate, $this->deviceType, $this->storage);
+            $dados = IntakeData::make($this->brand, $this->model, $this->imei, $this->color, $this->physicalCondition, $this->accessories, $this->lockStatus, $this->reportedDefect, $this->expectedDate, $this->deviceType, $this->storage, $this->expectedTime);
         } catch (ValidationException $e) {
             $erros += $e->errors();
         }
@@ -109,6 +113,19 @@ final class Form extends Component
     {
         if ($this->lockStatus !== LockAccessStatus::InformedByCustomer->value) {
             $this->unlockCode = '';
+        }
+    }
+
+    /** D-76: o campo fica sempre na tela; escrever a senha ja marca "cliente informou o desbloqueio". */
+    public function updatedUnlockCode(): void
+    {
+        $this->markInformedWhenCodeGiven();
+    }
+
+    private function markInformedWhenCodeGiven(): void
+    {
+        if (trim($this->unlockCode) !== '') {
+            $this->lockStatus = LockAccessStatus::InformedByCustomer->value;
         }
     }
 

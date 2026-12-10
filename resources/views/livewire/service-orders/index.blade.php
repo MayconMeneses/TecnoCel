@@ -11,6 +11,11 @@
         @endif
     </div>
 
+    {{-- D-77: preferencia guardada neste aparelho (aviso-entrega.js). --}}
+    <div wire:ignore>
+        <label class="som-entrega"><input type="checkbox" data-som-entrega checked>Avisar das entregas com som (neste aparelho)</label>
+    </div>
+
     @if ($board !== null)
         @include('livewire.service-orders.partials.board')
     @else

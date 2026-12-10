@@ -3,6 +3,8 @@
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Http\Controllers\AttachmentDownloadController;
 use App\Http\Controllers\RepairWarrantyTermController;
+use App\Http\Controllers\UpcomingDeliveriesController;
+use App\Http\Middleware\ReadOnlySession;
 use App\Livewire\ServiceOrders\ChooseCustomer;
 use App\Livewire\ServiceOrders\Form as ServiceOrderForm;
 use App\Livewire\ServiceOrders\Index as ServiceOrderIndex;
@@ -14,6 +16,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'password.change'])->group(function () {
     Route::livewire('/ordens', ServiceOrderIndex::class)->middleware('can:viewAny,'.ServiceOrder::class)->name('ordens.index');
     Route::livewire('/ordens/nova', ChooseCustomer::class)->middleware('can:service_order.create')->name('ordens.nova');
+    // D-77: entregas com hora marcada (JSON) para o aviso no topo das telas.
+    Route::get('/ordens/entregas-proximas', UpcomingDeliveriesController::class)->middleware([ReadOnlySession::class, 'can:viewAny,'.ServiceOrder::class, 'throttle:60,1,entregas'])->name('ordens.entregas');
     Route::livewire('/clientes/{customer}/ordens/nova', ServiceOrderForm::class)->whereUuid('customer')->middleware('can:service_order.create')->name('ordens.abrir');
     Route::livewire('/ordens/{order}', ServiceOrderShow::class)->whereUuid('order')->middleware('can:viewAny,'.ServiceOrder::class)->name('ordens.show');
     // D-66: termo de garantia do conserto (PDF) e a aba Garantias com a pesquisa.

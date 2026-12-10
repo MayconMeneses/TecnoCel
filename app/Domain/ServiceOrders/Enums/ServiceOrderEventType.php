@@ -22,4 +22,5 @@ enum ServiceOrderEventType: string
     case AttachmentAdded = 'attachment_added';
     case AttachmentRemoved = 'attachment_removed';
     case WarrantyClaimOpened = 'warranty_claim_opened';
+    case DeliveryScheduled = 'delivery_scheduled';
 }

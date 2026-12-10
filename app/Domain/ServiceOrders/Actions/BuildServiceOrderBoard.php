@@ -4,6 +4,7 @@ namespace App\Domain\ServiceOrders\Actions;
 
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
+use App\Domain\ServiceOrders\DeliverySlot;
 use App\Domain\ServiceOrders\Enums\ServiceOrderStatus as S;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\ServiceOrders\Models\ServiceOrderEvent;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
  * entregues ficam so nos relatorios (D-48). Mesma visibilidade da lista (tecnico so as atribuidas a ele). So leitura e sem valores.
  * Cada cartao diz ha quantos dias esta na etapa e se o prazo venceu ou se esta pronto ha mais de 30 dias.
  *
- * @phpstan-type Cartao array{order: ServiceOrder, since: CarbonImmutable, days: int, stalled: bool, overdue: bool, forgotten: bool}
+ * @phpstan-type Cartao array{order: ServiceOrder, since: CarbonImmutable, days: int, stalled: bool, overdue: bool, forgotten: bool, delivery: ?CarbonImmutable, soon: bool}
  */
 final class BuildServiceOrderBoard
 {
@@ -31,6 +32,9 @@ final class BuildServiceOrderBoard
 
     public const LIMITE_POR_COLUNA = 60;
 
+    /** D-77: entrega com hora marcada a menos disto (ou atrasada) sobe para o topo da coluna. */
+    public const MINUTOS_AVISO = 60;
+
     /** @return array<string, array{total: int, cards: list<Cartao>}> */
     public function handle(User $ator, CarbonImmutable $agora): array
     {
@@ -45,7 +49,9 @@ final class BuildServiceOrderBoard
                 ->orderBy('received_at')
                 ->orderBy('id')->limit(self::LIMITE_POR_COLUNA)->get();
             $desde = $this->entradaNaEtapa($ordens->pluck('id')->all());
-            $quadro[$coluna] = ['total' => $total, 'cards' => $ordens->map(fn (ServiceOrder $o): array => $this->cartao($o, $desde[$o->id] ?? null, $agora))->values()->all()];
+            $cartoes = $ordens->toBase()->map(fn (ServiceOrder $o): array => $this->cartao($o, $desde[$o->id] ?? null, $agora))
+                ->sortBy(fn (array $c): int => $c['soon'] ? (int) $c['delivery']?->getTimestamp() : PHP_INT_MAX)->values()->all();
+            $quadro[$coluna] = ['total' => $total, 'cards' => $cartoes];
         }
 
         return $quadro;
@@ -59,7 +65,8 @@ final class BuildServiceOrderBoard
             default => CarbonImmutable::parse($evento ?? $o->received_at),
         };
         $dias = max(0, (int) $desde->diffInDays($agora));
-        $prazo = $o->getAttribute('expected_at');
+        $prazo = $o->expected_at;
+        $entrega = $prazo !== null && DeliverySlot::hasTime($prazo) ? CarbonImmutable::instance($prazo) : null;
 
         return [
             'order' => $o,
@@ -67,6 +74,8 @@ final class BuildServiceOrderBoard
             'days' => $dias,
             'stalled' => $o->status !== S::ReadyForPickup && $dias > self::DIAS_PARADO,
             'overdue' => $prazo !== null && CarbonImmutable::parse($prazo)->lessThan($agora),
+            'delivery' => $entrega,
+            'soon' => $entrega !== null && $entrega->lessThanOrEqualTo($agora->addMinutes(self::MINUTOS_AVISO)),
             'forgotten' => $o->status === S::ReadyForPickup && $dias > self::DIAS_ESQUECIDO,
         ];
     }

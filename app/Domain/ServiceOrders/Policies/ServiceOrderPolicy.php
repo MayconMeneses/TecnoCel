@@ -43,6 +43,12 @@ final class ServiceOrderPolicy
         return $ator->store_id === $alvo->store_id && $ator->hasPermission(Permission::ServiceOrderAssign);
     }
 
+    /** Marcar ou remarcar a entrega (D-77): quem abre OS no balcao (service_order.create) e ve esta OS. */
+    public function scheduleDelivery(User $ator, ServiceOrder $alvo): bool
+    {
+        return $this->view($ator, $alvo) && $ator->hasPermission(Permission::ServiceOrderCreate);
+    }
+
     /** Registrar diagnostico: diagnosis.record e, sem view_all, ser o tecnico atribuido a esta OS (TEC*). */
     public function recordDiagnosis(User $ator, ServiceOrder $alvo): bool
     {

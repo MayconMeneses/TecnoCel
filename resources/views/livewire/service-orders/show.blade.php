@@ -27,10 +27,11 @@
             <p>Serviço a realizar: {{ $order->planned_service }}</p>
         @endif
         @if ($order->expected_at !== null)
-            <p>Prazo: {{ $order->expected_at->timezone('America/Fortaleza')->format('d/m/Y') }}</p>
+            <p data-entrega>Entrega combinada: {{ \App\Domain\ServiceOrders\DeliverySlot::label($order->expected_at) }}</p>
         @endif
         <p>Técnico: <span data-technician>{{ $order->technician?->name ?? 'Nenhum técnico atribuído.' }}</span></p>
     </section>
+    <livewire:service-orders.schedule :order-id="$order->id" :key="'marcar-entrega-'.$order->id.'-'.$order->version" />
     @if ($canAssign && $order->technician === null)
         <section class="cartao" wire:key="acao-tecnico" aria-labelledby="titulo-tecnico">
             <h2 id="titulo-tecnico">Técnico responsável</h2>
@@ -94,7 +95,7 @@
         <p>Acessórios recebidos: {{ $order->accessories ?? 'nenhum informado' }}</p>
         <p>Desbloqueio: {{ $order->lock_access_status->label() }}</p>
         <p>Entrada em {{ $order->received_at->timezone('America/Fortaleza')->format('d/m/Y H:i') }} (horário de Fortaleza)</p>
-        <p>Prazo previsto: {{ $order->expected_at === null ? 'não definido' : $order->expected_at->timezone('America/Fortaleza')->format('d/m/Y') }}</p>
+        <p>Entrega combinada: {{ $order->expected_at === null ? 'não marcada' : \App\Domain\ServiceOrders\DeliverySlot::label($order->expected_at) }}</p>
         <p>Recebido por: {{ $order->receivedBy->name }}</p>
         @unless ($canRecordDiagnosis)
             <p>Diagnóstico: {{ $order->diagnosis ?? 'ainda não registrado' }}</p>
@@ -141,6 +142,7 @@
                         <strong>{{ \App\Domain\ServiceOrders\Enums\ServiceOrderTransition::tryFrom((string) $event->action)?->label() ?? match ($event->type) {
                             \App\Domain\ServiceOrders\Enums\ServiceOrderEventType::Assigned => 'Técnico atribuído',
                             \App\Domain\ServiceOrders\Enums\ServiceOrderEventType::DiagnosisSaved => 'Diagnóstico registrado',
+                            \App\Domain\ServiceOrders\Enums\ServiceOrderEventType::DeliveryScheduled => 'Entrega marcada',
                             default => $event->type->name,
                         } }}</strong>
                         @if ($event->from_status !== null && $event->to_status !== null)

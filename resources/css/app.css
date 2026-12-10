@@ -4,6 +4,7 @@
 @import './botoes.css';
 @import './layout.css';
 @import './painel.css';
+@import './entrega.css';
 
 @source '../../storage/framework/views/*.php';
 

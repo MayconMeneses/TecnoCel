@@ -80,7 +80,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Fluxo de estados: decisõe
 | id | bigint identity | não | PK; UNIQUE (store_id, id) |
 | store_id | bigint | não | |
 | service_order_id | bigint | não | FK composta → service_orders |
-| type | text | não | CHECK IN ('created','assigned','status_changed','diagnosis_saved','quote_sent','quote_approved','quote_refused','quote_revised','payment_recorded','refund_recorded','adjustment_recorded','cost_recorded','cost_voided','delivered','attachment_added','attachment_removed','warranty_claim_opened') |
+| type | text | não | CHECK IN ('created','assigned','status_changed','diagnosis_saved','quote_sent','quote_approved','quote_refused','quote_revised','payment_recorded','refund_recorded','adjustment_recorded','cost_recorded','cost_voided','delivered','attachment_added','attachment_removed','warranty_claim_opened','delivery_scheduled') |
 | action | varchar(40) | sim | nome da transição, igual à coluna ação da TRANSITION-MATRIX e à constante PHP (ex.: recusar_orcamento, devolver_sem_conserto, voltar_para_conserto, cancelar); todo evento de transição (status_changed, quote_*, delivered) preenche action, from_status e to_status |
 | from_status | text | sim | mesmos valores do status da OS |
 | to_status | text | sim | |
