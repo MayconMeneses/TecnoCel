@@ -7,6 +7,7 @@ use App\Domain\Customers\Actions\UpdateCustomer;
 use App\Domain\Customers\Data\CustomerData;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Identity\RecentPasswordRequiredException;
+use App\Domain\ServiceOrders\Enums\ServiceOrderTransition as T;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Livewire\Customers\Delete;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -14,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\Support\AuthFixture as A;
 use Tests\Support\CustomerFixture as C;
+use Tests\Support\FinanceFixture as M;
 use Tests\Support\RlsFixture as F;
 use Tests\Support\RoleFixture as R;
 use Tests\Support\ServiceOrderFixture as S;
@@ -40,7 +42,7 @@ it('cliente sem OS e apagado de vez; a auditoria guarda o motivo e nao guarda o 
 
 it('cliente com OS e anonimizado; a OS continua; some da busca e nao pode ser editado nem receber OS nova', function () {
     $admin = X::admin();
-    $os = S::criar(F::LOJA_A, [], null, $admin);
+    $os = X::agir($admin, S::criar(F::LOJA_A, [], null, $admin), T::Cancel, 'Cliente desistiu');
     $c = F::em(F::LOJA_A, fn () => Customer::query()->findOrFail($os->customer_id));
 
     expect(F::em(F::LOJA_A, fn () => app(DeleteCustomer::class)->handle($admin, $c->id, 'Pediu a exclusão')))->toBe('anonymized');
@@ -52,6 +54,21 @@ it('cliente com OS e anonimizado; a OS continua; some da busca e nao pode ser ed
         ->and(F::em(F::LOJA_A, fn () => AuditEntry::query()->where('action', 'customer_anonymized')->where('subject_id', $c->id)->exists()))->toBeTrue();
     expect(fn () => F::em(F::LOJA_A, fn () => app(UpdateCustomer::class)->handle($admin, $c->id, CustomerData::make('Volta', '(85) 99999-1111', '', ''))))->toThrow(ValidationException::class, 'excluído')
         ->and(fn () => F::em(F::LOJA_A, fn () => app(DeleteCustomer::class)->handle($admin, $c->id, 'De novo')))->toThrow(ValidationException::class, 'já foi excluído');
+});
+
+it('OS em andamento ou entregue com saldo barra a exclusao; quitada, o cliente pode ser excluido', function () {
+    $admin = X::admin();
+    $excluir = fn (ServiceOrder $os) => F::em(F::LOJA_A, fn () => app(DeleteCustomer::class)->handle($admin, $os->customer_id, 'Pediu a exclusão'));
+    $nome = fn (ServiceOrder $os) => F::em(F::LOJA_A, fn () => Customer::query()->whereKey($os->customer_id)->value('anonymized_at'));
+
+    $aberta = S::criar(F::LOJA_A, [], null, $admin);
+    expect(fn () => $excluir($aberta))->toThrow(ValidationException::class, 'OS em andamento')->and($nome($aberta))->toBeNull();
+
+    $devendo = M::entregue($admin);
+    expect(fn () => $excluir($devendo))->toThrow(ValidationException::class, 'saldo a receber')->and($nome($devendo))->toBeNull();
+
+    M::pagar($admin, $devendo, '550,00');
+    expect($excluir($devendo))->toBe('anonymized');
 });
 
 it('so administrador, com senha recente e motivo', function () {

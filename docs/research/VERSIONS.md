@@ -67,7 +67,7 @@ composer audit e npm audit sem advisories na mesma data.
 | GHSA-6rv8-qj5v-p8ch, GHSA-v5ch-g375-82r6 | URL assinada temporária | — | 13.41.0 | PROVÁVEL (E6; a API não os listou) |
 | PKSA-nbbk-znnv-3y2b (CVE-2026-142611) | média: validação contornada com chave de array vazia (2026-12-03) | <12.73.0, >=13.0.0 <13.43.0 | 13.43.0 | CONFIRMADO (`composer audit`) |
 
-**Versão mínima segura: laravel/framework >= 13.43.0**; atual 13.45.0 (fixar ^13.43; T-16, 2026-12-03).
+**Versão mínima segura: laravel/framework >= 13.43.0**; atual 13.46.0 (T-19, 2026-12-10, com o Guzzle 8.6.5).
 
 ### Dependências de passkey (laravel/passkeys)
 

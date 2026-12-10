@@ -10,6 +10,7 @@ use App\Domain\WhatsApp\Gateways\GatewayResolver;
 use App\Domain\WhatsApp\Jobs\DispatchDueFollowUps;
 use App\Domain\WhatsApp\Jobs\SendWhatsAppMessage;
 use App\Domain\WhatsApp\Models\WhatsAppMessage;
+use App\Domain\WhatsApp\Sending\MessageOutcome;
 use App\Domain\WhatsApp\Sending\SendClaim;
 use App\Support\Tenancy\NoStoreContextException;
 use App\Support\Tenancy\StoreContext;
@@ -160,6 +161,38 @@ it('falha definitiva (modelo inexistente na Meta) vira falha na primeira tentati
     DispatchDueFollowUps::dispatchSync(F::LOJA_A);
 
     expect(mensagemDa($c['os'])->status)->toBe('failed')->and(mensagemDa($c['os'])->error_code)->toBe('132001');
+});
+
+it('erro inesperado no envio encerra a mensagem para conferir, sem repetir e sem ficar presa em "sending"', function () {
+    $c = posVendaPronto();
+    Queue::fake([SendWhatsAppMessage::class]);
+    DispatchDueFollowUps::dispatchSync(F::LOJA_A);
+    $id = mensagemDa($c['os'])->id;
+    app()->detectEnvironment(fn () => 'production'); // o gateway de teste e recusado em producao: excecao no meio do envio
+    enviarAgora(F::LOJA_A, $id);
+    app()->detectEnvironment(fn () => 'testing');
+    enviarAgora(F::LOJA_A, $id); // nova entrega do job pela fila: nao reenvia
+
+    expect(mensagemDa($c['os'])->status)->toBe('failed')->and(mensagemDa($c['os'])->error_code)->toBe(MessageOutcome::UNCONFIRMED)
+        ->and(tarefaDa($c['os'])->cancel_reason)->toBe('envio_sem_confirmacao')->and(enviosPara($c['fone']))->toBe([]);
+});
+
+it('mensagem presa em "sending" (worker morto) e encerrada pelo agendador; a recente fica como esta', function () {
+    $c = posVendaPronto();
+    Queue::fake([SendWhatsAppMessage::class]);
+    DispatchDueFollowUps::dispatchSync(F::LOJA_A);
+    $id = mensagemDa($c['os'])->id;
+    F::em(F::LOJA_A, fn () => SendClaim::claim($id));
+
+    DispatchDueFollowUps::dispatchSync(F::LOJA_A);
+    expect(mensagemDa($c['os'])->status)->toBe('sending');
+
+    $this->travel(MessageOutcome::STALE_MINUTES + 1)->minutes();
+    DispatchDueFollowUps::dispatchSync(F::LOJA_B);
+    expect(mensagemDa($c['os'])->status)->toBe('sending'); // loja B nao mexe na A
+    DispatchDueFollowUps::dispatchSync(F::LOJA_A);
+    expect(mensagemDa($c['os'])->status)->toBe('failed')->and(mensagemDa($c['os'])->error_code)->toBe(MessageOutcome::UNCONFIRMED)
+        ->and(tarefaDa($c['os'])->cancel_reason)->toBe('envio_sem_confirmacao')->and(enviosPara($c['fone']))->toBe([]);
 });
 
 it('G4-08: job sem loja falha; loja suspensa e pulada sem enviar', function () {

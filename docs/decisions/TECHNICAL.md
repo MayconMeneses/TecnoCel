@@ -24,6 +24,7 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 | T-16 | Laravel 13.45.0 pela falha de validação de 2026-12-03 | DECIDIDO |
 | T-17 | Bibliotecas de passkey atualizadas pelos avisos de 2026-12-04 e 05 | DECIDIDO |
 | T-18 | `nesbot/carbon` 3.15.2 pelos avisos de 2026-12-10 | DECIDIDO |
+| T-19 | Laravel 13.46.0, Guzzle 8.6.5 e cabeçalhos do proxy | DECIDIDO |
 
 ## T-01 — Dinheiro: classe Money em centavos
 
@@ -214,3 +215,11 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **O que mudou:** só o `composer.lock` (3.15.1 para 3.15.2); nenhuma outra biblioteca.
 - **Verificação:** `composer audit` sem avisos; suítes, Pint, Larastan e navegador reexecutados (EV-CARBON).
 - **Rollback:** voltar o `composer.lock` do commit anterior e rodar `composer install`.
+
+## T-19 — Laravel 13.46.0, Guzzle 8.6.5 e cabeçalhos do proxy
+
+- **Motivo:** o `composer audit` de 2026-12-10 apontou 11 avisos, de gravidade baixa a média: 6 no `laravel/framework` 13.45.0 e 5 no `guzzlehttp/guzzle` 8.5.0. Um deles foi reproduzido na homologação: o cabeçalho `X-Forwarded-Prefix` enviado de fora mudava os links da página de quem o enviava.
+- **Decisão do dono (2026-12-10):** "Sim, grupo 1" (os cinco itens urgentes da auditoria).
+- **O que mudou:** só o `composer.lock`, com quatro bibliotecas: `laravel/framework` 13.46.0, `guzzlehttp/guzzle` 8.6.5 e as duas de que o Guzzle depende, `guzzlehttp/promises` 3.2.0 e `guzzlehttp/psr7` 3.6.1. A atualização com todas as dependências mexeria em 25 bibliotecas e foi descartada. Em `bootstrap/app.php`, o proxy confiável passa a valer só para `X-Forwarded-For`, `-Host`, `-Port` e `-Proto`.
+- **Verificação:** `composer audit` sem avisos; `TrustedProxiesTest` cobre o prefixo forjado; suítes, Pint, Larastan e navegador reexecutados (EV-AUDITORIA-G1).
+- **Rollback:** voltar `composer.lock` e `bootstrap/app.php` do commit anterior e rodar `composer install`. Sem migração.

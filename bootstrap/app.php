@@ -44,9 +44,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Proxy reverso da hospedagem (D-33, D-34): so com TRUSTED_PROXIES (faixas da rede local do servidor) o
         // Laravel le X-Forwarded-For e X-Forwarded-Proto. Vazio (padrao) nao confia em ninguem.
         $proxies = array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '')))));
-        if ($proxies !== []) {
-            $middleware->trustProxies(at: $proxies);
-        }
+        // So o que o Caddy informa de verdade: X-Forwarded-Prefix vindo de fora mudaria os links da pagina (T-19).
+        $middleware->trustProxies(at: $proxies === [] ? null : $proxies, headers: Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Sem loja no contexto a sessao nao vale (falha fechado): volta ao login, ou 401 em JSON.

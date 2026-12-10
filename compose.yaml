@@ -23,8 +23,10 @@ x-php: &php
   networks: [interna]
 
 services:
+  # restart: o servidor reiniciado religa o site sozinho (auditoria de 2026-12-10); "stop" e "down" continuam valendo.
   app:
     <<: *php
+    restart: unless-stopped
     healthcheck:
       test:
         - CMD-SHELL
@@ -40,6 +42,7 @@ services:
 
   web:
     image: nginx:stable-alpine
+    restart: unless-stopped
     volumes:
       - ./public:/var/www/html/public:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
@@ -54,6 +57,7 @@ services:
       context: .
       dockerfile: docker/db/Dockerfile
     image: tecnocel-db:dev
+    restart: unless-stopped
     # Servidor sem root (Trivy DS-0002, gate 6.G). So no servico db: backup e restauracao usam a mesma imagem e
     # precisam ler as fotos (dono www-data), entao seguem com o usuario padrao da imagem.
     user: postgres
@@ -167,6 +171,7 @@ services:
 
   node:
     image: node:24-alpine
+    restart: unless-stopped
     working_dir: /app
     command: ["sleep", "infinity"]
     volumes:

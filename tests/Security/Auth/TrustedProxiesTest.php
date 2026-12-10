@@ -35,6 +35,14 @@ it('com a faixa local como proxy confiavel, vale o HTTPS do cliente (HSTS) e o I
     expect(request()->ip())->toBe('198.51.100.7');
 });
 
+it('T-19: X-Forwarded-Prefix vindo de fora nao muda os links da pagina, mesmo por proxy confiavel', function () {
+    TrustProxies::at(['172.16.0.0/12']);
+
+    $r = $this->withServerVariables(pedidoViaProxy() + ['HTTP_X_FORWARDED_PREFIX' => '/site-falso'])->get('/login');
+
+    $r->assertOk()->assertDontSee('site-falso');
+});
+
 it('o padrao do projeto nao confia em proxy nenhum (TRUSTED_PROXIES vazio no .env.example)', function () {
     $modelo = (string) file_get_contents(dirname(__DIR__, 3).'/.env.example');
 

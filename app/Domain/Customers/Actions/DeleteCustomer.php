@@ -8,11 +8,13 @@ use App\Domain\Communication\Models\CommunicationConsent;
 use App\Domain\Communication\Models\CustomerFollowUp;
 use App\Domain\Credit\Models\CustomerDebt;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Finance\Models\ServiceOrderFinancials;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordConfirmation;
 use App\Domain\Identity\RecentPasswordRequiredException;
+use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\WhatsApp\Models\WhatsAppMessage;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -57,6 +59,7 @@ class DeleteCustomer
             if (CustomerDebt::query()->where('customer_id', $c->id)->whereNull('closed_at')->exists()) {
                 throw ValidationException::withMessages(['deleteReason' => 'Este cliente tem fiado em aberto: receba ou abata na aba Fiado antes de excluir.']);
             }
+            $this->barrarOsPendente($c->id);
             $temHistorico = ServiceOrder::query()->where('customer_id', $c->id)->exists()
                 || CommunicationConsent::query()->where('customer_id', $c->id)->exists()
                 || CustomerFollowUp::query()->where('customer_id', $c->id)->exists()
@@ -81,5 +84,17 @@ class DeleteCustomer
 
             return 'deleted';
         });
+    }
+
+    /** OS em andamento ou entregue com saldo: sem nome e telefone a loja nao teria a quem devolver o aparelho nem cobrar. */
+    private function barrarOsPendente(int $customerId): void
+    {
+        $ordens = ServiceOrder::query()->where('customer_id', $customerId);
+        if ((clone $ordens)->whereNotIn('status', [ServiceOrderStatus::Delivered, ServiceOrderStatus::Cancelled])->exists()) {
+            throw ValidationException::withMessages(['deleteReason' => 'Este cliente tem OS em andamento: entregue ou cancele a OS antes de excluir.']);
+        }
+        if (ServiceOrderFinancials::query()->whereIn('service_order_id', $ordens->select('id'))->where('receivable_amount', '>', 0)->exists()) {
+            throw ValidationException::withMessages(['deleteReason' => 'Este cliente tem OS entregue com saldo a receber: receba ou ajuste o valor antes de excluir.']);
+        }
     }
 }

@@ -587,6 +587,7 @@ Convenções:
 - **Decisão:** `customers.delete` só do administrador, com MFA, senha recente e motivo. A Action sempre anonimiza primeiro (nome "Cliente removido", telefone zerado, WhatsApp e observações apagados, `anonymized_at`). Sem OS, mensagem, consentimento nem pós-venda ligados, o cadastro é apagado de vez; com histórico, fica anonimizado e as OS e os lançamentos continuam, sem identificar a pessoa (LGPD art. 16). O banco **só aceita apagar cliente já anonimizado** (gatilho) e as FKs barram quem tem histórico: nenhum DELETE apaga cliente em uso, nem por engano. Cliente excluído some da lista, da busca e da checagem de repetidos, não pode ser editado nem receber OS nova. Na auditoria fica só o motivo.
 - **Mudança de regra:** o papel `tecnocel_app` ganhou DELETE em `customers`, limitado pelo gatilho; o CustomerRlsTest passou a conferir que cliente em uso não é apagado.
 - **Consequências:** migração `2026_12_01_100000_allow_deleting_anonymized_customers`; DeleteCustomer; bloco "Excluir cliente" na tela do cliente; DeleteCustomerTest.
+- **Complemento (2026-12-10, dono: "Sim, grupo 1"):** a exclusão também é barrada com OS em andamento ou com OS entregue e saldo a receber, como já acontecia com o fiado (D-72); sem nome e telefone a loja não teria a quem devolver o aparelho nem cobrar. Cancelada ou quitada a OS, a exclusão segue igual.
 
 ## D-53 (complemento) — Carrinho: venda com vários itens
 

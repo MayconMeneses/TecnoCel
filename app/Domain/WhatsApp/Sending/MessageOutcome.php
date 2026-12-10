@@ -17,6 +17,12 @@ final class MessageOutcome
 {
     public const BACKOFF_CAP_SECONDS = 14400;
 
+    /** Codigo da mensagem cujo envio nao teve confirmacao (docs/WHATSAPP_INTEGRATION.md, P6): conferir antes de repetir. */
+    public const UNCONFIRMED = 'conferir';
+
+    /** Muito acima do tempo limite da chamada HTTP: "sending" mais velho que isto e de um worker que morreu. */
+    public const STALE_MINUTES = 15;
+
     public static function record(int $messageId, SendResult $r, int $maxAttempts): ?int
     {
         $m = WhatsAppMessage::query()->lockForUpdate()->find($messageId);
@@ -41,6 +47,30 @@ final class MessageOutcome
         self::tarefa($m, ['status' => 'cancelled', 'cancel_reason' => 'falha_envio']);
 
         return null;
+    }
+
+    /** Envio interrompido sem resposta: encerra sem repetir, porque a mensagem pode ter saido. */
+    public static function unconfirmed(int $messageId): void
+    {
+        $m = WhatsAppMessage::query()->lockForUpdate()->find($messageId);
+        if ($m === null || $m->status !== 'sending') {
+            return;
+        }
+        $m->forceFill(['status' => 'failed', 'failed_at' => Carbon::now(), 'error_code' => self::UNCONFIRMED,
+            'error_message' => 'Envio interrompido sem confirmação. Confira no WhatsApp antes de enviar de novo.'])->save();
+        self::tarefa($m, ['status' => 'cancelled', 'cancel_reason' => 'envio_sem_confirmacao']);
+    }
+
+    /** Encerra as mensagens da loja presas em "sending" (worker morto no meio do envio). Devolve quantas. */
+    public static function closeStale(): int
+    {
+        $limite = Carbon::now()->subMinutes(self::STALE_MINUTES)->format('Y-m-d H:i:sP');
+        $presas = WhatsAppMessage::query()->where('status', 'sending')->where('updated_at', '<', $limite)->pluck('id');
+        foreach ($presas as $id) {
+            self::unconfirmed((int) $id);
+        }
+
+        return $presas->count();
     }
 
     /** 1, 5, 15, 60 min e 4 h (docs/WHATSAPP_INTEGRATION.md secao 11); "adiar" espera pelo menos 15 min. */

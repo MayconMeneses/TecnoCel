@@ -8,6 +8,7 @@ use App\Domain\Customers\Models\Customer;
 use App\Domain\Finance\Actions\RecordStoreSale;
 use App\Domain\Finance\Card\PaymentChoice;
 use App\Domain\Identity\Enums\Role;
+use App\Domain\ServiceOrders\Enums\ServiceOrderTransition as T;
 use App\Livewire\Credit\Index as Fiado;
 use App\Livewire\Customers\Form;
 use App\Livewire\Customers\Show;
@@ -68,7 +69,7 @@ it('a auditoria registra que o endereco mudou, sem guardar o endereco', function
 
 it('excluir cliente com historico apaga o endereco', function () {
     $admin = X::admin();
-    $os = S::criar(F::LOJA_A, [], null, $admin);
+    $os = X::agir($admin, S::criar(F::LOJA_A, [], null, $admin), T::Cancel, 'Cliente desistiu');
     $c = F::em(F::LOJA_A, fn () => Customer::query()->findOrFail($os->customer_id));
     F::em(F::LOJA_A, fn () => app(UpdateCustomer::class)->handle($admin, $c->id, CustomerData::make($c->name, $c->phone, '', '', 'Rua Apagar, 1')));
 

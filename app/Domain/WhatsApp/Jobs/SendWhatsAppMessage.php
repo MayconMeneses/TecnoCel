@@ -15,12 +15,15 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Throwable;
 
 /**
  * Envia UMA mensagem (lote 4.4, G4-01, G4-04, G4-08). Carrega so store_id e id. Tres fases, para a chamada HTTP nunca
  * ficar dentro de transacao (AGENTS.md secao 7): (1) no contexto da loja, assume a mensagem com UPDATE condicional
  * queued -> sending (um worker so) e revalida a elegibilidade AGORA; (2) chama o gateway fora de transacao;
- * (3) no contexto da loja, grava o resultado. Sem loja, falha; loja suspensa, pula.
+ * (3) no contexto da loja, grava o resultado. Sem loja, falha; loja suspensa, pula. Erro inesperado nas fases 2 e 3
+ * encerra a mensagem como "conferir" (pode ter saido: nunca repete sozinho) e vai para o log; se nem isso gravar, a
+ * varredura do agendador encerra (MessageOutcome::closeStale).
  */
 final class SendWhatsAppMessage implements ShouldQueue, StoreScopedJob
 {
@@ -51,9 +54,15 @@ final class SendWhatsAppMessage implements ShouldQueue, StoreScopedJob
             return;
         }
 
-        $resultado = $gateways->forAccount($pronto['account'])->send($pronto['account'], $pronto['message']);
+        try {
+            $resultado = $gateways->forAccount($pronto['account'])->send($pronto['account'], $pronto['message']);
+            $atraso = $contexto->run($this->storeId, fn (): ?int => MessageOutcome::record($this->messageId, $resultado, self::MAX_ATTEMPTS));
+        } catch (Throwable $e) {
+            report($e);
+            $contexto->run($this->storeId, fn () => MessageOutcome::unconfirmed($this->messageId));
 
-        $atraso = $contexto->run($this->storeId, fn (): ?int => MessageOutcome::record($this->messageId, $resultado, self::MAX_ATTEMPTS));
+            return;
+        }
         if ($atraso !== null) {
             $this->release($atraso);
         }

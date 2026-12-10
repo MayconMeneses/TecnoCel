@@ -153,7 +153,7 @@ Tabelas novas (avaliar antes de criar, seção 19): `whatsapp_accounts`, `whatsa
 3. Idempotência: `{store_id}:{kind}:{service_order_id}:{versão do orçamento ou data do evento}`, índice único.
 4. O job revalida no envio: loja ativa, conta conectada, consentimento ativo, sem opt-out, OS ainda válida, template APPROVED, qualidade da conta. Falha cancela com motivo.
 5. Trava com `UPDATE ... WHERE status = 'enfileirada'` condicional (ou `lockForUpdate` curto) para um só worker assumir; marcar `enviando` antes do HTTP.
-6. HTTP com timeout curto; gravar `wamid` e `enviada`. Risco: queda entre a resposta da Meta e a gravação. Mensagem presa em `enviando` além de N minutos vira `verificar`, aceitando pequeno risco de duplicata em vez de perda silenciosa (P6).
+6. HTTP com timeout curto; gravar `wamid` e `enviada`. Risco: queda entre a resposta da Meta e a gravação. Mensagem presa em `enviando` além de N minutos vira `verificar`, aceitando pequeno risco de duplicata em vez de perda silenciosa (P6). Implementado em 2026-12-10: erro inesperado no envio, ou mais de 15 minutos em `sending`, encerra a mensagem como `failed` com o código `conferir` e a tarefa com `envio_sem_confirmacao`. O sistema não repete sozinho, para não mandar duas vezes.
 7. Webhook avança estados só em ordem sent, delivered, read (ignora retrocesso) e trata `failed` a qualquer momento.
 
 ### Retentativas e falha definitiva

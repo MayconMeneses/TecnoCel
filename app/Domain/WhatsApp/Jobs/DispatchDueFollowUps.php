@@ -5,6 +5,7 @@ namespace App\Domain\WhatsApp\Jobs;
 use App\Domain\Communication\Models\CustomerFollowUp;
 use App\Domain\WhatsApp\Models\WhatsAppMessage;
 use App\Domain\WhatsApp\Sending\AfterSalesEligibility;
+use App\Domain\WhatsApp\Sending\MessageOutcome;
 use App\Support\Tenancy\StoreJobMiddleware;
 use App\Support\Tenancy\StoreScopedJob;
 use Illuminate\Bus\Queueable;
@@ -40,6 +41,7 @@ final class DispatchDueFollowUps implements ShouldQueue, StoreScopedJob
 
     public function handle(): void
     {
+        MessageOutcome::closeStale();
         $agora = Carbon::now();
         $tarefas = CustomerFollowUp::query()->where('status', 'pending')->where('due_at', '<=', $agora->format('Y-m-d H:i:sP'))
             ->orderBy('due_at')->limit(self::BATCH)->lock('for update skip locked')->get();
