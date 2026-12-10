@@ -73,6 +73,10 @@ composer audit e npm audit sem advisories na mesma data.
 
 Avisos de 2026-12-04 e 05 (`composer audit`, CONFIRMADO): `spomky-labs/pki-framework` <1.6.4 (13 avisos), `spomky-labs/cbor-php` <3.4.3 (1) e `web-auth/webauthn-lib` >=5.3.14 <5.3.18 (1). Atual: 1.6.4, 3.5.0 e 5.3.18 (T-17, 2026-12-07). Passkeys desligadas no Fortify (T-06).
 
+### nesbot/carbon
+
+Avisos de 2026-12-10 (`composer audit`, CONFIRMADO): CVE-2026-141398 e CVE-2026-140253, médias, até 3.15.1. Atual: 3.15.2 (T-18).
+
 ### livewire/livewire
 
 | GHSA | Severidade | Afetadas | Corrigida |

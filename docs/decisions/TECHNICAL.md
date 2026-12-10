@@ -23,6 +23,7 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 | T-15 | Backup cifrado com GnuPG por chave pública e limites dos alertas | DECIDIDO |
 | T-16 | Laravel 13.45.0 pela falha de validação de 2026-12-03 | DECIDIDO |
 | T-17 | Bibliotecas de passkey atualizadas pelos avisos de 2026-12-04 e 05 | DECIDIDO |
+| T-18 | `nesbot/carbon` 3.15.2 pelos avisos de 2026-12-10 | DECIDIDO |
 
 ## T-01 — Dinheiro: classe Money em centavos
 
@@ -205,3 +206,11 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **O que mudou:** só o `composer.lock`, com `composer update spomky-labs/pki-framework spomky-labs/cbor-php web-auth/webauthn-lib` sem as dependências: pki-framework 1.6.4, cbor-php 3.5.0 (a versão que o Composer resolveu dentro do `^3.4` pedido pela webauthn-lib) e webauthn-lib 5.3.18. Nenhuma outra biblioteca mudou; `composer.json` sem mudança, porque são dependências indiretas.
 - **Verificação:** `composer audit` sem avisos; suítes, Pint, Larastan e navegador reexecutados (ver `docs/TEST_EVIDENCE.md`, EV-DESBLOQUEIO-SEMPRE).
 - **Rollback:** voltar o `composer.lock` do commit anterior e rodar `composer install`. Sem migração nem mudança de dados.
+
+## T-18 — `nesbot/carbon` 3.15.2 pelos avisos de 2026-12-10
+
+- **Motivo:** o `composer audit` apontou dois avisos de gravidade média no `nesbot/carbon` até 3.15.1 (CVE-2026-141398 e CVE-2026-140253): lentidão com textos muito longos em `isoFormat`, `translatedFormat` e `CarbonInterval::fromString`. O nosso código não chama essas funções (busca em `app` e `resources/views`).
+- **Decisão do dono (2026-12-10):** "Sim e atualize".
+- **O que mudou:** só o `composer.lock` (3.15.1 para 3.15.2); nenhuma outra biblioteca.
+- **Verificação:** `composer audit` sem avisos; suítes, Pint, Larastan e navegador reexecutados (EV-CARBON).
+- **Rollback:** voltar o `composer.lock` do commit anterior e rodar `composer install`.
