@@ -41,13 +41,13 @@ L2=$(sql -d tecnocel_browser -c "SELECT id FROM stores WHERE name = 'Loja Ensaio
 rs -e DB_DATABASE=tecnocel_browser platform php artisan platform:store-create-admin "$L2" 'Admin Ensaio B' 'admin-b@ensaio.test' --operator=ensaio-backup > /dev/null 2>&1
 echo "lojas: L1=$L1 (dados do navegador) L2=$L2 (segunda loja); fotos na origem: $(podman run --rm -v tecnocel_ensaio_anexos:/a:ro docker.io/library/tecnocel-db:dev sh -c "find /a -name '*.jpg' | wc -l")"
 
-echo "# 2. Par de chaves descartavel (so neste ensaio; nunca no repositorio nem na evidencia)"
+echo "# 2. Par de chaves descartavel, com senha (so neste ensaio; nunca no repositorio nem na evidencia)"
 mkdir -p "$CH" && chmod 700 "$CH"
 podman run --rm -v "$CH:/k" docker.io/library/tecnocel-db:dev sh -c '
-    mkdir -m 700 /k/g && gpg --batch -q --homedir /k/g --passphrase "" --pinentry-mode loopback \
+    mkdir -m 700 /k/g && gpg --batch -q --homedir /k/g --passphrase "frase do ensaio" --pinentry-mode loopback \
         --quick-generate-key "Ensaio Tecnocel <ensaio@backup.test>" default default never 2> /dev/null &&
     gpg --batch -q --homedir /k/g --armor --export > /k/public.asc &&
-    gpg --batch -q --homedir /k/g --pinentry-mode loopback --passphrase "" --armor --export-secret-keys > /k/private.asc &&
+    gpg --batch -q --homedir /k/g --pinentry-mode loopback --passphrase "frase do ensaio" --armor --export-secret-keys > /k/private.asc &&
     rm -rf /k/g'
 [ -s "$CH/public.asc" ] && [ -s "$CH/private.asc" ] && echo "PASS: chaves descartaveis geradas"
 
@@ -68,10 +68,16 @@ if rs -v "$CH/private.asc:/chaves/private.asc:ro" -e RESTORE_OPERATOR=ensaio res
 grep -q 'Recusado' "$T/r.txt" && echo "PASS: restaurar por cima de tecnocel e recusado"
 if rs -e RESTORE_OPERATOR=ensaio restore sh /scripts/restore.sh "$ARQ" tecnocel_restaurado > "$T/r.txt" 2>&1; then falha "restaurou sem chave"; fi
 grep -q 'Falta a chave privada' "$T/r.txt" && echo "PASS: sem a chave privada a restauracao para"
+for s in '' 'senha errada'; do
+    if printf '%s\n' "$s" | rs -v "$CH/private.asc:/chaves/private.asc:ro" -e RESTORE_OPERATOR=ensaio restore sh /scripts/restore.sh "$ARQ" tecnocel_restaurado > "$T/r.txt" 2>&1; then falha "restaurou com a senha '$s'"; fi
+    grep -Eq 'FALHA: (a chave privada tem senha|o backup nao abriu)' "$T/r.txt" || falha "recusa da senha '$s' sem aviso"
+    [ "$(sql -d postgres -c "SELECT count(*) FROM pg_database WHERE datname = 'tecnocel_restaurado'")" = 0 ] || falha "recusa da senha criou o banco"
+    echo "PASS: senha '$s' e recusada com aviso e sem criar o banco"
+done
 
 echo "# 5. Restauracao completa em banco separado (RTO medido)"
 t0=$(date +%s)
-rs -v "$CH/private.asc:/chaves/private.asc:ro" -e RESTORE_OPERATOR=ensaio-automatico restore sh /scripts/restore.sh "$ARQ" tecnocel_restaurado
+printf '%s\n' 'frase do ensaio' | rs -v "$CH/private.asc:/chaves/private.asc:ro" -e RESTORE_OPERATOR=ensaio-automatico restore sh /scripts/restore.sh "$ARQ" tecnocel_restaurado
 sql -d tecnocel_restaurado -f /scripts/sql/fingerprint.sql > "$T/restaurado.txt"
 if diff "$T/origem.txt" "$T/restaurado.txt" > "$T/diff.txt"; then
     echo "PASS: impressao digital identica ($(grep -c '^dados|' "$T/origem.txt") tabelas com contagem e MD5; $(grep -c '^politica|' "$T/origem.txt") politicas; $(grep -c '^gatilho|' "$T/origem.txt") gatilhos; privilegios e funcoes)"
