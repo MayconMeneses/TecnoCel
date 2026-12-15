@@ -29,6 +29,8 @@ final class Index extends Component
 
     public function deactivate(int $id, DeactivateUser $action): void
     {
+        $this->message = '';
+        $this->resetErrorBag();
         $alvo = User::query()->findOrFail($id);
         Gate::authorize('update', $alvo);
         try {

@@ -62,6 +62,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
   - D-67 pagamentos (maquininha com taxas e parcelas, Pix com QR do valor, troco): implementado e testado (EV-D67, EV-D67b), inclusive no comprovante, nas listas e no relatório; QR conferido com leitor e com o app do banco do dono (EV-D67c).
   - D-76 (2026-12-07): o campo da senha de desbloqueio fica sempre na entrada da OS (numérica, padrão ou letras); escrever marca "cliente informou o desbloqueio".
   - D-77 (2026-12-10): entrega com dia e hora na OS e aviso no topo das telas 60 minutos antes, com opção de som.
+  - D-78 (2026-12-10): estorno de recebimento de fiado e os dez itens médios da auditoria (EV-AUDITORIA-G2).
   - D-75 (2026-12-03): o carrinho fica guardado na sessão até finalizar ou desistir ("Desistir da venda"); leitor de IMEI pela câmera lê mais formatos; Laravel 13.45.0 pela falha de validação (T-16). Gates completos PASS (EV-CARRINHO-GUARDADO, EV-IMEI-CAMERA, EV-LARAVEL-13.45).
   - D-72 (2026-12-01): fiado na venda, no carrinho e na OS, aba Fiado com pesquisa, aviso no painel aos 30 dias e de 15 em 15, e a câmera lendo o IMEI em celular e tablet: implementado e testado (EV-D72).
   - D-71 (2026-11-29): o dono confirmou garantia, LGPD e guarda; fotos criptografadas no disco e, com a senha de desbloqueio, guardadas até o fim da garantia (EV-D71).

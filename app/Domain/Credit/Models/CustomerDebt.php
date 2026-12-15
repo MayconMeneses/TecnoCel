@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Fiado de uma venda ou de um fechamento do carrinho (D-72). O valor e a parte fiada; o saldo e derivado dos
- * recebimentos e abatimentos. So closed_at e closed_reason mudam (quitada ou venda anulada).
+ * recebimentos nao estornados e abatimentos. So closed_at e closed_reason mudam (quitada, venda anulada ou reaberta).
  *
  * @property int $id
  * @property int $store_id
@@ -73,10 +73,10 @@ final class CustomerDebt extends Model
         return $this->hasMany(CustomerDebtWriteoff::class, 'debt_id');
     }
 
-    /** Saldo devido: valor menos o recebido e o abatido (somas em numeric no banco). */
+    /** Saldo devido: valor menos o recebido (sem o estornado, D-78) e o abatido (somas em numeric no banco). */
     public function balance(): Money
     {
-        $recebido = $this->receipts()->sum('amount');
+        $recebido = $this->receipts()->whereDoesntHave('reversal')->sum('amount');
         $abatido = $this->writeoffs()->sum('amount');
 
         return $this->amount->subtract(Money::fromDecimalString(is_string($recebido) ? $recebido : '0.00'))

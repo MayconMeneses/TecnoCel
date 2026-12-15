@@ -14,6 +14,7 @@
             <h2 id="titulo-vendas-mes">Vendas de {{ $meses[$month->month - 1] }} de {{ $month->year }}</h2>
             <p class="dica">Total vendido no mês (com o fiado): <strong data-total-vendas>{{ $total->format() }}</strong></p>
         </header>
+        @include('livewire.finance.partials.mes', ['id' => 'vendas-mes'])
         @if ($sales->isEmpty())
             <p class="aviso" role="status">Nenhuma venda neste mês.</p>
         @else
@@ -45,6 +46,7 @@
                     </li>
                 @endforeach
             </ul>
+            @include('livewire.finance.partials.paginas', ['rows' => $sales])
             @error('voidReason') <p class="erro" role="alert">{{ $message }}</p> @enderror
         @endif
     </section>

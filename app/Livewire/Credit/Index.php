@@ -29,6 +29,7 @@ use Livewire\Component;
 #[Title('Fiado')]
 final class Index extends Component
 {
+    use ReversesReceipts;
     use TakesPayment;
 
     public string $search = '';
@@ -74,7 +75,7 @@ final class Index extends Component
     public function startReceive(string $debtId): void
     {
         $this->resetErrorBag();
-        $this->reset('amount', 'writingOff');
+        $this->reset('amount', 'writingOff', 'reversing');
         $this->resetPayment();
         $this->receiving = Str::isUuid($debtId) ? $debtId : '';
     }
@@ -82,13 +83,13 @@ final class Index extends Component
     public function startWriteOff(string $debtId): void
     {
         $this->resetErrorBag();
-        $this->reset('writeoffAmount', 'writeoffReason', 'receiving');
+        $this->reset('writeoffAmount', 'writeoffReason', 'receiving', 'reversing');
         $this->writingOff = Str::isUuid($debtId) ? $debtId : '';
     }
 
     public function cancel(): void
     {
-        $this->reset('receiving', 'writingOff', 'amount', 'writeoffAmount', 'writeoffReason');
+        $this->reset('receiving', 'writingOff', 'amount', 'writeoffAmount', 'writeoffReason', 'reversing', 'reversalReason');
         $this->resetErrorBag();
     }
 
@@ -99,6 +100,7 @@ final class Index extends Component
 
     public function receive(ReceiveDebtPayment $receber): void
     {
+        $this->feedback = '';
         $this->resetErrorBag();
         $r = $receber->handle($this->ator(), $this->receiving, $this->method, $this->amount, $this->requestKey, $this->paymentChoice());
         $this->feedback = 'Recebido '.$r->amount->format().'.';
@@ -109,6 +111,7 @@ final class Index extends Component
 
     public function writeOff(WriteOffDebt $abater): void
     {
+        $this->feedback = '';
         $this->resetErrorBag();
         try {
             $a = $abater->handle($this->ator(), $this->writingOff, $this->writeoffAmount, $this->writeoffReason);
@@ -138,6 +141,7 @@ final class Index extends Component
             ...$this->paymentPanel($ator, $this->method, $this->receiving === '' ? null : MoneyParser::tryParse($this->amount), 'credit-pay'),
             'groups' => collect($itens)->groupBy('customerId')->all(),
             'methods' => PaymentMethod::cases(),
+            'canRefund' => $ator->hasPermission(Permission::PaymentRefund),
             'canWriteOff' => $ator->hasPermission(Permission::FinancialAdjustmentRecord),
         ]);
     }

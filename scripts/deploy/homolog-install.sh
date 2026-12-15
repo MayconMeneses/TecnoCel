@@ -11,6 +11,7 @@ URL=https://tecnocel.mmsystem.tech
 mkdir -p "$D"
 cd "$D"
 tar -xzf /opt/tecnocel-release.tgz
+sh scripts/deploy/prune-release.sh "$D" /opt/tecnocel-release.tgz
 
 if [ ! -f .env ] && [ ! -f .env.db ]; then
     rnd() { head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32; }

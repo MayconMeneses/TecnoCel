@@ -25,6 +25,7 @@ final class StoreLogoForm extends Component
     public function save(UpdateStoreLogo $atualizar): void
     {
         $this->logoMessage = '';
+        $this->resetErrorBag();
         $this->validate(['logo' => ['required', 'file', 'max:'.intdiv(AttachmentLimits::MAX_BYTES, 1024)]], [
             'logo.required' => 'Escolha a imagem do logotipo.',
             'logo.max' => 'A imagem deve ter até '.AttachmentLimits::MAX_LABEL.'.',
@@ -48,6 +49,7 @@ final class StoreLogoForm extends Component
     public function remove(UpdateStoreLogo $atualizar): void
     {
         $this->logoMessage = '';
+        $this->resetErrorBag();
         try {
             $atualizar->remove($this->ator());
             $this->logoMessage = 'Logotipo removido.';

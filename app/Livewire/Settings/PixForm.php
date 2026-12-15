@@ -42,6 +42,7 @@ final class PixForm extends Component
     public function save(UpdatePixSettings $gravar): void
     {
         $this->pixMessage = '';
+        $this->resetErrorBag();
         try {
             $s = $gravar->handle($this->ator(), $this->pixKey, $this->pixName, $this->pixCity);
             $this->pixName = (string) $s->pix_merchant_name;
@@ -55,6 +56,7 @@ final class PixForm extends Component
     public function saveImage(UpdatePixQrImage $gravar): void
     {
         $this->pixMessage = '';
+        $this->resetErrorBag();
         $this->validate(['pixImage' => ['required', 'file', 'max:'.intdiv(AttachmentLimits::MAX_BYTES, 1024)]], [
             'pixImage.required' => 'Escolha a imagem do QR Code.',
             'pixImage.max' => 'A imagem deve ter até '.AttachmentLimits::MAX_LABEL.'.',
@@ -78,6 +80,7 @@ final class PixForm extends Component
     public function removeImage(UpdatePixQrImage $gravar): void
     {
         $this->pixMessage = '';
+        $this->resetErrorBag();
         try {
             $gravar->remove($this->ator());
             $this->pixMessage = 'Imagem do QR removida.';

@@ -60,6 +60,8 @@ final class Form extends Component
 
     public function save(CreateUser $create, ChangeUserRoles $change): void
     {
+        $this->message = '';
+        $this->resetErrorBag();
         $this->guarded(function () use ($create, $change): void {
             $ator = $this->actor();
             $papeis = RoleSelection::from($this->roles);
@@ -77,6 +79,8 @@ final class Form extends Component
 
     public function resetPassword(ResetUserPassword $action): void
     {
+        $this->message = '';
+        $this->resetErrorBag();
         $this->guarded(function () use ($action): void {
             $this->revealed = $action->handle($this->actor(), $this->target());
             $this->message = 'Nova senha temporária gerada. Ela não será mostrada de novo.';
@@ -85,6 +89,8 @@ final class Form extends Component
 
     public function resetMfa(ResetUserMfa $action): void
     {
+        $this->message = '';
+        $this->resetErrorBag();
         $this->guarded(function () use ($action): void {
             $action->handle($this->actor(), $this->target());
             $this->message = 'Verificação em duas etapas redefinida. O usuário cadastra de novo no próximo acesso.';

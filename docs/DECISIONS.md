@@ -801,3 +801,13 @@ Modelo para nova entrada:
 - **Limites:** só avisa com o sistema aberto. O navegador segura o som até o primeiro toque na página. A tela parada há mais de 5 minutos não consulta o servidor, para não anular a saída por inatividade de 120 minutos; nesse caso, uma entrega marcada em outro aparelho só aparece quando a tela for usada.
 - **Técnico:** recebe só o aviso das OS dele. Nenhuma loja vê a entrega de outra.
 - **Migração:** `2026_12_10_100000` só amplia a lista de tipos de evento da OS.
+
+## D-78 — Estorno de recebimento de fiado
+
+- **Status / data:** IMPLEMENTADO, 2026-12-10.
+- **Pedido do dono:** "vamos corrigir os itens médios" (auditoria de 2026-12-10, item 10: recebimento de fiado lançado errado não tinha como desfazer).
+- **Decisão:** vale a regra do estorno de pagamento da OS: só o administrador, com senha recente e motivo. Estorna o recebimento inteiro, uma vez só; recebimento parcial errado é estornado e lançado de novo.
+- **Dinheiro:** sai do faturamento na data do estorno. O mês em que o recebimento foi lançado não muda (D-04). O acréscimo e a taxa do cartão continuam no relatório, como no estorno da OS.
+- **Dívida:** o valor volta para o fiado e a dívida quitada reabre. A venda que já teve recebimento continua sem anulação, mesmo com ele estornado.
+- **Onde:** aba Fiado, "Ver histórico", botão "Estornar" ao lado do recebimento. A Auditoria ganhou "Fiado recebido", "Fiado estornado" e "Fiado abatido", sem o nome do cliente. Estorno alto entra no alerta de estorno (D-32).
+- **Migração:** `2026_12_12_100000`, livro novo `customer_debt_receipt_reversals`.

@@ -45,6 +45,7 @@
             <h2 id="titulo-despesas-mes">Despesas de {{ $meses[$month->month - 1] }} de {{ $month->year }}</h2>
             <p class="dica">Total do mês: <strong data-total-despesas>{{ $total->format() }}</strong></p>
         </header>
+        @include('livewire.finance.partials.mes', ['id' => 'despesas-mes'])
         @if ($expenses->isEmpty())
             <p class="aviso" role="status">Nenhuma despesa neste mês.</p>
         @else
@@ -67,6 +68,7 @@
                     </li>
                 @endforeach
             </ul>
+            @include('livewire.finance.partials.paginas', ['rows' => $expenses])
             @error('voidReason') <p class="erro" role="alert">{{ $message }}</p> @enderror
         @endif
     </section>

@@ -2,10 +2,12 @@
 
 namespace App\Domain\Credit\Models;
 
+use App\Domain\Identity\Models\User;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyCast;
 use App\Support\Tenancy\BelongsToStore;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -30,6 +32,12 @@ final class CustomerDebtWriteoff extends Model
     protected $guarded = ['*'];
 
     protected $dateFormat = 'Y-m-d H:i:sP';
+
+    /** @return BelongsTo<User, $this> */
+    public function recordedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by_user_id');
+    }
 
     /** @return array<string, mixed> */
     protected function casts(): array

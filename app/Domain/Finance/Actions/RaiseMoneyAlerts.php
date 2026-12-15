@@ -6,6 +6,7 @@ use App\Domain\Audit\Actions\RecordSecurityEvent;
 use App\Domain\Audit\Enums\SecurityEventSeverity;
 use App\Domain\Audit\Enums\SecurityEventType;
 use App\Domain\Audit\Models\SecurityEvent;
+use App\Domain\Credit\Models\CustomerDebtReceiptReversal;
 use App\Domain\Finance\Enums\PaymentType;
 use App\Domain\Finance\Models\FinancialAdjustment;
 use App\Domain\Finance\Models\Payment;
@@ -40,7 +41,9 @@ final class RaiseMoneyAlerts
         $ajustes = FinancialAdjustment::query()->where('store_id', $storeId)
             ->where(fn ($q) => $q->where('amount', '>=', $valor)->orWhere('amount', '<=', '-'.$valor))
             ->whereBetween('created_at', $faixa)->pluck('created_by_user_id');
-        $porUsuario = $estornos->merge($ajustes)->map(fn ($id): int => (int) $id)->countBy();
+        $doFiado = CustomerDebtReceiptReversal::query()->where('store_id', $storeId)->whereBetween('created_at', $faixa)
+            ->whereHas('receipt', fn ($q) => $q->where('amount', '>=', $valor))->pluck('recorded_by_user_id');   // D-78
+        $porUsuario = $estornos->merge($ajustes)->merge($doFiado)->map(fn ($id): int => (int) $id)->countBy();
 
         $jaAvisados = SecurityEvent::query()->where('store_id', $storeId)->where('type', SecurityEventType::SecurityAlertRaised->value)
             ->whereBetween('occurred_at', $faixa)->get(['context'])

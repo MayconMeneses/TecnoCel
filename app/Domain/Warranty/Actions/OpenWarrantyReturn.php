@@ -50,6 +50,7 @@ class OpenWarrantyReturn
                 DeviceType::orPhone($original->device_type?->value)->value, $original->device_storage ?? '');
             $item = $this->itemReclamado($original, $claimedItemId);
             $constatado = $this->data($defectNoticedDate);
+            $this->barrarSegundo($original, $creationKey);
 
             $retorno = $this->abrir->openWarrantyReturn($ator, $original, $dados, $creationKey);
             if (WarrantyClaim::query()->where('service_order_id', $retorno->id)->exists()) {
@@ -68,6 +69,17 @@ class OpenWarrantyReturn
 
             return $retorno;
         });
+    }
+
+    /** Um retorno aberto por vez; a mesma chave (duplo clique) passa e devolve o retorno ja aberto. A original esta travada. */
+    private function barrarSegundo(ServiceOrder $original, string $creationKey): void
+    {
+        $aberto = ServiceOrder::query()->where('origin_service_order_id', $original->id)->where('kind', 'warranty_return')
+            ->where('creation_key', '<>', $creationKey)
+            ->whereNotIn('status', [ServiceOrderStatus::Delivered, ServiceOrderStatus::Cancelled])->first();
+        if ($aberto !== null) {
+            throw ValidationException::withMessages(['reportedDefect' => 'Esta ordem já tem um retorno em garantia aberto: OS '.$aberto->protocol().'.']);
+        }
     }
 
     /** O item reclamado precisa ser da versao aprovada mais recente da original. */

@@ -20,7 +20,8 @@ final class PaymentSummary
         if ($fonte === null) {
             return null;
         }
-        $texto = self::of($fonte, $fonte instanceof StoreCheckout ? $fonte->total : $venda->amount);
+        // D-72: o cartao e o dinheiro valem so para o pago na hora; a parte fiada nao entra no troco nem no total passado.
+        $texto = self::of($fonte, ($fonte instanceof StoreCheckout ? $fonte->total : $venda->amount)->subtract($fonte->credit_amount));
 
         return $texto === null || ! $fonte instanceof StoreCheckout ? $texto : 'No carrinho: '.$texto;
     }

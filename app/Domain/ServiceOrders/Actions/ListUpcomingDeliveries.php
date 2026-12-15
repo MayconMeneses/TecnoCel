@@ -41,15 +41,19 @@ final class ListUpcomingDeliveries
             ])->all());
     }
 
-    /** @return Collection<int, ServiceOrder> */
+    /**
+     * O limite vale depois de separar as que tem hora: as de so o dia nao podem ocupar o lugar delas.
+     *
+     * @return Collection<int, ServiceOrder>
+     */
     private function buscar(User $ator, CarbonImmutable $de, CarbonImmutable $ate, string $ordem): Collection
     {
         return ServiceOrder::query()->with('customer')
             ->whereNotIn('status', [S::Delivered->value, S::Cancelled->value])
             ->whereBetween('expected_at', [$de->format('Y-m-d H:i:sP'), $ate->format('Y-m-d H:i:sP')])
             ->when(! $ator->hasPermission(Permission::ServiceOrderViewAll), fn ($q) => $q->where('assigned_technician_id', $ator->id))
-            ->orderBy('expected_at', $ordem)->limit(self::LIMITE)->get()
+            ->orderBy('expected_at', $ordem)->orderBy('id')->lazy(200)
             ->filter(fn (ServiceOrder $o): bool => $o->expected_at !== null && DeliverySlot::hasTime($o->expected_at))
-            ->toBase();
+            ->take(self::LIMITE)->collect();
     }
 }

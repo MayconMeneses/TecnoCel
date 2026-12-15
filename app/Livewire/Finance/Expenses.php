@@ -18,12 +18,16 @@ use Livewire\Component;
 
 /**
  * Despesas gerais da loja (D-42): aluguel, energia, salarios e afins, so administrador. Lanca com o dia escolhido
- * (nunca no futuro) e lista as do mes; anular pede senha recente e motivo. Os totais vem de SUM(numeric) no banco.
+ * (nunca no futuro) e lista as do mes escolhido; anular pede senha recente e motivo. Os totais vem de SUM(numeric) no banco.
  */
 #[Layout('layouts.app')]
 #[Title('Despesas')]
 final class Expenses extends Component
 {
+    use PicksMonth;
+
+    private const POR_PAGINA = 50;
+
     public string $category = '';
 
     public string $description = '';
@@ -59,7 +63,7 @@ final class Expenses extends Component
         try {
             $anular->handle($this->ator(), StoreExpense::class, $expenseId, $this->voidReasons[$expenseId] ?? '');
         } catch (RecentPasswordRequiredException) {
-            session()->put('url.intended', route('despesas.index'));
+            session()->put('url.intended', route('despesas.index', ['mes' => $this->mesEscolhido()->format('Y-m')]));
             $this->redirectRoute('password.confirm');
 
             return;
@@ -71,12 +75,12 @@ final class Expenses extends Component
     public function render(): View
     {
         Gate::authorize('viewAny', StoreExpense::class);
-        $inicio = CarbonImmutable::now('America/Fortaleza')->startOfMonth();
+        $inicio = $this->mesEscolhido();
         $doMes = fn () => StoreExpense::query()->where('spent_at', '>=', $inicio->utc())->where('spent_at', '<', $inicio->addMonth()->utc());
         $soma = (clone $doMes())->whereNull('voided_at')->sum('amount');
 
         return view('livewire.finance.expenses', [
-            'expenses' => $doMes()->orderByDesc('spent_at')->orderByDesc('id')->limit(200)->get(),
+            'expenses' => $doMes()->orderByDesc('spent_at')->orderByDesc('id')->paginate(self::POR_PAGINA, ['*'], 'pagina', $this->paginaEscolhida()),
             'total' => Money::fromDecimalString(is_string($soma) ? $soma : '0.00'),
             'month' => $inicio,
             'categories' => ExpenseCategory::cases(),

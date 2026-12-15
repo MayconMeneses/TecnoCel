@@ -6,6 +6,9 @@ use App\Domain\Audit\Models\SecurityEvent;
 use App\Domain\AuditTrail\AuditLabels;
 use App\Domain\AuditTrail\Enums\AuditAction;
 use App\Domain\AuditTrail\Models\AuditEntry;
+use App\Domain\Credit\Models\CustomerDebtReceipt;
+use App\Domain\Credit\Models\CustomerDebtReceiptReversal;
+use App\Domain\Credit\Models\CustomerDebtWriteoff;
 use App\Domain\Finance\Models\Payment;
 use App\Domain\Finance\Models\StoreExpense;
 use App\Domain\Finance\Models\StoreSale;
@@ -31,7 +34,7 @@ final class ListAuditTrail
 {
     public const POR_PAGINA = 25;
 
-    public const FONTES = ['alteracoes', 'acessos', 'ordens', 'pagamentos', 'vendas', 'despesas', 'estoque'];
+    public const FONTES = ['alteracoes', 'acessos', 'ordens', 'pagamentos', 'fiado', 'fiado-estornos', 'fiado-abatimentos', 'vendas', 'despesas', 'estoque'];
 
     private string $inicio = '';
 
@@ -57,6 +60,7 @@ final class ListAuditTrail
             'ordens' => $this->ordens(),
             'pagamentos' => $this->pagina(Payment::query()->with('recordedBy'), 'occurred_at', 'recorded_by_user_id',
                 fn (Payment $p): array => $this->linha($p->occurred_at, $p->recordedBy?->name, $p->type->label().' de '.$p->amount->format(), $p->method->label().($p->reason ? ' · Motivo: '.$p->reason : ''), null)),
+            'fiado', 'fiado-estornos', 'fiado-abatimentos' => $this->fiado($fonte),
             'vendas' => $this->pagina(StoreSale::query()->with('recordedBy'), 'sold_at', 'recorded_by_user_id',
                 fn (StoreSale $v): array => $this->linha($v->sold_at, $v->recordedBy?->name, 'Venda: '.$v->quantity.' × '.$v->description, $v->amount->format().($v->voided_at ? ' · anulada: '.$v->voided_reason : ''), null)),
             'despesas' => $this->pagina(StoreExpense::query()->with('recordedBy'), 'spent_at', 'recorded_by_user_id',
@@ -103,6 +107,19 @@ final class ListAuditTrail
 
         return new Paginator(array_map(fn (SecurityEvent $e): array => $this->linha($e->occurred_at, $e->user_id === null ? null : $nomes->get($e->user_id), AuditLabels::security($e->type), '', null), $p->items()),
             $p->total(), $p->perPage(), $p->currentPage());
+    }
+
+    /** @return Paginator<int, Linha> fiado recebido, estornado (D-78) ou abatido (D-72), sem o nome do cliente */
+    private function fiado(string $fonte): Paginator
+    {
+        return match ($fonte) {
+            'fiado' => $this->pagina(CustomerDebtReceipt::query()->with('recordedBy'), 'occurred_at', 'recorded_by_user_id',
+                fn (CustomerDebtReceipt $r): array => $this->linha($r->occurred_at, $r->recordedBy?->name, 'Fiado recebido: '.$r->amount->format(), $r->method->label(), null)),
+            'fiado-estornos' => $this->pagina(CustomerDebtReceiptReversal::query()->with(['recordedBy', 'receipt']), 'created_at', 'recorded_by_user_id',
+                fn (CustomerDebtReceiptReversal $e): array => $this->linha($e->created_at, $e->recordedBy?->name, 'Fiado estornado: '.$e->receipt->amount->format(), $e->receipt->method->label().' · Motivo: '.$e->reason, null)),
+            default => $this->pagina(CustomerDebtWriteoff::query()->with('recordedBy'), 'created_at', 'recorded_by_user_id',
+                fn (CustomerDebtWriteoff $a): array => $this->linha($a->created_at, $a->recordedBy?->name, 'Fiado abatido: '.$a->amount->format(), 'Motivo: '.$a->reason, null)),
+        };
     }
 
     /** @return Paginator<int, Linha> */

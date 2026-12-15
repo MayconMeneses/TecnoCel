@@ -32,7 +32,9 @@ final class StoreOperationsCalculator
             $liquido(StoreSale::class, 'sold_at', 'amount')->subtract($liquido(StoreSale::class, 'sold_at', 'credit_amount')),
             $liquido(StoreSale::class, 'sold_at', 'cost_amount'),
             $liquido(StoreExpense::class, 'spent_at', 'amount'),
-            self::soma($noPeriodo(CustomerDebtReceipt::query(), 'occurred_at'), 'amount'),
+            // D-78: o estorno sai na data dele, pelo valor do recebimento.
+            self::soma($noPeriodo(CustomerDebtReceipt::query(), 'occurred_at'), 'amount')
+                ->subtract(self::soma(CustomerDebtReceipt::query()->whereHas('reversal', fn (Builder $q) => $noPeriodo($q, 'created_at')), 'amount')),
         );
     }
 

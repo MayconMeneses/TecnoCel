@@ -69,6 +69,19 @@ test('venda fiada em parte, pesquisa na aba Fiado e recebimento de uma parte', a
     await pago.getByText('Ver histórico').click();
     await expect(pago.locator('[data-evento="quitado"]')).toContainText('Fiado quitado');
     await pago.screenshot({ path: './out/capturas/fiado-historico-375.png' });
+    // D-78: estorno de um recebimento pelo historico, que fica aberto; o valor volta para o fiado.
+    await pago.locator('[data-evento="pagamento"]', { hasText: 'R$ 40,00' }).getByRole('button', { name: 'Estornar', exact: true }).click();
+    const estorno = pago.locator('[data-fiado-estornar]');
+    await expect(estorno).toBeVisible();
+    await estorno.getByLabel('Motivo do estorno').fill('Valor lançado errado');
+    await pago.screenshot({ path: './out/capturas/fiado-estorno-375.png' });
+    await estorno.getByRole('button', { name: 'Estornar recebimento' }).click();
+    await expect(page.getByText('Recebimento de R$ 40,00 estornado. O valor voltou para o fiado.')).toBeVisible();
+    await page.getByLabel('Situação').selectOption('abertos');
+    await expect(cliente.locator('[data-fiado-total]')).toHaveText('R$ 40,00');
+    await cliente.getByText('Ver histórico').click();
+    await expect(historico.locator('[data-evento="estorno"]')).toContainText('Estorno (Dinheiro): Valor lançado errado');
+    await cliente.screenshot({ path: './out/capturas/fiado-estornado-375.png' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 

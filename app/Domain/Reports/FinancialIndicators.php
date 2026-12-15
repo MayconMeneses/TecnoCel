@@ -58,7 +58,8 @@ final class FinancialIndicators
     {
         $sql = self::PARAMS.<<<'SQL'
             SELECT COALESCE(sum(d.amount
-                     - COALESCE((SELECT sum(r.amount) FROM customer_debt_receipts r WHERE r.store_id = d.store_id AND r.debt_id = d.id AND r.occurred_at < p.ate), 0)
+                     - COALESCE((SELECT sum(r.amount) FROM customer_debt_receipts r WHERE r.store_id = d.store_id AND r.debt_id = d.id AND r.occurred_at < p.ate
+                         AND NOT EXISTS (SELECT 1 FROM customer_debt_receipt_reversals v WHERE v.store_id = r.store_id AND v.receipt_id = r.id AND v.created_at < p.ate)), 0)
                      - COALESCE((SELECT sum(w.amount) FROM customer_debt_writeoffs w WHERE w.store_id = d.store_id AND w.debt_id = d.id AND w.created_at < p.ate), 0)), 0)::numeric(14,2) AS total
             FROM customer_debts d, p
             WHERE d.store_id = p.loja AND d.opened_at < p.ate AND NOT (d.closed_reason IS NOT DISTINCT FROM 'venda_anulada' AND d.closed_at < p.ate)
@@ -70,7 +71,7 @@ final class FinancialIndicators
     /**
      * D-67: acrescimo pago pelos clientes no cartao e taxa estimada das maquininhas no periodo, ao lado do faturamento
      * (nao entram nele). Somam pagamentos da OS, vendas avulsas nao anuladas e fechamentos do carrinho com alguma linha
-     * nao anulada. Estorno nao desconta o acrescimo (a maquininha estorna a parte).
+     * nao anulada, mais o fiado recebido no cartao. Estorno nao desconta o acrescimo (a maquininha estorna a parte).
      *
      * @return array{surcharge: Money, fee: Money}
      */
@@ -87,6 +88,9 @@ final class FinancialIndicators
               SELECT c.card_surcharge, c.card_fee FROM store_checkouts c, p
                WHERE c.store_id = p.loja AND c.created_at >= p.de AND c.created_at < p.ate AND c.card_machine_id IS NOT NULL
                  AND EXISTS (SELECT 1 FROM store_sales v WHERE v.store_id = c.store_id AND v.checkout_id = c.id AND v.voided_at IS NULL)
+              UNION ALL
+              SELECT r.card_surcharge, r.card_fee FROM customer_debt_receipts r, p
+               WHERE r.store_id = p.loja AND r.occurred_at >= p.de AND r.occurred_at < p.ate AND r.card_machine_id IS NOT NULL
             )
             SELECT COALESCE(sum(s), 0)::numeric(14,2) AS surcharge, COALESCE(sum(f), 0)::numeric(14,2) AS fee FROM t
             SQL;

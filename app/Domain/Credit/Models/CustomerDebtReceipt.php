@@ -9,6 +9,7 @@ use App\Support\Money\MoneyCast;
 use App\Support\Tenancy\BelongsToStore;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -44,6 +45,12 @@ final class CustomerDebtReceipt extends Model
     public function recordedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by_user_id');
+    }
+
+    /** @return HasOne<CustomerDebtReceiptReversal, $this> */
+    public function reversal(): HasOne
+    {
+        return $this->hasOne(CustomerDebtReceiptReversal::class, 'receipt_id');
     }
 
     /** @return array<string, mixed> */

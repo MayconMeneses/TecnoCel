@@ -63,6 +63,7 @@ final class CardMachines extends Component
     public function save(SaveCardMachine $gravar): void
     {
         $this->machineMessage = '';
+        $this->resetErrorBag();
         try {
             $m = $gravar->handle($this->ator(), $this->editing, $this->nickname, $this->provider, $this->model, $this->debit, $this->credit, $this->active);
             $this->machineMessage = 'Maquininha '.$m->nickname.' salva. As taxas valem a partir de agora.';

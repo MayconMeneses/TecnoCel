@@ -47,7 +47,7 @@ final class CreditLedger
             SELECT 'debt' AS kind, d.id, d.public_id AS debt_public_id, NULL AS order_public_id, c.public_id AS customer_public_id, c.name AS customer, c.address AS customer_address,
                    d.description AS what, d.opened_at, d.due_on, d.closed_at, d.amount,
                    (d.amount
-                    - COALESCE((SELECT sum(r.amount) FROM customer_debt_receipts r WHERE r.store_id = d.store_id AND r.debt_id = d.id), 0)
+                    - COALESCE((SELECT sum(r.amount) FROM customer_debt_receipts r WHERE r.store_id = d.store_id AND r.debt_id = d.id AND NOT EXISTS (SELECT 1 FROM customer_debt_receipt_reversals v WHERE v.store_id = r.store_id AND v.receipt_id = r.id)), 0)
                     - COALESCE((SELECT sum(w.amount) FROM customer_debt_writeoffs w WHERE w.store_id = d.store_id AND w.debt_id = d.id), 0))::numeric(14,2) AS balance
             FROM customer_debts d JOIN customers c ON c.store_id = d.store_id AND c.id = d.customer_id
             WHERE d.store_id = ? AND lower(c.name) LIKE ? AND d.closed_reason IS DISTINCT FROM 'venda_anulada'

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * cada abatimento com o motivo; e a data em que foi quitado. Fiado de OS: a entrega com o valor cobrado e os pagamentos
  * e estornos da OS. Leitura so, store_id explicito (camada Reports).
  *
- * @phpstan-type Evento array{date: CarbonImmutable, kind: string, label: string, amount: ?Money}
+ * @phpstan-type Evento array{date: CarbonImmutable, kind: string, label: string, amount: ?Money, receiptId?: string}
  */
 final class CreditTimeline
 {
@@ -50,9 +50,23 @@ final class CreditTimeline
             'date' => $item['openedAt'], 'kind' => 'compra', 'amount' => $total,
             'label' => 'Compra: '.$item['what'].' · total '.$total->format().($naHora->isPositive() ? ', pago na hora '.$naHora->format() : '').', no fiado '.$item['amount']->format(),
         ]];
-        foreach (DB::select('SELECT occurred_at, amount, method FROM customer_debt_receipts WHERE store_id = ? AND debt_id = ? ORDER BY occurred_at, id', [$loja, $dividaId]) as $r) {
-            $eventos[] = ['date' => $this->data($r->occurred_at), 'kind' => 'pagamento', 'amount' => Money::fromDecimalString((string) $r->amount),
-                'label' => 'Pagamento ('.(PaymentMethod::tryFrom((string) $r->method)?->label() ?? (string) $r->method).')'];
+        $recebimentos = DB::select(<<<'SQL'
+            SELECT r.public_id, r.occurred_at, r.amount, r.method, v.created_at AS reversed_at, v.reason
+            FROM customer_debt_receipts r
+            LEFT JOIN customer_debt_receipt_reversals v ON v.store_id = r.store_id AND v.receipt_id = r.id
+            WHERE r.store_id = ? AND r.debt_id = ? ORDER BY r.occurred_at, r.id
+            SQL, [$loja, $dividaId]);
+        foreach ($recebimentos as $r) {
+            $forma = PaymentMethod::tryFrom((string) $r->method)?->label() ?? (string) $r->method;
+            $valor = Money::fromDecimalString((string) $r->amount);
+            $evento = ['date' => $this->data($r->occurred_at), 'kind' => 'pagamento', 'amount' => $valor, 'label' => 'Pagamento ('.$forma.')'];
+            if ($r->reversed_at === null) {
+                $eventos[] = [...$evento, 'receiptId' => (string) $r->public_id];
+
+                continue;
+            }
+            $eventos[] = $evento;
+            $eventos[] = ['date' => $this->data($r->reversed_at), 'kind' => 'estorno', 'amount' => $valor, 'label' => 'Estorno ('.$forma.'): '.$r->reason];
         }
         foreach (DB::select('SELECT created_at, amount, reason FROM customer_debt_writeoffs WHERE store_id = ? AND debt_id = ? ORDER BY created_at, id', [$loja, $dividaId]) as $w) {
             $eventos[] = ['date' => $this->data($w->created_at), 'kind' => 'abatimento', 'amount' => Money::fromDecimalString((string) $w->amount), 'label' => 'Abatido: '.$w->reason];

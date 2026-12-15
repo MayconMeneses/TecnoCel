@@ -22,7 +22,7 @@ final class Index extends Component
 {
     public const FONTES = [
         'alteracoes' => 'Alterações de cadastro', 'acessos' => 'Acessos e segurança', 'ordens' => 'Ordens de serviço',
-        'pagamentos' => 'Pagamentos', 'vendas' => 'Vendas', 'despesas' => 'Despesas', 'estoque' => 'Estoque',
+        'pagamentos' => 'Pagamentos', 'fiado' => 'Fiado recebido', 'fiado-estornos' => 'Fiado estornado', 'fiado-abatimentos' => 'Fiado abatido', 'vendas' => 'Vendas', 'despesas' => 'Despesas', 'estoque' => 'Estoque',
     ];
 
     #[Url]

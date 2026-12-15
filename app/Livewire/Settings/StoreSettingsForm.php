@@ -41,6 +41,8 @@ final class StoreSettingsForm extends Component
 
     public function save(UpdateStoreSettings $update): void
     {
+        $this->message = '';
+        $this->resetErrorBag();
         try {
             $update->handle($this->actor(), $this->tradeName, $this->legalName, $this->taxId, $this->phone, $this->address);
             $this->message = 'Dados da loja salvos.';

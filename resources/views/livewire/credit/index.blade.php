@@ -59,10 +59,15 @@
                             <details class="fiado-historico" data-fiado-historico wire:ignore.self wire:key="historico-{{ $i['key'] }}">
                                 <summary>Ver histórico</summary>
                                 <ol>
-                                    @foreach ($i['timeline'] as $e)
-                                        <li class="lancamento-linha" data-evento="{{ $e['kind'] }}">
-                                            <span><time datetime="{{ $e['date']->toIso8601String() }}">{{ $e['date']->format('d/m/Y H:i') }}</time> · {{ $e['label'] }}</span>
-                                            @if ($e['amount'] !== null) <strong>{{ $e['amount']->format() }}</strong> @endif
+                                    @foreach ($i['timeline'] as $n => $e)
+                                        <li wire:key="evento-{{ $i['key'] }}-{{ $n }}" data-evento="{{ $e['kind'] }}">
+                                            <div class="lancamento-linha">
+                                                <span><time datetime="{{ $e['date']->toIso8601String() }}">{{ $e['date']->format('d/m/Y H:i') }}</time> · {{ $e['label'] }}</span>
+                                                @if ($e['amount'] !== null) <strong>{{ $e['amount']->format() }}</strong> @endif
+                                            </div>
+                                            @if ($canRefund && isset($e['receiptId']))
+                                                @include('livewire.credit.estornar', ['recebimento' => $e['receiptId']])
+                                            @endif
                                         </li>
                                     @endforeach
                                 </ol>
