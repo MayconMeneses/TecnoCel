@@ -23,7 +23,7 @@
         {{-- D-70/D-76: sempre na tela; escrever marca "cliente informou". Guardada criptografada, vista so pelo tecnico da OS e pelo administrador, apagada no fim da garantia (D-71). --}}
         <p data-campo-desbloqueio>
             <label for="unlock-code">Senha de desbloqueio: numérica, padrão ou letras (opcional)</label>
-            <input id="unlock-code" type="text" wire:model.blur="unlockCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-describedby="unlock-code-dica" placeholder="Ex.: 1234, 1-4-7-8-9 ou abcd">
+            <input id="unlock-code" type="text" wire:model.blur.live="unlockCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-describedby="unlock-code-dica" placeholder="Ex.: 1234, 1-4-7-8-9 ou abcd">
             <span class="dica" id="unlock-code-dica">Padrão: os pontos de 1 a 9, como no teclado do telefone. Escrever aqui já marca que o cliente informou o desbloqueio. Fica protegida: só o técnico da ordem e o administrador veem, e ela é apagada no fim da garantia do conserto.</span>
             @error('unlockCode') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
