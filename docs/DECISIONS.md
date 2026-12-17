@@ -88,6 +88,12 @@ Convenções:
 | D-75 | Carrinho guardado até finalizar ou desistir, com o botão "Desistir da venda" (muda o "Fora" da D-74) | IMPLEMENTADO |
 | D-76 | Campo da senha de desbloqueio sempre na entrada da OS; escrever marca "cliente informou" (muda a D-70) | IMPLEMENTADO |
 | D-77 | Entrega com dia e hora e aviso 60 minutos antes, com opção de som | IMPLEMENTADO |
+| D-79 | Master único com escolha do sistema; o Tecnocel passa a ser administrado pelo Master (muda a D-07, D-13 e D-23) | DECIDIDO |
+| D-80 | Cada loja é um cliente do Master; um banco com RLS mantido; cadastro da loja por chamada assinada | DECIDIDO |
+| D-81 | Modo Suporte sem permissão prévia, no protocolo do Master; OS só leitura | DECIDIDO |
+| D-82 | Financeiro, dados dos clientes e configurações fechados ao suporte até a loja liberar | DECIDIDO |
+| D-83 | Equipe do Master com acesso por sistema e segundo passo obrigatório para o Tecnocel | DECIDIDO |
+| D-84 | Mensalidade com valor por loja, cobrada pelo Mercado Pago do Master | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -811,3 +817,46 @@ Modelo para nova entrada:
 - **Dívida:** o valor volta para o fiado e a dívida quitada reabre. A venda que já teve recebimento continua sem anulação, mesmo com ele estornado.
 - **Onde:** aba Fiado, "Ver histórico", botão "Estornar" ao lado do recebimento. A Auditoria ganhou "Fiado recebido", "Fiado estornado" e "Fiado abatido", sem o nome do cliente. Estorno alto entra no alerta de estorno (D-32).
 - **Migração:** `2026_12_12_100000`, livro novo `customer_debt_receipt_reversals`.
+
+## D-79 — Master único com escolha do sistema
+
+- **Status / data:** DECIDIDO, 2026-12-17. Não implementado.
+- **Pedido do dono (2026-12-17):** um só Master, o que já existe para os restaurantes (`SaaS Restaurante\Master`), com a escolha do sistema depois do login, para ver os clientes e fazer manutenção. Plano: `docs/plan/MASTER_LOJAS.md`; contrato: `docs/PLATFORM_API.md`; lacuna G-33.
+- **Decisão:** o Tecnocel passa a ser administrado pelo Master: cadastro de lojas, suspensão, reativação, MFA perdido, saúde, cobrança e suporte. Depois do login, o Master mostra os sistemas (Comandiva, Tecnocel e futuros) e cada um abre a sua área.
+- **Muda:** a D-13 e a D-23 (administração só por artisan, sem painel nem `platform_admins`): o painel web e as contas de administrador ficam no Master, fora do Tecnocel. Os comandos `platform:*` continuam como caminho de emergência no servidor. A D-07 muda pela D-81 e pela D-82.
+- **Escopo:** "painel web da plataforma" e "cobrança de planos" saem da lista de fora do escopo do AGENTS.md, só na forma descrita aqui e na D-84.
+
+## D-80 — Cada loja é um cliente do Master; um banco mantido
+
+- **Status / data:** DECIDIDO, 2026-12-17. Não implementado.
+- **Decisão:** o modelo de dados do Tecnocel não muda: um banco, lojas isoladas por `store_id` e RLS forçada (D-01, D-08). No Master, cada loja é um cliente com `systemKey = tecnocel` e chave de API própria; todas as lojas usam o mesmo endereço do Tecnocel. O Tecnocel guarda a chave de cada loja cifrada com a APP_KEY.
+- **Cadastro:** o Master chama `POST /platform/stores` no Tecnocel, assinado com HMAC-SHA256 (data, número único, validade de 60 s, segredo só nos dois `.env`). O Tecnocel cria loja, configurações e o primeiro administrador numa transação, com o papel de banco novo `tecnocel_platform` (não lê OS, clientes, pagamentos nem anexos). A senha temporária volta uma vez e o Master mostra uma vez; o primeiro acesso exige troca de senha e MFA (como na D-13). Repetir o pedido não duplica.
+- **Alternativa descartada:** uma instalação por loja, como os restaurantes (memória da VPS e manutenção multiplicadas por loja).
+
+## D-81 — Modo Suporte
+
+- **Status / data:** DECIDIDO, 2026-12-17. Não implementado.
+- **Decisão:** o dono entra numa loja pelo Master sem a loja dar permissão antes. Segue o protocolo do Master (link de uso único válido por 3 min, `support.redeem`, `support.checkSession` com 15 s de cache e queda se o Master não responder, `support.logWrite` antes de cada escrita, `support.end`). A sessão de suporte é própria, não usa a conta de ninguém da loja, dura o que o Master definir e mostra a faixa "Suporte Tecnocel ativo" em todas as telas.
+- **O que o suporte faz:** vê e corrige cadastros. Não altera OS: na OS o dono orienta e o cliente faz. Bloqueados: usuários e permissões, estornos, apagar ou exportar clientes, cobrança e WhatsApp. O bloqueio fica nas Policies do servidor, não só na tela. O modo leitura do Master também é respeitado.
+- **Registro:** entrada, saída e cada alteração na Auditoria da loja, com o e-mail de quem do suporte fez, além da auditoria do Master.
+- **Muda:** a D-07 (operador sem acesso a dados de clientes), dentro dos limites da D-82.
+- **LGPD:** a loja é a controladora e o Tecnocel o operador; o contrato com a loja e a política de privacidade precisam prever o acesso de suporte. Texto jurídico com o dono.
+
+## D-82 — Áreas fechadas ao suporte até a loja liberar
+
+- **Status / data:** DECIDIDO, 2026-12-17. Não implementado.
+- **Decisão:** em sessão de suporte, ficam fechados o financeiro (caixa, vendas, pagamentos, fiado, despesas e relatórios de dinheiro), os dados dos clientes (nome e telefone aparecem mascarados nas telas abertas) e as configurações da loja (empresa, Pix, maquininhas, WhatsApp e garantia).
+- **Liberação:** o administrador da loja, no próprio aparelho, vê "O suporte está conectado" e libera cada área com a própria senha. A liberação vale só até o fim daquela sessão de suporte, pode ser desfeita a qualquer momento e é só de leitura: quem altera é o cliente, acompanhando.
+
+## D-83 — Equipe do Master por sistema e segundo passo obrigatório
+
+- **Status / data:** DECIDIDO, 2026-12-17. Não implementado.
+- **Decisão:** no Master, cada membro da equipe tem acesso só aos sistemas marcados; o dono vê todos. Para entrar na área do Tecnocel, o segundo passo atual do Master (pergunta e código de 4 dígitos) é obrigatório.
+- **Risco aceito pelo dono:** esse segundo passo é mais fraco que um aplicativo autenticador. Compensações: subdomínio privado do Master, limite de tentativas, D-82, OS só leitura, alerta no Telegram a cada entrada de suporte e registro na Auditoria da loja.
+
+## D-84 — Mensalidade por loja
+
+- **Status / data:** DECIDIDO, 2026-12-17. Não implementado.
+- **Decisão:** o Master define o valor da mensalidade de cada loja (próprio por loja, sobre um plano único "Tecnocel" com todos os recursos) e cobra pelo Mercado Pago, com a mesma assinatura e os mesmos estados dos restaurantes. O Tecnocel busca a licença de cada loja a cada 5 min, guarda o último resultado e segue funcionando com ele se o Master cair (fail-open). Assinatura encerrada, cancelada ou suspensa bloqueia a loja, menos a tela "Sua mensalidade", que o administrador da loja vê com valor, vencimento, situação e link de pagamento. A suspensão por falta de pagamento é feita pelo dono no Master.
+- **Dinheiro:** o valor fica no Master; no Tecnocel, só exibição, com a classe `Money`, sem `float`.
+- **Fora:** planos com recursos diferentes, nota fiscal e e-mail de cobrança.

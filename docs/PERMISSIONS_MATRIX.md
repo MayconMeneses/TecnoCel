@@ -206,3 +206,4 @@ Detalhes:
 | Pagamento retroativo | Fora da v1 (hora do servidor). A permissão existe, a tela não. |
 | Atendente e cancelamento de OS | Não cancela. Só ADM. |
 | Segregação de funções (aprovar orçamento, entregar, registrar pagamento) | DECIDIDO (D-27, 2026-11-14): a mesma pessoa pode fazer as três; o autor fica em service_order_events/security_events. |
+| Sessão de suporte pelo Master (D-81, D-82) | DECIDIDO, não implementado: vê e corrige cadastros; OS só leitura; sem usuários, estornos, apagar ou exportar clientes, cobrança e WhatsApp; financeiro, dados dos clientes e configurações só com liberação do administrador da loja e só leitura. Quando implementado, entra na seção 4 com o teste. |

@@ -287,6 +287,12 @@ Seguem abertos: validação jurídica (G-13, G-15), retenção (G-16), preços e
 - **D-54, excluir cliente:** escolhas do dono: cliente sem nenhuma OS é apagado de vez; cliente com OS é anonimizado (nome, telefone e dados pessoais trocados por "Cliente removido"), e as OS e os lançamentos de dinheiro ficam, sem identificar a pessoa; só administrador, com senha recente e motivo, registrado em security_events.
 - **Precisa de decisão do dono:** só a biblioteca da câmera e o ajuste da CSP, no lote D-53.
 
+### G-33 — Master único com a área "Lojas de celular" (2026-12-17)
+
+- **Pedido do dono:** um só Master (o dos restaurantes, `SaaS Restaurante\Master`) com a escolha do sistema depois do login: Restaurantes ou Lojas de celular. Na área de lojas: cadastrar cliente novo com o sistema pronto e separado, ver as lojas, entrar para dar suporte e fazer manutenção.
+- **Conflita com:** D-07 (operador sem dados de clientes), D-13 e D-23 (só artisan, sem painel nem `platform_admins`) e o escopo do AGENTS.md (painel web da plataforma fora). O pedido do dono reabre essas decisões.
+- **Plano:** `docs/plan/MASTER_LOJAS.md`. **Escolhas do dono (2026-12-17):** um banco com RLS; suporte entra sem pedir, sem alterar OS; financeiro, dados dos clientes e configurações só com liberação da loja e só leitura; segundo fator atual do Master; mensalidade definida e cobrada por loja. **Confirmado também:** cada loja é um cliente do Master, permissões por sistema e segundo passo obrigatório para o Tecnocel. Falta registrar as decisões D-79 em diante (fase 0).
+
 ## Impacto da decisão multiempresa (G-01)
 
 
