@@ -1,6 +1,12 @@
 # Estado do projeto Tecnocel
 
-Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-11-19 (lotes 6.3 a 6.7, EV-6.3 a EV-6.7 e T-15; lote 6.2 e Podman, EV-6.2 e T-14; lote 6.1, EV-6.1; pré-gate da Fase 5, EV-PREGATE-5; lote 5.4, EV-5.4; lote 5.3, EV-5.3; lote 5.2, EV-5.2; catálogo de indicadores aprovado, D-29; pré-gate da Fase 4, EV-PREGATE-4; lotes 4.1 e 4.4, EV-4.1 e EV-4.4; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
+## Situação atual — 17/12/2026
+
+- O sistema já está em uso por um cliente, conforme informação confirmada pelo responsável do projeto.
+- Essa atualização registra o estágio de uso, mas não declara encerrados os gates, auditorias ou ressalvas técnicas documentados no histórico. Eles permanecem válidos até serem atualizados com novas evidências.
+- Nenhum dado ou acesso ao ambiente do cliente é publicado neste repositório.
+
+Controle de continuidade (§41). Atualizar ao fim de cada etapa. Última atualização: 2026-12-17 (situação operacional; histórico técnico atualizado até 2026-12-10) (lotes 6.3 a 6.7, EV-6.3 a EV-6.7 e T-15; lote 6.2 e Podman, EV-6.2 e T-14; lote 6.1, EV-6.1; pré-gate da Fase 5, EV-PREGATE-5; lote 5.4, EV-5.4; lote 5.3, EV-5.3; lote 5.2, EV-5.2; catálogo de indicadores aprovado, D-29; pré-gate da Fase 4, EV-PREGATE-4; lotes 4.1 e 4.4, EV-4.1 e EV-4.4; pré-gate da Fase 3, EV-PREGATE-3; lotes 3.1 a 3.5, EV-3.1 a EV-3.5; pré-gate da Fase 2, EV-PREGATE-2; lotes 2.7 e 2.8, EV-2.7 e EV-2.8; vazamento de conexões, EV-FIX-02; ambiente sem Docker no WSL, T-13).
 
 Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data. DESCONHECIDO = não verificado.
 

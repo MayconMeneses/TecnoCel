@@ -2,6 +2,8 @@
 
 Sistema comercial multiempresa de loja de celular (venda e conserto), com foco inicial na assistência técnica: ordens de serviço, orçamento, aprovação, entrega, financeiro, garantia, WhatsApp e relatórios. Cada loja tem os dados isolados das demais.
 
+> **Situação atual:** em uso por um cliente. Não publicamos neste repositório dados nem acesso ao ambiente do cliente.
+
 Estado do projeto: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## Stack
