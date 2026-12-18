@@ -2,7 +2,7 @@
 
 Sistema comercial multiempresa de loja de celular (venda e conserto), com foco inicial na assistência técnica: ordens de serviço, orçamento, aprovação, entrega, financeiro, garantia, WhatsApp e relatórios. Cada loja tem os dados isolados das demais.
 
-Estado do projeto: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). Regras para quem trabalha no código: [AGENTS.md](AGENTS.md).
+Estado do projeto: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## Stack
 
@@ -62,7 +62,7 @@ docker compose exec node npm audit                    # vulnerabilidades JS
 docker run --rm -v "${PWD}:/repo" zricethezav/gitleaks:latest dir /repo --config /repo/.gitleaks.toml --no-banner
 ~~~
 
-Resultados registrados em [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md).
+Os resultados de cada execução ficam registrados fora do repositório público.
 
 ## Migrations
 
@@ -81,7 +81,7 @@ docker compose run --rm migrate
 
 Prompt e rastreabilidade em `docs/requirements/`, decisões em `docs/DECISIONS.md` e `docs/decisions/TECHNICAL.md`, arquitetura em `docs/ARCHITECTURE.md`, plano em `docs/IMPLEMENTATION_PLAN.md` e `docs/plan/`, estado em `docs/PROJECT_STATUS.md`.
 
-Operação: [backup e restauração](docs/BACKUP_RECOVERY.md), [implantação, atualização e rollback](docs/DEPLOYMENT.md), [resposta a incidentes](docs/INCIDENT_RESPONSE.md) e [guia de uso para as lojas](docs/TRAINING.md).
+Guia de uso para as lojas em [docs/TRAINING.md](docs/TRAINING.md). Os documentos de operação (servidor, backup e incidentes) ficam fora do repositório público.
 
 ## Backup e alertas
 
@@ -90,7 +90,7 @@ docker compose --profile backup run --rm backup             # backup cifrado com
 docker compose run --rm app php artisan security:scan-alerts # o scheduler já roda a cada 5 minutos
 ~~~
 
-Restauração, chaves e ensaio completo (`sh scripts/backup/drill.sh`, no Podman) em [docs/BACKUP_RECOVERY.md](docs/BACKUP_RECOVERY.md). Ensaio de rollback das migrations: `sh scripts/deploy/rollback-drill.sh`.
+Ensaio completo de restauração: `sh scripts/backup/drill.sh`, no Podman. Ensaio de rollback das migrations: `sh scripts/deploy/rollback-drill.sh`.
 
 ## Logomarca (D-36)
 
@@ -143,3 +143,7 @@ sh scripts/podman/compose.sh down
 Os scripts copiam o projeto para `~/tecnocel-podman` (fora do OneDrive) e rodam lá; o site fica em http://localhost:8080.
 
 Na volta ao Docker Desktop, recrie uma vez o volume do vendor (a imagem do PHP agora roda sem root): `docker volume rm tecnocel_vendor` antes do `docker compose up`.
+
+## Licença
+
+Código público apenas para consulta, com todos os direitos reservados. Veja [LICENSE](LICENSE).

@@ -35,3 +35,13 @@ yarn-error.log
 Thumbs.db
 .DS_Store
 *.swp
+
+# Documentos internos de operacao e seguranca: ficam so na maquina do dono, fora do repositorio publico
+/AGENTS.md
+/docs/evidence/
+/docs/TEST_EVIDENCE.md
+/docs/DEPLOYMENT.md
+/docs/BACKUP_RECOVERY.md
+/docs/INCIDENT_RESPONSE.md
+/docs/HOSTING_EVALUATION.md
+/docs/THREAT_MODEL.md
