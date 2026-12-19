@@ -49,17 +49,30 @@ Cabeçalhos:
 Corpo:
 ```json
 { "clientId": 42, "storeName": "Loja Exemplo", "adminName": "Fulano", "adminEmail": "fulano@exemplo.com",
-  "apiKey": "rk_live_<64 hex>" }
+  "apiKey": "rk_live_<64 hex>", "operator": "master.3" }
 ```
 
+`operator` identifica a conta do Master que pediu (`master.<id>`, 2 a 40 caracteres `[A-Za-z0-9._-]`). Vai dentro do
+corpo assinado e nunca é um e-mail, para não pôr dado pessoal na auditoria da loja.
+
 Respostas:
-- `201 {"storeId": 7, "temporaryPassword": "..."}`: loja, configurações padrão, administrador e ligação criados numa
-  transação, com o papel `tecnocel_platform`; o evento vai para `security_events` com o e-mail do administrador do
-  Master (enviado em `X-Tecnocel-Operator`). A senha temporária não é guardada em lugar nenhum além do hash.
-- `200 {"storeId": 7, "temporaryPassword": null}`: o mesmo `clientId` já foi cadastrado (repetição não duplica).
-- `401`: assinatura, data ou nonce inválidos (sem detalhe do motivo).
-- `409`: e-mail de login já usado em outra loja.
-- `422`: campos inválidos.
+- `201 {"storeId": 7, "temporaryPassword": "..."}`: loja, administrador (troca de senha obrigatória no primeiro
+  acesso) e ligação criados numa transação, com o papel `tecnocel_platform`. A chave `apiKey` fica cifrada com a
+  `APP_KEY`. As configurações da loja nascem na primeira gravação, como no cadastro pelo artisan. O evento
+  `store_provisioned` vai para `security_events` com `operator`. A senha temporária só existe na resposta; o Tecnocel
+  guarda o hash.
+- `200 {"storeId": 7, "temporaryPassword": ...}`: reenvio. O mesmo `clientId` já existe: a loja não é duplicada, a
+  chave guardada é trocada pela nova e, se o administrador nunca entrou, ele ganha senha temporária nova (senão
+  `null` e a senha dele fica igual). Evento `store_provision_resent`.
+- `401`: assinatura, data ou nonce inválidos, ou segredo do servidor ausente (sem detalhe do motivo; o motivo vai para
+  `security_events` como `platform_request_rejected`).
+- `409 {"message","code"}`: `email_taken` (e-mail de login já usado, sem diferença de maiúsculas) ou
+  `store_name_taken` (nome de loja já usado).
+- `422 {"message","errors"}`: campos inválidos.
+- `429`: mais de 10 pedidos por minuto.
+
+O Master grava a chave nova do lado dele só depois de `200` ou `201`, para os dois lados nunca ficarem com chaves
+diferentes. Segredo: `TECNOCEL_PROVISION_SECRET` no Tecnocel e no Master, com 32 caracteres ou mais.
 
 Só aceito pela rede interna do Docker ou pelo IP do Master (configuração do servidor web), com limite de 10 por minuto.
 
@@ -67,14 +80,22 @@ Só aceito pela rede interna do Docker ou pelo IP do Master (configuração do s
 
 | Rota | Resposta |
 | --- | --- |
-| `GET /readyz` | `200 {"ok":true}`; `503` se o banco estiver fora |
-| `GET /version` | `{"version","commit"}` |
+| `GET /readyz` | `200 {"ok":true}`; `503 {"ok":false}` se o banco estiver fora |
+| `GET /version` | `{"version","commit"}`; `commit` vem de `APP_COMMIT` (7 a 40 hex) ou `null` |
 | `POST /api/webhooks/license-refresh` | Sem autenticação, limite de 5 por minuto; só antecipa a tarefa de licença; `202` |
 | `GET /suporte/entrar` | Página que lê o token do fragmento `#token=sup_<64 hex>` e chama `support.redeem` por POST ao próprio Tecnocel |
 | `GET /mensalidade` | Retorno do Mercado Pago (`planReturnPath` do sistema `tecnocel` no Master) |
 
 Suspender, reativar e refazer MFA também viram rotas assinadas como em 3.1 (`POST /platform/stores/{id}/suspend`,
-`/reactivate`, `/reset-mfa`), com o mesmo esquema de cabeçalhos.
+`/reactivate`, `/reset-mfa`), com o mesmo esquema de cabeçalhos. Ainda não existem: ficam para uma fase seguinte.
+
+### 3.3 Licença (o Tecnocel consulta o Master)
+
+A cada 5 minutos, `platform:license-sync` chama `sync.mySnapshot` em `SAAS_CORE_URL` com a chave de cada loja ligada
+(HTTPS obrigatório; `SAAS_CORE_ALLOW_HTTP` só para teste local), sempre fora de transação, com 5 s de limite e sem
+seguir redirecionamento. O webhook `license-refresh` só antecipa essa tarefa. Se o Master falhar, a última licença
+gravada continua valendo e só a falha é anotada (`last_failure_code`). Loja que nunca recebeu licença continua sem
+bloqueio (falha aberta). Por enquanto a licença só é guardada: nada no Tecnocel bloqueia por ela.
 
 ## 4. Regras do Tecnocel por cima do Master em suporte (D-81, D-82)
 
@@ -89,5 +110,5 @@ Suspender, reativar e refazer MFA também viram rotas assinadas como em 3.1 (`PO
 - Tecnocel: assinatura errada, vencida e nonce repetido recusados; `logWrite` recusado impede a escrita; Master fora do
   ar derruba a sessão de suporte e mantém a licença; papel `tecnocel_platform` sem acesso a tabelas de clientes.
 - Master: cliente `tecnocel` recebe o snapshot do plano "Tecnocel"; o adaptador de cadastro assina e trata 200, 201,
-  401, 409 e 422.
+  401, 409 e 422 (`server/tecnocel-provision.test.ts`).
 - Ponta a ponta na homologação antes de cada entrega.

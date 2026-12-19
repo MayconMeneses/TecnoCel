@@ -341,6 +341,12 @@ Fontes locais (somente leitura, CONFIRMADO): Reparo360/docs/product/REGRAS_NEGOC
 | Máquina de estados (11 estados, matriz papel x ação) | Referência | Prompt tem 8 estados; o dono decide se adota estados extras (G-02) |
 | Reparo360 não define recebimento nem garantia | Lacuna | Regras financeiras e garantia do Tecnocel precisam ser escritas do zero (G-07, G-13) |
 
+## Plataforma (Master, D-79 a D-84)
+
+| ID | Lacuna | Precisa do dono? |
+|---|---|---|
+| G-34 | Teste grátis da loja do Tecnocel. No Master, o teste de 7 dias só começa quando o cliente é marcado como "entregue", e essa ação segue fechada para o Tecnocel. Uma loja cadastrada pelo Master recebe hoje a licença `ended` (visto no ponta a ponta local de 2026-12-18). Hoje nada bloqueia por ela (fase 3 só guarda a licença) e a reconciliação do Master que marca `trial_ended` não manda e-mail nem Telegram (conferido em `server/db/subscriptions.ts`), mas a fase 5 não pode ligar o bloqueio antes de decidir quando o teste da loja começa (no cadastro, na entrega ou nunca). | Sim, antes da fase 5 |
+
 ## O que não foi verificado
 
 - Texto vigente do CDC, da Lei 13.709/2018 e da Res. CD/ANPD 15/2024 (nenhum fato legal foi confirmado em fonte oficial nesta tarefa).

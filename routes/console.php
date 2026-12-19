@@ -20,3 +20,5 @@ Schedule::command('security:scan-alerts')->everyFiveMinutes()->withoutOverlappin
 Schedule::command('retention:purge')->dailyAt('03:30')->withoutOverlapping(180);
 // D-51: despesas fixas do mes no dia do vencimento, uma vez por dia (rodar de novo nao duplica: um lancamento por mes no banco).
 Schedule::command('expenses:post-recurring')->dailyAt('06:00')->withoutOverlapping(60);
+// D-84 (fase 3): licenca de cada loja ligada ao Master; cada consulta tem 5 s de limite.
+Schedule::command('platform:license-sync')->everyFiveMinutes()->withoutOverlapping(15);

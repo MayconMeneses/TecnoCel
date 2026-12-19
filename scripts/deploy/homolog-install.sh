@@ -32,6 +32,7 @@ echo "APP_VERSION=$VERSAO" >> .env
 
 mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 chown -R 33:33 storage bootstrap/cache
+sh scripts/db/ensure-platform-role.sh
 docker compose up -d --build --wait
 # D-56: o volume vendor so e preenchido na primeira subida (entrypoint); dependencia nova do composer.lock (ex.: dompdf)
 # precisa entrar a cada versao.

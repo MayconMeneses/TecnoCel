@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Platform\PlatformStatusController;
+use App\Http\Controllers\Platform\ProvisionStoreController;
 use App\Http\Controllers\VersionController;
 use App\Http\Middleware\EnsureMfaForAdmins;
 use App\Http\Middleware\PrepareLoginRequest;
 use App\Http\Middleware\ReadOnlySession;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\VerifyPlatformSignature;
 use App\Support\Tenancy\NoStoreContextException;
 use App\Support\Tenancy\SetStoreContext;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -24,6 +27,16 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function (): void {
             // Endpoint de versao (D-24): fora do grupo web, sem sessao; limite de taxa por IP.
             Route::middleware('throttle:'.max(1, (int) config('tecnocel.version_rate_per_minute', 60)).',1')->get('/versao', VersionController::class)->name('versao');
+            // Cadastro de lojas pelo Master (fase 3, PLATFORM_API.md 3.1): fora do grupo web, limite antes da assinatura.
+            Route::middleware(['throttle:'.max(1, (int) config('tecnocel.provision.rate_per_minute', 10)).',1', VerifyPlatformSignature::class])
+                ->post('/platform/stores', ProvisionStoreController::class)->name('platform.stores');
+            // Rotas que o Master consulta (PLATFORM_API.md 3.2), mesmo limite da versao; o aviso de licenca, 5 por minuto.
+            Route::middleware('throttle:'.max(1, (int) config('tecnocel.version_rate_per_minute', 60)).',1')->group(function (): void {
+                Route::get('/readyz', [PlatformStatusController::class, 'ready'])->name('platform.ready');
+                Route::get('/version', [PlatformStatusController::class, 'version'])->name('platform.version');
+            });
+            Route::middleware('throttle:'.max(1, (int) config('tecnocel.master.refresh_rate_per_minute', 5)).',1')
+                ->post('/api/webhooks/license-refresh', [PlatformStatusController::class, 'refreshLicense'])->name('platform.license-refresh');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

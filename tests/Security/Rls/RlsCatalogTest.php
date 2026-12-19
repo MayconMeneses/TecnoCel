@@ -7,7 +7,7 @@ use Tests\Support\RlsFixture as F;
 // RLS-03 (catalogo), RLS-07 (esqueleto) e RLS-08 (esqueleto + FK composta na sonda).
 
 /** Tabelas de plataforma sem RLS permitidas (lista P3 explicita). Nenhuma delas tem coluna store_id. */
-const TABELAS_P3_SEM_RLS = ['stores', 'warranty_legal_parameters', 'sessions', 'jobs', 'job_batches', 'failed_jobs', 'cache', 'cache_locks', 'migrations'];
+const TABELAS_P3_SEM_RLS = ['stores', 'platform_request_nonces', 'warranty_legal_parameters', 'sessions', 'jobs', 'job_batches', 'failed_jobs', 'cache', 'cache_locks', 'migrations'];
 
 it('RLS-03: toda tabela com coluna store_id tem RLS ativa e forcada com a politica padrao', function () {
     $tabelas = DB::select(<<<'SQL'

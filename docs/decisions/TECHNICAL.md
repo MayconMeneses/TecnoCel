@@ -223,3 +223,23 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **O que mudou:** só o `composer.lock`, com quatro bibliotecas: `laravel/framework` 13.46.0, `guzzlehttp/guzzle` 8.6.5 e as duas de que o Guzzle depende, `guzzlehttp/promises` 3.2.0 e `guzzlehttp/psr7` 3.6.1. A atualização com todas as dependências mexeria em 25 bibliotecas e foi descartada. Em `bootstrap/app.php`, o proxy confiável passa a valer só para `X-Forwarded-For`, `-Host`, `-Port` e `-Proto`.
 - **Verificação:** `composer audit` sem avisos; `TrustedProxiesTest` cobre o prefixo forjado; suítes, Pint, Larastan e navegador reexecutados (EV-AUDITORIA-G1).
 - **Rollback:** voltar `composer.lock` e `bootstrap/app.php` do commit anterior e rodar `composer install`. Sem migração.
+
+## T-20 — Papel `tecnocel_platform` e tabelas da ligação com o Master (fase 3)
+
+- **Motivo:** o Master cadastra loja pelo `POST /platform/stores` (D-79 a D-84, `PLATFORM_API.md` 3.1). A rota roda na aplicação web, que não pode ter a credencial do dono (`tecnocel_owner`). Os papéis só nascem no `01-roles.sh`, na criação do volume, e o dono do banco não pode criar papel.
+- **Decisão:**
+  - **Papel:** `tecnocel_platform`, sem superusuário, BYPASSRLS, CREATEDB, CREATEROLE nem REPLICATION, e não é dono de nada.
+  - **Privilégios:** SELECT e INSERT em `stores`, `users` e `user_roles`; UPDATE só em `users(password, password_must_change, updated_at)`; INSERT em `security_events`. Tudo o que é de loja passa pela RLS, com contexto na transação.
+  - **Tabelas novas:**
+    - `platform_store_links` (loja ↔ cliente do Master, chave cifrada com a APP_KEY);
+    - `store_licenses` (último resultado do `sync.mySnapshot`);
+    - `platform_request_nonces`.
+  - **RLS:** as duas primeiras têm a RLS padrão e mais a política `platform_access` só para o papel, pelo mesmo precedente do `lookup_read` em `users`, porque o cadastro acha a loja pelo `client_id` antes de existir contexto. A de nonces é de plataforma (lista P3). O `tecnocel_app` não recebe nada nelas.
+  - **Credencial:** a senha fica no `.env.db` (`TECNOCEL_PLATFORM_PASSWORD`) e no `.env` (`DB_PLATFORM_PASSWORD`). `scripts/db/ensure-platform-role.sh` gera a senha que faltar, sem exibi-la, e aplica o `docker/db/init/02-platform-role.sh` como superusuário. É idempotente e roda antes das migrations em `setup.sh`, `setup.ps1` e `homolog-install.sh`. Num volume novo, o `02` roda sozinho.
+  - **Ordem:** sem o papel, a migration falha nos GRANT, de propósito.
+  - **Testes de superfície (D-79 muda a D-13 e a D-23):** `PlatformSurfaceTest` passa a aceitar uma única rota de plataforma, `POST platform/stores`, servida por `ProvisionStoreController`, com `VerifyPlatformSignature` e fora do grupo web. O resto da plataforma continua só por artisan. A varredura de dados de cliente ganhou `app/Domain/Licensing` e aceita as tabelas `platform_store_links`, `store_licenses` e `platform_request_nonces`. Só `ProvisionStore.php` pode tocar `users` e `user_roles`, por exceção nominal no molde da D-26, com testes negativos: o mesmo código em outro arquivo é reprovado, e tabelas de cliente, OS e dinheiro continuam reprovadas nele.
+  - **Cabeçalhos:** os nomes `x-tecnocel-timestamp`, `x-tecnocel-nonce` e `x-tecnocel-signature` ficam em minúsculas no middleware. HTTP não diferencia maiúsculas, o Master manda `X-Tecnocel-*` e funciona. Fazem parte do protocolo, não do nome exibido do produto, que segue só em `config/tecnocel.php` (D-12, `LayoutTest`).
+  - **Configurações da loja:** não são criadas no cadastro; nascem na primeira gravação, como no `platform:store-create`.
+- **Verificação:** `PlatformRoleTest` (papel, privilégios exatos, RLS por loja, ligação sem contexto, nonce); RLS-03 com o nonce na lista P3; backup local OK; dump restaurado num banco descartável com RLS-11 OK.
+- **Rollback:** `migrate:rollback` da migration `2026_12_18_100000` e `DROP ROLE tecnocel_platform` como superusuário.
+

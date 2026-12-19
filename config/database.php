@@ -115,6 +115,21 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        // Cadastro de lojas pelo Master (fase 3, T-20): papel tecnocel_platform, so as tabelas do cadastro.
+        'pgsql_platform' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '5432'),
+            'database' => env('DB_DATABASE', 'tecnocel'),
+            'username' => env('DB_PLATFORM_USERNAME', 'tecnocel_platform'),
+            'password' => env('DB_PLATFORM_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

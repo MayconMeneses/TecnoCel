@@ -18,7 +18,8 @@ final class AuditLabels
         'store_warranty_terms_changed' => 'Termo de garantia alterado', 'store_after_sales_toggled' => 'Pós-venda ligado ou desligado',
         'attachment_downloaded' => 'Foto baixada', 'export_generated' => 'Relatório exportado', 'webhook_invalid' => 'Aviso do WhatsApp recusado',
         'csp_violation' => 'Bloqueio de conteúdo na página', 'security_alert_raised' => 'Alerta de segurança', 'retention_purged' => 'Dados vencidos eliminados',
-        'unlock_secret_viewed' => 'Senha de desbloqueio vista',
+        'unlock_secret_viewed' => 'Senha de desbloqueio vista', 'store_provisioned' => 'Loja cadastrada pelo Master',
+        'store_provision_resent' => 'Cadastro reenviado pelo Master', 'platform_request_rejected' => 'Pedido do Master recusado',
     ];
 
     private const ORDEM = [

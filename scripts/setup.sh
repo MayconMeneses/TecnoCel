@@ -14,5 +14,6 @@ if [ ! -f .env ] && [ ! -f .env.db ] && [ ! -f .env.owner ]; then
 fi
 # Servico backup (lote 6.4): so a senha do tecnocel_backup, tirada do .env.db (tambem em instalacoes antigas).
 [ -f .env.backup ] || sed -n 's/^TECNOCEL_BACKUP_PASSWORD=/PGPASSWORD=/p' .env.db > .env.backup
+sh scripts/db/ensure-platform-role.sh
 docker compose up -d --build --wait
 echo "Pronto: http://localhost:8080/up"

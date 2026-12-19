@@ -151,7 +151,7 @@ Conferido por `tests/Unit/Audit/AuditCatalogTest.php`: todo tipo abaixo existe n
 | Login e tentativas | security_events | `login_succeeded`, `login_failed`, `login_throttled`, `logout`, `suspended_store_blocked` |
 | MFA e senha | security_events | `mfa_challenged`, `mfa_failed`, `mfa_enabled`, `mfa_confirmed`, `mfa_disabled`, `mfa_recovery_code_used`, `mfa_recovery_codes_generated`, `password_changed` |
 | Permissões e usuários | security_events | `role_granted`, `role_revoked`, `user_created`, `user_deactivated`, `user_mfa_reset`, `user_mfa_reset_by_operator`, `user_password_reset`, `store_admin_created` |
-| Ciclo de vida da loja e plataforma | security_events | `store_created`, `store_suspended`, `store_reactivated`, `store_listed`, `store_warranty_terms_changed`, `store_after_sales_toggled` |
+| Ciclo de vida da loja e plataforma | security_events | `store_created`, `store_suspended`, `store_reactivated`, `store_listed`, `store_warranty_terms_changed`, `store_after_sales_toggled`, `store_provisioned`, `store_provision_resent`, `platform_request_rejected` |
 | Downloads e exportações | security_events | `attachment_downloaded`, `export_generated` |
 | Webhooks inválidos e CSP | security_events | `webhook_invalid`, `csp_violation` |
 | Alertas | security_events | `security_alert_raised` |

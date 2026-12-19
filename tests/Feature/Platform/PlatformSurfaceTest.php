@@ -1,19 +1,30 @@
 <?php
 
+use App\Http\Controllers\Platform\ProvisionStoreController;
+use App\Http\Middleware\VerifyPlatformSignature;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
-// D-13 / D-23: plataforma so por artisan; D-07: comandos nao leem dado de cliente.
+// D-13 / D-23: plataforma por artisan; D-07: comandos nao leem dado de cliente. A D-79 (fase 3, T-20) abre uma unica
+// porta HTTP, o cadastro assinado pelo Master (POST platform/stores); o resto continua so por artisan.
 it('os quatro comandos de plataforma estao registrados', function () {
     expect(array_keys(Artisan::all()))->toContain('platform:store-create', 'platform:store-suspend', 'platform:store-reactivate', 'platform:store-list');
 });
 
-it('nenhuma rota HTTP expoe a plataforma (nada de platform, admin de lojas nem acao de Stores/Console)', function () {
+it('so o cadastro assinado (D-79) expoe a plataforma por HTTP; nada de admin de lojas nem acao de Stores/Console', function () {
+    $plataforma = [];
     foreach (Route::getRoutes()->getRoutes() as $rota) {
         $acao = $rota->getActionName();
-        expect($rota->uri())->not->toMatch('/platform|store-(create|suspend|reactivate|list)/i')
+        expect($rota->uri())->not->toMatch('/store-(create|suspend|reactivate|list)/i')
             ->and($acao)->not->toContain('App\\Domain\\Stores')->not->toContain('App\\Console');
+        if (preg_match('/platform/i', $rota->uri()) === 1) {
+            $plataforma[] = implode('|', array_diff($rota->methods(), ['HEAD'])).' '.$rota->uri();
+            expect($acao)->toStartWith(ProvisionStoreController::class)
+                ->and($rota->gatherMiddleware())->toContain(VerifyPlatformSignature::class)->not->toContain('web');
+        }
     }
+
+    expect($plataforma)->toBe(['POST platform/stores']);
 });
 
 /**
@@ -23,6 +34,16 @@ it('nenhuma rota HTTP expoe a plataforma (nada de platform, admin de lojas nem a
  */
 const EXCECAO_D26 = 'app/Console/Commands/Platform/UserResetMfa.php';
 
+/**
+ * Excecao explicita e restrita (D-79, T-20): o cadastro pelo Master cria o primeiro administrador e a ligacao com o
+ * Master. So este arquivo pode tocar users, user_roles e platform_store_links; tabelas de cliente, OS e dinheiro
+ * continuam proibidas (o papel tecnocel_platform tambem nao as le, ver tests/Security/PlatformRoleTest.php).
+ */
+const EXCECAO_D79 = 'app/Domain/Stores/Actions/ProvisionStore.php';
+
+/** Tabelas de plataforma que nao sao de cliente (T-20); o codigo de licenca e do nonce so toca estas e stores. */
+const TABELAS_DE_PLATAFORMA = ['stores', 'security_events', 'platform_store_links', 'store_licenses', 'platform_request_nonces'];
+
 /** @return list<string> achados de um arquivo de codigo de plataforma; $relativo e o caminho relativo a raiz. */
 function achadosNoCustomerData(string $relativo, string $codigo): array
 {
@@ -30,16 +51,19 @@ function achadosNoCustomerData(string $relativo, string $codigo): array
     $semUser = '/\b(customers?|service_orders?|user_roles|payments?|financial_adjustments|warrant(y|ies)\w*|whatsapp_\w+|communication_consents|customer_follow_ups)\b/i';
     $nome = basename($relativo);
     $achados = [];
+    $semContas = '/\b(customers?|service_orders?|payments?|financial_adjustments|warrant(y|ies)\w*|whatsapp_\w+|communication_consents|customer_follow_ups)\b/i';
+    $d79 = $relativo === EXCECAO_D79;
+    $permitidas = $d79 ? [...TABELAS_DE_PLATAFORMA, 'users', 'user_roles'] : TABELAS_DE_PLATAFORMA;
     preg_match_all("/->table\('([a-z_]+)'\)|::on\([^)]*\)/", $codigo, $m);
     foreach ($m[1] as $tabela) {
-        if ($tabela !== '' && ! in_array($tabela, ['stores', 'security_events'], true)) {
+        if ($tabela !== '' && ! in_array($tabela, $permitidas, true)) {
             $achados[] = $nome.':'.$tabela;
         }
     }
     // Retira comentarios e nomes de classe de dominio antes de procurar nomes de tabelas de cliente.
     $semComentarios = (string) preg_replace('#/\*.*?\*/|//[^\n]*#s', '', $codigo);
     $excecao = $relativo === EXCECAO_D26;
-    if (preg_match($excecao ? $semUser : $tudo, $semComentarios) === 1) {
+    if (preg_match($d79 ? $semContas : ($excecao ? $semUser : $tudo), $semComentarios) === 1) {
         $achados[] = $nome.':cliente';
     }
     if ($excecao) {
@@ -56,12 +80,15 @@ function achadosNoCustomerData(string $relativo, string $codigo): array
     return $achados;
 }
 
-it('NoCustomerDataTest: o codigo de plataforma so toca as tabelas stores e security_events', function () {
+it('NoCustomerDataTest: o codigo de plataforma so toca stores, security_events e as tabelas de ligacao com o Master', function () {
     $raiz = dirname(__DIR__, 3);
-    $pastas = ['app/Domain/Stores', 'app/Domain/Audit', 'app/Console/Commands/Platform', 'app/Support/Security'];
+    $pastas = ['app/Domain/Stores', 'app/Domain/Audit', 'app/Domain/Licensing', 'app/Console/Commands/Platform', 'app/Support/Security',
+        'app/Http/Controllers/Platform', 'app/Http/Middleware/VerifyPlatformSignature.php'];
     $achados = [];
     foreach ($pastas as $pasta) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($raiz.'/'.$pasta, FilesystemIterator::SKIP_DOTS)) as $arq) {
+        $arquivos = is_file($raiz.'/'.$pasta) ? [new SplFileInfo($raiz.'/'.$pasta)]
+            : new RecursiveIteratorIterator(new RecursiveDirectoryIterator($raiz.'/'.$pasta, FilesystemIterator::SKIP_DOTS));
+        foreach ($arquivos as $arq) {
             if ($arq->getExtension() !== 'php') {
                 continue;
             }
@@ -86,4 +113,17 @@ it('NoCustomerDataTest: a excecao do D-26 vale so para UserResetMfa.php e contin
         ->and(achadosNoCustomerData(EXCECAO_D26, $codigo."\nDB::table('customers')->get();"))->toContain('UserResetMfa.php:cliente', 'UserResetMfa.php:acesso-direto')
         ->and(achadosNoCustomerData(EXCECAO_D26, $codigo."\n\$u = new User;"))->toBe(['UserResetMfa.php:acesso-direto'])
         ->and(achadosNoCustomerData(EXCECAO_D26, "use App\\Domain\\Identity\\Models\\User;\n".$codigo))->toContain('UserResetMfa.php:uso:App\Domain\Identity\Models\User');
+});
+
+it('NoCustomerDataTest: a excecao da D-79 vale so para ProvisionStore.php e continua barrando dados de cliente', function () {
+    $codigo = (string) file_get_contents(dirname(__DIR__, 3).'/'.EXCECAO_D79);
+    $outro = 'app/Domain/Stores/Actions/OutraAcao.php';
+
+    expect(achadosNoCustomerData(EXCECAO_D79, $codigo))->toBe([])
+        // o mesmo codigo em qualquer outro arquivo de plataforma continua reprovado
+        ->and(achadosNoCustomerData($outro, $codigo))->toContain('OutraAcao.php:users', 'OutraAcao.php:user_roles', 'OutraAcao.php:cliente')
+        // no arquivo da excecao, tabelas de cliente, OS e dinheiro sao reprovadas
+        ->and(achadosNoCustomerData(EXCECAO_D79, $codigo."\n\$c->table('customers')->get();"))->toContain('ProvisionStore.php:customers', 'ProvisionStore.php:cliente')
+        ->and(achadosNoCustomerData(EXCECAO_D79, $codigo."\n\$x = 'service_orders';"))->toBe(['ProvisionStore.php:cliente'])
+        ->and(achadosNoCustomerData(EXCECAO_D79, $codigo."\n\$c->table('payments')->get();"))->toContain('ProvisionStore.php:payments', 'ProvisionStore.php:cliente');
 });

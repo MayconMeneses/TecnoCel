@@ -1,6 +1,7 @@
 <?php
 
-// TM-05 e TM-07 (lote 6.1): nenhuma view imprime HTML sem escape, e so o CloudApiGateway faz chamada de saida.
+// TM-05 e TM-07 (lote 6.1): nenhuma view imprime HTML sem escape, e so os gateways listados fazem chamada de saida
+// (WhatsApp e, desde a fase 3, o Master).
 
 /** @return list<string> caminhos relativos dos arquivos de $pasta cujo conteudo casa com $padrao */
 function arquivosQueCasam(string $pasta, string $sufixo, string $padrao): array
@@ -23,8 +24,8 @@ it('nenhuma view usa {!! !!} (saida sem escape)', function () {
     expect(arquivosQueCasam('resources/views', '.blade.php', '/\{!!/'))->toBe([]);
 });
 
-it('so o CloudApiGateway faz chamada HTTP de saida em todo o app/', function () {
-    expect(arquivosQueCasam('app', '.php', SAIDA_HTTP))->toBe(['app/Domain/WhatsApp/Gateways/CloudApiGateway.php']);
+it('so os gateways do WhatsApp e do Master fazem chamada HTTP de saida em todo o app/', function () {
+    expect(arquivosQueCasam('app', '.php', SAIDA_HTTP))->toBe(['app/Domain/Licensing/Gateways/MasterApiGateway.php', 'app/Domain/WhatsApp/Gateways/CloudApiGateway.php']);
 });
 
 it('o detector de saida reconhece as formas de chamada externa', function () {

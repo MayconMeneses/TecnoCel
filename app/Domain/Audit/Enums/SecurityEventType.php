@@ -39,4 +39,7 @@ enum SecurityEventType: string
     case SecurityAlertRaised = 'security_alert_raised';
     case RetentionPurged = 'retention_purged';
     case UnlockSecretViewed = 'unlock_secret_viewed';
+    case StoreProvisioned = 'store_provisioned';
+    case StoreProvisionResent = 'store_provision_resent';
+    case PlatformRequestRejected = 'platform_request_rejected';
 }

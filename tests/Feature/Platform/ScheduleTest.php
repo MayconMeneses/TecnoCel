@@ -12,5 +12,7 @@ it('toda tarefa agendada tem trava com prazo curto', function () {
         'security:scan-alerts' => [true, 15],
         'retention:purge' => [true, 180],
         'expenses:post-recurring' => [true, 60],
+        // Fase 3 (T-20): licenca das lojas ligadas ao Master, a cada 5 minutos.
+        'platform:license-sync' => [true, 15],
     ]);
 });

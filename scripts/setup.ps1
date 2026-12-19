@@ -41,6 +41,9 @@ if (-not (Test-Path '.env.backup')) {
     Write-Host 'Arquivo .env.backup criado a partir do .env.db.'
 }
 
+# Papel tecnocel_platform (T-20): gera a senha que faltar e garante o papel no banco antes das migrations.
+& sh scripts/db/ensure-platform-role.sh
+if ($LASTEXITCODE -ne 0) { throw "ensure-platform-role falhou (codigo $LASTEXITCODE); precisa do sh do Git Bash no PATH" }
 docker compose up -d --build --wait
 if ($LASTEXITCODE -ne 0) { throw "docker compose up falhou (codigo $LASTEXITCODE)" }
 Write-Host 'Pronto: http://localhost:8080/up'
