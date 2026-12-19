@@ -873,7 +873,7 @@ Modelo para nova entrada:
 
 ## D-86 — Teste grátis, atraso e bloqueio da loja do Tecnocel (respostas do dono para a fase 5)
 
-- **Status / data:** DECIDIDO, 2026-12-19. Implementado em 2026-12-19 (T-22; commit local 2bd9ddd; a pausa do WhatsApp, sem commit). Fecha a G-34 e a G-35.
+- **Status / data:** DECIDIDO, 2026-12-19. Implementado em 2026-12-19 (T-22; commit local 2bd9ddd; a pausa do WhatsApp no commit local 2e24fc5). Fecha a G-34 e a G-35.
 - **Teste grátis:** 7 dias contados do cadastro da loja no Master (não da entrega, como no Comandiva). "Reenviar cadastro" não reinicia o teste.
 - **Atraso:** a loja com mensalidade recusada fica 5 dias em aviso (o mesmo prazo do Master para o Comandiva) e depois é bloqueada.
 - **Loja bloqueada:** o administrador vê "Sua mensalidade" para pagar e consegue consultar as ordens de serviço só para leitura, para devolver os aparelhos. Não cria nem altera nada.
