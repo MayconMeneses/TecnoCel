@@ -22,6 +22,10 @@ enum AuditAction: string
     case RecurringExpenseEnded = 'recurring_expense_ended';
     case CardMachineSaved = 'card_machine_saved';
     case PixSettingsChanged = 'pix_settings_changed';
+    case SupportStarted = 'support_started';
+    case SupportEnded = 'support_ended';
+    case SupportAreaReleased = 'support_area_released';
+    case SupportAreaRevoked = 'support_area_revoked';
 
     public function subjectType(): string
     {
@@ -30,6 +34,7 @@ enum AuditAction: string
             self::StockItemUpdated, self::StockItemArchived => 'stock_item',
             self::StoreSettingsUpdated, self::StoreLogoChanged, self::CardMachineSaved, self::PixSettingsChanged => 'store_settings',
             self::RecurringExpenseCreated, self::RecurringExpenseAdjusted, self::RecurringExpenseEnded => 'recurring_expense',
+            self::SupportStarted, self::SupportEnded, self::SupportAreaReleased, self::SupportAreaRevoked => 'support_session',
         };
     }
 
@@ -46,6 +51,8 @@ enum AuditAction: string
             self::RecurringExpenseEnded => ['ended_at'],
             self::CardMachineSaved => ['nickname', 'provider', 'model', 'debit', 'credit', 'active'],
             self::PixSettingsChanged => ['pix_qr'],
+            self::SupportEnded => ['motivo'],
+            self::SupportAreaReleased, self::SupportAreaRevoked => ['area'],
             default => [],
         };
     }
@@ -77,6 +84,10 @@ enum AuditAction: string
             self::RecurringExpenseEnded => 'Despesa fixa encerrada',
             self::CardMachineSaved => 'Maquininha cadastrada ou alterada',
             self::PixSettingsChanged => 'Pix da loja alterado',
+            self::SupportStarted => 'Suporte entrou na loja',
+            self::SupportEnded => 'Suporte saiu da loja',
+            self::SupportAreaReleased => 'Área liberada para o suporte',
+            self::SupportAreaRevoked => 'Liberação do suporte desfeita',
         };
     }
 
@@ -87,7 +98,7 @@ enum AuditAction: string
             'unit_cost' => 'custo', 'sale_price' => 'preço de venda', 'min_quantity' => 'estoque mínimo', 'barcode' => 'código de barras',
             'archived_at' => 'arquivado em', 'trade_name' => 'nome fantasia', 'legal_name' => 'razão social', 'tax_id' => 'CNPJ ou CPF',
             'address' => 'endereço', 'reason' => 'motivo', 'amount' => 'valor', 'due_day' => 'dia do vencimento', 'adjustment_month' => 'mês do reajuste',
-            'ended_at' => 'encerrada em', 'logo' => 'logotipo',
+            'ended_at' => 'encerrada em', 'logo' => 'logotipo', 'area' => 'área',
             default => $campo,
         };
     }

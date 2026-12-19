@@ -3,12 +3,13 @@
 namespace App\Domain\Licensing\Gateways;
 
 use App\Domain\Licensing\Data\LicenseFetch;
+use App\Domain\Licensing\Data\MasterReply;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * Unica saida HTTP para o Master (PLATFORM_API.md 2): GET sync.mySnapshot com a chave da loja. URL so da
- * configuracao (nunca da requisicao), 5 s de limite, sem redirecionamento. Nunca chamar dentro de transacao.
+ * Unica saida HTTP para o Master (PLATFORM_API.md 2): GET sync.mySnapshot e as mutations do Modo Suporte, com a chave
+ * da loja. URL so da configuracao (nunca da requisicao), 5 s de limite, sem redirecionamento. Nunca chamar dentro de transacao.
  * A resposta e conferida campo a campo; o que nao confere vira falha, sem guardar o conteudo.
  */
 final class MasterApiGateway
@@ -39,6 +40,30 @@ final class MasterApiGateway
         }
 
         return $this->ler($resposta->json('result.data'));
+    }
+
+    /**
+     * POST de uma mutation tRPC (corpo = JSON do input, sem transformer). Rede, endereco inseguro ou procedure fora do
+     * formato voltam com status 0; o chamador decide, sempre falhando fechado.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function mutation(string $apiKey, string $procedure, array $input): MasterReply
+    {
+        $base = $this->base();
+        if ($base === null || preg_match('/^support\.[a-zA-Z]{1,30}$/', $procedure) !== 1) {
+            return new MasterReply(0);
+        }
+        $limite = (int) config('tecnocel.master.timeout_seconds', 5);
+        try {
+            $resposta = Http::withToken($apiKey)->acceptJson()->asJson()->timeout($limite)->connectTimeout($limite)
+                ->withoutRedirecting()->post($base.'/api/trpc/'.$procedure, $input);
+        } catch (Throwable) {
+            return new MasterReply(0);
+        }
+        $dados = $resposta->status() === 200 ? $resposta->json('result.data') : null;
+
+        return new MasterReply($resposta->status(), is_array($dados) ? $dados : null);
     }
 
     private function ler(mixed $dados): LicenseFetch

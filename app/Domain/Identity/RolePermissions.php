@@ -57,6 +57,7 @@ final class RolePermissions
                 Permission::ReportView,
                 Permission::ReportExport,
                 Permission::SecurityEventView,
+                Permission::SupportRelease,
             ],
             Role::Attendant => [
                 Permission::CustomersView,

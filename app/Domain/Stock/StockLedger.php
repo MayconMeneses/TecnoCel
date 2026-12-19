@@ -7,6 +7,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Stock\Enums\MovementType;
 use App\Domain\Stock\Models\StockItem;
 use App\Domain\Stock\Models\StockMovement;
+use App\Domain\SupportMode\SupportAccess;
 use App\Support\Money\Money;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -61,6 +62,8 @@ final class StockLedger
             'reason' => $motivo,
             'store_sale_id' => $vendaId,
             'recorded_by_user_id' => $ator->id,
+            // Modo Suporte (D-85): o livro mostra o e-mail de quem do suporte fez o movimento.
+            'support_session_id' => $ator->isSupport() ? app(SupportAccess::class)->sessionId() : null,
             'occurred_at' => Carbon::now(),
         ]);
         $mov->save();

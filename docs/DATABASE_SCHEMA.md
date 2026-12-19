@@ -127,3 +127,11 @@ Tabelas de plataforma sem relação de loja: warranty_legal_parameters, sessions
 - **Unicidade de telefone por loja** (customers): decisão de produto PROVÁVEL; ver [02](database/02-clientes-comunicacao.md).
 - **Versão do PostgreSQL:** `security_invoker` em view exige PostgreSQL 15 ou superior (PROVÁVEL); a versão a fixar está DESCONHECIDA em [VERSIONS.md](research/VERSIONS.md).
 - **Conferência obrigatória na Fase 1:** todo item marcado PROVÁVEL (RLS com FK, `FORCE` para dono, `SECURITY DEFINER`, colunas geradas) vira teste PASS/FAIL real em banco com o papel `tecnocel_app`.
+
+## 7. Modo Suporte (fase 4 do Master único, D-85, T-21)
+
+- **`support_sessions`:** uma linha por entrada do suporte pelo link do Master. Guarda `master_session_id` (único por loja), o usuário Suporte, o e-mail de quem do Master entrou, o prazo, a entrada e a saída. RLS por loja.
+- **`support_grants`:** áreas liberadas pelo administrador naquela sessão (`finance`, `customers`, `settings`), com quem liberou e quem desfez. No máximo uma liberação aberta por área. RLS por loja.
+- **`users.kind`:** `staff` ou `support`, com um único usuário Suporte por loja. O login (`find_login_by_email`) só acha `staff`.
+- **`audit_entries.support_session_id` e `stock_movements.support_session_id`:** opcionais, com FK composta pela loja. Marcam o que o suporte fez.
+- **Migrations:** `2026_12_19_100000`, `2026_12_19_100100` e `2026_12_19_100200`, todas aditivas.

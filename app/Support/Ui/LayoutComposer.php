@@ -2,8 +2,12 @@
 
 namespace App\Support\Ui;
 
+use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Stores\Models\Store;
+use App\Domain\SupportMode\Data\SupportSession;
+use App\Domain\SupportMode\Queries\OpenSupportSession;
+use App\Support\Tenancy\CurrentStore;
 use Illuminate\Contracts\View\View;
 
 /** Dados do layout unico: nome do produto (config central, D-12) e nome da loja do usuario autenticado (sessao). */
@@ -23,6 +27,12 @@ final class LayoutComposer
             'versao' => (string) config('tecnocel.version'),
             'nomeDaLoja' => is_string($loja) ? $loja : null,
             'usuarioDoLayout' => $usuario instanceof User ? $usuario : null,
+            // Modo Suporte (D-81): faixa em todas as telas, com quem do suporte esta e o modo do painel.
+            'suporteDoLayout' => $usuario instanceof User && $usuario->isSupport() && request()->hasSession() ? SupportSession::from(request()->session()) : null,
+            // D-85: para o administrador, faixa "O suporte esta conectado" (atualizada a cada 30 s por suporte-admin.js).
+            'suporteConectado' => $usuario instanceof User && ! $usuario->isSupport() && $usuario->can(Permission::SupportRelease->value)
+                && app(CurrentStore::class)->has() ? app(OpenSupportSession::class)->find() : null,
+            'faixaSuporteAdmin' => $usuario instanceof User && ! $usuario->isSupport() && $usuario->can(Permission::SupportRelease->value),
         ]);
     }
 

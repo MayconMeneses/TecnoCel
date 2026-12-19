@@ -5,6 +5,7 @@ namespace App\Domain\Stock\Models;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Models\User;
 use App\Domain\Stock\Enums\MovementType;
+use App\Domain\SupportMode\Models\SupportSessionRecord;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyCast;
 use App\Support\Tenancy\BelongsToStore;
@@ -25,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $reason
  * @property ?int $store_sale_id
  * @property int $recorded_by_user_id
+ * @property ?int $support_session_id
  * @property Carbon $occurred_at
  */
 final class StockMovement extends Model
@@ -55,6 +57,18 @@ final class StockMovement extends Model
     public function recordedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by_user_id');
+    }
+
+    /** @return BelongsTo<SupportSessionRecord, $this> sessao de suporte de quem fez (D-85) */
+    public function supportSession(): BelongsTo
+    {
+        return $this->belongsTo(SupportSessionRecord::class, 'support_session_id');
+    }
+
+    /** Quem fez: o nome do usuario, ou "Suporte (e-mail)" quando foi o suporte do Master. */
+    public function authorName(): ?string
+    {
+        return $this->supportSession?->actorName() ?? $this->recordedBy?->name;
     }
 
     /** @return array<string, mixed> */

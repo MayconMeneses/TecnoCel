@@ -5,7 +5,7 @@
         @foreach ($movements as $m)
             <li wire:key="mov-{{ $m->id }}">
                 <div class="lancamento-linha">
-                    <span>{{ $m->type->label() }} <span class="dica">· {{ $m->occurred_at->timezone('America/Fortaleza')->format('d/m/Y H:i') }} por {{ $m->recordedBy?->name }}</span></span>
+                    <span>{{ $m->type->label() }} <span class="dica">· {{ $m->occurred_at->timezone('America/Fortaleza')->format('d/m/Y H:i') }} por {{ $m->authorName() }}</span></span>
                     <strong class="estoque-saldo">{{ $m->quantity_delta > 0 ? '+' : '' }}{{ $m->quantity_delta }}</strong>
                 </div>
                 @if ($m->unit_cost)

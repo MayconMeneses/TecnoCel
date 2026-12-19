@@ -8,7 +8,9 @@ use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Enums\LockAccessStatus;
 use App\Domain\ServiceOrders\Enums\ServiceOrderOutcome;
 use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
+use App\Domain\SupportMode\SupportMasking;
 use App\Support\Tenancy\BelongsToStore;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -119,5 +121,11 @@ final class ServiceOrder extends Model
     public static function formatProtocol(int $numero, int $ano): string
     {
         return str_pad((string) $numero, 3, '0', STR_PAD_LEFT).'/'.str_pad((string) ($ano % 100), 2, '0', STR_PAD_LEFT);
+    }
+
+    /** @return Attribute<?string, never> quem retirou, mascarado para o suporte sem "Dados dos clientes" (D-82) */
+    protected function deliveredToName(): Attribute
+    {
+        return Attribute::get(fn (?string $v) => SupportMasking::name($v));
     }
 }

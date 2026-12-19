@@ -65,10 +65,10 @@ final class ListAuditTrail
                 fn (StoreSale $v): array => $this->linha($v->sold_at, $v->recordedBy?->name, 'Venda: '.$v->quantity.' × '.$v->description, $v->amount->format().($v->voided_at ? ' · anulada: '.$v->voided_reason : ''), null)),
             'despesas' => $this->pagina(StoreExpense::query()->with('recordedBy'), 'spent_at', 'recorded_by_user_id',
                 fn (StoreExpense $e): array => $this->linha($e->spent_at, $e->recordedBy?->name, 'Despesa: '.$e->description, $e->amount->format().($e->voided_at ? ' · anulada: '.$e->voided_reason : ''), null)),
-            'estoque' => $this->pagina(StockMovement::query()->with(['recordedBy', 'item']), 'occurred_at', 'recorded_by_user_id',
-                fn (StockMovement $m): array => $this->linha($m->occurred_at, $m->recordedBy?->name, $m->type->label().': '.($m->quantity_delta > 0 ? '+' : '').$m->quantity_delta.' · '.$m->item?->name, $m->reason ? 'Motivo: '.$m->reason : '', $m->item ? route('estoque.show', ['item' => $m->item->public_id]) : null)),
-            default => $this->pagina(AuditEntry::query()->with('user'), 'occurred_at', 'user_id',
-                fn (AuditEntry $a): array => $this->linha($a->occurred_at, $a->user?->name, $a->action->label().($a->subject_label ? ': '.$a->subject_label : ''), $this->mudancas($a->changes), $this->linkDoAlterado($a))),
+            'estoque' => $this->pagina(StockMovement::query()->with(['recordedBy', 'supportSession', 'item']), 'occurred_at', 'recorded_by_user_id',
+                fn (StockMovement $m): array => $this->linha($m->occurred_at, $m->authorName(), $m->type->label().': '.($m->quantity_delta > 0 ? '+' : '').$m->quantity_delta.' · '.$m->item?->name, $m->reason ? 'Motivo: '.$m->reason : '', $m->item ? route('estoque.show', ['item' => $m->item->public_id]) : null)),
+            default => $this->pagina(AuditEntry::query()->with(['user', 'supportSession']), 'occurred_at', 'user_id',
+                fn (AuditEntry $a): array => $this->linha($a->occurred_at, $a->authorName(), $a->action->label().($a->subject_label ? ': '.$a->subject_label : ''), $this->mudancas($a->changes), $this->linkDoAlterado($a))),
         };
     }
 

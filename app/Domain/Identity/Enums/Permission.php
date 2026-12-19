@@ -52,6 +52,7 @@ enum Permission: string
     case ReportView = 'report.view';
     case ReportExport = 'report.export';
     case SecurityEventView = 'security_event.view';
+    case SupportRelease = 'support.release';
 
     /** Permissao administrativa (coluna MFA=S): quem a tem de forma efetiva precisa de MFA. */
     public function isAdministrative(): bool
@@ -76,6 +77,7 @@ enum Permission: string
             self::ReportView,
             self::ReportExport,
             self::SecurityEventView,
+            self::SupportRelease,
         ], true);
     }
 
@@ -96,6 +98,7 @@ enum Permission: string
             self::WarrantyCoverageDecide,
             self::WhatsappConfigure,
             self::ReportExport,
+            self::SupportRelease,
         ], true);
     }
 }

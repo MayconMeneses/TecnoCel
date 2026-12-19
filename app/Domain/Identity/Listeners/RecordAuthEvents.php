@@ -27,7 +27,7 @@ final class RecordAuthEvents
     public function subscribe(Dispatcher $events): void
     {
         $events->listen(Login::class, [self::class, 'login']);
-        $events->listen(Logout::class, fn (Logout $e) => $this->registrar(SecurityEventType::Logout, $e->user));
+        $events->listen(Logout::class, fn (Logout $e) => $e->user instanceof User && $e->user->isSupport() ? null : $this->registrar(SecurityEventType::Logout, $e->user));
         $events->listen(TwoFactorAuthenticationChallenged::class, fn (TwoFactorAuthenticationChallenged $e) => $this->registrar(SecurityEventType::MfaChallenged, $e->user));
         $events->listen(TwoFactorAuthenticationFailed::class, fn (TwoFactorAuthenticationFailed $e) => $this->registrar(SecurityEventType::MfaFailed, $e->user, SecurityEventSeverity::Warning));
         $events->listen(RecoveryCodeReplaced::class, fn (RecoveryCodeReplaced $e) => $this->registrar(SecurityEventType::MfaRecoveryCodeUsed, $e->user, SecurityEventSeverity::Warning));
@@ -40,7 +40,8 @@ final class RecordAuthEvents
     public function login(Login $evento): void
     {
         $usuario = $evento->user;
-        if (! $usuario instanceof User) {
+        // O usuario Suporte entra pelo link do Master (T-21): a entrada fica em support_session_started, nao em login.
+        if (! $usuario instanceof User || $usuario->isSupport()) {
             return;
         }
         if (request()->hasSession()) {

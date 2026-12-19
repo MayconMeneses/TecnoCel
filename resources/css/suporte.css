@@ -1,0 +1,9 @@
+/* Modo Suporte (D-81, D-85): faixa fixa no topo enquanto o suporte esta na loja, e o aviso ao administrador.
+   Texto #1c1917 sobre #fbbf24 passa AA (cerca de 11:1) nos dois temas; o botao segue o foco visivel do tema. */
+@layer components {
+    .faixa-suporte { position: sticky; top: 0; z-index: 45; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 1rem; padding: 0.5rem 1rem; color: #1c1917; background: #fbbf24; border-bottom: 2px solid #b45309; }
+    .faixa-suporte form { margin: 0; }
+    .faixa-suporte button, .faixa-suporte .botao { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.9rem; color: #1c1917; background: #fff; border: 1px solid #b45309; border-radius: 0.5rem; text-decoration: none; }
+    .faixa-suporte p { margin: 0; }
+    .faixa-suporte[hidden] { display: none; }
+}

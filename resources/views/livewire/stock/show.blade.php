@@ -28,7 +28,7 @@
         @endif
     </section>
 
-    @if ($canRecord)
+    @if ($canEntry)
         <form wire:submit="entry" class="cartao" aria-labelledby="titulo-entrada">
             <h2 id="titulo-entrada">Dar entrada</h2>
             <div class="campos-linha">

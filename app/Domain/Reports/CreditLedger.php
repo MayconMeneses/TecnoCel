@@ -3,6 +3,7 @@
 namespace App\Domain\Reports;
 
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\SupportMode\SupportMasking;
 use App\Support\Money\Money;
 use App\Support\Tenancy\CurrentStore;
 use Carbon\CarbonImmutable;
@@ -100,8 +101,8 @@ final class CreditLedger
             'debtId' => $l->debt_public_id === null ? null : (string) $l->debt_public_id,
             'orderId' => $l->order_public_id === null ? null : (string) $l->order_public_id,
             'customerId' => (string) $l->customer_public_id,
-            'customer' => (string) $l->customer,
-            'address' => $l->customer_address === null ? null : (string) $l->customer_address,
+            'customer' => (string) SupportMasking::name((string) $l->customer),
+            'address' => $l->customer_address === null ? null : SupportMasking::hidden((string) $l->customer_address),
             'what' => $oQue,
             'amount' => Money::fromDecimalString((string) $l->amount),
             'balance' => $pago ? Money::zero() : $saldo,

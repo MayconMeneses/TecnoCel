@@ -2,7 +2,9 @@
 
 namespace App\Domain\Customers\Models;
 
+use App\Domain\SupportMode\SupportMasking;
 use App\Support\Tenancy\BelongsToStore;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -36,5 +38,35 @@ final class Customer extends Model
     public function getRouteKeyName(): string
     {
         return 'public_id';
+    }
+
+    /** @return Attribute<string, never> nome mascarado para o suporte sem a area "Dados dos clientes" (D-82) */
+    protected function name(): Attribute
+    {
+        return Attribute::get(fn (?string $v) => SupportMasking::name($v));
+    }
+
+    /** @return Attribute<string, never> */
+    protected function phone(): Attribute
+    {
+        return Attribute::get(fn (?string $v) => SupportMasking::phone($v));
+    }
+
+    /** @return Attribute<?string, never> */
+    protected function whatsappPhone(): Attribute
+    {
+        return Attribute::get(fn (?string $v) => SupportMasking::phone($v));
+    }
+
+    /** @return Attribute<?string, never> */
+    protected function address(): Attribute
+    {
+        return Attribute::get(fn (?string $v) => SupportMasking::hidden($v));
+    }
+
+    /** @return Attribute<?string, never> */
+    protected function notes(): Attribute
+    {
+        return Attribute::get(fn (?string $v) => SupportMasking::hidden($v));
     }
 }

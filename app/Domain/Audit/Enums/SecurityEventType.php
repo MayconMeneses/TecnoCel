@@ -42,4 +42,8 @@ enum SecurityEventType: string
     case StoreProvisioned = 'store_provisioned';
     case StoreProvisionResent = 'store_provision_resent';
     case PlatformRequestRejected = 'platform_request_rejected';
+    case SupportSessionStarted = 'support_session_started';
+    case SupportSessionEnded = 'support_session_ended';
+    case SupportEntryRejected = 'support_entry_rejected';
+    case SupportWriteRefused = 'support_write_refused';
 }

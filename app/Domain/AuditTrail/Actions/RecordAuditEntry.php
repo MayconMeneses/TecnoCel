@@ -4,6 +4,7 @@ namespace App\Domain\AuditTrail\Actions;
 
 use App\Domain\AuditTrail\Enums\AuditAction;
 use App\Domain\Identity\Models\User;
+use App\Domain\SupportMode\SupportAccess;
 use App\Support\Money\Money;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +37,7 @@ final class RecordAuditEntry
         if ($nomes !== []) {
             $mudancas['campos'] = $nomes;
         }
-        if ($mudancas === [] && ! in_array($acao, [AuditAction::CustomerCreated, AuditAction::CustomerDeleted, AuditAction::CustomerAnonymized, AuditAction::RecurringExpenseCreated, AuditAction::RecurringExpenseAdjusted], true)) {
+        if ($mudancas === [] && ! in_array($acao, [AuditAction::CustomerCreated, AuditAction::CustomerDeleted, AuditAction::CustomerAnonymized, AuditAction::RecurringExpenseCreated, AuditAction::RecurringExpenseAdjusted, AuditAction::SupportStarted], true)) {
             return;
         }
 
@@ -48,8 +49,10 @@ final class RecordAuditEntry
             'subject_id' => $subjectId,
             'subject_public_id' => $subjectPublicId,
             'subject_label' => $rotulo === null ? null : mb_substr($rotulo, 0, 200),
-            'changes' => json_encode($mudancas, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            'changes' => json_encode((object) $mudancas, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             'occurred_at' => now()->format('Y-m-d H:i:sP'),
+            // Alteracao feita pelo usuario Suporte: liga a sessao, de onde vem o e-mail de quem fez (D-81).
+            'support_session_id' => $ator->isSupport() ? app(SupportAccess::class)->sessionId() : null,
         ]);
     }
 

@@ -48,6 +48,9 @@ const ROTAS_QUE_MUDAM_ESTADO = [
     // Fase 3 (T-20, docs/PLATFORM_API.md 3.1): cadastro pelo Master, com assinatura HMAC, nonce e limite de 10 por minuto.
     'POST platform/stores',
     'POST senha/trocar',
+    // Fase 4 (D-81, T-21): entrada pelo link do Master (token do fragmento, 10 por minuto) e saida do suporte; CSRF do grupo web.
+    'POST suporte/entrar',
+    'POST suporte/sair',
     'POST two-factor-challenge',
     'POST user/confirm-password',
     'POST user/confirmed-two-factor-authentication',

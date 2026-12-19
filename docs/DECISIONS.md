@@ -860,3 +860,11 @@ Modelo para nova entrada:
 - **Decisão:** o Master define o valor da mensalidade de cada loja (próprio por loja, sobre um plano único "Tecnocel" com todos os recursos) e cobra pelo Mercado Pago, com a mesma assinatura e os mesmos estados dos restaurantes. O Tecnocel busca a licença de cada loja a cada 5 min, guarda o último resultado e segue funcionando com ele se o Master cair (fail-open). Assinatura encerrada, cancelada ou suspensa bloqueia a loja, menos a tela "Sua mensalidade", que o administrador da loja vê com valor, vencimento, situação e link de pagamento. A suspensão por falta de pagamento é feita pelo dono no Master.
 - **Dinheiro:** o valor fica no Master; no Tecnocel, só exibição, com a classe `Money`, sem `float`.
 - **Fora:** planos com recursos diferentes, nota fiscal e e-mail de cobrança.
+
+## D-85 — Regras do Modo Suporte no Tecnocel (respostas do dono para a fase 4)
+
+- **Status / data:** DECIDIDO, 2026-12-19. Não implementado.
+- **O que o suporte corrige:** com o Master em "alteração", o suporte corrige o cadastro dos produtos do estoque e lança ajuste de quantidade, que fica no livro de movimentos com o e-mail de quem fez. O resto segue a D-81: OS só leitura; usuários, estornos, apagar ou exportar clientes, cobrança e WhatsApp bloqueados.
+- **Liberação (D-82):** uma área por vez (Financeiro, Dados dos clientes, Configurações); cada uma pede a senha do administrador e pode ser desfeita sozinha.
+- **Máscara:** nome com as iniciais de cada palavra ("Ma*** S***"); telefone com DDD e os dois últimos dígitos ("(85) *****-**12").
+- **Aviso na loja:** faixa "O suporte está conectado" no topo de todas as telas do administrador, atualizada a cada 30 s pela consulta leve da D-77; o botão abre a tela de liberação.

@@ -4,6 +4,7 @@ namespace App\Domain\Identity\Models;
 
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Enums\Role;
+use App\Domain\SupportMode\SupportAccess;
 use App\Support\Tenancy\BelongsToStore;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Carbon;
@@ -20,6 +21,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property string $password
  * @property string $status
+ * @property string $kind
  * @property bool $password_must_change
  * @property ?string $two_factor_secret
  * @property ?string $two_factor_recovery_codes
@@ -91,6 +93,10 @@ final class User extends Authenticatable
         if ($this->status !== 'active') {
             return [];
         }
+        // Usuario Suporte (T-21): sem papel; as permissoes vem da sessao conferida no Master nesta requisicao.
+        if ($this->isSupport()) {
+            return app(SupportAccess::class)->permissions();
+        }
         $todas = [];
         foreach ($this->roles() as $papel) {
             foreach ($papel->permissions() as $permissao) {
@@ -106,9 +112,19 @@ final class User extends Authenticatable
         return in_array($permissao, $this->permissions(), true);
     }
 
-    /** MFA obrigatorio para quem tem ao menos uma permissao administrativa efetiva (D-13). */
+    /** Usuario "Suporte" da loja (D-81, T-21): nao e a conta de ninguem e nunca entra pelo login. */
+    public function isSupport(): bool
+    {
+        return $this->kind === 'support';
+    }
+
+    /** MFA obrigatorio para quem tem ao menos uma permissao administrativa efetiva (D-13). O Suporte ja passou pelo
+     * segundo passo do Master (D-83) e nao tem MFA proprio. */
     public function requiresMfa(): bool
     {
+        if ($this->isSupport()) {
+            return false;
+        }
         foreach ($this->permissions() as $permissao) {
             if ($permissao->isAdministrative()) {
                 return true;

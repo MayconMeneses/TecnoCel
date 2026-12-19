@@ -11,6 +11,7 @@ use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\ServiceOrders\Models\ServiceOrderAttachment;
 use App\Domain\ServiceOrders\Policies\ServiceOrderAttachmentPolicy;
 use App\Domain\ServiceOrders\Policies\ServiceOrderPolicy;
+use App\Domain\SupportMode\SupportAccess;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +21,12 @@ use Illuminate\Support\ServiceProvider;
  */
 final class AuthorizationServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // Uma por requisicao: as permissoes do Suporte nunca passam de uma requisicao (ou tarefa) para outra.
+        $this->app->scoped(SupportAccess::class);
+    }
+
     public function boot(): void
     {
         foreach (Permission::cases() as $permissao) {

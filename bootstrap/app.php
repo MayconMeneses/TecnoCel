@@ -8,6 +8,7 @@ use App\Http\Middleware\PrepareLoginRequest;
 use App\Http\Middleware\ReadOnlySession;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SupportGuard;
 use App\Http\Middleware\VerifyPlatformSignature;
 use App\Support\Tenancy\NoStoreContextException;
 use App\Support\Tenancy\SetStoreContext;
@@ -41,7 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Contexto de loja depois da sessao (grupo web); abre a transacao da requisicao (T-02).
-        $middleware->web(append: [PrepareLoginRequest::class, SetStoreContext::class, EnsureMfaForAdmins::class]);
+        // Guarda do Modo Suporte antes do contexto (fala com o Master fora da transacao, T-21).
+        $middleware->web(append: [PrepareLoginRequest::class, SupportGuard::class, SetStoreContext::class, EnsureMfaForAdmins::class]);
         // Global (lote 6.2, ZAP 10038): respostas de erro (419, 404 sem rota) tambem levam a CSP e os outros cabecalhos.
         $middleware->append(SecurityHeaders::class);
         $middleware->alias(['password.change' => RequirePasswordChange::class]);
@@ -50,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // D-77: a consulta em segundo plano so le a sessao; precisa rodar antes do StartSession.
         $middleware->prependToPriorityList(StartSession::class, ReadOnlySession::class);
         $middleware->prependToPriorityList(SetStoreContext::class, PrepareLoginRequest::class);
+        $middleware->prependToPriorityList(SetStoreContext::class, SupportGuard::class);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureMfaForAdmins::class);
         $middleware->validateCsrfTokens(except: ['csp-report']);
         // Preferencia de tema (D-35): gravada pelo navegador e so lida como "claro" ou "escuro" (LayoutComposer).

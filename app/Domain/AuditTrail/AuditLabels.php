@@ -20,6 +20,8 @@ final class AuditLabels
         'csp_violation' => 'Bloqueio de conteúdo na página', 'security_alert_raised' => 'Alerta de segurança', 'retention_purged' => 'Dados vencidos eliminados',
         'unlock_secret_viewed' => 'Senha de desbloqueio vista', 'store_provisioned' => 'Loja cadastrada pelo Master',
         'store_provision_resent' => 'Cadastro reenviado pelo Master', 'platform_request_rejected' => 'Pedido do Master recusado',
+        'support_session_started' => 'Suporte entrou na loja', 'support_session_ended' => 'Suporte saiu da loja',
+        'support_entry_rejected' => 'Entrada de suporte recusada', 'support_write_refused' => 'Alteração do suporte recusada',
     ];
 
     private const ORDEM = [

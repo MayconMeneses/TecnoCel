@@ -5,9 +5,11 @@ namespace App\Domain\Quotes\Models;
 use App\Domain\Identity\Models\User;
 use App\Domain\Quotes\Enums\QuoteStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\SupportMode\SupportMasking;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyCast;
 use App\Support\Tenancy\BelongsToStore;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -92,5 +94,11 @@ final class QuoteVersion extends Model
     public function decidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by_user_id');
+    }
+
+    /** @return Attribute<?string, never> quem aprovou, mascarado para o suporte sem "Dados dos clientes" (D-82) */
+    protected function approvedByName(): Attribute
+    {
+        return Attribute::get(fn (?string $v) => SupportMasking::name($v));
     }
 }

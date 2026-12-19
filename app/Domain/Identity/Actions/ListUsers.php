@@ -22,7 +22,7 @@ class ListUsers
             }
         }
         $lista = [];
-        foreach (User::query()->orderBy('name')->get() as $u) {
+        foreach (User::query()->where('kind', 'staff')->orderBy('name')->get() as $u) {
             $lista[] = [
                 'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'active' => $u->status === 'active',
                 'mfa' => $u->hasConfirmedTwoFactor(), 'self' => $u->id === $ator->id, 'roles' => $porUsuario[$u->id] ?? [],

@@ -5,6 +5,7 @@
 @import './layout.css';
 @import './painel.css';
 @import './entrega.css';
+@import './suporte.css';
 
 @source '../../storage/framework/views/*.php';
 

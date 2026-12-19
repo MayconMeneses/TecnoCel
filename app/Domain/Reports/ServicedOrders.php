@@ -2,6 +2,7 @@
 
 namespace App\Domain\Reports;
 
+use App\Domain\SupportMode\SupportMasking;
 use App\Support\Tenancy\CurrentStore;
 use Illuminate\Support\Facades\DB;
 
@@ -43,7 +44,7 @@ final class ServicedOrders
             SQL.' LIMIT '.self::LIMITE;
 
         return array_map(fn (object $l): array => [
-            'public_id' => (string) $l->public_id, 'number' => (int) $l->number, 'number_year' => (int) $l->number_year, 'customer' => (string) $l->customer, 'device' => (string) $l->device,
+            'public_id' => (string) $l->public_id, 'number' => (int) $l->number, 'number_year' => (int) $l->number_year, 'customer' => (string) SupportMasking::name((string) $l->customer), 'device' => (string) $l->device,
             'items' => (string) $l->items, 'stage' => (string) $l->status, 'concluded_at' => (string) $l->concluded_at,
         ], DB::select($sql, [$this->loja->require(), $p->from(), $p->until()]));
     }

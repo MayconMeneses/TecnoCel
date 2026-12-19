@@ -17,6 +17,23 @@
 </head>
 <body @class(['com-menu' => $usuarioDoLayout])>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    @if ($suporteDoLayout)
+        <div class="faixa-suporte" role="status">
+            <strong>Suporte {{ $produto }} ativo</strong>
+            <span>{{ $suporteDoLayout->adminEmail }} · {{ $suporteDoLayout->canWrite() ? 'alteração liberada pelo painel' : 'somente leitura' }}</span>
+            <form method="POST" action="{{ route('suporte.sair') }}">
+                @csrf
+                <button type="submit"><x-icone nome="sair" />Sair do suporte</button>
+            </form>
+        </div>
+    @endif
+    {{-- D-85: o administrador ve quando o suporte esta conectado; o botao abre a tela de liberacao. --}}
+    @if ($faixaSuporteAdmin)
+        <div class="faixa-suporte faixa-suporte-admin" role="status" data-suporte-admin data-url="{{ route('suporte.status') }}" @if ($suporteConectado === null) hidden @endif>
+            <p><strong>O suporte do {{ $produto }} está conectado</strong> <span data-suporte-email>{{ $suporteConectado['email'] ?? '' }}</span></p>
+            <a href="{{ route('suporte.liberar') }}" class="botao"><x-icone nome="seguranca" />Ver e liberar áreas</a>
+        </div>
+    @endif
     {{-- D-77: aviso de entrega com hora marcada (aviso-entrega.js), em todas as telas de quem ve ordens. --}}
     @if ($usuarioDoLayout && ! $usuarioDoLayout->password_must_change && $usuarioDoLayout->can('viewAny', \App\Domain\ServiceOrders\Models\ServiceOrder::class))
         <section class="aviso-entrega" data-aviso-entrega data-url="{{ route('ordens.entregas') }}" data-ordens="{{ route('ordens.index') }}" data-usuario="{{ substr(hash('sha256', 'aviso-entrega|'.$usuarioDoLayout->id), 0, 12) }}" aria-label="Entregas próximas" hidden></section>
@@ -84,10 +101,12 @@
                             <li><a href="{{ route('loja.dados') }}" @if (request()->routeIs('loja.dados')) aria-current="page" @endif><x-icone nome="loja" />Dados da loja</a></li>
                             <li><a href="{{ route('loja.pagamentos') }}" @if (request()->routeIs('loja.pagamentos')) aria-current="page" @endif><x-icone nome="cartao" />Pagamentos</a></li>
                         @endcan
-                        <li><a href="{{ route('conta.seguranca') }}" @if (request()->routeIs('conta.seguranca')) aria-current="page" @endif><x-icone nome="seguranca" />Segurança da conta</a></li>
+                        @unless ($usuarioDoLayout->isSupport())
+                            <li><a href="{{ route('conta.seguranca') }}" @if (request()->routeIs('conta.seguranca')) aria-current="page" @endif><x-icone nome="seguranca" />Segurança da conta</a></li>
+                        @endunless
                     @endif
                     <li>
-                        <form method="POST" action="{{ route('logout') }}">
+                        <form method="POST" action="{{ $usuarioDoLayout->isSupport() ? route('suporte.sair') : route('logout') }}">
                             @csrf
                             <button type="submit" class="menu-sair"><x-icone nome="sair" />Sair</button>
                         </form>

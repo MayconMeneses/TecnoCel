@@ -28,7 +28,7 @@
         </div>
         <p class="acoes">
             <button type="submit"><x-icone nome="salvar" />Salvar dados do item</button>
-            @if ($balance === 0 && ! $item->archived_at)
+            @if ($canEntry && $balance === 0 && ! $item->archived_at)
                 <button class="perigo" type="button" wire:click="archive" wire:confirm="Arquivar o item? Ele sai da lista, mas o histórico fica."><x-icone nome="lixeira" />Arquivar item</button>
             @endif
         </p>

@@ -11,6 +11,7 @@ use App\Domain\Stock\Actions\UpdateStockItem;
 use App\Domain\Stock\Models\StockItem;
 use App\Domain\Stock\Models\StockMovement;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -91,10 +92,12 @@ final class Show extends Component
         return view('livewire.stock.show', [
             'item' => $item,
             'balance' => $item->balance(),
-            'movements' => StockMovement::query()->with(['recordedBy', 'sale'])->where('stock_item_id', $item->id)
+            'movements' => StockMovement::query()->with(['recordedBy', 'supportSession', 'sale'])->where('stock_item_id', $item->id)
                 ->orderByDesc('occurred_at')->orderByDesc('id')->limit(100)->get(),
-            'canRecord' => Gate::allows('record', $item),
+            'canRecord' => $podeRegistrar = Gate::allows('record', $item),
             'canAdjust' => Gate::allows('adjust', $item),
+            // D-85: o suporte corrige produto e ajusta saldo; entrada e arquivar ficam fora da lista dele (SupportWrites).
+            'canEntry' => $podeRegistrar && ! (Auth::user() instanceof User && Auth::user()->isSupport()),
         ]);
     }
 
