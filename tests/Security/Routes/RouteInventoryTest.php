@@ -41,6 +41,8 @@ const ROTAS_QUE_MUDAM_ESTADO = [
     'POST livewire/upload-file',
     'POST login',
     'POST logout',
+    // Fase 5 (D-86): botao de pagar a mensalidade (billing.view, MFA e troca de senha conferidos no controller; 6 por minuto).
+    'POST mensalidade/pagar',
     // D-68: o "x" do lembrete de fechamento (auth, report.view, CSRF).
     'POST painel/lembrete-fechamento',
     // D-72: o "x" do aviso de fiado (auth, report.view, CSRF).

@@ -85,6 +85,7 @@ O valor da primeira coluna é o valor do caso do enum `Permission`. O teste lê 
 | report.export | S | - | - | S | S |
 | security_event.view | S | - | - | S | - |
 | support.release | S | - | - | S | S |
+| billing.view | S | - | - | - | - |
 <!-- PERM-MATRIX:END -->
 
 Notas por permissão:
@@ -107,6 +108,7 @@ Notas por permissão:
 - **warranty.coverage_decide:** decide "coberto" ou "não coberto" no retorno em garantia, com motivo. Imutável quando o conserto começa (D-03).
 - **attachment.view:** inclui o download. O servidor repete a Policy da OS. Cada download gera registro em `security_events`.
 - **support.release (D-85, T-21):** vê se o suporte do Master está conectado e libera ou desfaz, uma área por vez, Financeiro, Dados dos clientes e Configurações; cada liberação pede a senha do administrador na hora. O usuário Suporte nunca recebe esta permissão.
+- **billing.view (D-86):** abre "Sua mensalidade" (valor, vencimento, situação, prazo do atraso) e o botão de pagar, que pede o link de pagamento ao Master. É a única tela, além das OS em consulta, que a loja bloqueada por falta de pagamento ainda abre. O usuário Suporte nunca recebe esta permissão.
 - **report.view / report.export / finance.view:** só `admin`. Relatórios financeiros e de resultado nunca aparecem para atendente ou técnico.
 
 ## 5. Regras de visibilidade

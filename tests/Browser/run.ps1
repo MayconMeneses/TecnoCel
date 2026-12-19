@@ -26,9 +26,21 @@ try {
     $saida = & docker @dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser platform php artisan platform:store-create-admin $loja 'Admin Navegador' 'admin@navegador.test' $operador
     if (($saida -join "`n") -notmatch 'agora; entregue por canal seguro\): (\S+)') { throw 'nao achei a senha provisoria' }
     $senhaProvisoria = $Matches[1]
+    # Fase 5 (D-86): uma loja em atraso e uma bloqueada, cada uma com o seu administrador (mensalidade.spec.js).
+    $senhasCobranca = @{}
+    foreach ($situacao in @('atraso', 'bloqueada')) {
+        $saida = & docker @dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser platform php artisan platform:store-create "Loja $situacao" $operador
+        if (($saida -join "`n") -notmatch 'id (\d+)') { throw "nao achei o id da loja $situacao" }
+        $l = $Matches[1]
+        $saida = & docker @dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser platform php artisan platform:store-create-admin $l "Admin $situacao" "admin@$situacao.test" $operador
+        if (($saida -join "`n") -notmatch 'agora; entregue por canal seguro\): (\S+)') { throw "nao achei a senha de $situacao" }
+        $senhasCobranca[$situacao] = $Matches[1]
+        Get-Script tests/Browser/billing-seed.sh | & docker @dc exec -T -e "LOJA=$l" -e "SITUACAO=$situacao" db sh -s
+        if ($LASTEXITCODE -ne 0) { throw "semente da mensalidade ($situacao) falhou" }
+    }
     Invoke-Docker @dc up -d --wait web-browser
     $comando = 'npm install --no-audit --no-fund --silent && npx playwright test ' + $Filtro
-    Invoke-Docker @dc run --rm -e ADMIN_EMAIL=admin@navegador.test -e "ADMIN_TEMP_PASSWORD=$senhaProvisoria" playwright sh -c $comando
+    Invoke-Docker @dc run --rm -e ADMIN_EMAIL=admin@navegador.test -e "ADMIN_TEMP_PASSWORD=$senhaProvisoria" -e "ATRASO_TEMP_PASSWORD=$($senhasCobranca['atraso'])" -e "BLOQUEADA_TEMP_PASSWORD=$($senhasCobranca['bloqueada'])" playwright sh -c $comando
 }
 finally {
     $ErrorActionPreference = 'Continue'

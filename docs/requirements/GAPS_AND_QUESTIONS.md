@@ -345,7 +345,8 @@ Fontes locais (somente leitura, CONFIRMADO): Reparo360/docs/product/REGRAS_NEGOC
 
 | ID | Lacuna | Precisa do dono? |
 |---|---|---|
-| G-34 | Teste grátis da loja do Tecnocel. No Master, o teste de 7 dias só começa quando o cliente é marcado como "entregue", e essa ação segue fechada para o Tecnocel. Uma loja cadastrada pelo Master recebe hoje a licença `ended` (visto no ponta a ponta local de 2026-12-18). Hoje nada bloqueia por ela (fase 3 só guarda a licença) e a reconciliação do Master que marca `trial_ended` não manda e-mail nem Telegram (conferido em `server/db/subscriptions.ts`), mas a fase 5 não pode ligar o bloqueio antes de decidir quando o teste da loja começa (no cadastro, na entrega ou nunca). | Sim, antes da fase 5 |
+| G-34 | Teste grátis da loja do Tecnocel. No Master, o teste de 7 dias só começa quando o cliente é marcado como "entregue", e essa ação segue fechada para o Tecnocel. Uma loja cadastrada pelo Master recebe hoje a licença `ended` (visto no ponta a ponta local de 2026-12-18). Hoje nada bloqueia por ela (fase 3 só guarda a licença) e a reconciliação do Master que marca `trial_ended` não manda e-mail nem Telegram (conferido em `server/db/subscriptions.ts`), mas a fase 5 não pode ligar o bloqueio antes de decidir quando o teste da loja começa (no cadastro, na entrega ou nunca). | Respondida pelo dono em 2026-12-19: 7 dias a partir do cadastro (D-86) |
+| G-35 | Envios automáticos da loja bloqueada por falta de pagamento. A D-86 limita as telas (só "Sua mensalidade" e OS em consulta), e isso foi feito na fase 5 (T-22). As tarefas que rodam sozinhas para a loja, como os avisos e lembretes de WhatsApp agendados, continuam rodando, porque não passam por usuário nem por tela. O critério do plano diz "loja bloqueada não opera". Falta decidir se essas tarefas param enquanto a loja estiver bloqueada. | Aberta (2026-12-19), perguntar ao dono |
 
 ## O que não foi verificado
 

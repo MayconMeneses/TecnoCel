@@ -1,0 +1,100 @@
+<?php
+
+use App\Domain\Identity\Enums\Role;
+use App\Domain\Identity\Models\User;
+use Illuminate\Support\Facades\Http;
+use Tests\Support\AuthFixture as A;
+use Tests\Support\BillingFixture as B;
+use Tests\Support\RoleFixture;
+use Tests\Support\SupportFixture as S;
+
+// Fase 5, lote 5.4 (D-86): "Sua mensalidade" so le o resumo; o botao pede o link ao Master fora de transacao e so
+// segue para o Mercado Pago. Faixa de atraso so para quem paga; de bloqueio, para todos.
+
+beforeEach(fn () => A::isolarCache());
+
+/** @return array{0: array{store: int, client: int, key: string}, 1: User} loja ligada e um usuario logado nela */
+function lojaDaMensalidade(Role $papel = Role::Administrator, bool $mfa = true): array
+{
+    $loja = S::loja();
+    $user = RoleFixture::usuario([$papel], $loja['store'], mfa: $mfa);
+    test()->withSession(A::sessaoDe($user))->actingAs(A::recarregar($user));
+
+    return [$loja, $user];
+}
+
+it('mostra valor, plano, vencimento e situacao do ultimo resumo; sem resumo, avisa que ainda nao chegou', function () {
+    [$loja] = lojaDaMensalidade();
+    $this->get('/mensalidade')->assertOk()->assertSee('ainda não chegaram', false)->assertDontSee('data-pagar', false);
+
+    B::resumo($loja['store'], ['billing_status' => 'past_due', 'past_due_since' => '2026-12-15 12:00:00+00:00', 'grace_ends_at' => '2026-12-20 12:00:00+00:00']);
+    $this->get('/mensalidade')->assertOk()->assertSee('Em atraso')->assertSee('R$ 159,90')->assertSee('Tecnocel')
+        ->assertSee('20/12/2026')->assertSee('data-pagar', false);
+
+    B::resumo($loja['store'], ['billing_status' => 'active', 'auto_billing' => true]);
+    $this->get('/mensalidade')->assertOk()->assertSee('Em dia')->assertSee('Próxima cobrança')->assertDontSee('data-pagar', false);
+});
+
+it('faixa de atraso so para quem paga; faixa de bloqueio para todos', function () {
+    [$loja] = lojaDaMensalidade();
+    $atendente = RoleFixture::usuario([Role::Attendant], $loja['store']);
+    B::resumo($loja['store'], ['billing_status' => 'past_due', 'grace_ends_at' => '2026-12-20 12:00:00+00:00']);
+
+    $this->get('/painel')->assertOk()->assertSee('Mensalidade em atraso')->assertSee('20/12/2026');
+    $this->withSession(A::sessaoDe($atendente))->actingAs(A::recarregar($atendente));
+    $this->get('/painel')->assertOk()->assertDontSee('data-faixa-cobranca', false);
+
+    B::bloquear($loja['store']);
+    $this->get('/ordens')->assertOk()->assertSee('Loja bloqueada por falta de pagamento')->assertDontSee('Ver sua mensalidade');
+});
+
+it('pagar: pede o link ao Master com plano, e-mail e volta, fora de transacao, e segue para o Mercado Pago', function () {
+    [$loja, $admin] = lojaDaMensalidade();
+    B::bloquear($loja['store']);
+    $chamadas = [];
+    S::master(['billing.changePlan' => fn () => ['checkoutUrl' => 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=x']], $chamadas);
+    config(['app.url' => 'https://tecnocel.teste.local']);
+
+    $this->post('/mensalidade/pagar')->assertRedirect('https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=x');
+
+    expect($chamadas)->toHaveCount(1)->and($chamadas[0][0])->toBe('billing.changePlan')
+        ->and($chamadas[0][1])->toBe(['planKey' => 'tecnocel_mensal', 'payerEmail' => $admin->email, 'backUrl' => 'https://tecnocel.teste.local/mensalidade'])
+        ->and($chamadas[0][2])->toBe('Bearer '.$loja['key']);
+});
+
+it('pagar: link fora do Mercado Pago, erro do Master ou nada a pagar voltam para a mensalidade com aviso', function (Closure $resposta, string $aviso) {
+    [$loja] = lojaDaMensalidade();
+    B::resumo($loja['store']);
+    S::master(['billing.changePlan' => $resposta]);
+
+    $this->post('/mensalidade/pagar')->assertRedirect(route('mensalidade'));
+    $this->get('/mensalidade')->assertSee($aviso, false);
+})->with([
+    'outro site' => [fn () => ['checkoutUrl' => 'https://mercadopago.com.br.golpe.teste/x'], 'Não foi possível abrir o pagamento'],
+    'http' => [fn () => ['checkoutUrl' => 'http://www.mercadopago.com.br/x'], 'Não foi possível abrir o pagamento'],
+    'erro do Master' => [fn () => Http::response(['error' => ['message' => 'x']], 400), 'Não foi possível abrir o pagamento'],
+    'ja pago' => [fn () => ['applied' => true], 'já está em dia'],
+]);
+
+it('pagar: atendente, administrador sem MFA, sem sessao ou sem resumo nao chamam o Master', function (string $caso) {
+    $chamadas = [];
+    S::master(['billing.changePlan' => fn () => ['checkoutUrl' => 'https://www.mercadopago.com.br/x']], $chamadas);
+    [$loja] = lojaDaMensalidade($caso === 'atendente' ? Role::Attendant : Role::Administrator, mfa: $caso !== 'sem MFA');
+    if ($caso !== 'sem resumo') {
+        B::bloquear($loja['store']);
+    }
+    if ($caso === 'sem sessao') {
+        auth()->guard('web')->logout();
+        $this->flushSession();
+    }
+
+    $resposta = $this->post('/mensalidade/pagar');
+
+    match ($caso) {
+        'atendente', 'sem MFA' => $resposta->assertForbidden(),
+        'sem sessao' => $resposta->assertRedirect(route('login')),
+        'sem resumo' => $resposta->assertRedirect(route('mensalidade')),
+        default => throw new LogicException($caso),
+    };
+    expect($chamadas)->toBe([]);
+})->with(['atendente', 'sem MFA', 'sem sessao', 'sem resumo']);

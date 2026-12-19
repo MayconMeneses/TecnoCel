@@ -3,6 +3,7 @@
 use App\Http\Controllers\Platform\PlatformStatusController;
 use App\Http\Controllers\Platform\ProvisionStoreController;
 use App\Http\Controllers\VersionController;
+use App\Http\Middleware\EnforceBillingBlock;
 use App\Http\Middleware\EnsureMfaForAdmins;
 use App\Http\Middleware\PrepareLoginRequest;
 use App\Http\Middleware\ReadOnlySession;
@@ -43,7 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Contexto de loja depois da sessao (grupo web); abre a transacao da requisicao (T-02).
         // Guarda do Modo Suporte antes do contexto (fala com o Master fora da transacao, T-21).
-        $middleware->web(append: [PrepareLoginRequest::class, SupportGuard::class, SetStoreContext::class, EnsureMfaForAdmins::class]);
+        $middleware->web(append: [PrepareLoginRequest::class, SupportGuard::class, SetStoreContext::class, EnsureMfaForAdmins::class, EnforceBillingBlock::class]);
         // Global (lote 6.2, ZAP 10038): respostas de erro (419, 404 sem rota) tambem levam a CSP e os outros cabecalhos.
         $middleware->append(SecurityHeaders::class);
         $middleware->alias(['password.change' => RequirePasswordChange::class]);
@@ -54,6 +55,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(SetStoreContext::class, PrepareLoginRequest::class);
         $middleware->prependToPriorityList(SetStoreContext::class, SupportGuard::class);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureMfaForAdmins::class);
+        // D-86: a lista fechada da loja bloqueada roda depois do MFA (o cadastro do TOTP esta na lista).
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, EnforceBillingBlock::class);
         $middleware->validateCsrfTokens(except: ['csp-report']);
         // Preferencia de tema (D-35): gravada pelo navegador e so lida como "claro" ou "escuro" (LayoutComposer).
         $middleware->encryptCookies(except: ['tema']);

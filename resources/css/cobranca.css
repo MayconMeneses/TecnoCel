@@ -1,0 +1,8 @@
+/* Mensalidade (D-86): faixa de atraso (ambar, para quem paga) e de loja bloqueada (vermelha, para todos). Nao fixa
+   no topo, para nao cobrir a faixa do suporte. #78350f sobre #fef3c7 e #7f1d1d sobre #fee2e2 passam AA (8:1 ou mais). */
+@layer components {
+    .faixa-cobranca { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 1rem; padding: 0.5rem 1rem; color: #78350f; background: #fef3c7; border-bottom: 2px solid #d97706; }
+    .faixa-cobranca p { margin: 0; }
+    .faixa-cobranca .botao { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.9rem; color: inherit; background: #fff; border: 1px solid currentColor; border-radius: 0.5rem; text-decoration: none; }
+    .faixa-cobranca-bloqueada { color: #7f1d1d; background: #fee2e2; border-bottom-color: #b91c1c; }
+}

@@ -53,6 +53,7 @@ enum Permission: string
     case ReportExport = 'report.export';
     case SecurityEventView = 'security_event.view';
     case SupportRelease = 'support.release';
+    case BillingView = 'billing.view';
 
     /** Permissao administrativa (coluna MFA=S): quem a tem de forma efetiva precisa de MFA. */
     public function isAdministrative(): bool

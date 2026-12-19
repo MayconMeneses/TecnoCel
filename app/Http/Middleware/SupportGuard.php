@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Domain\Audit\Actions\RecordSecurityEvent;
 use App\Domain\Audit\Enums\SecurityEventSeverity;
 use App\Domain\Audit\Enums\SecurityEventType;
+use App\Domain\Licensing\BillingStatus;
 use App\Domain\Licensing\Gateways\MasterApiGateway;
 use App\Domain\SupportMode\Actions\EndSupportSession;
 use App\Domain\SupportMode\Data\SupportSession;
@@ -22,7 +23,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Guarda do Modo Suporte (D-81, T-21). Roda antes do SetStoreContext, fora da transacao da loja, porque fala com o
  * Master: confere a sessao (support.checkSession, no maximo a cada 15 s) e, antes de qualquer escrita, pede o
  * support.logWrite. Master sem resposta, sessao encerrada ou vencida: o suporte sai (falha fechada). Escrita fora da
- * lista, em modo leitura ou sem accepted === true: 403, sem gravar nada.
+ * lista, em modo leitura ou sem accepted === true: 403, sem gravar nada. Loja bloqueada por falta de pagamento (D-86):
+ * o suporte so le, mesmo em "alteracao", e a escrita e recusada antes do logWrite (o Master nao registra o que nao houve).
  */
 final class SupportGuard
 {
@@ -35,6 +37,7 @@ final class SupportGuard
         private readonly SupportAccess $acesso,
         private readonly StoreContext $context,
         private readonly RecordSecurityEvent $eventos,
+        private readonly BillingStatus $cobranca,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -58,10 +61,11 @@ final class SupportGuard
         }
 
         $escritas = [];
+        $alteracao = $sessao->canWrite() && ! $this->cobranca->blocked($sessao->storeId);
         if (! $request->isMethodSafe()) {
             $escritas = SupportWrites::classify((string) $request->route()?->getName(), $request->input('components'));
-            if ($escritas === null || ($escritas !== [] && ! $sessao->canWrite())) {
-                $this->recusar($sessao, $escritas === null ? 'fora_da_lista' : 'modo_leitura');
+            if ($escritas === null || ($escritas !== [] && ! $alteracao)) {
+                $this->recusar($sessao, $escritas === null ? 'fora_da_lista' : ($sessao->canWrite() ? 'loja_bloqueada' : 'modo_leitura'));
             }
             foreach ($escritas as $e) {
                 $aceita = $chave !== null && ($this->master->mutation($chave, 'support.logWrite', [
@@ -77,7 +81,7 @@ final class SupportGuard
             }
         }
         // Em "alteracao" as telas do estoque abrem com os botoes; a gravacao continua presa a lista e ao logWrite acima.
-        $this->acesso->start($sessao->localId, $sessao->canWrite(), $escritas !== []);
+        $this->acesso->start($sessao->localId, $alteracao, $escritas !== []);
         // O Suporte nao tem senha: a tela de "confirme sua senha" (password.confirm) nao vale para ele. A reautenticacao
         // dele e a sessao conferida no Master e a senha do administrador ao liberar a area; as telas seguem presas as
         // permissoes (area liberada) e, nas acoes, a RecentPasswordConfirmation so aceita a escrita registrada no Master.

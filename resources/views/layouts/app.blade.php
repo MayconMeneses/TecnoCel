@@ -35,6 +35,22 @@
         </div>
     @endif
     {{-- D-77: aviso de entrega com hora marcada (aviso-entrega.js), em todas as telas de quem ve ordens. --}}
+    {{-- D-86: loja bloqueada por falta de pagamento (todos) ou mensalidade em atraso, dentro do prazo (quem paga). --}}
+    @if ($cobrancaDoLayout)
+        <div class="faixa-cobranca {{ $cobrancaDoLayout['bloqueada'] ? 'faixa-cobranca-bloqueada' : '' }}" role="{{ $cobrancaDoLayout['bloqueada'] ? 'alert' : 'status' }}" data-faixa-cobranca>
+            <p>
+                @if ($cobrancaDoLayout['bloqueada'])
+                    <strong>Loja bloqueada por falta de pagamento.</strong>
+                    {{ $cobrancaDoLayout['paga'] ? 'As ordens de serviço continuam abertas só para consulta.' : 'As ordens de serviço continuam abertas só para consulta. Fale com o administrador da loja.' }}
+                @else
+                    <strong>Mensalidade em atraso.</strong> Pague até {{ $cobrancaDoLayout['prazo'] }} para a loja não ser bloqueada.
+                @endif
+            </p>
+            @if ($cobrancaDoLayout['paga'] && ! request()->routeIs('mensalidade'))
+                <a href="{{ route('mensalidade') }}" class="botao"><x-icone nome="cartao" />Ver sua mensalidade</a>
+            @endif
+        </div>
+    @endif
     @if ($usuarioDoLayout && ! $usuarioDoLayout->password_must_change && $usuarioDoLayout->can('viewAny', \App\Domain\ServiceOrders\Models\ServiceOrder::class))
         <section class="aviso-entrega" data-aviso-entrega data-url="{{ route('ordens.entregas') }}" data-ordens="{{ route('ordens.index') }}" data-usuario="{{ substr(hash('sha256', 'aviso-entrega|'.$usuarioDoLayout->id), 0, 12) }}" aria-label="Entregas próximas" hidden></section>
         <div class="sr-only" aria-live="assertive" data-aviso-entrega-voz></div>
@@ -69,7 +85,9 @@
             <nav id="menu-principal" class="menu-principal" aria-label="Principal">
                 <ul>
                     @if (! $usuarioDoLayout->password_must_change)
-                        <li><a href="{{ route('painel') }}" @if (request()->routeIs('painel')) aria-current="page" @endif><x-icone nome="painel" />Painel</a></li>
+                        @unless ($cobrancaDoLayout['bloqueada'] ?? false)
+                            <li><a href="{{ route('painel') }}" @if (request()->routeIs('painel')) aria-current="page" @endif><x-icone nome="painel" />Painel</a></li>
+                        @endunless
                         @can('users.view')
                             <li><a href="{{ route('usuarios.index') }}" @if (request()->routeIs('usuarios.*')) aria-current="page" @endif><x-icone nome="usuarios" />Usuários</a></li>
                         @endcan
@@ -100,6 +118,9 @@
                         @can('store.settings.manage')
                             <li><a href="{{ route('loja.dados') }}" @if (request()->routeIs('loja.dados')) aria-current="page" @endif><x-icone nome="loja" />Dados da loja</a></li>
                             <li><a href="{{ route('loja.pagamentos') }}" @if (request()->routeIs('loja.pagamentos')) aria-current="page" @endif><x-icone nome="cartao" />Pagamentos</a></li>
+                        @endcan
+                        @can('billing.view')
+                            <li><a href="{{ route('mensalidade') }}" @if (request()->routeIs('mensalidade')) aria-current="page" @endif><x-icone nome="cartao" />Sua mensalidade</a></li>
                         @endcan
                         @unless ($usuarioDoLayout->isSupport())
                             <li><a href="{{ route('conta.seguranca') }}" @if (request()->routeIs('conta.seguranca')) aria-current="page" @endif><x-icone nome="seguranca" />Segurança da conta</a></li>

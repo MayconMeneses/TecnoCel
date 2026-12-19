@@ -7,6 +7,7 @@ use App\Domain\Customers\Policies\CustomerPolicy;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Policies\UserPolicy;
+use App\Domain\Licensing\BillingStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\ServiceOrders\Models\ServiceOrderAttachment;
 use App\Domain\ServiceOrders\Policies\ServiceOrderAttachmentPolicy;
@@ -25,6 +26,8 @@ final class AuthorizationServiceProvider extends ServiceProvider
     {
         // Uma por requisicao: as permissoes do Suporte nunca passam de uma requisicao (ou tarefa) para outra.
         $this->app->scoped(SupportAccess::class);
+        // D-86: o resumo da mensalidade e lido uma vez por requisicao (ou tarefa) e nunca passa para a seguinte.
+        $this->app->scoped(BillingStatus::class);
     }
 
     public function boot(): void

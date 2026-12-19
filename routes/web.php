@@ -14,3 +14,4 @@ require __DIR__.'/finance.php';
 require __DIR__.'/stock.php';
 require __DIR__.'/audit.php';
 require __DIR__.'/support.php';
+require __DIR__.'/billing.php';

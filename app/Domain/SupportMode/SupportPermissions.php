@@ -31,7 +31,7 @@ final class SupportPermissions
     public const NUNCA = [Permission::UsersView, Permission::UsersManage, Permission::PaymentRefund, Permission::CustomersDelete,
         Permission::CustomersManage, Permission::ReportExport, Permission::WhatsappSendManual, Permission::WhatsappConfigure,
         Permission::SecurityEventView, Permission::ServiceOrderCreate, Permission::ServiceOrderCancel, Permission::QuoteSend,
-        Permission::SupportRelease,
+        Permission::SupportRelease, Permission::BillingView,
     ];
 
     /**

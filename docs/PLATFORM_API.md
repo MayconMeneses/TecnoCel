@@ -22,8 +22,9 @@ que é novo. Mudança neste contrato exige atualizar os dois projetos e os teste
 
 | Procedure | Quando | Uso no Tecnocel |
 | --- | --- | --- |
-| `sync.mySnapshot` | Tarefa a cada 5 min, para cada loja ativa, com a chave dela | Guarda `status`, `currentPeriodEnd` e o restante do resultado; com `features` vazio ou status `ended`, `canceled` ou `suspended`, a loja fica bloqueada (menos "Sua mensalidade"). Falha de rede: mantém o último resultado; antes do 1º resultado, libera (fail-open, D-84). Resposta 401 (cliente suspenso no Master): mantém o último resultado e registra alerta |
-| `billing.paymentHistory` e o link de pagamento | Ao abrir "Sua mensalidade" | Só leitura para o administrador da loja |
+| `sync.mySnapshot` | Tarefa a cada 5 min, para cada loja ativa, com a chave dela | Guarda `status`, `features` e `currentPeriodEnd`. Falha de rede: mantém o último resultado; antes do 1º resultado, nada é gravado (fail-open, D-84). Resposta 401 (cliente suspenso no Master): mantém o último resultado e registra alerta |
+| `tecnocel.billingSummary` (fase 5, D-86) | Na mesma volta, logo depois de um `sync.mySnapshot` bem-sucedido, com a mesma chave | Só para clientes do sistema `tecnocel` (outro sistema: 403). Devolve `{status, blocked, amountCents, planKey, planName, currentPeriodEnd, pastDueSince, graceEndsAt, autoBilling}`, datas em ms e valor em centavos (o valor desta loja, sem promoção). Conferido campo a campo; o que não bate é `bad_response` e só a falha é anotada. **O bloqueio da loja lê só o `blocked` daqui** (o Master já reconcilia teste de 7 dias e atraso de 5 dias antes de responder); sem resumo recebido, não bloqueia |
+| `billing.changePlan {planKey, payerEmail, backUrl}` (fase 5, D-86, T-22) | Botão "Pagar no Mercado Pago" de "Sua mensalidade" (`POST /mensalidade/pagar`, só `billing.view`) | Fora de transação. `planKey` do último resumo, `payerEmail` do administrador e `backUrl` = `APP_URL/mensalidade` (o Master exige https público). `{checkoutUrl}` só é seguido se for https do Mercado Pago; `{applied:true}` avisa que não há nada a pagar; erro ou outro endereço volta para a tela com aviso. A tela em si não chama o Master: lê o resumo gravado. `billing.paymentHistory` não é usado |
 | `support.redeem {token}` | Em `/suporte/entrar` | O link do Master traz `#token=...&cliente=<id>` (T-21): o id do cliente leva à loja pela tabela de ligação, e o resgate usa a chave dessa loja. Recebe `{supportSessionId, restaurantName, platformAdminEmail, expiresAt, mode}` |
 | `support.checkSession {supportSessionId}` | Em toda requisição em suporte, com 15 s de cache | Devolve `{active, mode}`. `{active:false}` ou Master fora do ar encerra a sessão (falha fechada). **O modo vem só daqui, nunca do cookie**; ausente ou desconhecido vale "leitura". Em "leitura", a escrita é recusada no Tecnocel antes de chamar o `logWrite`. Uma recusa do Master limpa o cache |
 | `support.logWrite {supportSessionId, procedurePath, summary}` | **Antes** de cada escrita em suporte | Só grava com `result.data.accepted === true`; sem resposta, erro HTTP ou recusa, nada é alterado (falha fechada). `summary` estrito, sem texto livre (texto livre faz o Master recusar a chamada inteira): `{fields: string[] (até 40), ids: {k: int ou int[]} (até 20), codes: {k: string ^[A-Za-z0-9_-]{1,32}$} (até 20), flags: {k: bool} (até 20)}`. `procedurePath` em `^[A-Za-z][A-Za-z0-9_.]{0,99}$`, ex.: `stock.product.update` |
@@ -95,7 +96,9 @@ A cada 5 minutos, `platform:license-sync` chama `sync.mySnapshot` em `SAAS_CORE_
 (HTTPS obrigatório; `SAAS_CORE_ALLOW_HTTP` só para teste local), sempre fora de transação, com 5 s de limite e sem
 seguir redirecionamento. O webhook `license-refresh` só antecipa essa tarefa. Se o Master falhar, a última licença
 gravada continua valendo e só a falha é anotada (`last_failure_code`). Loja que nunca recebeu licença continua sem
-bloqueio (falha aberta). Por enquanto a licença só é guardada: nada no Tecnocel bloqueia por ela.
+bloqueio (falha aberta). A licença em si só é guardada; desde a fase 5 (D-86) a mesma volta traz o resumo da
+mensalidade (`tecnocel.billingSummary`), gravado nas colunas `billing_*` da mesma linha, com a falha anotada à
+parte (`billing_failure_code`) e o último resumo bom mantido. O bloqueio por falta de pagamento usa esse resumo.
 
 ## 4. Regras do Tecnocel por cima do Master em suporte (D-81, D-82)
 

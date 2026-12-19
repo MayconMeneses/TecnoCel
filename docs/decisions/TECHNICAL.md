@@ -25,6 +25,7 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 | T-17 | Bibliotecas de passkey atualizadas pelos avisos de 2026-12-04 e 05 | DECIDIDO |
 | T-18 | `nesbot/carbon` 3.15.2 pelos avisos de 2026-12-10 | DECIDIDO |
 | T-19 | Laravel 13.46.0, Guzzle 8.6.5 e cabeçalhos do proxy | DECIDIDO |
+| T-22 | Mensalidade: bloqueio da loja por lista fechada, leitura pela conexão da plataforma e pagamento fora da transação (fase 5) | DECIDIDO |
 
 ## T-01 — Dinheiro: classe Money em centavos
 
@@ -232,7 +233,7 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
   - **Privilégios:** SELECT e INSERT em `stores`, `users` e `user_roles`; UPDATE só em `users(password, password_must_change, updated_at)`; INSERT em `security_events`. Tudo o que é de loja passa pela RLS, com contexto na transação.
   - **Tabelas novas:**
     - `platform_store_links` (loja ↔ cliente do Master, chave cifrada com a APP_KEY);
-    - `store_licenses` (último resultado do `sync.mySnapshot`);
+    - `store_licenses` (último resultado do `sync.mySnapshot`; na fase 5, D-86, também o último resumo da mensalidade do `tecnocel.billingSummary`: `billing_status`, `billing_blocked`, `billing_amount` NUMERIC(14,2), `billing_plan_key`, `billing_plan_name`, `billing_period_end`, `past_due_since`, `grace_ends_at`, `auto_billing`, `billing_fetched_at` e a falha à parte em `billing_failure_at`/`billing_failure_code`; `billing_blocked` nulo = nunca recebido, sem bloqueio);
     - `platform_request_nonces`.
   - **RLS:** as duas primeiras têm a RLS padrão e mais a política `platform_access` só para o papel, pelo mesmo precedente do `lookup_read` em `users`, porque o cadastro acha a loja pelo `client_id` antes de existir contexto. A de nonces é de plataforma (lista P3). O `tecnocel_app` não recebe nada nelas.
   - **Credencial:** a senha fica no `.env.db` (`TECNOCEL_PLATFORM_PASSWORD`) e no `.env` (`DB_PLATFORM_PASSWORD`). `scripts/db/ensure-platform-role.sh` gera a senha que faltar, sem exibi-la, e aplica o `docker/db/init/02-platform-role.sh` como superusuário. É idempotente e roda antes das migrations em `setup.sh`, `setup.ps1` e `homolog-install.sh`. Num volume novo, o `02` roda sozinho.
@@ -262,3 +263,19 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Riscos que ficam:**
   - Se o Master encerrar a sessão e o suporte não fizer outra requisição, a faixa do administrador some só quando o prazo vencer: a tela da loja não chama o Master de dentro da transação.
   - A busca de OS por telefone continua aberta ao suporte. Com ela, dá para confirmar um número que o suporte já conhece, mas não para ler um que ele não tem.
+
+## T-22 — Mensalidade: bloqueio da loja por lista fechada, leitura pela conexão da plataforma e pagamento fora da transação (fase 5)
+
+- **Status / data:** DECIDIDO, 2026-12-19, com a revisão técnica. Implementado em 2026-12-19 (lotes 5.2 a 5.4, sem commit). Regras do dono na D-86.
+- **Resumo:** `SyncLicenses` busca `tecnocel.billingSummary` logo depois de um `sync.mySnapshot` bem-sucedido, fora de transação, e grava as colunas `billing_*` de `store_licenses` (`BillingSummaryWriter`). A falha só marca `billing_failure_*` e mantém o último resumo bom.
+- **Leitura do bloqueio:** `BillingStatus`, uma vez por requisição (`scoped`), lê pela conexão `pgsql_platform` no contexto da loja, como o `SupportLinkLookup` da T-21. O `tecnocel_app` continua sem acesso a `store_licenses` (teste da T-20). Bloqueia só com ligação ao Master e `billing_blocked = true`. Sem ligação, sem resumo (nulo) ou com erro nessa leitura, não bloqueia (falha aberta, D-84).
+- **Permissões:** `User::permissions()` corta as permissões para `BillingBlock::ALLOWED` (OS em consulta, orçamento, anexos e `billing.view`) quando a loja está bloqueada; vale também para o Suporte. Ninguém ganha o que não tinha. `requiresMfa()` olha os papéis sem o corte: o administrador bloqueado continua obrigado ao TOTP, e a sessão aberta no bloqueio não vira administrador sem MFA quando o pagamento libera a loja.
+- **Lista fechada:** `EnforceBillingBlock`, no grupo web depois do MFA. Telas: `mensalidade`, OS (lista, tela, aviso de entrega, termo e anexos). Também ficam abertos, por serem o mínimo para chegar até elas e sair: login, troca de senha obrigatória, `conta/seguranca` e as rotas `user/*` do Fortify (cadastro do TOTP e confirmação de senha), logout, sair do suporte e o relatório da CSP. No Livewire passa só a chamada que não grava (`SupportWrites::classify` devolve lista vazia). Tela fora da lista volta para "Sua mensalidade" (administrador) ou para as OS; escrita e chamada JSON recebem 403 com a mensagem do bloqueio. As Policies continuam sendo o controle principal.
+- **Suporte:** no `SupportGuard`, loja bloqueada força "leitura" antes do `support.logWrite`: o Master não registra escrita que não aconteceu. Motivo da recusa na Auditoria: `loja_bloqueada`.
+- **Pagamento:** botão em `POST /mensalidade/pagar`, fora de `SetStoreContext`, do `SupportGuard`, do MFA e da lista. O controller confere usuário, `billing.view`, MFA e troca de senha num contexto curto e só depois chama `billing.changePlan` (plano do resumo, e-mail do administrador, volta para `APP_URL/mensalidade`). Segue só para `https` do Mercado Pago (`mercadopago.com` ou `.com.br`, sem porta nem usuário). O `MasterApiGateway::mutation` aceita, além das `support.*`, só `billing.changePlan`.
+- **Riscos que ficam:**
+  - Cada requisição autenticada abre a conexão da plataforma para ler o resumo (uma consulta, uma vez por requisição).
+  - Depois do pagamento, a loja só é liberada na próxima volta da sincronização (até 5 minutos) ou pelo aviso `license-refresh` do Master.
+  - Tarefas automáticas da loja bloqueada (avisos e lembretes de WhatsApp agendados) seguem rodando: dúvida de escopo aberta na G-35. Nenhum job nem comando autoriza pelas permissões do usuário, então o corte de permissões não quebra tarefas (conferido por busca em `app/Domain/*/Jobs` e `app/Console`).
+  - Antes do pagamento de teste real: conferir se a assinatura em modo de teste do Mercado Pago aceita o e-mail real do administrador como pagador (o botão manda esse e-mail).
+  - Localmente o Master recusa `backUrl` sem https público, então o pagamento real de teste depende das credenciais de teste do Mercado Pago e de um endereço https (BLOCKED).

@@ -27,5 +27,15 @@ loja=$(dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser platform php artisa
 senha=$(dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser platform php artisan platform:store-create-admin "$loja" 'Admin Navegador' 'admin@navegador.test' $op \
     | sed -n 's/.*agora; entregue por canal seguro): \([^ ]*\).*/\1/p' | head -1)
 [ -n "$senha" ] || { echo 'nao achei a senha provisoria'; exit 1; }
+# Fase 5 (D-86): uma loja em atraso e uma bloqueada, cada uma com o seu administrador (mensalidade.spec.js).
+for situacao in atraso bloqueada; do
+    l=$(dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser platform php artisan platform:store-create "Loja $situacao" $op | sed -n 's/.*id \([0-9][0-9]*\).*/\1/p' | head -1)
+    s=$(dc run --rm --no-deps -e DB_DATABASE=tecnocel_browser platform php artisan platform:store-create-admin "$l" "Admin $situacao" "admin@$situacao.test" $op \
+        | sed -n 's/.*agora; entregue por canal seguro): \([^ ]*\).*/\1/p' | head -1)
+    [ -n "$l" ] && [ -n "$s" ] || { echo "nao achei a loja ou a senha de $situacao"; exit 1; }
+    sed 's/\r$//' tests/Browser/billing-seed.sh | dc exec -T -e LOJA="$l" -e SITUACAO="$situacao" db sh -s
+    [ "$situacao" = atraso ] && senha_atraso=$s || senha_bloqueada=$s
+done
 dc up -d --wait web-browser
-dc run --rm -e ADMIN_EMAIL=admin@navegador.test -e "ADMIN_TEMP_PASSWORD=$senha" playwright sh -c "npm install --no-audit --no-fund --silent && npx playwright test ${1:-}"
+dc run --rm -e ADMIN_EMAIL=admin@navegador.test -e "ADMIN_TEMP_PASSWORD=$senha" -e "ATRASO_TEMP_PASSWORD=$senha_atraso" \
+    -e "BLOQUEADA_TEMP_PASSWORD=$senha_bloqueada" playwright sh -c "npm install --no-audit --no-fund --silent && npx playwright test ${1:-}"

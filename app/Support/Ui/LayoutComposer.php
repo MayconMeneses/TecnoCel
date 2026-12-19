@@ -4,11 +4,13 @@ namespace App\Support\Ui;
 
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
+use App\Domain\Licensing\BillingStatus;
 use App\Domain\Stores\Models\Store;
 use App\Domain\SupportMode\Data\SupportSession;
 use App\Domain\SupportMode\Queries\OpenSupportSession;
 use App\Support\Tenancy\CurrentStore;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 
 /** Dados do layout unico: nome do produto (config central, D-12) e nome da loja do usuario autenticado (sessao). */
 final class LayoutComposer
@@ -33,7 +35,26 @@ final class LayoutComposer
             'suporteConectado' => $usuario instanceof User && ! $usuario->isSupport() && $usuario->can(Permission::SupportRelease->value)
                 && app(CurrentStore::class)->has() ? app(OpenSupportSession::class)->find() : null,
             'faixaSuporteAdmin' => $usuario instanceof User && ! $usuario->isSupport() && $usuario->can(Permission::SupportRelease->value),
+            // D-86: faixa de loja bloqueada (para todos) ou de mensalidade em atraso (para quem paga); so com loja no contexto.
+            'cobrancaDoLayout' => $usuario instanceof User && app(CurrentStore::class)->has() ? self::cobranca($usuario) : null,
         ]);
+    }
+
+    /** @return array{bloqueada: bool, prazo: ?string, paga: bool}|null */
+    private static function cobranca(User $usuario): ?array
+    {
+        $r = app(BillingStatus::class)->summary($usuario->store_id);
+        if ($r === null) {
+            return null;
+        }
+        $paga = $usuario->can(Permission::BillingView->value);
+        $prazo = $r->billing_status === 'past_due' && is_string($r->grace_ends_at)
+            ? Carbon::parse($r->grace_ends_at)->setTimezone((string) config('app.timezone'))->format('d/m/Y') : null;
+        if ($r->billing_blocked !== true && ($prazo === null || ! $paga)) {
+            return null;
+        }
+
+        return ['bloqueada' => $r->billing_blocked === true, 'prazo' => $prazo, 'paga' => $paga];
     }
 
     /** Logomarca do produto (D-36): o primeiro de public/brand/logo.{svg,png,webp} que existir; sem arquivo, nada. */

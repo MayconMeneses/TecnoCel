@@ -13,11 +13,12 @@ use Throwable;
 /**
  * Licenca das lojas ligadas ao Master (D-84, PLATFORM_API.md 2). Para cada loja ativa: decifra a chave, consulta o
  * Master FORA de transacao e so depois grava, no contexto da loja. Falha mantem o ultimo resultado e marca a falha;
- * sem nenhum resultado ainda, nada e gravado (fail-open). Nesta fase nada e bloqueado: o bloqueio entra na fase 5.
+ * sem nenhum resultado ainda, nada e gravado (fail-open). Fase 5 (D-86): na mesma volta vem o resumo da mensalidade
+ * (BillingSummaryWriter), com a falha marcada a parte; o bloqueio da loja le so o que chegou dele.
  */
 final class SyncLicenses
 {
-    public function __construct(private readonly MasterApiGateway $master) {}
+    public function __construct(private readonly MasterApiGateway $master, private readonly BillingSummaryWriter $resumo) {}
 
     /** @return array{ok: int, failed: int} */
     public function handle(): array
@@ -32,8 +33,12 @@ final class SyncLicenses
 
         foreach ($ligacoes as $ligacao) {
             $loja = (int) $ligacao->store_id;
-            $resultado = $this->consultar((string) $ligacao->api_key_encrypted);
+            $chave = $this->decifrar((string) $ligacao->api_key_encrypted);
+            $resultado = $chave === null ? LicenseFetch::failed('key_unreadable') : $this->master->snapshot($chave);
             $this->gravar($loja, $resultado);
+            if ($resultado->succeeded() && $chave !== null) {
+                $this->resumo->write($loja, $this->master->billingSummary($chave));
+            }
             $contagem[$resultado->succeeded() ? 'ok' : 'failed']++;
             if ($resultado->failure === 'unauthorized') {
                 SecurityLog::write(SecurityEventSeverity::Warning, 'license_unauthorized', ['store_id' => $loja]);
@@ -43,15 +48,13 @@ final class SyncLicenses
         return $contagem;
     }
 
-    private function consultar(string $cifrada): LicenseFetch
+    private function decifrar(string $cifrada): ?string
     {
         try {
-            $chave = Crypt::decryptString($cifrada);
+            return Crypt::decryptString($cifrada);
         } catch (Throwable) {
-            return LicenseFetch::failed('key_unreadable');
+            return null;
         }
-
-        return $this->master->snapshot($chave);
     }
 
     private function gravar(int $loja, LicenseFetch $r): void

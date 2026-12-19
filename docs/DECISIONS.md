@@ -94,6 +94,8 @@ Convenções:
 | D-82 | Financeiro, dados dos clientes e configurações fechados ao suporte até a loja liberar | DECIDIDO |
 | D-83 | Equipe do Master com acesso por sistema e segundo passo obrigatório para o Tecnocel | DECIDIDO |
 | D-84 | Mensalidade com valor por loja, cobrada pelo Mercado Pago do Master | DECIDIDO |
+| D-85 | Regras do Modo Suporte no Tecnocel (fase 4) | DECIDIDO |
+| D-86 | Teste grátis, atraso e bloqueio da loja do Tecnocel (fase 5) | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -868,3 +870,14 @@ Modelo para nova entrada:
 - **Liberação (D-82):** uma área por vez (Financeiro, Dados dos clientes, Configurações); cada uma pede a senha do administrador e pode ser desfeita sozinha.
 - **Máscara:** nome com as iniciais de cada palavra ("Ma*** S***"); telefone com DDD e os dois últimos dígitos ("(85) *****-**12").
 - **Aviso na loja:** faixa "O suporte está conectado" no topo de todas as telas do administrador, atualizada a cada 30 s pela consulta leve da D-77; o botão abre a tela de liberação.
+
+## D-86 — Teste grátis, atraso e bloqueio da loja do Tecnocel (respostas do dono para a fase 5)
+
+- **Status / data:** DECIDIDO, 2026-12-19. Não implementado. Fecha a G-34.
+- **Teste grátis:** 7 dias contados do cadastro da loja no Master (não da entrega, como no Comandiva). "Reenviar cadastro" não reinicia o teste.
+- **Atraso:** a loja com mensalidade recusada fica 5 dias em aviso (o mesmo prazo do Master para o Comandiva) e depois é bloqueada.
+- **Loja bloqueada:** o administrador vê "Sua mensalidade" para pagar e consegue consultar as ordens de serviço só para leitura, para devolver os aparelhos. Não cria nem altera nada.
+- **Pagamento de teste:** o dono cria as credenciais de teste do Mercado Pago e as coloca no `.env` do Master. A credencial que está hoje no `.env` local do Master é de produção (dono, 2026-12-19) e fica em branco em todo teste local; credencial de produção nunca é usada nos testes; até lá, o Mercado Pago é simulado.
+- **Promoção:** a loja do Tecnocel paga o valor cheio definido para ela desde a primeira mensalidade, sem os 20% de lançamento do Comandiva.
+- **Suporte em loja bloqueada:** entra, mas só lê; nada é gravado enquanto a loja estiver bloqueada, mesmo com o Master em "alteração".
+- **Pagamento abandonado no teste:** a loja em teste que abre o pagamento e desiste continua usando até o fim dos 7 dias. Vale só para o Tecnocel; o Comandiva fica como está.

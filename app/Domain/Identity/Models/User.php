@@ -4,6 +4,8 @@ namespace App\Domain\Identity\Models;
 
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Enums\Role;
+use App\Domain\Licensing\BillingBlock;
+use App\Domain\Licensing\BillingStatus;
 use App\Domain\SupportMode\SupportAccess;
 use App\Support\Tenancy\BelongsToStore;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -84,11 +86,24 @@ final class User extends Authenticatable
     }
 
     /**
-     * Uniao das permissoes dos papeis; usuario inativo nao tem nenhuma.
+     * Permissoes efetivas: as dos papeis (ou da sessao do Suporte) e, com a loja bloqueada por falta de pagamento
+     * (D-86), so as de BillingBlock. Usuario inativo nao tem nenhuma.
      *
      * @return list<Permission>
      */
     public function permissions(): array
+    {
+        $todas = $this->grantedPermissions();
+
+        return $todas !== [] && app(BillingStatus::class)->blocked($this->store_id) ? BillingBlock::restrict($todas) : $todas;
+    }
+
+    /**
+     * Uniao das permissoes dos papeis, sem o bloqueio da mensalidade; usuario inativo nao tem nenhuma.
+     *
+     * @return list<Permission>
+     */
+    private function grantedPermissions(): array
     {
         if ($this->status !== 'active') {
             return [];
@@ -125,7 +140,9 @@ final class User extends Authenticatable
         if ($this->isSupport()) {
             return false;
         }
-        foreach ($this->permissions() as $permissao) {
+        // Pelos papeis, sem o bloqueio da mensalidade (D-86): o administrador da loja bloqueada continua com MFA, e a
+        // sessao aberta no bloqueio nao ganha poder de administrador sem MFA quando o pagamento libera a loja.
+        foreach ($this->grantedPermissions() as $permissao) {
             if ($permissao->isAdministrative()) {
                 return true;
             }
