@@ -6,12 +6,24 @@
 # nenhuma senha e impressa.
 set -eu
 VERSAO="${1:?versao}"
-D=/opt/tecnocel
+D="${TECNOCEL_DIR:-/opt/tecnocel}"
+PACOTE="${TECNOCEL_RELEASE:-/opt/tecnocel-release.tgz}"
 URL=https://tecnocel.mmsystem.tech
+
+# O sh le o script aos poucos: se o tar abaixo trocar este arquivo, roda a versao velha (achado de 2026-12-19, a
+# versao 1d5ef60 rodou sem criar o papel tecnocel_platform). Por isso roda sempre o instalador que vem no pacote,
+# copiado para um arquivo temporario que o tar nao toca.
+if [ -z "${TECNOCEL_INSTALADOR_DO_PACOTE:-}" ]; then
+    novo=$(mktemp)
+    tar -xzOf "$PACOTE" scripts/deploy/homolog-install.sh > "$novo" || { rm -f "$novo"; exit 1; }
+    TECNOCEL_INSTALADOR_DO_PACOTE="$novo" exec sh "$novo" "$VERSAO"
+fi
+trap 'rm -f "$TECNOCEL_INSTALADOR_DO_PACOTE"' EXIT
+
 mkdir -p "$D"
 cd "$D"
-tar -xzf /opt/tecnocel-release.tgz
-sh scripts/deploy/prune-release.sh "$D" /opt/tecnocel-release.tgz
+tar -xzf "$PACOTE"
+sh scripts/deploy/prune-release.sh "$D" "$PACOTE"
 
 if [ ! -f .env ] && [ ! -f .env.db ]; then
     rnd() { head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32; }
