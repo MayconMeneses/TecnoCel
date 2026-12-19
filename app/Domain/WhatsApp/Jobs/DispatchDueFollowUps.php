@@ -3,6 +3,7 @@
 namespace App\Domain\WhatsApp\Jobs;
 
 use App\Domain\Communication\Models\CustomerFollowUp;
+use App\Domain\Licensing\BillingStatus;
 use App\Domain\WhatsApp\Models\WhatsAppMessage;
 use App\Domain\WhatsApp\Sending\AfterSalesEligibility;
 use App\Domain\WhatsApp\Sending\MessageOutcome;
@@ -18,7 +19,8 @@ use Illuminate\Support\Carbon;
  * Agenda o pos-venda vencido de UMA loja (lote 4.4, REQ-034, REQ-039). Carrega so o store_id; o contexto vem do
  * StoreJobMiddleware (sem loja, falha). Trava as tarefas vencidas com SKIP LOCKED: duas execucoes do agendador nao
  * pegam a mesma. Sem elegibilidade, a tarefa e cancelada com o motivo; com elegibilidade, nasce UMA mensagem por
- * tarefa (indice unico) e o envio vai para outro job, depois do commit. Nenhuma chamada HTTP aqui.
+ * tarefa (indice unico) e o envio vai para outro job, depois do commit. Nenhuma chamada HTTP aqui. Loja bloqueada por
+ * falta de pagamento (G-35, T-22): nada sai; as tarefas ficam pendentes e voltam depois do pagamento.
  */
 final class DispatchDueFollowUps implements ShouldQueue, StoreScopedJob
 {
@@ -39,9 +41,12 @@ final class DispatchDueFollowUps implements ShouldQueue, StoreScopedJob
         return [new StoreJobMiddleware];
     }
 
-    public function handle(): void
+    public function handle(BillingStatus $cobranca): void
     {
         MessageOutcome::closeStale();
+        if ($cobranca->blocked($this->storeId)) {
+            return;
+        }
         $agora = Carbon::now();
         $tarefas = CustomerFollowUp::query()->where('status', 'pending')->where('due_at', '<=', $agora->format('Y-m-d H:i:sP'))
             ->orderBy('due_at')->limit(self::BATCH)->lock('for update skip locked')->get();

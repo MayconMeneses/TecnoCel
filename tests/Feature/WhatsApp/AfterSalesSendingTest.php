@@ -3,6 +3,7 @@
 use App\Domain\Communication\Actions\RecordConsent;
 use App\Domain\Communication\Models\CustomerFollowUp;
 use App\Domain\Identity\Models\User;
+use App\Domain\Licensing\BillingStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\Settings\Actions\ToggleAfterSales;
 use App\Domain\WhatsApp\Gateways\FakeGateway;
@@ -18,9 +19,11 @@ use App\Support\Tenancy\StoreStatusGuard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\AuthFixture as A;
+use Tests\Support\BillingFixture as B;
 use Tests\Support\FinanceFixture as M;
 use Tests\Support\RlsFixture as F;
 use Tests\Support\RoleFixture as R;
+use Tests\Support\SupportFixture as S;
 use Tests\Support\TransitionFixture as X;
 use Tests\Support\WhatsAppFixture;
 
@@ -38,12 +41,12 @@ beforeEach(function () {
  *
  * @return array{os: ServiceOrder, fone: string, cliente: int, admin: User}
  */
-function posVendaPronto(bool $consentimento = true, bool $ligado = true, bool $modelo = true): array
+function posVendaPronto(bool $consentimento = true, bool $ligado = true, bool $modelo = true, int $loja = F::LOJA_A): array
 {
-    $admin = X::admin();
-    $os = M::entregue($admin);
+    $admin = X::admin($loja);
+    $os = M::entregue($admin, $loja);
     $fone = '+5585'.random_int(900000000, 999999999);
-    $clienteId = F::em(F::LOJA_A, function () use ($os, $fone): int {
+    $clienteId = F::em($loja, function () use ($os, $fone): int {
         $id = ServiceOrder::query()->findOrFail($os->id)->customer_id;
         DB::table('customers')->where('id', $id)->update(['whatsapp_phone' => $fone]);
         DB::table('customer_follow_ups')->where('service_order_id', $os->id)->update(['due_at' => '2000-01-01 00:00:00+00']);
@@ -51,11 +54,11 @@ function posVendaPronto(bool $consentimento = true, bool $ligado = true, bool $m
         return $id;
     });
     if ($consentimento) {
-        F::em(F::LOJA_A, fn () => app(RecordConsent::class)->handle($admin, $clienteId, 'after_sales', 'granted', 'counter'));
+        F::em($loja, fn () => app(RecordConsent::class)->handle($admin, $clienteId, 'after_sales', 'granted', 'counter'));
     }
-    F::em(F::LOJA_A, fn () => app(ToggleAfterSales::class)->handle($admin, $ligado));
-    $conta = WhatsAppFixture::conta(F::LOJA_A, ['status' => 'active', 'quality_rating' => 'green']);
-    F::em(F::LOJA_A, fn () => DB::table('whatsapp_templates')->where('whatsapp_account_id', $conta->id)->where('purpose', 'after_sales')->where('status', 'APPROVED')->update(['status' => 'PAUSED']));
+    F::em($loja, fn () => app(ToggleAfterSales::class)->handle($admin, $ligado));
+    $conta = WhatsAppFixture::conta($loja, ['status' => 'active', 'quality_rating' => 'green']);
+    F::em($loja, fn () => DB::table('whatsapp_templates')->where('whatsapp_account_id', $conta->id)->where('purpose', 'after_sales')->where('status', 'APPROVED')->update(['status' => 'PAUSED']));
     if ($modelo) {
         WhatsAppFixture::template($conta, ['purpose' => 'after_sales', 'meta_name' => 'pos_venda_'.bin2hex(random_bytes(3)), 'status' => 'APPROVED']);
     }
@@ -65,17 +68,17 @@ function posVendaPronto(bool $consentimento = true, bool $ligado = true, bool $m
 
 function tarefaDa(ServiceOrder $os): CustomerFollowUp
 {
-    return F::em(F::LOJA_A, fn () => CustomerFollowUp::query()->where('service_order_id', $os->id)->firstOrFail());
+    return F::em($os->store_id, fn () => CustomerFollowUp::query()->where('service_order_id', $os->id)->firstOrFail());
 }
 
 function mensagemDa(ServiceOrder $os): ?WhatsAppMessage
 {
-    return F::em(F::LOJA_A, fn () => WhatsAppMessage::query()->where('service_order_id', $os->id)->where('kind', 'after_sales')->first());
+    return F::em($os->store_id, fn () => WhatsAppMessage::query()->where('service_order_id', $os->id)->where('kind', 'after_sales')->first());
 }
 
 function enviarAgora(int $loja, int $mensagemId): void
 {
-    (new SendWhatsAppMessage($loja, $mensagemId))->handle(app(StoreContext::class), app(StoreStatusGuard::class), app(GatewayResolver::class));
+    (new SendWhatsAppMessage($loja, $mensagemId))->handle(app(StoreContext::class), app(StoreStatusGuard::class), app(GatewayResolver::class), app(BillingStatus::class));
 }
 
 /** @return list<array<string, mixed>> envios do FakeGateway para o telefone */
@@ -208,4 +211,30 @@ it('isolamento: o agendador da loja B nao toca a tarefa vencida da loja A', func
     DispatchDueFollowUps::dispatchSync(F::LOJA_B);
 
     expect(tarefaDa($c['os'])->status)->toBe('pending')->and(mensagemDa($c['os']))->toBeNull();
+});
+
+it('G-35: loja bloqueada por falta de pagamento nao agenda o pos-venda; a tarefa fica pendente e sai depois do pagamento', function () {
+    $loja = S::loja()['store'];
+    $c = posVendaPronto(loja: $loja);
+    B::bloquear($loja);
+
+    DispatchDueFollowUps::dispatchSync($loja);
+    expect(tarefaDa($c['os'])->status)->toBe('pending')->and(mensagemDa($c['os']))->toBeNull()->and(enviosPara($c['fone']))->toBe([]);
+
+    B::resumo($loja);
+    DispatchDueFollowUps::dispatchSync($loja);
+    expect(mensagemDa($c['os'])->status)->toBe('sent')->and(tarefaDa($c['os'])->status)->toBe('sent')->and(enviosPara($c['fone']))->toHaveCount(1);
+});
+
+it('G-35: mensagem ja na fila nao sai se a loja for bloqueada antes do envio', function () {
+    $loja = S::loja()['store'];
+    $c = posVendaPronto(loja: $loja);
+    Queue::fake([SendWhatsAppMessage::class]);
+    DispatchDueFollowUps::dispatchSync($loja);
+    $m = mensagemDa($c['os']);
+    B::bloquear($loja);
+
+    enviarAgora($loja, $m->id);
+
+    expect(mensagemDa($c['os'])->status)->toBe('queued')->and(mensagemDa($c['os'])->attempts)->toBe(0)->and(enviosPara($c['fone']))->toBe([]);
 });

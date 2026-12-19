@@ -276,6 +276,7 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Riscos que ficam:**
   - Cada requisição autenticada abre a conexão da plataforma para ler o resumo (uma consulta, uma vez por requisição).
   - Depois do pagamento, a loja só é liberada na próxima volta da sincronização (até 5 minutos) ou pelo aviso `license-refresh` do Master.
-  - Tarefas automáticas da loja bloqueada (avisos e lembretes de WhatsApp agendados) seguem rodando: dúvida de escopo aberta na G-35. Nenhum job nem comando autoriza pelas permissões do usuário, então o corte de permissões não quebra tarefas (conferido por busca em `app/Domain/*/Jobs` e `app/Console`).
+  - Uma mensagem de pós-venda que já estava na fila no momento do bloqueio fica "na fila" e não volta sozinha depois do pagamento (só a tarefa pendente volta). A janela é de segundos entre agendar e enviar.
+- **WhatsApp automático (G-35, D-86):** o único envio que sai sozinho é o pós-venda. `DispatchDueFollowUps` não agenda nada para loja bloqueada (as tarefas ficam pendentes) e `SendWhatsAppMessage` não assume a mensagem que já estava na fila. Depois do pagamento tudo volta, passando de novo pela checagem de envio. Os outros avisos dependem de clique e já são recusados pelo bloqueio. Nenhum job nem comando autoriza pelas permissões do usuário, então o corte de permissões não quebra tarefas (busca em `app/Domain/*/Jobs` e `app/Console`).
   - Antes do pagamento de teste real: conferir se a assinatura em modo de teste do Mercado Pago aceita o e-mail real do administrador como pagador (o botão manda esse e-mail).
   - Localmente o Master recusa `backUrl` sem https público, então o pagamento real de teste depende das credenciais de teste do Mercado Pago e de um endereço https (BLOCKED).
