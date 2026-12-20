@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('titulo', 'Trocar senha')
+@section('entrada', 'sim')
 @section('conteudo')
     <form method="POST" action="{{ route('senha.trocar') }}">
         @csrf
@@ -19,5 +20,10 @@
             <p role="alert">{{ $erro }}</p>
         @endforeach
         <p><button type="submit"><x-icone nome="salvar" />Salvar nova senha</button></p>
+    </form>
+    {{-- Sem a barra nesta tela (D-90): o botao de sair fica aqui. --}}
+    <form method="POST" action="{{ route('logout') }}" class="entrada-sair">
+        @csrf
+        <button type="submit" class="fantasma"><x-icone nome="sair" />Sair</button>
     </form>
 @endsection

@@ -15,7 +15,9 @@
     <meta name="theme-color" content="#0a1426">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body @class(['com-menu' => $usuarioDoLayout])>
+{{-- D-90: login, codigo de 2 fatores e troca de senha marcam @section('entrada'): imagem da marca e cartao, sem a barra. --}}
+@php($entrada = $__env->hasSection('entrada'))
+<body @class(['com-menu' => $usuarioDoLayout && ! $entrada, 'tela-entrada' => $entrada])>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     @if ($suporteDoLayout)
         <div class="faixa-suporte" role="status">
@@ -61,6 +63,7 @@
             <button type="button" class="principal" data-atualizar-agora>Atualizar agora</button>
         </div>
     </div>
+    @unless ($entrada)
     <header class="topo">
         <div class="topo-faixa">
             <div class="topo-identidade">
@@ -72,7 +75,7 @@
                     @endif
                 </div>
                 @if ($logo)
-                    <img @class(['topo-logo', 'topo-logo-loja' => $logoDaLoja]) src="{{ $logo }}" alt="{{ $logoAlt }}" height="40" @unless ($logoDaLoja) width="131" @endunless data-logo @if ($logoDaLoja) data-logo-loja @endif>
+                    <img @class(['topo-logo', 'topo-logo-loja' => $logoDaLoja]) src="{{ $logo }}" alt="{{ $logoAlt }}" height="40" @unless ($logoDaLoja) width="175" @endunless data-logo @if ($logoDaLoja) data-logo-loja @endif>
                 @endif
             </div>
             @php($rotuloTema = $tema === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro')
@@ -136,7 +139,11 @@
             </nav>
         @endif
     </header>
+    @endunless
     <main id="conteudo" class="conteudo" tabindex="-1">
+        @if ($entrada)
+            <img class="entrada-marca" src="{{ asset('brand/marca-completa.webp') }}" alt="{{ $produto }}, sistema de gestão" width="490" height="272">
+        @endif
         @if (session('status') && ! in_array(session('status'), ['two-factor-authentication-enabled', 'two-factor-authentication-confirmed', 'two-factor-authentication-disabled', 'recovery-codes-generated'], true))
             <p class="aviso sucesso" role="status">{{ session('status') }}</p>
         @endif
@@ -160,5 +167,8 @@
             @yield('conteudo')
         @endisset
     </main>
+    @if ($aberturaDoLayout ?? false)
+        @include('layouts.partes.abertura')
+    @endif
 </body>
 </html>

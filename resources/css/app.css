@@ -8,6 +8,7 @@
 @import './suporte.css';
 @import './cobranca.css';
 @import './logo.css';
+@import './entrada.css';
 
 @source '../../storage/framework/views/*.php';
 

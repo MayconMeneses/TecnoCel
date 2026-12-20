@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('titulo', 'Entrar')
+@section('entrada', 'sim')
 @section('conteudo')
     <form method="POST" action="{{ route('login') }}">
         @csrf

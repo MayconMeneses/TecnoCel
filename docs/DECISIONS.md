@@ -99,6 +99,7 @@ Convenções:
 | D-87 | Logo da loja no primeiro acesso e em todo lugar onde há logo | DECIDIDO |
 | D-88 | Valor da mensalidade no próprio cadastro da loja no Master | DECIDIDO |
 | D-89 | Foto opcional nos itens do estoque | DECIDIDO |
+| D-90 | Marca do Tecnocel nas telas de entrada e abertura ao entrar | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -904,8 +905,18 @@ Modelo para nova entrada:
 
 ## D-89 — Foto opcional nos itens do estoque
 
-- **Status / data:** DECIDIDO, 2026-12-19. Implementado e testado localmente (sem commit).
+- **Status / data:** DECIDIDO, 2026-12-19. Implementado e testado localmente.
 - **Pedido do dono:** "quero ter a opção de poder se eu quiser Colocar foto nos produtos, celulares, tablets, carregadores e assim por diante… e sempre que eu fizesse a pesquise do produto ou quando estivesse fazendo a venda que eu escolher o produto aparecer a foto do produto adicionada". Respostas: uma foto por item; administrador e atendente; na lista e busca do estoque, na venda ao escolher e na leitura do código; até 10 MB.
 - **Decisão:** cada item do estoque pode ter uma foto, posta, trocada ou tirada na tela do item por quem tem `stock.record` (administrador e atendente). A imagem passa pela mesma validação e recodificação das fotos da OS (tipo real, sem EXIF), com até 10 MB, é reduzida a 800 px no maior lado e fica no disco de anexos em `stock-photos/{loja}/{item}.jpg`. A coluna `stock_items.photo_version` guarda só a versão (nula = sem foto), liberada ao `tecnocel_app` coluna a coluna como as outras (D-50). A troca e a retirada vão para a auditoria.
 - **Onde aparece:** na tela do item; miniatura na lista e na busca do estoque; na venda, a foto do item escolhido e a miniatura em cada linha do carrinho (inclusive a que entra pela leitura do código). A foto sai pela rota protegida `/estoque/{item}/foto`, só da loja da sessão (outra loja ou sem foto: 404), com cache privado e endereço com a versão. Não sai no termo de venda nem no de garantia.
 - **Suporte (D-85):** não põe nem tira foto; as ações ficam fora da lista de escrita do suporte.
+
+## D-90 — Marca do Tecnocel nas telas de entrada e abertura ao entrar
+
+- **Status / data:** DECIDIDO, 2026-12-20. Implementado e testado localmente.
+- **Pedido do dono:** usar a imagem nova da marca (fundo azul-marinho com circuitos, quatro barras subindo e "TECNOCEL / SISTEMA DE GESTÃO") no fundo do login e do código de 2 fatores, "adaptando a imagem a toda a página sem atrapalhar onde irão ser escritas as informações"; "esse será a logo marca do sistema". Depois de confirmar o acesso, "durante 3 segundos deve ficar aparecendo só a logo antes de abrir o sistema". "A logo inicial ela nunca irá mudar, pois é a identidade do sistema; só será mudada a que estará dentro do sistema, que será a da própria loja."
+- **Escolhas do dono:** layout "B — Tela inteira" (imagem em toda a tela, centro escurecido e cartão sólido com a logo e o formulário), símbolo também no ícone da aba e no topo do sistema sem logo da loja, sem marca d'água, transição "2 — Circuito ligando" em todo acesso.
+- **Telas de entrada:** login, código de 2 fatores e troca obrigatória de senha (`@section('entrada')`) ficam sem a barra do sistema, sempre escuras nos dois temas; a troca de senha ganhou o botão "Sair" no próprio cartão.
+- **Abertura:** só na primeira tela do sistema depois de entrar (pela senha, ou pelo código quando há 2 fatores). O evento de login marca a sessão (`MarkLoginOpening`) e o layout consome a marca uma vez; código errado não abre, navegar não abre, o usuário Suporte não vê. Na troca obrigatória de senha a marca espera a primeira tela do sistema. Circuitos se desenham até o centro (1,1 s), a logo acende, fica parada cerca de 3 s e o painel se abre em círculo a partir do centro (4,2 s a 5,0 s). Toque, clique ou tecla pula. Com "reduzir movimento" do aparelho, a logo aparece parada e some em 1,3 s, sem traços nem círculo. Só visual (`aria-hidden`), sem script nem estilo inline (CSP).
+- **Arquivos da marca:** `public/brand/fundo-768.webp` e `fundo-1536.webp` (fundo), `marca-completa.webp` (logo do cartão), `abertura/` (barras e nome), `logo.png` (topo; substitui `logo.svg` e `logo-completa.svg`), `favicon.svg` (símbolo redesenhado em vetor), `favicon.ico`, `apple-touch-icon.png` e os ícones do manifesto.
+- **Fora desta decisão:** a logo padrão do termo de garantia (`resources/brand/logo-termo.jpg`, D-62) continua a antiga até o dono decidir.

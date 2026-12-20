@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('titulo', 'Confirmar acesso')
+@section('entrada', 'sim')
 @section('conteudo')
     <form method="POST" action="{{ route('two-factor.login') }}">
         @csrf

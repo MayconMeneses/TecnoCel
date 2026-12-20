@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Domain\Identity\Listeners\MarkLoginOpening;
 use App\Domain\Identity\Listeners\RecordAuthEvents;
 use App\Http\Auth\AuthenticateUser;
 use App\Http\Auth\AuthLimits;
 use App\Http\Auth\RedirectToPanel;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -38,5 +40,6 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', fn (Request $request) => AuthLimits::twoFactor($request));
 
         Event::subscribe(RecordAuthEvents::class);
+        Event::listen(Login::class, MarkLoginOpening::class);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Support\Ui;
 
 use App\Domain\Identity\Enums\Permission;
+use App\Domain\Identity\Listeners\MarkLoginOpening;
 use App\Domain\Identity\Models\User;
 use App\Domain\Licensing\BillingStatus;
 use App\Domain\Settings\StoreLogo;
@@ -41,7 +42,25 @@ final class LayoutComposer
             'faixaSuporteAdmin' => $usuario instanceof User && ! $usuario->isSupport() && $usuario->can(Permission::SupportRelease->value),
             // D-86: faixa de loja bloqueada (para todos) ou de mensalidade em atraso (para quem paga); so com loja no contexto.
             'cobrancaDoLayout' => $usuario instanceof User && app(CurrentStore::class)->has() ? self::cobranca($usuario) : null,
+            // D-90: abertura da marca so na primeira pagina com o layout depois de entrar (a marca sai da sessao aqui).
+            'aberturaDoLayout' => self::abertura($usuario),
         ]);
+    }
+
+    /** Le (e tira) a marca da sessao uma vez por requisicao: o compositor roda para a pagina e para o layout. */
+    private static function abertura(mixed $usuario): bool
+    {
+        $pedido = request();
+        // Na troca obrigatoria de senha (primeiro acesso) a marca fica guardada para a primeira tela do sistema.
+        if ($pedido->routeIs('senha.trocar')) {
+            return false;
+        }
+        if (! $pedido->attributes->has(MarkLoginOpening::SESSION_KEY)) {
+            $pedido->attributes->set(MarkLoginOpening::SESSION_KEY, $usuario instanceof User && $pedido->hasSession()
+                && $pedido->session()->pull(MarkLoginOpening::SESSION_KEY) === true);
+        }
+
+        return $pedido->attributes->get(MarkLoginOpening::SESSION_KEY) === true;
     }
 
     /** @return array{bloqueada: bool, prazo: ?string, paga: bool}|null */
