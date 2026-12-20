@@ -9,7 +9,9 @@
     @else
         <section class="cartao" aria-labelledby="titulo-situacao" data-mensalidade>
             <h2 id="titulo-situacao">{{ $resumo['situacao'] }}</h2>
-            @if ($resumo['bloqueada'])
+            @if ($resumo['semCobranca'])
+                <p class="aviso sucesso" role="status" data-sem-cobranca>Esta loja está sem cobrança no momento: não há nada para pagar e ela não é bloqueada por pagamento.</p>
+            @elseif ($resumo['bloqueada'])
                 <p class="aviso erro" role="alert">A loja está bloqueada por falta de pagamento. Só esta tela e a consulta das ordens de serviço estão abertas até o pagamento ser confirmado.</p>
             @elseif ($resumo['status'] === 'past_due' && $resumo['prazo'])
                 <p class="aviso" role="status">O pagamento está atrasado. Pague até {{ $resumo['prazo'] }} para a loja não ser bloqueada.</p>
@@ -23,7 +25,7 @@
                 @if ($resumo['plano'])
                     <dt>Plano</dt><dd>{{ $resumo['plano'] }}</dd>
                 @endif
-                @if ($resumo['vencimento'] && $resumo['status'] !== 'trial')
+                @if ($resumo['vencimento'] && $resumo['status'] !== 'trial' && ! $resumo['semCobranca'])
                     <dt>{{ $resumo['status'] === 'active' ? 'Próxima cobrança' : 'Vencimento' }}</dt><dd data-vencimento>{{ $resumo['vencimento'] }}</dd>
                 @endif
                 <dt>Cobrança automática</dt><dd>{{ $resumo['automatica'] ? 'Ligada no Mercado Pago' : 'Desligada' }}</dd>

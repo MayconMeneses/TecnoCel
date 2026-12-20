@@ -44,7 +44,11 @@ final class BillingCheckoutController
         if ($email === null) {
             return redirect()->route('login');
         }
-        $plano = $cobranca->summary($loja)->billing_plan_key ?? null;
+        $resumo = $cobranca->summary($loja);
+        if ($resumo !== null && BillingController::semCobranca($resumo->billing_amount)) {
+            return redirect()->route('mensalidade')->with('status', 'Esta loja está sem cobrança: não há nada para pagar.');
+        }
+        $plano = $resumo->billing_plan_key ?? null;
         $chave = $ligacoes->key($loja);
         if (! is_string($plano) || $chave === null) {
             return redirect()->route('mensalidade')->with('erro', self::FALHA);

@@ -98,3 +98,18 @@ it('pagar: atendente, administrador sem MFA, sem sessao ou sem resumo nao chamam
     };
     expect($chamadas)->toBe([]);
 })->with(['atendente', 'sem MFA', 'sem sessao', 'sem resumo']);
+
+it('mensalidade zero (D-88 do Master): mostra "Sem cobranca", sem botao de pagar, e o pagar nem chama o Master', function () {
+    [$loja] = lojaDaMensalidade();
+    $chamadas = [];
+    S::master(['billing.changePlan' => fn () => ['checkoutUrl' => 'https://www.mercadopago.com.br/x']], $chamadas);
+    B::resumo($loja['store'], ['billing_status' => 'ended', 'billing_blocked' => false, 'billing_amount' => '0.00']);
+
+    $this->get('/mensalidade')->assertOk()->assertSee('Sem cobrança')->assertSee('data-sem-cobranca', false)->assertSee('R$ 0,00')
+        ->assertDontSee('data-pagar', false)->assertDontSee('encerrado');
+    $this->get('/ordens')->assertOk()->assertDontSee('Loja bloqueada por falta de pagamento');
+
+    $this->post('/mensalidade/pagar')->assertRedirect(route('mensalidade'));
+    $this->get('/mensalidade')->assertSee('sem cobrança: não há nada para pagar', false);
+    expect($chamadas)->toBe([]);
+});
