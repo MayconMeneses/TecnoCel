@@ -67,7 +67,9 @@ test.describe('telas sem login', () => {
             await page.setViewportSize({ width: largura, height: 800 });
             await page.goto('/login');
             await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
-            await expect(page.locator('header')).toContainText(PRODUTO);
+            // D-90: as telas de entrada nao tem a barra do sistema; a marca vem na imagem do cartao.
+            await expect(page.getByRole('img', { name: `${PRODUTO}, sistema de gestão` })).toBeVisible();
+            await expect(page.locator('header')).toHaveCount(0);
             await expect(page.locator('#menu-principal')).toHaveCount(0);
             expect(await semRolagemHorizontal(page), 'rolagem horizontal').toBe(true);
             expect(await alvosPequenos(page), 'alvos de toque pequenos').toEqual([]);

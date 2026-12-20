@@ -20,11 +20,14 @@ test('Pagamentos: cadastra a maquininha com as taxas e o Pix com a previa do QR'
     await expect(page.locator(`[data-maquininha="${nome}"]`)).toContainText('crédito até 3x');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
-    await page.getByLabel('Chave Pix').fill('loja@navegador.test');
+    // D-67 (2026-12-20): o tipo da chave decide o formato gravado (celular com +55, e-mail em minusculas).
+    await page.getByLabel('Tipo da chave').selectOption('email');
+    await page.getByLabel('Chave Pix').fill('Loja@Navegador.test');
     await page.getByLabel('Nome do recebedor (até 25 letras)').fill('Loja Navegador');
     await page.getByLabel('Cidade (até 15 letras)').fill('Fortaleza');
     await page.getByRole('button', { name: 'Salvar Pix' }).click();
     await expect(page.getByText('Pix salvo.')).toBeVisible();
+    await expect(page.getByLabel('Chave Pix')).toHaveValue('loja@navegador.test');
     const previa = page.locator('[data-pix-previa] img');
     await expect(previa).toBeVisible();
     expect(await previa.evaluate((img) => img.naturalWidth > 0)).toBe(true);

@@ -62,6 +62,19 @@ it('pagar: pede o link ao Master com plano, e-mail e volta, fora de transacao, e
         ->and($chamadas[0][2])->toBe('Bearer '.$loja['key']);
 });
 
+it('pagar: o limite de tentativas e so do botao; relatos de CSP do mesmo IP nao gastam (achado do teste de navegador)', function () {
+    [$loja] = lojaDaMensalidade();
+    B::bloquear($loja['store']);
+    $chamadas = [];
+    S::master(['billing.changePlan' => fn () => ['checkoutUrl' => 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=y']], $chamadas);
+
+    for ($i = 0; $i < 7; $i++) {
+        $this->postJson('/csp-report', ['csp-report' => ['violated-directive' => 'style-src-elem']]);
+    }
+    $this->post('/mensalidade/pagar')->assertRedirect('https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=y');
+    expect($chamadas)->toHaveCount(1);
+});
+
 it('pagar: link fora do Mercado Pago, erro do Master ou nada a pagar voltam para a mensalidade com aviso', function (Closure $resposta, string $aviso) {
     [$loja] = lojaDaMensalidade();
     B::resumo($loja['store']);

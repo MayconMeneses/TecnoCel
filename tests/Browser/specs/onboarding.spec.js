@@ -29,7 +29,10 @@ test('onboarding do administrador: senha provisoria, troca de senha e TOTP', asy
     await expect(page.getByText('Verificação em duas etapas ativa.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Códigos de recuperação' })).toBeVisible();
 
+    // D-87: no primeiro acesso o administrador da loja do cliente passa uma vez pela tela da logo; "Agora nao" segue ao painel.
     await page.goto('/painel');
+    await expect(page.getByRole('heading', { name: 'Logo da sua loja' })).toBeVisible();
+    await page.getByRole('button', { name: 'Agora não' }).click();
     await expect(page.getByRole('heading', { name: 'Painel' })).toBeVisible();
     await expect(page.locator('header')).toContainText('Loja Navegador');
     await page.context().storageState({ path: './out/admin.json' });

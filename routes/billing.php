@@ -14,6 +14,7 @@ Route::middleware(['auth', 'password.change', 'can:billing.view'])->group(functi
 });
 
 // O botao de pagar chama o Master: fora da transacao da loja. Usuario, permissao, MFA e troca de senha sao conferidos
-// no controller, num contexto curto antes da chamada (sem o contexto, o usuario nem carrega).
+// no controller, num contexto curto antes da chamada (sem o contexto, o usuario nem carrega). Por isso o limite conta
+// por IP, e o prefixo proprio impede que outra rota contada por IP (ex.: /csp-report) gaste as tentativas de pagar.
 Route::withoutMiddleware([SupportGuard::class, SetStoreContext::class, EnsureMfaForAdmins::class, EnforceBillingBlock::class])
-    ->post('/mensalidade/pagar', BillingCheckoutController::class)->middleware('throttle:6,1')->name('mensalidade.pagar');
+    ->post('/mensalidade/pagar', BillingCheckoutController::class)->middleware('throttle:6,1,mensalidade-pagar')->name('mensalidade.pagar');

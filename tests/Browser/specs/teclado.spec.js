@@ -15,13 +15,13 @@ test('teclado no painel (1280 px): ordem do Tab, foco visivel e link de pular', 
     await page.setViewportSize({ width: 1280, height: 800 });
     await abrir(page, '/painel');
     const percorridos = [];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 17; i++) {
         await page.keyboard.press('Tab');
         const f = await focoVisivel(page);
         expect(f.ok, `foco invisivel em "${f.nome}"`).toBe(true);
         percorridos.push(f.nome);
     }
-    expect(percorridos).toEqual(['Pular para o conteúdo', 'Ativar modo escuro', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Garantias', 'Vendas', 'Fiado', 'Despesas', 'Relatórios', 'Auditoria', 'Dados da loja', 'Pagamentos', 'Segurança da conta', 'Sair']);
+    expect(percorridos).toEqual(['Pular para o conteúdo', 'Ativar modo escuro', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Garantias', 'Vendas', 'Fiado', 'Despesas', 'Relatórios', 'Auditoria', 'Dados da loja', 'Pagamentos', 'Sua mensalidade', 'Segurança da conta', 'Sair']);
 
     // Volta ate antes do primeiro item (o tamanho da lista acompanha o menu) e entra pelo link de pular.
     for (let i = 0; i < percorridos.length; i++) {

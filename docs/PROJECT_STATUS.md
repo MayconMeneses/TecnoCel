@@ -2,6 +2,7 @@
 
 ## Situação atual — 17/12/2026
 
+- 2026-12-20: Docker Desktop de volta; testes de navegador rodaram pela primeira vez desde dezembro. Corrigidos: limite do botão de pagar a mensalidade (dividia contagem com os relatos de CSP), banco descartável dos testes sem o papel da plataforma e testes desatualizados pelas D-67, D-87 e D-90.
 - 2026-12-20: Pix com tipo da chave (celular vira +55, CPF/CNPJ conferidos, e-mail e aleatória), abertura mais leve e logo não pedida só na instalação de apresentação (D-67, D-87, D-90; EV-D67b e EV-D90b).
 
 - O sistema já está em uso por um cliente, conforme informação confirmada pelo responsável do projeto.
@@ -172,7 +173,7 @@ Detalhes em [DECISIONS.md](DECISIONS.md) e [decisions/TECHNICAL.md](decisions/TE
 
 | Item | Efeito |
 | --- | --- |
-| Docker de volta (previsto para 2026-12-07) | Testes de navegador e repetição da suíte no Docker antes de cada gate de fase (T-13) |
+| ~~Docker de volta~~ LIGADO em 2026-12-20: suíte e testes de navegador rodaram no Docker (EV-DOCKER-1220); resta a instabilidade de tempo do Docker sobre o OneDrive | Bateria de navegador limpa de uma vez só |
 | Parecer jurídico: início e prazo da garantia (G-13), papéis LGPD e prazo de incidente (G-15), retenção de dados e fotos (G-16) | G3-09 BLOCKED; textos legais e política de retenção pendentes |
 | Preços e regras oficiais da Meta; conta, verificação de negócio, modelo Tech Provider (G-14, G-01c) | Lote 4.5 BLOCKED; pós-venda desligado (D-09) |
 | Catálogo de indicadores dos relatórios (G-09) | Lote 5.1 |
