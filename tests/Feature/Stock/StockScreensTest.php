@@ -26,7 +26,8 @@ it('acesso: administrador e atendente abrem o estoque; tecnico nao; item de outr
     $itemB = K::item(X::admin(F::LOJA_B), 2);
 
     C::como($admin);
-    $this->get(route('estoque.index'))->assertOk()->assertSee('Cadastrar item')->assertSee($item->name);
+    // Busca pelo nome: a lista mostra ate 300 itens por nome e o banco de testes acumula itens de outras execucoes.
+    $this->get(route('estoque.index', ['q' => $item->name]))->assertOk()->assertSee('Cadastrar item')->assertSee($item->name);
     $this->get(route('vendas.index'))->assertOk()->assertSee(route('estoque.index'));
     $this->get(route('estoque.show', ['item' => $item->public_id]))->assertOk()->assertSee('Ajustar saldo');
     $this->get(route('estoque.show', ['item' => $itemB->public_id]))->assertNotFound();

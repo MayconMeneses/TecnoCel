@@ -73,9 +73,9 @@ it('recusa taxa fora do formato, sem a taxa de 1x, nome repetido, atendente e se
 it('Pix: grava chave, nome e cidade sem acento; gera o copia e cola com o valor; apagar tudo desliga', function () {
     $admin = X::admin();
     // Preparo: a loja A comeca sem Pix e sem imagem de reserva (outros testes e execucoes podem ter deixado).
-    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, '', '', ''));
+    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, '', '', '', ''));
     F::em(F::LOJA_A, fn () => app(UpdatePixQrImage::class)->remove($admin));
-    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, 'loja@exemplo.com', 'Assistência São José', 'Fortaleza'));
+    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, 'email', 'loja@exemplo.com', 'Assistência São José', 'Fortaleza'));
     $pix = F::em(F::LOJA_A, fn () => StorePix::forPayment(F::LOJA_A, Money::fromDecimalString('149.90')));
 
     expect($pix)->not->toBeNull()->and($pix['copyPaste'])->toContain('0116loja@exemplo.com')->toContain('5406149.90')
@@ -83,9 +83,9 @@ it('Pix: grava chave, nome e cidade sem acento; gera o copia e cola com o valor;
     $auditoria = F::em(F::LOJA_A, fn () => DB::table('audit_entries')->where('action', 'pix_settings_changed')->orderByDesc('id')->value('changes'));
     expect((string) $auditoria)->toContain('pix_key')->not->toContain('loja@exemplo.com');
 
-    expect(fn () => F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, 'chave com espaco', 'Loja', 'Fortaleza')))
+    expect(fn () => F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, 'email', 'chave com espaco', 'Loja', 'Fortaleza')))
         ->toThrow(ValidationException::class);
-    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, '', '', ''));
+    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, '', '', '', ''));
     expect(F::em(F::LOJA_A, fn () => StorePix::forPayment(F::LOJA_A, Money::fromDecimalString('10.00'))))->toBeNull();
 });
 
@@ -122,7 +122,28 @@ it('tela Pagamentos: so quem gerencia a loja abre; cadastra a maquininha e salva
         Livewire\Livewire::test(CardMachines::class)->call('create')
             ->set('nickname', $nome)->set('provider', 'Ton')->set('model', 'T2')->set('debit', '1,99')
             ->set('credit.1', '4,98')->set('credit.2', '9,91')->call('save')->assertHasNoErrors()->assertSee($nome)->assertSet('formOpen', false);
-        Livewire\Livewire::test(PixForm::class)->set('pixKey', '+5585999990000')->set('pixName', 'Loja Teste')->set('pixCity', 'Fortaleza')
-            ->call('save')->assertHasNoErrors()->assertSee('Pix salvo')->assertSeeHtml('data-pix-previa');
+        Livewire\Livewire::test(PixForm::class)->set('pixKeyType', 'celular')->set('pixKey', '(85) 99999-0000')->set('pixName', 'Loja Teste')->set('pixCity', 'Fortaleza')
+            ->call('save')->assertHasNoErrors()->assertSee('Pix salvo')->assertSeeHtml('data-pix-previa')->assertSet('pixKey', '+5585999990000');
     });
+});
+
+it('chave antiga gravada sem +55 nao gera QR que o banco recusa; a tela avisa e salvar com o tipo corrige', function () {
+    $admin = X::admin();
+    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, '', '', '', ''));
+    F::em(F::LOJA_A, fn () => app(UpdatePixQrImage::class)->remove($admin));
+    // Como ficou gravado antes da conferencia (achado do dono, 2026-12-20).
+    F::em(F::LOJA_A, fn () => DB::table('store_settings')->where('store_id', F::LOJA_A)
+        ->update(['pix_key' => '88999401565', 'pix_merchant_name' => 'Loja Teste', 'pix_merchant_city' => 'Fortaleza']));
+    expect(F::em(F::LOJA_A, fn () => StorePix::forPayment(F::LOJA_A, Money::fromDecimalString('10.00'))))->toBeNull();
+
+    F::em(F::LOJA_A, function () use ($admin): void {
+        $this->actingAs($admin);
+        Livewire\Livewire::test(PixForm::class)->assertSet('pixKeyType', '')->assertSeeHtml('data-pix-chave-invalida')
+            ->call('save')->assertHasErrors('pixKeyType')
+            ->set('pixKeyType', 'celular')->call('save')->assertHasNoErrors()->assertSet('pixKey', '+5588999401565')
+            ->assertDontSeeHtml('data-pix-chave-invalida')->assertSeeHtml('data-pix-previa');
+    });
+    $pix = F::em(F::LOJA_A, fn () => StorePix::forPayment(F::LOJA_A, Money::fromDecimalString('10.00')));
+    expect($pix['copyPaste'] ?? '')->toContain('0114+5588999401565');
+    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, '', '', '', ''));
 });

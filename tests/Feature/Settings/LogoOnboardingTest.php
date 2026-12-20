@@ -47,6 +47,16 @@ it('primeiro acesso: o painel leva o administrador a "Logo da sua loja", que mos
         ->assertSee('Agora não')->assertSee('Sem logo da loja, o termo sai com a logo do sistema.');
 });
 
+it('na instalacao de apresentacao (tecnocel.logo_prompt desligado) o painel abre direto, sem a tela da logo', function () {
+    semLogo();
+    config(['tecnocel.logo_prompt' => false]);
+    C::como(adminNovo());
+
+    $this->get('/painel')->assertOk();
+    config(['tecnocel.logo_prompt' => true]);
+    $this->get('/painel')->assertRedirect(route('loja.primeira-logo'));
+});
+
 it('"Agora nao" marca a pessoa e o painel abre normalmente depois; outro administrador novo ainda ve a tela', function () {
     semLogo();
     $admin = adminNovo();

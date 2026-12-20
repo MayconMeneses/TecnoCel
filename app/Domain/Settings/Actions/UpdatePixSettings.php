@@ -4,6 +4,7 @@ namespace App\Domain\Settings\Actions;
 
 use App\Domain\AuditTrail\Actions\RecordAuditEntry;
 use App\Domain\AuditTrail\Enums\AuditAction;
+use App\Domain\Finance\Pix\PixKey;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordConfirmation;
@@ -17,13 +18,14 @@ use Illuminate\Validation\ValidationException;
 /**
  * Grava a chave Pix, o nome e a cidade do recebedor (D-67). Os tres juntos ou nenhum (apagar desliga o QR com valor).
  * Nome e cidade sem acento e no limite do BR Code (25 e 15). Quem gerencia a loja, com senha recente; na auditoria so o
- * nome dos campos (a chave pode ser CPF ou telefone).
+ * nome dos campos (a chave pode ser CPF ou telefone). A chave vai no formato do Pix conforme o tipo escolhido (PixKey):
+ * celular sempre com +55, para o banco do cliente achar a chave ao ler o QR.
  */
 final class UpdatePixSettings
 {
     public function __construct(private readonly RecordAuditEntry $auditoria) {}
 
-    public function handle(User $ator, string $chave, string $nome, string $cidade): StoreSettings
+    public function handle(User $ator, string $tipo, string $chave, string $nome, string $cidade): StoreSettings
     {
         if (! $ator->hasPermission(Permission::StoreSettingsManage)) {
             throw new AuthorizationException('Sem permissão para alterar o Pix da loja.');
@@ -37,8 +39,16 @@ final class UpdatePixSettings
         $vazio = $chave === '' && $nome === '' && $cidade === '';
         $erros = [];
         if (! $vazio) {
-            if ($chave === '' || strlen($chave) > 77 || preg_match('/\s/', $chave) === 1) {
-                $erros['pixKey'] = 'Informe a chave Pix sem espaços: CPF, CNPJ, telefone com +55, e-mail ou chave aleatória.';
+            if (! array_key_exists($tipo, PixKey::TYPES)) {
+                $erros['pixKeyType'] = 'Escolha o tipo da chave Pix.';
+            } elseif ($chave === '') {
+                $erros['pixKey'] = 'Informe a chave Pix.';
+            } else {
+                try {
+                    $chave = PixKey::normalize($tipo, $chave);
+                } catch (\InvalidArgumentException $e) {
+                    $erros['pixKey'] = $e->getMessage();
+                }
             }
             if ($nome === '' || strlen($nome) > 25) {
                 $erros['pixName'] = 'Nome do recebedor de 1 a 25 letras, sem acento (como aparece no banco).';

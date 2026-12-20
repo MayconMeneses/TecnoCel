@@ -58,7 +58,7 @@ it('admin ve a taxa estimada e o que a loja recebe; debito mostra 1x', function 
 
 it('Pix mostra o QR com o valor e o copia e cola; dinheiro mostra o troco', function () {
     $admin = X::admin();
-    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, 'painel@exemplo.com', 'Loja Teste', 'Fortaleza'));
+    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, 'email', 'painel@exemplo.com', 'Loja Teste', 'Fortaleza'));
     F::em(F::LOJA_A, function () use ($admin): void {
         $this->actingAs($admin);
         Livewire::test(Cart::class)->set('description', 'Película')->set('quantity', '2')->set('unitPrice', '25,00')->call('addItem')->set('cartMethod', 'pix')
@@ -66,7 +66,7 @@ it('Pix mostra o QR com o valor e o copia e cola; dinheiro mostra o troco', func
             ->set('cartMethod', 'cash')->set('payTendered', '100,00')->assertSeeHtml('Troco: <strong>R$ 50,00</strong>')
             ->set('payTendered', '20,00')->call('checkout')->assertHasErrors('cashTendered');
     });
-    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, '', '', ''));
+    F::em(F::LOJA_A, fn () => app(UpdatePixSettings::class)->handle($admin, '', '', '', ''));
 });
 
 it('pagamento da OS: credito com a maquininha grava as parcelas no pagamento', function () {

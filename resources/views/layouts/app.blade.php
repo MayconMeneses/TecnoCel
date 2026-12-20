@@ -13,11 +13,17 @@
     {{-- D-69: instalar pelo navegador (Chrome e Edge: icone na area de trabalho e janela propria). --}}
     <link rel="manifest" href="{{ route('manifesto') }}">
     <meta name="theme-color" content="#0a1426">
+    @if ($aberturaDoLayout ?? false)
+        <link rel="preload" as="image" href="{{ asset('brand/abertura/marca-acesa.webp') }}" fetchpriority="high">
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 {{-- D-90: login, codigo de 2 fatores e troca de senha marcam @section('entrada'): imagem da marca e cartao, sem a barra. --}}
 @php($entrada = $__env->hasSection('entrada'))
 <body @class(['com-menu' => $usuarioDoLayout && ! $entrada, 'tela-entrada' => $entrada])>
+    @if ($aberturaDoLayout ?? false)
+        @include('layouts.partes.abertura')
+    @endif
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     @if ($suporteDoLayout)
         <div class="faixa-suporte" role="status">
@@ -167,8 +173,5 @@
             @yield('conteudo')
         @endisset
     </main>
-    @if ($aberturaDoLayout ?? false)
-        @include('layouts.partes.abertura')
-    @endif
 </body>
 </html>

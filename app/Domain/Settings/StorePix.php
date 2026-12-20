@@ -3,6 +3,7 @@
 namespace App\Domain\Settings;
 
 use App\Domain\Finance\Pix\PixBrCode;
+use App\Domain\Finance\Pix\PixKey;
 use App\Domain\Finance\Pix\PixQrImage;
 use App\Domain\Settings\Models\StoreSettings;
 use App\Support\Money\Money;
@@ -38,6 +39,14 @@ final class StorePix
         return 'data:image/png;base64,'.base64_encode((string) Storage::disk(self::DISK)->get(self::imagePath($storeId)));
     }
 
+    /** Ha chave gravada, mas fora do formato do Pix (precisa escolher o tipo e salvar de novo). */
+    public static function hasInvalidKey(): bool
+    {
+        $chave = StoreSettings::query()->value('pix_key');
+
+        return is_string($chave) && $chave !== '' && ! PixKey::isValid($chave);
+    }
+
     /**
      * O que a tela de pagamento mostra no Pix: QR com o valor (quando ha chave) ou a imagem de reserva.
      *
@@ -46,7 +55,8 @@ final class StorePix
     public static function forPayment(int $storeId, Money $valor): ?array
     {
         $s = StoreSettings::query()->first();
-        if ($s !== null && is_string($s->pix_key) && is_string($s->pix_merchant_name) && is_string($s->pix_merchant_city)) {
+        // Chave fora do formato do Pix (gravada antes da conferencia) geraria um QR que o banco recusa: usa a reserva.
+        if ($s !== null && is_string($s->pix_key) && PixKey::isValid($s->pix_key) && is_string($s->pix_merchant_name) && is_string($s->pix_merchant_city)) {
             $codigo = PixBrCode::build($s->pix_key, $s->pix_merchant_name, $s->pix_merchant_city, $valor);
 
             return ['copyPaste' => $codigo, 'qr' => PixQrImage::dataUri($codigo), 'key' => $s->pix_key, 'name' => $s->pix_merchant_name];

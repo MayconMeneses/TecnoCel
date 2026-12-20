@@ -51,7 +51,8 @@ it('sem 2 fatores: a primeira tela depois da senha mostra a abertura uma vez so'
 
     $primeira = $this->get('/painel')->assertOk()->getContent();
     expect($primeira)->toContain('<div class="abertura" data-abertura aria-hidden="true">')
-        ->toContain(asset('brand/abertura/barra4.webp'))
+        ->toContain('<img class="abertura-marca" src="'.asset('brand/abertura/marca-acesa.webp').'"')
+        ->toContain('<link rel="preload" as="image" href="'.asset('brand/abertura/marca-acesa.webp').'"')
         ->toContain('<header class="topo"');
     expect(session()->has(MarkLoginOpening::SESSION_KEY))->toBeFalse();
 

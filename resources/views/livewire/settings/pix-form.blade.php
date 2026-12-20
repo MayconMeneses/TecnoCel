@@ -5,12 +5,28 @@
     @if ($pixMessage !== '')
         <p class="aviso sucesso" role="status">{{ $pixMessage }}</p>
     @endif
+    @if ($savedKeyInvalid)
+        <p class="aviso erro" role="alert" data-pix-chave-invalida>A chave salva não está no formato do Pix e o banco não a encontra ao ler o QR. Escolha o tipo da chave e salve de novo.</p>
+    @endif
     <form wire:submit="save">
-        <p>
-            <label for="pix-key">Chave Pix</label>
-            <input id="pix-key" type="text" wire:model="pixKey" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="77" placeholder="CPF, CNPJ, +5585999990000, e-mail ou chave aleatória">
-            @error('pixKey') <span class="erro" role="alert">{{ $message }}</span> @enderror
-        </p>
+        <div class="campos-linha">
+            <p>
+                <label for="pix-key-type">Tipo da chave</label>
+                <select id="pix-key-type" wire:model="pixKeyType">
+                    <option value="">Escolha</option>
+                    @foreach ($types as $valor => $rotulo)
+                        <option value="{{ $valor }}">{{ $rotulo }}</option>
+                    @endforeach
+                </select>
+                @error('pixKeyType') <span class="erro" role="alert">{{ $message }}</span> @enderror
+            </p>
+            <p>
+                <label for="pix-key">Chave Pix</label>
+                <input id="pix-key" type="text" wire:model="pixKey" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="77" placeholder="Celular com DDD, CPF, CNPJ, e-mail ou aleatória">
+                @error('pixKey') <span class="erro" role="alert">{{ $message }}</span> @enderror
+            </p>
+        </div>
+        <p class="dica">Celular: digite com DDD; o sistema coloca o +55, como o Pix exige.</p>
         <div class="campos-linha">
             <p>
                 <label for="pix-name">Nome do recebedor (até 25 letras)</label>

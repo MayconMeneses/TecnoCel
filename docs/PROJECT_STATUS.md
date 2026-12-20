@@ -2,6 +2,8 @@
 
 ## Situação atual — 17/12/2026
 
+- 2026-12-20: Pix com tipo da chave (celular vira +55, CPF/CNPJ conferidos, e-mail e aleatória), abertura mais leve e logo não pedida só na instalação de apresentação (D-67, D-87, D-90; EV-D67b e EV-D90b).
+
 - O sistema já está em uso por um cliente, conforme informação confirmada pelo responsável do projeto.
 - Essa atualização registra o estágio de uso, mas não declara encerrados os gates, auditorias ou ressalvas técnicas documentados no histórico. Eles permanecem válidos até serem atualizados com novas evidências.
 - Nenhum dado ou acesso ao ambiente do cliente é publicado neste repositório.

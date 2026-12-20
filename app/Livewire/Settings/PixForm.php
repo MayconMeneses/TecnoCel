@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use App\Domain\Finance\Pix\PixKey;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordRequiredException;
 use App\Domain\ServiceOrders\Attachments\AttachmentLimits;
@@ -21,6 +22,8 @@ final class PixForm extends Component
 {
     use WithFileUploads;
 
+    public string $pixKeyType = '';
+
     public string $pixKey = '';
 
     public string $pixName = '';
@@ -35,6 +38,8 @@ final class PixForm extends Component
     {
         $s = StoreSettings::query()->first();
         $this->pixKey = (string) $s?->pix_key;
+        // Chave antiga fora do formato do Pix (ex.: celular sem +55) fica sem tipo: a tela pede para escolher e salvar de novo.
+        $this->pixKeyType = $this->pixKey === '' ? '' : (string) PixKey::typeOf($this->pixKey);
         $this->pixName = (string) $s?->pix_merchant_name;
         $this->pixCity = (string) $s?->pix_merchant_city;
     }
@@ -44,7 +49,8 @@ final class PixForm extends Component
         $this->pixMessage = '';
         $this->resetErrorBag();
         try {
-            $s = $gravar->handle($this->ator(), $this->pixKey, $this->pixName, $this->pixCity);
+            $s = $gravar->handle($this->ator(), $this->pixKeyType, $this->pixKey, $this->pixName, $this->pixCity);
+            $this->pixKey = (string) $s->pix_key;
             $this->pixName = (string) $s->pix_merchant_name;
             $this->pixCity = (string) $s->pix_merchant_city;
             $this->pixMessage = $s->pix_key === null ? 'Pix apagado: as vendas mostram a imagem de reserva, se houver.' : 'Pix salvo. As vendas no Pix já mostram o QR com o valor.';
@@ -96,6 +102,8 @@ final class PixForm extends Component
         return view('livewire.settings.pix-form', [
             'example' => StorePix::forPayment($loja, Money::fromDecimalString('1.00')),
             'image' => StorePix::imageDataUri($loja),
+            'types' => PixKey::TYPES,
+            'savedKeyInvalid' => StorePix::hasInvalidKey(),
         ]);
     }
 
