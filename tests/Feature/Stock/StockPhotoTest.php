@@ -106,12 +106,12 @@ it('lista do estoque mostra a miniatura so do item com foto; na venda, a foto ap
     $semFoto = K::item($admin, 3);
 
     C::como($admin);
-    $lista = $this->get(route('estoque.index'))->assertOk()->getContent();
-    $comFotoNaLoja = F::em(F::LOJA_A, fn () => StockItem::query()->whereNotNull('photo_version')->whereNull('archived_at')->count());
-    expect(substr_count((string) $lista, 'data-miniatura'))->toBe($comFotoNaLoja)
-        ->and($comFotoNaLoja)->toBeLessThan(F::em(F::LOJA_A, fn () => StockItem::query()->whereNull('archived_at')->count()))
-        ->and($lista)->toContain(e((string) StockPhoto::url($comFoto)))
-        ->and($lista)->toContain($semFoto->name);
+    // Cada item pela busca da lista (nome unico): o banco de testes acumula itens e a lista mostra so os 300 primeiros.
+    $linhaComFoto = (string) $this->get(route('estoque.index', ['q' => $comFoto->name]))->assertOk()->getContent();
+    expect(substr_count($linhaComFoto, 'data-miniatura'))->toBe(1)
+        ->and($linhaComFoto)->toContain(e((string) StockPhoto::url($comFoto)))->toContain($comFoto->name);
+    $linhaSemFoto = (string) $this->get(route('estoque.index', ['q' => $semFoto->name]))->assertOk()->getContent();
+    expect(substr_count($linhaSemFoto, 'data-miniatura'))->toBe(0)->and($linhaSemFoto)->toContain($semFoto->name);
 
     F::em(F::LOJA_A, function () use ($admin, $comFoto, $semFoto): void {
         $this->actingAs($admin);
