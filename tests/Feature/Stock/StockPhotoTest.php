@@ -5,6 +5,7 @@ use App\Domain\Stock\Actions\UpdateStockPhoto;
 use App\Domain\Stock\Models\StockItem;
 use App\Domain\Stock\StockPhoto;
 use App\Livewire\Finance\Cart;
+use App\Livewire\Stock\Create;
 use App\Livewire\Stock\PhotoForm;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -121,4 +122,30 @@ it('lista do estoque mostra a miniatura so do item com foto; na venda, a foto ap
             ->set('stockItem', '')->set('code', (string) $comFoto->barcode)->call('scan')
             ->assertSee('data-miniatura', false)->assertSee(e((string) StockPhoto::url($comFoto)), false);
     });
+});
+
+it('foto ja no cadastro (pedido do dono, 2026-12-20): grava com o item e a busca pelo nome mostra a miniatura; imagem recusada nao impede o cadastro', function () {
+    $atd = S::atendente();
+    [$com, $sem] = ['Capinha Foto '.bin2hex(random_bytes(3)), 'Capinha Ruim '.bin2hex(random_bytes(3))];
+
+    F::em(F::LOJA_A, function () use ($atd, $com, $sem): void {
+        $this->actingAs($atd);
+        Livewire::test(Create::class)->set('name', $com)->set('quantity', '3')
+            ->set('photo', UploadedFile::fake()->createWithContent('foto.jpg', I::jpeg(1600, 800)))
+            ->call('save')->assertHasNoErrors()->assertRedirect();
+        expect(session('estoque'))->toContain('Foto salva.');
+        Livewire::test(Create::class)->set('name', $sem)->set('quantity', '1')
+            ->set('photo', UploadedFile::fake()->createWithContent('foto.jpg', 'isto nao e imagem'))
+            ->call('save')->assertHasNoErrors()->assertRedirect();
+        expect(session('estoque'))->toContain('A foto não foi salva');
+    });
+    $itemCom = F::em(F::LOJA_A, fn () => StockItem::query()->where('name', $com)->firstOrFail());
+    $itemSem = F::em(F::LOJA_A, fn () => StockItem::query()->where('name', $sem)->firstOrFail());
+    expect($itemCom->photo_version)->not->toBeNull()->and(F::em(F::LOJA_A, fn () => $itemCom->balance()))->toBe(3)
+        ->and(getimagesizefromstring((string) Storage::disk(StockPhoto::DISK)->get(StockPhoto::path($itemCom)))[0])->toBe(800)
+        ->and($itemSem->photo_version)->toBeNull();
+
+    C::como($atd);
+    $busca = $this->get(route('estoque.index', ['q' => $com]))->assertOk()->getContent();
+    expect(substr_count((string) $busca, 'data-miniatura'))->toBe(1)->and($busca)->toContain(e((string) StockPhoto::url($itemCom)));
 });
