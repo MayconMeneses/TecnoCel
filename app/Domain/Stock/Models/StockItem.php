@@ -35,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property ?Money $sale_price
  * @property ?int $min_quantity
  * @property ?Carbon $archived_at
+ * @property ?string $photo_version
  * @property int $created_by_user_id
  * @property Carbon $created_at
  */

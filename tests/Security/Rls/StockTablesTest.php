@@ -22,7 +22,7 @@ it('catalogo: RLS forcada; app sem DELETE; livro so SELECT e INSERT; item com UP
         expect($privs)->toEqualCanonicalizing(['SELECT', 'INSERT']);
     }
     $colunas = collect(DB::select("select column_name from information_schema.column_privileges where table_name = 'stock_items' and grantee = 'tecnocel_app' and privilege_type = 'UPDATE'"))->pluck('column_name')->all();
-    expect($colunas)->toEqualCanonicalizing(['unit_cost', 'sale_price', 'min_quantity', 'barcode', 'archived_at']);
+    expect($colunas)->toEqualCanonicalizing(['unit_cost', 'sale_price', 'min_quantity', 'barcode', 'archived_at', 'photo_version']);
 });
 
 it('o app nao altera nem apaga movimento, nao muda tipo, nome ou IMEI do item e nao apaga item', function () {

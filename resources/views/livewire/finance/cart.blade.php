@@ -33,7 +33,7 @@
             <ul class="lancamentos" data-cart-lines>
                 @foreach ($lines as $i => $l)
                     <li wire:key="carrinho-{{ $l['key'] !== '' ? $l['key'] : 'linha-'.$i }}">
-                        <p class="lancamento-linha"><strong>{{ $l['name'] }}</strong>
+                        <p class="lancamento-linha"><span class="carrinho-item-nome">@if (isset($linePhotos[$l['item']]))<img class="estoque-miniatura" src="{{ $linePhotos[$l['item']] }}" alt="" width="48" height="48" data-miniatura>@endif<strong>{{ $l['name'] }}</strong></span>
                             <button class="perigo" type="button" wire:click="remove({{ $i }})" aria-label="Tirar {{ $l['name'] }} do carrinho"><x-icone nome="lixeira" />Tirar</button>
                         </p>
                         <div class="campos-linha">

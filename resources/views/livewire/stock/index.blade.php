@@ -45,7 +45,11 @@
                 @foreach ($items as $i)
                     <li wire:key="item-{{ $i->id }}" @if ($i->archived_at) class="anulado" @endif>
                         <div class="lancamento-linha">
-                            <span>
+                            <span class="estoque-item-nome">
+                                {{-- D-89: miniatura da foto, quando houver. --}}
+                                @if ($i->photo_version)
+                                    <img class="estoque-miniatura" src="{{ \App\Domain\Stock\StockPhoto::url($i) }}" alt="" width="48" height="48" loading="lazy" data-miniatura>
+                                @endif
                                 <a href="{{ route('estoque.show', ['item' => $i->public_id]) }}">{{ $i->name }}</a>
                                 <span class="dica">· {{ $i->kind->label() }}@if ($i->device_condition) ({{ $i->device_condition->label() }})@endif @if ($i->device_imei) · IMEI {{ $i->device_imei }}@endif @if ($i->barcode) · código {{ $i->barcode }}@endif @if ($i->sale_price) · {{ $i->sale_price->format() }}@endif</span>
                             </span>

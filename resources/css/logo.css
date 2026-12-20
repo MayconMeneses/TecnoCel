@@ -1,0 +1,48 @@
+/* Logo da loja (D-87). Na barra: o JPEG guardado ja tem o fundo para o qual o desenho foi feito (branco ou quase preto),
+   entao vai como um selo com canto arredondado, igual nos dois temas. Na tela do primeiro acesso: formulario e uma
+   previa do termo de garantia (folha branca com a logo no cabecalho e a marca d'agua atras das linhas). */
+@layer components {
+    .topo-logo.topo-logo-loja { border-radius: 0.375rem; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12); }
+    .logo-inicial { display: grid; gap: 1rem; }
+    @media (min-width: 64rem) { .logo-inicial { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+    .previa-folha { position: relative; overflow: hidden; aspect-ratio: 210 / 297; max-width: 20rem; margin: 0 auto; padding: 1rem; background: #fff; border: 1px solid var(--borda); border-radius: var(--radius-controle); box-shadow: var(--sombra); }
+    .previa-marca { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 1rem; }
+    .previa-cabeca { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.75rem; margin-bottom: 0.75rem; border-bottom: 1px solid #d1d5db; }
+    .previa-logo { flex: none; max-width: 40%; max-height: 3.5rem; width: auto; height: auto; object-fit: contain; }
+    .previa-linhas { position: relative; display: grid; flex: 1; gap: 0.5rem; }
+    .previa-linhas i { display: block; height: 0.4rem; background: #cbd5e1; border-radius: 999px; }
+    .previa-linhas i:nth-child(3n) { width: 70%; }
+    .previa-corpo { gap: 0.75rem; }
+}
+
+/* D-89: foto do item do estoque (tela do item, item escolhido na venda) e miniatura na lista e no carrinho. */
+@layer components {
+    .estoque-foto {
+        display: block;
+        width: min(15rem, 100%);
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: contain;
+        border-radius: 0.75rem;
+        background: #fff;
+        box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 15%, transparent);
+    }
+    .venda-foto { width: min(10rem, 100%); }
+    /* A miniatura flutua a esquerda e o texto corre ao lado, sem quebrar palavra nem passar por baixo do botao. */
+    .estoque-item-nome { display: flow-root; flex: 1 1 auto; min-width: 0; }
+    /* Linha do carrinho: miniatura ao lado do nome, que quebra em linhas; o botao Tirar fica inteiro. */
+    .carrinho-item-nome { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 auto; min-width: 0; }
+    .lancamento-linha .carrinho-item-nome strong { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
+    .carrinho-item-nome .estoque-miniatura { float: none; margin: 0; }
+    .carrinho-item-nome + button { flex: none; }
+    .estoque-miniatura {
+        float: left;
+        margin-inline-end: 0.6rem;
+        width: 3rem;
+        height: 3rem;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        background: #fff;
+        box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 15%, transparent);
+    }
+}

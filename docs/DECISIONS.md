@@ -96,6 +96,9 @@ Convenções:
 | D-84 | Mensalidade com valor por loja, cobrada pelo Mercado Pago do Master | DECIDIDO |
 | D-85 | Regras do Modo Suporte no Tecnocel (fase 4) | DECIDIDO |
 | D-86 | Teste grátis, atraso e bloqueio da loja do Tecnocel (fase 5) | DECIDIDO |
+| D-87 | Logo da loja no primeiro acesso e em todo lugar onde há logo | DECIDIDO |
+| D-88 | Valor da mensalidade no próprio cadastro da loja no Master | DECIDIDO |
+| D-89 | Foto opcional nos itens do estoque | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -882,3 +885,26 @@ Modelo para nova entrada:
 - **Suporte em loja bloqueada:** entra, mas só lê; nada é gravado enquanto a loja estiver bloqueada, mesmo com o Master em "alteração".
 - **Pagamento abandonado no teste:** a loja em teste que abre o pagamento e desiste continua usando até o fim dos 7 dias. Vale só para o Tecnocel; o Comandiva fica como está.
 - **Avisos automáticos do WhatsApp (dono, 2026-12-19, fecha a G-35):** param enquanto a loja estiver bloqueada. As tarefas de pós-venda ficam pendentes e saem depois do pagamento, se ainda passarem na checagem de envio (consentimento, recurso ligado, modelo aprovado).
+
+## D-87 — Logo da loja no primeiro acesso e em todo lugar onde há logo
+
+- **Status / data:** DECIDIDO, 2026-12-19. Implementado e testado (EV-D87), sem commit.
+- **Pedido do dono:** "quando a pessoa acessar o sistema a primeira vez ela tem que ter a opção de poder trocar a logo marca que tbm deve trocar automaticamente no termo de garantia, como a marca dagua". Respostas: tela depois do 1º login; "sempre que mudar a logo marca deve ser adapta a ela onde tiver qualquer logo, quer esposta da forma original como marca d'agua."
+- **Decisão:** o administrador que ainda não viu a tela (`users.logo_prompt_seen_at` vazio), e que pode mexer nos dados da loja, é levado do painel uma vez para "Logo da sua loja" (`/loja/primeira-logo`), com o envio da logo e a prévia do termo (cabeçalho e marca d'água). "Agora não" ou "Continuar" grava que ele viu; enviar a logo também grava. Suporte e loja bloqueada nunca são levados. Revê em parte a D-37 (depois do login, o painel): só no primeiro acesso do administrador.
+- **Onde a logo aparece:** no topo do sistema (rota `/loja/logo`, só a da loja do usuário, com cache privado por versão) e no termo de garantia (cabeçalho e marca d'água, D-57/D-60/D-62). Sem logo da loja, fica a do sistema (D-36). A tela de login continua com a logo do sistema, porque ainda não há loja antes de entrar.
+- **Fora, a decidir:** ícone da aba (favicon) e ícone do app instalado, que pedem imagem quadrada e ficam em cache no aparelho.
+- **Observação de teste:** retirar a checagem de loja bloqueada em `LogoPrompt` não quebra teste, porque `User::permissions()` já tira a permissão dos dados da loja quando ela está bloqueada; a checagem fica como defesa a mais.
+
+## D-88 — Valor da mensalidade no próprio cadastro da loja no Master
+
+- **Status / data:** DECIDIDO, 2026-12-19. Implementado e testado no Master local (sem commit e sem publicação).
+- **Pedido do dono:** ao criar uma loja, o Master pedia um plano e não havia como criar plano do Tecnocel; ele quer "o plano de cobrança ... dentro do proprio cadastro da loja onde eu irei escolher o valor e depois de criado a loja quero poder alterar o plano com o tempo."
+- **Decisão:** o cadastro "Nova loja" pede o valor da mensalidade (mínimo R$ 1,00) no lugar do plano. Toda loja usa o plano base "Tecnocel (valor por loja)" (chave `tecnocel`, preço 0), criado sozinho no primeiro cadastro; o valor de cada loja fica em `monthlyPriceCents` (D-84) e muda depois em "Mensalidade desta loja". Plano sem preço não aceita voltar ao preço do plano: o valor é obrigatório. O MRR do painel soma o valor de cada loja. Se já existir um plano `tecnocel` com preço, ele é usado e o valor da loja continua valendo sobre ele.
+
+## D-89 — Foto opcional nos itens do estoque
+
+- **Status / data:** DECIDIDO, 2026-12-19. Implementado e testado localmente (sem commit).
+- **Pedido do dono:** "quero ter a opção de poder se eu quiser Colocar foto nos produtos, celulares, tablets, carregadores e assim por diante… e sempre que eu fizesse a pesquise do produto ou quando estivesse fazendo a venda que eu escolher o produto aparecer a foto do produto adicionada". Respostas: uma foto por item; administrador e atendente; na lista e busca do estoque, na venda ao escolher e na leitura do código; até 10 MB.
+- **Decisão:** cada item do estoque pode ter uma foto, posta, trocada ou tirada na tela do item por quem tem `stock.record` (administrador e atendente). A imagem passa pela mesma validação e recodificação das fotos da OS (tipo real, sem EXIF), com até 10 MB, é reduzida a 800 px no maior lado e fica no disco de anexos em `stock-photos/{loja}/{item}.jpg`. A coluna `stock_items.photo_version` guarda só a versão (nula = sem foto), liberada ao `tecnocel_app` coluna a coluna como as outras (D-50). A troca e a retirada vão para a auditoria.
+- **Onde aparece:** na tela do item; miniatura na lista e na busca do estoque; na venda, a foto do item escolhido e a miniatura em cada linha do carrinho (inclusive a que entra pela leitura do código). A foto sai pela rota protegida `/estoque/{item}/foto`, só da loja da sessão (outra loja ou sem foto: 404), com cache privado e endereço com a versão. Não sai no termo de venda nem no de garantia.
+- **Suporte (D-85):** não põe nem tira foto; as ações ficam fora da lista de escrita do suporte.

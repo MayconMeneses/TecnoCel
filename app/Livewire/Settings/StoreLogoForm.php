@@ -9,11 +9,15 @@ use App\Domain\Settings\Actions\UpdateStoreLogo;
 use App\Domain\Settings\StoreLogo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
-/** Logotipo da loja em "Dados da loja" (D-57): previa, envio e remocao. Sai no canto direito do termo de garantia. */
+/**
+ * Logotipo da loja (D-57, D-87): previa, envio e remocao, em "Dados da loja" e na tela do primeiro acesso. Sai no topo
+ * do sistema e no termo de garantia (cabecalho e marca d'agua). Avisa a pagina com o evento "logo-alterado".
+ */
 final class StoreLogoForm extends Component
 {
     use WithFileUploads;
@@ -21,6 +25,10 @@ final class StoreLogoForm extends Component
     public ?TemporaryUploadedFile $logo = null;
 
     public string $logoMessage = '';
+
+    /** Para onde voltar depois de pedir a senha: so uma das duas telas que mostram este formulario. */
+    #[Locked]
+    public string $voltar = 'loja.dados';
 
     public function save(UpdateStoreLogo $atualizar): void
     {
@@ -35,7 +43,8 @@ final class StoreLogoForm extends Component
         abort_unless($arquivo instanceof TemporaryUploadedFile, 422);
         try {
             $atualizar->handle($this->ator(), (string) $arquivo->getRealPath());
-            $this->logoMessage = 'Logotipo salvo. Ele aparece no termo de garantia.';
+            $this->logoMessage = 'Logotipo salvo. Ele aparece no topo do sistema e no termo de garantia.';
+            $this->dispatch('logo-alterado');
         } catch (RecentPasswordRequiredException) {
             $this->pedirSenha();
         } catch (ValidationException $e) {
@@ -53,6 +62,7 @@ final class StoreLogoForm extends Component
         try {
             $atualizar->remove($this->ator());
             $this->logoMessage = 'Logotipo removido.';
+            $this->dispatch('logo-alterado');
         } catch (RecentPasswordRequiredException) {
             $this->pedirSenha();
         }
@@ -65,7 +75,7 @@ final class StoreLogoForm extends Component
 
     private function pedirSenha(): void
     {
-        session()->put('url.intended', route('loja.dados'));
+        session()->put('url.intended', route(in_array($this->voltar, ['loja.dados', 'loja.primeira-logo'], true) ? $this->voltar : 'loja.dados'));
         $this->redirectRoute('password.confirm');
     }
 

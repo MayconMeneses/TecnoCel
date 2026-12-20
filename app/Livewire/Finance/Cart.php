@@ -134,11 +134,14 @@ final class Cart extends Component
             $soma = $preco === null ? $soma : $soma->add($preco->multiply($qtd));
         }
         $ator = $this->ator();
+        $usaEstoque = $ator->hasPermission(Permission::StockView);
+        [$fotoEscolhida, $fotosDasLinhas] = $usaEstoque ? $this->stockPhotos() : [null, []];
 
         return view('livewire.finance.cart', [
             ...$this->paymentPanel($ator, $this->cartMethod, $soma, 'cart-pay', true, $this->buyer),
             'total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($ator), 'buyerId' => 'cart-buyer',
-            'storeHasLogo' => StoreLogo::exists($ator->store_id), 'usesStock' => $ator->hasPermission(Permission::StockView),
+            'storeHasLogo' => StoreLogo::exists($ator->store_id), 'usesStock' => $usaEstoque,
+            'chosenPhoto' => $fotoEscolhida, 'linePhotos' => $fotosDasLinhas,
             'kinds' => SaleKind::cases(), 'conditions' => DeviceCondition::cases(), 'picker' => $this->devicePicker(), 'stockOptions' => $this->stockOptions(),
         ]);
     }

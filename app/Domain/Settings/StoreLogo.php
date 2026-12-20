@@ -53,6 +53,23 @@ final class StoreLogo
         return $bytes === null || $bytes === '' ? null : self::uri($bytes);
     }
 
+    /** So o logotipo enviado pela loja, em bytes (barra do topo, D-87). */
+    public static function bytes(int $storeId): ?string
+    {
+        return self::storeBytes($storeId);
+    }
+
+    /** Muda quando o logotipo muda (data e tamanho do arquivo, sem le-lo): vai no endereco da barra, para o navegador nao mostrar o antigo. */
+    public static function version(int $storeId): ?string
+    {
+        if (! self::exists($storeId)) {
+            return null;
+        }
+        $disco = Storage::disk(self::DISK);
+
+        return substr(hash('sha256', $disco->lastModified(self::path($storeId)).':'.$disco->size(self::path($storeId))), 0, 12);
+    }
+
     private static function storeBytes(int $storeId): ?string
     {
         if (! self::exists($storeId)) {

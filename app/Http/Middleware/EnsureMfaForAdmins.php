@@ -14,7 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class EnsureMfaForAdmins
 {
-    private const ALLOWED = ['conta/seguranca', 'user/*', 'senha/trocar', 'logout', 'csp-report'];
+    /** D-87: loja/logo e so a imagem da barra do topo, que aparece tambem na tela do cadastro do TOTP. */
+    private const ALLOWED = ['conta/seguranca', 'user/*', 'senha/trocar', 'logout', 'csp-report', 'loja/logo'];
 
     public function handle(Request $request, Closure $next): Response
     {

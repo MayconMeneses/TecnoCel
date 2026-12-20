@@ -8,6 +8,7 @@ use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Stock\Models\StockItem;
 use App\Domain\Stock\StockLedger;
+use App\Domain\Stock\StockPhoto;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -104,6 +105,25 @@ trait CartItemForm
     {
         return ($linha['item'] ?? '') === '' && ($linha['kind'] ?? '') === SaleKind::Device->value
             && DeviceType::orPhone($linha['deviceData']['type'] ?? null)->hasWarrantyTerm();
+    }
+
+    /**
+     * D-89: foto do item escolhido e das linhas do estoque no carrinho (public_id => endereco), numa consulta so.
+     *
+     * @return array{0: ?string, 1: array<string, string>}
+     */
+    private function stockPhotos(): array
+    {
+        $ids = array_values(array_unique(array_filter([$this->stockItem, ...array_column($this->lines, 'item')], fn (string $id): bool => Str::isUuid($id))));
+        if ($ids === []) {
+            return [null, []];
+        }
+        $urls = [];
+        foreach (StockItem::query()->whereIn('public_id', $ids)->whereNotNull('photo_version')->get() as $item) {
+            $urls[$item->public_id] = (string) StockPhoto::url($item);
+        }
+
+        return [$urls[$this->stockItem] ?? null, $urls];
     }
 
     /** @return Collection<int, StockItem> itens do tipo escolhido com saldo */

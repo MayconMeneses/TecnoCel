@@ -23,6 +23,10 @@ const SUPORTE_RECUSADAS = [
     'service-orders.unlock-secret-panel' => ['reveal'], 'settings.after-sales-toggle' => ['toggle'], 'settings.card-machines' => ['save'],
     'settings.pix-form' => ['save', 'saveImage', 'removeImage', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'settings.store-logo-form' => ['save', 'remove', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
+    // D-87: a tela da primeira logo grava "ja viu" no proprio usuario; o suporte nunca e levado a ela.
+    'settings.logo-onboarding' => ['logoAlterado', 'continuar'],
+    // D-89: a foto do item fica fora da lista de escrita do suporte (D-85: so cadastro e ajuste).
+    'stock.photo-form' => ['save', 'remove', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'settings.store-settings-form' => ['save'], 'settings.warranty-terms-form' => ['save'],
     'stock.show' => ['entry', 'archive'], 'support-mode.release' => ['release', 'revoke'], 'warranty.claim-panel' => ['decide', 'startRepair'], 'warranty.open-return' => ['open'],
 ];

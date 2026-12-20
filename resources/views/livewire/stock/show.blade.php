@@ -28,6 +28,8 @@
         @endif
     </section>
 
+    <livewire:stock.photo-form :item-id="$item->id" :wire:key="'foto-'.$item->id" />
+
     @if ($canEntry)
         <form wire:submit="entry" class="cartao" aria-labelledby="titulo-entrada">
             <h2 id="titulo-entrada">Dar entrada</h2>

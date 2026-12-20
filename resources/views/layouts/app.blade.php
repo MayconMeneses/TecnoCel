@@ -72,7 +72,7 @@
                     @endif
                 </div>
                 @if ($logo)
-                    <img class="topo-logo" src="{{ $logo }}" alt="{{ $logoAlt }}" height="40" width="131" data-logo>
+                    <img @class(['topo-logo', 'topo-logo-loja' => $logoDaLoja]) src="{{ $logo }}" alt="{{ $logoAlt }}" height="40" @unless ($logoDaLoja) width="131" @endunless data-logo @if ($logoDaLoja) data-logo-loja @endif>
                 @endif
             </div>
             @php($rotuloTema = $tema === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro')

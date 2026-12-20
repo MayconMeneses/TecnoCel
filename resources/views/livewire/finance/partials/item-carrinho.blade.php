@@ -19,6 +19,10 @@
             </select>
             @error('stockItem') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
+        {{-- D-89: foto do item escolhido. --}}
+        @if ($chosenPhoto)
+            <p><img class="estoque-foto venda-foto" src="{{ $chosenPhoto }}" alt="Foto do item escolhido" width="160" height="160" data-foto-escolhida></p>
+        @endif
     @endif
     @if ($stockItem === '')
         @if ($kind === 'device')

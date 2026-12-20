@@ -6,11 +6,13 @@ use App\Http\Controllers\Auth\TwoFactorSetupController;
 use App\Http\Controllers\DismissCreditReminderController;
 use App\Http\Controllers\DismissMonthCloseReminderController;
 use App\Http\Controllers\PanelController;
+use App\Http\Controllers\StoreLogoImageController;
 use App\Livewire\Customers\Form as CustomerForm;
 use App\Livewire\Customers\Index as CustomerIndex;
 use App\Livewire\Customers\Show as CustomerShow;
 use App\Livewire\Identity\Users\Form as UserForm;
 use App\Livewire\Identity\Users\Index as UserIndex;
+use App\Livewire\Settings\LogoOnboarding;
 use App\Livewire\Settings\Payments;
 use App\Livewire\Settings\StoreSettingsForm;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +33,8 @@ Route::middleware(['auth', 'password.change'])->group(function () {
     Route::livewire('/clientes/{customer}/editar', CustomerForm::class)->whereUuid('customer')->middleware('can:customers.manage')->name('clientes.editar');
     Route::livewire('/clientes/{customer}', CustomerShow::class)->whereUuid('customer')->middleware('can:customers.view')->name('clientes.show');
     Route::livewire('/loja/dados', StoreSettingsForm::class)->middleware(['can:store.settings.manage', 'password.confirm'])->name('loja.dados');
+    // D-87: "Logo da sua loja", aberta uma vez pelo painel no primeiro acesso do administrador.
+    Route::livewire('/loja/primeira-logo', LogoOnboarding::class)->middleware(['can:store.settings.manage', 'password.confirm'])->name('loja.primeira-logo');
     // D-67: Pix e maquininhas da loja.
     Route::livewire('/loja/pagamentos', Payments::class)->middleware(['can:store.settings.manage', 'password.confirm'])->name('loja.pagamentos');
 });
@@ -38,6 +42,8 @@ Route::middleware(['auth', 'password.change'])->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/senha/trocar', [PasswordChangeController::class, 'create'])->name('senha.trocar');
     Route::post('/senha/trocar', [PasswordChangeController::class, 'store'])->middleware('throttle:6,1');
+    // D-87: logotipo da loja da sessao para a barra do topo (fora do password.change: a barra aparece na troca de senha).
+    Route::get('/loja/logo', StoreLogoImageController::class)->name('loja.logo');
 });
 
 Route::post('/csp-report', CspReportController::class)->middleware('throttle:30,1')->name('csp.report');

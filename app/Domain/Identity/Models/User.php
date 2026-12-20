@@ -29,6 +29,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property ?string $two_factor_recovery_codes
  * @property ?Carbon $two_factor_confirmed_at
  * @property ?Carbon $last_login_at
+ * @property ?Carbon $logo_prompt_seen_at
  */
 final class User extends Authenticatable
 {
@@ -55,6 +56,7 @@ final class User extends Authenticatable
             'password_must_change' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'logo_prompt_seen_at' => 'datetime',
         ];
     }
 

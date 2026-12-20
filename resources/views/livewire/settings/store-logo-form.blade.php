@@ -1,6 +1,6 @@
 <section class="cartao" aria-labelledby="titulo-logo" data-logo-loja>
     <h2 id="titulo-logo">Logotipo da loja</h2>
-    <p class="dica">Sai no canto direito do termo de garantia e, bem clarinho, como marca d'água ocupando a folha. Enquanto não houver logotipo da loja, o termo usa a logo do sistema. Use PNG ou JPEG. Logotipo com letras brancas e fundo transparente sai sobre fundo escuro, como foi desenhado; os outros, sobre fundo branco. A imagem é recortada e reduzida para 600 px.</p>
+    <p class="dica">Sai no topo do sistema, no canto direito do termo de garantia e, bem clarinho, como marca d'água ocupando a folha. Enquanto não houver logotipo da loja, fica a logo do sistema. Use PNG ou JPEG. Logotipo com letras brancas e fundo transparente sai sobre fundo escuro, como foi desenhado; os outros, sobre fundo branco. A imagem é recortada e reduzida para 600 px.</p>
     @if ($logoMessage !== '')
         <p class="aviso sucesso" role="status">{{ $logoMessage }}</p>
     @endif

@@ -30,6 +30,8 @@ final class AuthFixture
                 'email' => 'u'.bin2hex(random_bytes(6)).'@teste.local',
                 'password' => self::SENHA,
                 'status' => 'active',
+                // D-87: usuario de teste ja passou pela tela "Logo da sua loja"; o primeiro acesso e testado com null.
+                'logo_prompt_seen_at' => now(),
             ], $atributos))->save();
 
             return $user;
