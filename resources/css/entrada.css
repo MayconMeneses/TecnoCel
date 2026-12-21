@@ -86,6 +86,9 @@
     .abertura-circuito path { fill: none; stroke: #1aa8ff; stroke-width: 2; stroke-dasharray: 900; stroke-dashoffset: 900; animation: abertura-traca 1.1s ease-in-out both; }
     .abertura-marca { display: block; width: min(35rem, 82vw); height: auto; will-change: opacity, transform; animation: abertura-liga 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 1s both; }
     .abertura.pulada { animation: abertura-some 0.25s ease both; }
+    /* No celular a logo pode chegar depois da pagina: a abertura espera parada ate a imagem carregar (entrada.js tira a
+       classe ao carregar ou no limite de espera), para nao passar so o fundo escuro. */
+    .abertura.esperando, .abertura.esperando * { animation-play-state: paused; }
     @keyframes abertura-traca { to { stroke-dashoffset: 0; } }
     @keyframes abertura-apaga { to { opacity: 0.18; } }
     @keyframes abertura-liga {
@@ -100,11 +103,14 @@
     }
     @keyframes abertura-some { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 
-    /* Quem pede menos movimento: a logo aparece parada e some em seguida, sem tracos nem circulo. */
+    /* Quem pede menos movimento (no celular, "remover animacoes" ou economia de bateria): sem tracos nem circulo; a logo
+       so acende e apaga por opacidade e fica cerca de 2,5 s na tela. */
     @media (prefers-reduced-motion: reduce) {
         .tela-entrada .conteudo.fechando, body.tela-entrada.saindo::after { animation: none; }
         .abertura, .abertura-circuito, .abertura-circuito path, .abertura-marca { animation: none; }
         .abertura-circuito { display: none; }
-        .abertura { mask-image: none; animation: abertura-some 0.3s ease 1s both; }
+        .abertura { mask-image: none; animation: abertura-some 0.4s ease 2.6s both; }
+        .abertura-marca { animation: abertura-acende 0.4s ease both; }
+        @keyframes abertura-acende { from { opacity: 0; } }
     }
 }

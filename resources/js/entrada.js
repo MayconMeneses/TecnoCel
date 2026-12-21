@@ -17,6 +17,15 @@ window.addEventListener('pageshow', (evento) => {
 const abertura = document.querySelector('[data-abertura]');
 if (abertura) {
     const pular = () => abertura.classList.add('pulada');
+    // Espera a logo carregar (rede lenta do celular), no maximo 3 s; sem isso a abertura passava so com o fundo.
+    const marca = abertura.querySelector('.abertura-marca');
+    if (marca && !marca.complete) {
+        abertura.classList.add('esperando');
+        const seguir = () => abertura.classList.remove('esperando');
+        marca.addEventListener('load', seguir, { once: true });
+        marca.addEventListener('error', seguir, { once: true });
+        setTimeout(seguir, 3000);
+    }
     abertura.addEventListener('click', pular);
     document.addEventListener('keydown', pular, { once: true });
     abertura.addEventListener('animationend', (evento) => {
