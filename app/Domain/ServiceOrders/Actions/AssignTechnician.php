@@ -67,7 +67,7 @@ class AssignTechnician
     {
         // O escopo global de loja devolve null para usuario de outra loja: a resposta e igual a de id inexistente.
         $usuario = User::query()->find($id);
-        if (! $usuario instanceof User || $usuario->status !== 'active' || ! in_array(Role::Technician, $usuario->roles(), true)) {
+        if (! $usuario instanceof User || $usuario->status !== 'active' || array_filter($usuario->roles(), fn (Role $r): bool => in_array($r, Role::repairers(), true)) === []) {
             throw ValidationException::withMessages(['technicianId' => 'Escolha um técnico ativo da sua loja.']);
         }
 

@@ -103,6 +103,9 @@ Convenções:
 | D-91 | Um Tecnocel só para todos os clientes, no endereço atual | DECIDIDO |
 | D-92 | Excluir usuário da loja | DECIDIDO |
 | D-93 | Impressora direta no termo de garantia e sugestões de pesquisa em lista | DECIDIDO |
+| D-94 | Todo administrador tem todas as funções da loja | DECIDIDO |
+| D-95 | Excluir uma loja de vez, pelo Master | DECIDIDO |
+| D-96 | Mesmo e-mail de login em mais de uma loja só com liberação do Master | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -950,3 +953,24 @@ Modelo para nova entrada:
 - **Termo de garantia:** no carrinho, na venda, na OS e na aba Garantias, o "Baixar" vira um ícone de impressora. No computador abre direto a janela de impressão (quadro escondido); no celular, o menu de compartilhar do aparelho, que tem "Imprimir". Se nada disso funcionar, o PDF abre como antes.
 - **Segurança:** só a resposta em PDF das duas rotas do termo passa a aceitar quadro do próprio sistema (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`); todo o resto continua `DENY`.
 - **Sugestões em lista:** modelos de aparelho, cliente da venda e cliente ao abrir a OS aparecem numa caixa só, uma linha por opção.
+
+## D-94 — Todo administrador tem todas as funções da loja
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "todo administrador deve ter todas as funções existentes liberadas para ele").
+- **O que faltava:** o administrador já tinha todas as permissões; só não podia ser o técnico responsável de uma OS, e o orçamento exige um. Agora ele aparece na lista de técnicos e pode ser atribuído, inclusive a si mesmo.
+- **Alcance:** vale para todo administrador, novo ou já existente, sem mudar papéis no banco. Atendente continua fora. Responde a G-36.
+
+## D-95 — Excluir uma loja de vez, pelo Master
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "crie essa opção dentro do master e antes de excluir pergunte 2x para confirmar e solicite a senha", a senha "do próprio master").
+- **No Master:** botão "Excluir loja" no detalhe, só para conta owner: duas confirmações e a senha da própria conta, com 5 tentativas a cada 10 minutos. Vale só para lojas do Tecnocel.
+- **O que some:** no Tecnocel, tudo da loja (usuários, clientes, OS, vendas, estoque, dinheiro, auditoria, sessões e arquivos); no Master, o cliente, a assinatura e as cobranças. A cobrança no Mercado Pago é cancelada antes.
+- **O que fica:** o registro da exclusão nos dois lados (quem, quando, total pago), o histórico de situação da assinatura no Master (o banco proíbe apagá-lo) e as cópias de segurança, até vencerem.
+- **Limite:** loja sem ligação com o Master (a de apresentação) não pode ser excluída por aqui. Detalhe técnico em T-23.
+
+## D-96 — Mesmo e-mail de login em mais de uma loja só com liberação do Master
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "não autorize ter dois emails cadastrados em lojas diferentes, a não ser que o master libere [...] porque um dono pode ter mais de uma loja"). Altera a consequência da D-01 "e-mail único globalmente; sem seletor de loja".
+- **Regra:** o e-mail continua recusado em outra loja. Uma conta owner do Master libera um e-mail para uma loja: no cadastro da loja, no reenvio ou no detalhe dela.
+- **Como fica:** um usuário por loja, com senha, verificação em duas etapas, papéis e dados próprios. Se a mesma senha servir em mais de uma loja, o login pergunta em qual entrar, depois da senha e antes da verificação.
+- **Limite:** não há troca de loja com a sessão aberta; é sair e entrar. Detalhe técnico em T-24.

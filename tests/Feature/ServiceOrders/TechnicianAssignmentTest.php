@@ -3,6 +3,7 @@
 use App\Domain\Identity\Enums\Role;
 use App\Domain\Identity\Models\User;
 use App\Domain\ServiceOrders\Actions\AssignTechnician;
+use App\Domain\ServiceOrders\Actions\ListAssignableTechnicians;
 use App\Domain\ServiceOrders\Actions\RecordDiagnosis;
 use App\Domain\ServiceOrders\Actions\StartDiagnosis;
 use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
@@ -60,6 +61,16 @@ it('recusa tecnico de outra loja (indistinguivel de inexistente) e nada muda', f
 
     expect(fn () => atribuir(S::atendente(), $os, $tecB->id))->toThrow(ValidationException::class, 'Escolha um técnico ativo da sua loja.');
     expect(X::recarregar($os)->assigned_technician_id)->toBeNull();
+});
+
+it('D-94: administrador aparece na lista de tecnicos e pode ser o responsavel, mesmo sem o papel tecnico; atendente nao', function () {
+    $admin = X::admin();
+    $atd = S::atendente();
+    $os = X::os();
+    $lista = F::em(F::LOJA_A, fn () => app(ListAssignableTechnicians::class)->handle()->pluck('id')->all());
+
+    expect($lista)->toContain($admin->id)->not->toContain($atd->id)->not->toContain(X::admin(F::LOJA_B)->id)
+        ->and(atribuir($admin, $os, $admin->id)->assigned_technician_id)->toBe($admin->id);
 });
 
 it('recusa usuario que nao tem o papel tecnico, usuario inativo e id inexistente', function () {

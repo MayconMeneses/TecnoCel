@@ -52,17 +52,19 @@ it('RLS-03: a tabela stores existe, sem RLS e sem dado de cliente', function () 
     expect($priv)->toBe(['SELECT']);
 });
 
-it('RLS-07 (esqueleto): no maximo tres funcoes SECURITY DEFINER, todas com search_path fixo e sem EXECUTE publico', function () {
+it('RLS-07: so as cinco funcoes SECURITY DEFINER decididas, com search_path fixo e sem EXECUTE publico; a exclusao de loja (D-95) so para a plataforma', function () {
     $funcoes = DB::select(<<<'SQL'
-        select p.proname, p.proconfig, has_function_privilege('public', p.oid, 'EXECUTE') as publico
+        select p.proname, p.proconfig, has_function_privilege('public', p.oid, 'EXECUTE') as publico,
+            has_function_privilege('tecnocel_app', p.oid, 'EXECUTE') as app, has_function_privilege('tecnocel_platform', p.oid, 'EXECUTE') as plataforma
         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
         where p.prosecdef and n.nspname in ('public', 'app_private')
         SQL);
 
-    expect(count($funcoes))->toBeLessThanOrEqual(3);
+    expect(array_column($funcoes, 'proname'))->toEqualCanonicalizing(['find_login_by_email', 'list_active_store_ids', 'resolve_store_by_phone_number_id', 'delete_linked_store', 'check_login_email']);
     foreach ($funcoes as $f) {
         expect((string) $f->proconfig)->toContain('search_path=')
-            ->and($f->publico)->toBeFalse();
+            ->and($f->publico)->toBeFalse()
+            ->and($f->app)->toBe(! in_array($f->proname, ['delete_linked_store', 'check_login_email'], true))->and($f->plataforma)->toBe($f->proname === 'delete_linked_store');
     }
 });
 

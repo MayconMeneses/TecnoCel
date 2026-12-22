@@ -17,6 +17,16 @@ enum Role: string
         return RolePermissions::for($this);
     }
 
+    /**
+     * Papeis que podem ser o tecnico responsavel de uma OS (D-94): o administrador tem todas as funcoes.
+     *
+     * @return list<self>
+     */
+    public static function repairers(): array
+    {
+        return [self::Administrator, self::Technician];
+    }
+
     public function label(): string
     {
         return match ($this) {

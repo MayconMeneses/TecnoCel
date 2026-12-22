@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\CspReportController;
+use App\Http\Controllers\Auth\LoginStoreChoiceController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
 use App\Http\Controllers\DismissCreditReminderController;
@@ -16,6 +17,12 @@ use App\Livewire\Settings\LogoOnboarding;
 use App\Livewire\Settings\Payments;
 use App\Livewire\Settings\StoreSettingsForm;
 use Illuminate\Support\Facades\Route;
+
+// D-96: escolha da loja, so com a senha ja conferida em mais de uma (a pendencia fica na sessao).
+Route::middleware('guest')->group(function () {
+    Route::get('/entrar/loja', [LoginStoreChoiceController::class, 'create'])->name('login.store-choice');
+    Route::post('/entrar/loja', [LoginStoreChoiceController::class, 'store'])->middleware('throttle:10,1');
+});
 
 // Rotas de login, logout, TOTP e senha recente vem do Fortify (config/fortify.php). Aqui ficam as telas proprias.
 Route::middleware(['auth', 'password.change'])->group(function () {

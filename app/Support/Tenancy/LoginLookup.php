@@ -10,14 +10,12 @@ use Illuminate\Support\Facades\DB;
  */
 class LoginLookup
 {
-    /** @return array{user_id: int, store_id: int}|null */
-    public function find(string $email): ?array
+    /** @return list<array{user_id: int, store_id: int}> uma conta por loja; mais de uma so com liberacao do Master (D-96) */
+    public function find(string $email): array
     {
-        $linha = DB::selectOne('select user_id, store_id from app_private.find_login_by_email(?)', [$email]);
-        if ($linha === null) {
-            return null;
-        }
-
-        return ['user_id' => (int) $linha->user_id, 'store_id' => (int) $linha->store_id];
+        return array_map(
+            fn (object $linha): array => ['user_id' => (int) $linha->user_id, 'store_id' => (int) $linha->store_id],
+            array_values(DB::select('select user_id, store_id from app_private.find_login_by_email(?)', [$email])),
+        );
     }
 }

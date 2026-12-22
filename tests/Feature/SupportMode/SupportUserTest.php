@@ -39,8 +39,8 @@ it('o banco recusa um segundo Suporte na mesma loja e um tipo desconhecido', fun
 it('o login nao acha o usuario Suporte, mas acha um funcionario', function () {
     $suporte = suporteDa(RlsFixture::LOJA_A);
     $func = RoleFixture::usuario([Role::Attendant]);
-    expect(app(LoginLookup::class)->find($suporte->email))->toBeNull()
-        ->and(app(LoginLookup::class)->find($func->email))->toBe(['user_id' => $func->id, 'store_id' => RlsFixture::LOJA_A]);
+    expect(app(LoginLookup::class)->find($suporte->email))->toBe([])
+        ->and(app(LoginLookup::class)->find($func->email))->toBe([['user_id' => $func->id, 'store_id' => RlsFixture::LOJA_A]]);
 });
 
 it('fica fora da lista de usuarios e nenhum administrador o ve ou altera', function () {

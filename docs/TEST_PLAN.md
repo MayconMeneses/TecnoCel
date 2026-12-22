@@ -76,7 +76,7 @@ Fonte: parecer de arquitetura e T-02. Todos PROVÁVEL até rodar no PostgreSQL e
 | RLS-04 | Papel da aplicação | `tecnocel_app` não é superusuário, não tem BYPASSRLS e não é dono (`pg_roles`, `pg_class`) |
 | RLS-05 | Vazamento de contexto | O contexto não persiste entre duas requisições na mesma conexão, nem após commit, rollback ou exceção |
 | RLS-06 | Jobs | Sem contexto o job falha; com a loja A nunca enxerga B |
-| RLS-07 | Funções `SECURITY DEFINER` | `search_path` fixo e `GRANT` só ao app (no máximo três funções) |
+| RLS-07 | Funções `SECURITY DEFINER` | `search_path` fixo e EXECUTE mínimo; só as cinco funções listadas por nome (D-95, D-96) |
 | RLS-08 | FKs compostas | Ligar registro da loja A a pai da loja B é barrado pelo banco |
 | RLS-09 | Consulta crua | `DB::select` sem filtro, como app, devolve só a loja atual |
 | RLS-10 | IDOR | Usuário da loja X contra IDs da loja Y por rota, Livewire, download, relatório e fila: 404 ou vazio |

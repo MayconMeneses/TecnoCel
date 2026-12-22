@@ -33,7 +33,7 @@ function barrado(Closure $fn, ?string $trecho = null): void
     throw new RuntimeException('O banco deveria ter recusado a operacao.');
 }
 
-// DB-010 / SEC-M06 / RLS-07 (funcao 2 de 3) / RLS-03 (catalogo) para o webhook do WhatsApp (lote 4.3).
+// DB-010 / SEC-M06 / RLS-07 (uma das funcoes listadas por nome em RlsCatalogTest) / RLS-03 (catalogo) para o webhook do WhatsApp (lote 4.3).
 it('resolve_store_by_phone_number_id: SECURITY DEFINER, dono owner, search_path fixo, sem EXECUTE publico, so ao app', function () {
     $f = DB::selectOne(<<<'SQL'
         select p.prosecdef, p.proconfig, pg_get_userbyid(p.proowner) as dono, pg_get_function_result(p.oid) as retorno,
@@ -46,8 +46,6 @@ it('resolve_store_by_phone_number_id: SECURITY DEFINER, dono owner, search_path 
     expect($f->prosecdef)->toBeTrue()->and((string) $f->proconfig)->toContain('search_path=pg_catalog, pg_temp')
         ->and($f->dono)->toBe('tecnocel_owner')->and($f->retorno)->toBe('bigint')
         ->and($f->publico)->toBeFalse()->and($f->app)->toBeTrue();
-    $total = DB::selectOne("select count(*) as n from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.prosecdef and n.nspname in ('public', 'app_private')");
-    expect((int) $total->n)->toBe(3);
 });
 
 it('a funcao devolve so o store_id da loja ativa dona do numero; desconhecido e loja suspensa dao nulo', function () {

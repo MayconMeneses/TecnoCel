@@ -66,7 +66,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Padrões P1 a P4 e conven�
 | remember_token | varchar(100) | sim | desligado na v1 (PROVÁVEL) |
 | created_at / updated_at | timestamptz | não | now() |
 
-- **Índices:** UNIQUE (email) **global**, pois o login não sabe a loja (D-07). Violação de unicidade revela que o e-mail existe em outra loja; mitigar com mensagem genérica no cadastro. UNIQUE (store_id, id). INDEX (store_id, status).
+- **Índices:** UNIQUE (store_id, email) e gatilho que recusa o e-mail já usado em outra loja sem liberação do Master (D-96, T-24; antes era UNIQUE (email) global, D-07). Violação de unicidade revela que o e-mail existe em outra loja; mitigar com mensagem genérica no cadastro. UNIQUE (store_id, id). INDEX (store_id, status).
 - **CHECK:** `email = lower(email)`. A regra "administrador precisa de MFA" fica no middleware `EnsureMfaForAdmins`, por permissão efetiva, e não em CHECK, porque o Fortify grava o segredo antes de confirmar (G-05).
 - **RLS:** P1. Antes do contexto, só a função `find_login_by_email` lê (ver [07](07-papeis-rls-funcoes.md)). A aplicação nunca lista usuários de outra loja.
 - **Sem exclusão:** usuário com histórico vira `inactive`; FKs de autoria usam RESTRICT.

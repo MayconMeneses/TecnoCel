@@ -100,7 +100,7 @@ O detalhe (políticas por tabela, DDL, funções) vai para `docs/database/`. Tud
 - **Requisição web:** middleware abre `DB::transaction` e define o contexto no início. Chamada HTTP externa nunca roda dentro dela.
 - **Job com chamada externa:** duas transações curtas, uma para ler e marcar `enviando`, outra para gravar o resultado. A chamada fica entre as duas, fora de transação.
 - **Política:** `USING` e `WITH CHECK` com `store_id = (SELECT NULLIF(current_setting('app.store_id', true), '')::bigint)`, em todas as tabelas de loja, com `ENABLE` e `FORCE ROW LEVEL SECURITY`.
-- **Exceções controladas** (funções `SECURITY DEFINER` com `search_path` fixo e `GRANT` só ao app; no máximo três): `find_login_by_email`, `resolve_store_by_phone_number_id` (só depois de validar a assinatura do webhook) e `list_active_store_ids` (scheduler despacha um job por loja).
+- **Exceções controladas** (funções `SECURITY DEFINER` com `search_path` fixo e EXECUTE mínimo; cinco, listadas por nome em `RlsCatalogTest`): `delete_linked_store` (só o papel da plataforma, T-23), o gatilho `check_login_email` (T-24), `find_login_by_email`, `resolve_store_by_phone_number_id` (só depois de validar a assinatura do webhook) e `list_active_store_ids` (scheduler despacha um job por loja).
 - **Views financeiras** com `security_invoker = on` (exige PostgreSQL 15 ou mais novo, PROVÁVEL).
 - **Armadilha de teste:** a suíte e o banco de teste precisam usar `tecnocel_app`. Como dono ou superusuário, tudo passa sem a RLS valer. `RefreshDatabase` mistura contextos de `SET LOCAL`; nos testes de RLS usar `DatabaseTruncation` ou conexão dedicada.
 - **Testes obrigatórios:** sem contexto zero linhas; sem leitura cruzada e `WITH CHECK` recusa `store_id` alheio; catálogo exige RLS forçada em toda tabela com `store_id`; `tecnocel_app` sem superusuário, `BYPASSRLS` ou posse; sem vazamento de contexto entre requisições; jobs sem contexto falham; `SECURITY DEFINER` com `search_path` e `GRANT` corretos; FKs compostas; consulta raw sem filtro só vê a loja atual; IDOR por Livewire, rota, download, relatório e fila; restauração de backup com RLS ativa.
@@ -207,7 +207,7 @@ CI (GitHub Actions) só quando o dono pedir; o Postgres do CI usa `tecnocel_app`
 
 1. **Transação por requisição com RLS:** o `SET LOCAL` só vale dentro dela. Chamada externa dentro dela é proibida.
 2. **Teste rodando como dono ou superusuário** gera falsa segurança. Mitigação: suíte com `tecnocel_app` e teste de catálogo.
-3. **Funções `SECURITY DEFINER` mal escritas** furam o isolamento. Manter no máximo três, com `search_path` fixo.
+3. **Funções `SECURITY DEFINER` mal escritas** furam o isolamento. Só as cinco listadas em `RlsCatalogTest`, com `search_path` fixo; outra exige decisão.
 4. **Views sem `security_invoker`** ignoram a RLS.
 5. **Compatibilidade com Laravel 13 e PHP 8.5** de Fortify, Pest, Larastan, Livewire 4 e do build de Alpine com CSP é DESCONHECIDA. Verificar no Packagist e nas páginas de release antes de fixar versões.
 6. **Caminho do projeto no OneDrive** pode degradar o Docker, e o sincronismo pode corromper arquivos. Mitigação: volumes nomeados (D-18).

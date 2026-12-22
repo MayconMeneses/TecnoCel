@@ -17,6 +17,8 @@ final readonly class ProvisionRequest
         public string $adminEmail,
         public string $apiKey,
         public string $operator,
+        /** D-96: o Master liberou para esta loja um e-mail de login ja usado em outra. */
+        public bool $allowSharedEmail = false,
     ) {}
 
     /**
@@ -50,7 +52,7 @@ final readonly class ProvisionRequest
         }
 
         /** @var int $cliente */
-        return [new self($cliente, (string) $loja, $admin, $email, $chave, (string) $operador), []];
+        return [new self($cliente, (string) $loja, $admin, $email, $chave, (string) $operador, ($dados['allowSharedEmail'] ?? false) === true), []];
     }
 
     private static function texto(mixed $valor): string

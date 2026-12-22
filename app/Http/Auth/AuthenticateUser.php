@@ -22,7 +22,8 @@ use Illuminate\Support\Str;
  */
 class AuthenticateUser
 {
-    private const ATTRIBUTE = 'tecnocel.auth_user';
+    /** Usuario ja conferido nesta requisicao; a escolha da loja (D-96) tambem o entrega por aqui. */
+    public const ATTRIBUTE = 'tecnocel.auth_user';
 
     private static ?string $hashFalso = null;
 
@@ -30,6 +31,7 @@ class AuthenticateUser
         private readonly LoginLookup $lookup,
         private readonly RecordAuthEvent $events,
         private readonly StoreContext $context,
+        private readonly LoginStoreChoice $choice,
     ) {}
 
     public function __invoke(Request $request): ?User
@@ -49,11 +51,11 @@ class AuthenticateUser
     {
         $email = mb_strtolower(trim((string) $request->input('email')));
         $senha = (string) $request->input('password');
-        $achado = ($email === '' || $senha === '' || strlen($email) > 254 || strlen($senha) > 1024)
-            ? null
+        $achados = ($email === '' || $senha === '' || strlen($email) > 254 || strlen($senha) > 1024)
+            ? []
             : $this->lookup->find($email);
 
-        if ($achado === null) {
+        if ($achados === []) {
             Hash::check($senha === '' ? 'x' : substr($senha, 0, 1024), self::$hashFalso ??= Hash::make(Str::random(32)));
             $this->events->handle(SecurityEventType::LoginFailed, null, null, [
                 'reason' => 'unknown_or_unavailable',
@@ -63,18 +65,18 @@ class AuthenticateUser
             return null;
         }
 
-        $usuario = $this->context->run($achado['store_id'], function () use ($achado, $senha, $email): ?User {
-            $u = User::query()->find($achado['user_id']);
-            if ($u !== null && $u->status === 'active' && Hash::check($senha, $u->password)) {
-                return $u;
-            }
-            $this->events->handle(SecurityEventType::LoginFailed, $achado['store_id'], $u?->id, [
-                'reason' => 'bad_password',
-                'subject_hash' => Fingerprint::of($email),
-            ], SecurityEventSeverity::Warning);
-
-            return null;
-        });
+        // D-96: o dono de mais de uma loja tem um usuario por loja; a senha e conferida em cada um, no contexto da loja.
+        $certos = array_values(array_filter(array_map(fn (array $a): ?User => $this->context->run(
+            $a['store_id'],
+            fn (): ?User => $this->conferir($a['user_id'], $senha),
+        ), $achados)));
+        if ($certos === []) {
+            $this->registrarSenhaErrada($achados, $email);
+        }
+        if (count($certos) > 1) {
+            $this->choice->ask($request, $certos);
+        }
+        $usuario = $certos[0] ?? null;
 
         if ($usuario !== null) {
             // A loja fica na sessao (lida por SetStoreContext nas proximas requisicoes). Se houver MFA, o desafio
@@ -83,5 +85,23 @@ class AuthenticateUser
         }
 
         return $usuario;
+    }
+
+    private function conferir(int $id, string $senha): ?User
+    {
+        $u = User::query()->find($id);
+
+        return $u !== null && $u->status === 'active' && Hash::check($senha, $u->password) ? $u : null;
+    }
+
+    /** @param  list<array{user_id: int, store_id: int}>  $achados */
+    private function registrarSenhaErrada(array $achados, string $email): void
+    {
+        foreach ($achados as $a) {
+            $this->context->run($a['store_id'], fn () => $this->events->handle(SecurityEventType::LoginFailed, $a['store_id'], $a['user_id'], [
+                'reason' => 'bad_password',
+                'subject_hash' => Fingerprint::of($email),
+            ], SecurityEventSeverity::Warning));
+        }
     }
 }

@@ -18,13 +18,15 @@ Cada pessoa tem o próprio usuário. Nunca compartilhe senha. Quem sai da loja �
 2. Troque a senha (pelo menos 12 caracteres).
 3. Administrador: ative a verificação em duas etapas em "Segurança da conta" e guarde os códigos de recuperação num lugar seguro, fora do computador da loja.
 
+**Dono de mais de uma loja:** se o Master liberou o mesmo e-mail e a senha é igual nas duas, o login pergunta em qual loja entrar. Para trocar de loja, saia e entre de novo.
+
 ## 3. Atendimento do aparelho
 
 1. **Cliente:** busque pelo nome ou telefone; se não existir, cadastre. O endereço é opcional e ajuda a cobrar o fiado. Pergunte e registre se o cliente autoriza mensagens de pós-venda pelo WhatsApp.
 2. **Abrir a OS:** cada OS recebe um protocolo do ano, como **001/26** (número/ano). Ele aparece no título da OS, nas listas e no orçamento, e a contagem recomeça em 001 no primeiro atendimento de cada ano. Para achar uma OS, pesquise "12/26" na lista. Escolha o tipo do aparelho, pesquise a marca e o modelo (ex.: "A15", "iPhone 13") e toque no resultado, ou escolha nas listas de marca e modelo; depois toque no armazenamento. Informe o defeito e o desbloqueio. IMEI, cor, condições físicas, acessórios e prazo ficam em "Mais detalhes (opcional)". **Nunca anote a senha ou o padrão de desbloqueio do aparelho**: o sistema só registra se o cliente informou ou desbloqueou.
    - **Orçamento já na abertura:** marque "Lançar orçamento agora", escolha o técnico e informe a mão de obra e a peça com o valor cobrado do cliente. Se o cliente aprovar na hora, marque "Cliente aprovou agora, no balcão" e diga se a peça está disponível ou vai ser pedida: a OS já sai em conserto ou aguardando peça. Sem a aprovação, o orçamento fica aguardando o cliente. Pagamento só depois de aprovado.
 3. **Fotos:** guardadas criptografadas até o fim da garantia do conserto e então apagadas pelo sistema (D-71); ordem cancelada ou sem garantia, 120 dias. Se uma foto precisar ficar por mais tempo, baixe-a antes. Até 12 por OS (JPEG, PNG ou WebP, até 25 MB; fotos de até 108 MP). O sistema apaga a localização e os dados da câmera. Remover uma foto exige motivo.
-4. **Técnico:** atribua o técnico; ele inicia o diagnóstico.
+4. **Técnico:** atribua o técnico (o administrador também pode ser o responsável); ele inicia o diagnóstico.
 
 **Quadro das OS:** a tela Ordens de serviço abre num quadro: Pendentes, Em conserto e Retirada. As OS entregues ficam nos relatórios e em "Ver em lista". No celular, toque nas abas para trocar de coluna. Cartão com borda vermelha pede atenção (prazo vencido ou aparelho pronto há mais de 30 dias). Para pesquisar, use "Ver em lista".
 

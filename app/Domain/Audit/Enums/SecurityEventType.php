@@ -42,6 +42,8 @@ enum SecurityEventType: string
     case UnlockSecretViewed = 'unlock_secret_viewed';
     case StoreProvisioned = 'store_provisioned';
     case StoreProvisionResent = 'store_provision_resent';
+    case StoreDeleted = 'store_deleted';
+    case LoginEmailReleased = 'login_email_released';
     case PlatformRequestRejected = 'platform_request_rejected';
     case SupportSessionStarted = 'support_session_started';
     case SupportSessionEnded = 'support_session_ended';

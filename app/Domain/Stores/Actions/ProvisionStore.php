@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Hash;
  */
 final class ProvisionStore
 {
-    public function __construct(private readonly RecordSecurityEvent $audit) {}
+    public function __construct(private readonly RecordSecurityEvent $audit, private readonly ReleaseLoginEmail $liberar) {}
 
     public function handle(ProvisionRequest $pedido): ProvisionResult
     {
@@ -46,6 +46,9 @@ final class ProvisionStore
         return $conn->transaction(function () use ($conn, $pedido, $senha): ProvisionResult {
             $loja = (int) $conn->table('stores')->insertGetId(['name' => $pedido->storeName]);
             ProvisionConnection::context()->run($loja, function () use ($conn, $pedido, $senha, $loja): void {
+                if ($pedido->allowSharedEmail) {
+                    $this->liberar->release($loja, $pedido->clientId, $pedido->adminEmail, $pedido->operator);
+                }
                 $usuario = (int) $conn->table('users')->insertGetId([
                     'store_id' => $loja, 'name' => $pedido->adminName, 'email' => $pedido->adminEmail,
                     'password' => Hash::make($senha), 'status' => 'active', 'password_must_change' => true,

@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Platform\DeleteStoreController;
 use App\Http\Controllers\Platform\PlatformStatusController;
 use App\Http\Controllers\Platform\ProvisionStoreController;
+use App\Http\Controllers\Platform\ReleaseLoginEmailController;
 use App\Http\Controllers\VersionController;
 use App\Http\Middleware\EnforceBillingBlock;
 use App\Http\Middleware\EnsureMfaForAdmins;
@@ -30,8 +32,13 @@ return Application::configure(basePath: dirname(__DIR__))
             // Endpoint de versao (D-24): fora do grupo web, sem sessao; limite de taxa por IP.
             Route::middleware('throttle:'.max(1, (int) config('tecnocel.version_rate_per_minute', 60)).',1')->get('/versao', VersionController::class)->name('versao');
             // Cadastro de lojas pelo Master (fase 3, PLATFORM_API.md 3.1): fora do grupo web, limite antes da assinatura.
-            Route::middleware(['throttle:'.max(1, (int) config('tecnocel.provision.rate_per_minute', 10)).',1', VerifyPlatformSignature::class])
-                ->post('/platform/stores', ProvisionStoreController::class)->name('platform.stores');
+            Route::middleware(['throttle:'.max(1, (int) config('tecnocel.provision.rate_per_minute', 10)).',1', VerifyPlatformSignature::class])->group(function (): void {
+                Route::post('/platform/stores', ProvisionStoreController::class)->name('platform.stores');
+                // D-95: exclusao definitiva da loja, com o corpo assinado dizendo a acao.
+                Route::post('/platform/stores/delete', DeleteStoreController::class)->name('platform.stores.delete');
+                // D-96: libera, para uma loja, um e-mail de login ja usado em outra.
+                Route::post('/platform/stores/release-email', ReleaseLoginEmailController::class)->name('platform.stores.release-email');
+            });
             // Rotas que o Master consulta (PLATFORM_API.md 3.2), mesmo limite da versao; o aviso de licenca, 5 por minuto.
             Route::middleware('throttle:'.max(1, (int) config('tecnocel.version_rate_per_minute', 60)).',1')->group(function (): void {
                 Route::get('/readyz', [PlatformStatusController::class, 'ready'])->name('platform.ready');

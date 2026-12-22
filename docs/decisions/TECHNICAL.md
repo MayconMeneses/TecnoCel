@@ -26,6 +26,8 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 | T-18 | `nesbot/carbon` 3.15.2 pelos avisos de 2026-12-10 | DECIDIDO |
 | T-19 | Laravel 13.46.0, Guzzle 8.6.5 e cabeçalhos do proxy | DECIDIDO |
 | T-22 | Mensalidade: bloqueio da loja por lista fechada, leitura pela conexão da plataforma e pagamento fora da transação (fase 5) | DECIDIDO |
+| T-23 | Exclusão de loja: função única no banco para o papel da plataforma | DECIDIDO |
+| T-24 | E-mail de login liberado: gatilho no banco e escolha da loja no servidor | DECIDIDO |
 
 ## T-01 — Dinheiro: classe Money em centavos
 
@@ -280,3 +282,17 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **WhatsApp automático (G-35, D-86):** o único envio que sai sozinho é o pós-venda. `DispatchDueFollowUps` não agenda nada para loja bloqueada (as tarefas ficam pendentes) e `SendWhatsAppMessage` não assume a mensagem que já estava na fila. Depois do pagamento tudo volta, passando de novo pela checagem de envio. Os outros avisos dependem de clique e já são recusados pelo bloqueio. Nenhum job nem comando autoriza pelas permissões do usuário, então o corte de permissões não quebra tarefas (busca em `app/Domain/*/Jobs` e `app/Console`).
   - Antes do pagamento de teste real: conferir se a assinatura em modo de teste do Mercado Pago aceita o e-mail real do administrador como pagador (o botão manda esse e-mail).
   - Localmente o Master recusa `backUrl` sem https público, então o pagamento real de teste depende das credenciais de teste do Mercado Pago e de um endereço https (BLOCKED).
+
+## T-23 — Exclusão de loja: função única no banco para o papel da plataforma
+
+- **Status / data:** DECIDIDO, 2026-12-22 (D-95).
+- **Decisão:** `app_private.delete_linked_store(cliente, loja)`, `SECURITY DEFINER`, EXECUTE só do `tecnocel_platform`. Confere a ligação com o Master dentro do contexto da loja, desliga os gatilhos de imutabilidade só naquela transação e apaga as linhas da loja em todas as tabelas com `store_id`, sem lista fixa. Qualquer falha desfaz tudo.
+- **Alternativa recusada:** dar DELETE ao app ou um parâmetro de sessão que afrouxe os gatilhos; os dois poderiam ser usados por uma falha do app.
+- **Arquivos:** saem depois do banco; se algum ficar, a resposta avisa e repetir o pedido com o número da loja refaz a limpeza.
+
+## T-24 — E-mail de login liberado: gatilho no banco e escolha da loja no servidor
+
+- **Status / data:** DECIDIDO, 2026-12-22 (D-96).
+- **Decisão:** `login_email_releases` (loja, e-mail) é gravada só pelo `tecnocel_platform`. O gatilho `app_private.check_login_email` (`SECURITY DEFINER`, sem EXECUTE para ninguém) substitui a unicidade global: recusa e-mail que exista em outra loja sem liberação, com trava por e-mail contra dois cadastros ao mesmo tempo. O erro mantém o nome `users_email_unique`.
+- **Login:** `find_login_by_email` devolve uma linha por loja ativa; a senha é conferida em cada uma, no contexto dela. As opções ficam na sessão por 5 minutos, valem uma vez e só contêm lojas em que a senha conferiu.
+- **Funções `SECURITY DEFINER`:** passam de três para cinco, listadas por nome em `RlsCatalogTest`.

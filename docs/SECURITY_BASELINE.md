@@ -46,7 +46,7 @@ Documentos ligados: PERMISSIONS_MATRIX.md, THREAT_MODEL.md, research/VERSIONS.md
 | Papéis | `tecnocel_owner` (migrações, não usado pela aplicação), `tecnocel_app` (só DML, sem superusuário, sem `BYPASSRLS`, não dono), `tecnocel_backup` (só o backup) | NOT_RUN |
 | Menor privilégio | `REVOKE UPDATE, DELETE` nas tabelas imutáveis (eventos, pagamentos, versões enviadas, `security_events`) mais gatilho que lança erro | NOT_RUN |
 | RLS | `ENABLE` e `FORCE ROW LEVEL SECURITY` em toda tabela com `store_id`; política com `USING` e `WITH CHECK`; contexto por `set_config('app.store_id', id, true)` dentro de transação | NOT_RUN |
-| Exceções controladas | No máximo três funções `SECURITY DEFINER` (login, resolução do webhook, lista de lojas), com `search_path` fixo e `GRANT` só ao app | NOT_RUN |
+| Exceções controladas | Só cinco funções `SECURITY DEFINER`, listadas por nome no teste: login, resolução do webhook, lista de lojas, exclusão de loja pelo Master (D-95, só para o `tecnocel_platform`) e gatilho do e-mail de login (D-96, sem EXECUTE para ninguém), com `search_path` fixo e `GRANT` só ao app | NOT_RUN |
 | Views | `security_invoker = on` nas views financeiras (PostgreSQL 15 ou mais novo: PROVÁVEL) | NOT_RUN |
 | Papel nos testes | A suíte e o banco de teste usam `tecnocel_app`. Rodar como dono ou superusuário esconde falhas de RLS | NOT_RUN |
 | RLS e testes em transação | `RefreshDatabase` mistura contextos de `SET LOCAL`; usar `DatabaseTruncation` ou conexão dedicada nos testes de RLS | NOT_RUN |
@@ -151,7 +151,7 @@ Conferido por `tests/Unit/Audit/AuditCatalogTest.php`: todo tipo abaixo existe n
 | Login e tentativas | security_events | `login_succeeded`, `login_failed`, `login_throttled`, `logout`, `suspended_store_blocked` |
 | MFA e senha | security_events | `mfa_challenged`, `mfa_failed`, `mfa_enabled`, `mfa_confirmed`, `mfa_disabled`, `mfa_recovery_code_used`, `mfa_recovery_codes_generated`, `password_changed` |
 | Permissões e usuários | security_events | `role_granted`, `role_revoked`, `user_created`, `user_deactivated`, `user_deleted`, `user_mfa_reset`, `user_mfa_reset_by_operator`, `user_password_reset`, `store_admin_created` |
-| Ciclo de vida da loja e plataforma | security_events | `store_created`, `store_suspended`, `store_reactivated`, `store_listed`, `store_warranty_terms_changed`, `store_after_sales_toggled`, `store_provisioned`, `store_provision_resent`, `platform_request_rejected`, `support_session_started`, `support_session_ended`, `support_entry_rejected`, `support_write_refused` (Modo Suporte, D-81) |
+| Ciclo de vida da loja e plataforma | security_events | `store_created`, `store_suspended`, `store_reactivated`, `store_listed`, `store_deleted`, `login_email_released`, `store_warranty_terms_changed`, `store_after_sales_toggled`, `store_provisioned`, `store_provision_resent`, `platform_request_rejected`, `support_session_started`, `support_session_ended`, `support_entry_rejected`, `support_write_refused` (Modo Suporte, D-81) |
 | Downloads e exportações | security_events | `attachment_downloaded`, `export_generated` |
 | Webhooks inválidos e CSP | security_events | `webhook_invalid`, `csp_violation` |
 | Alertas | security_events | `security_alert_raised` |

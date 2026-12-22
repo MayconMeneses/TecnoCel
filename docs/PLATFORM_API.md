@@ -75,7 +75,26 @@ Respostas:
 O Master grava a chave nova do lado dele só depois de `200` ou `201`, para os dois lados nunca ficarem com chaves
 diferentes. Segredo: `TECNOCEL_PROVISION_SECRET` no Tecnocel e no Master, com 32 caracteres ou mais.
 
-Só aceito pela rede interna do Docker ou pelo IP do Master (configuração do servidor web), com limite de 10 por minuto.
+Limite de 10 pedidos por minuto. A assinatura é a única barreira: em 2026-12-22 o servidor web da VPS não restringia
+`/platform/*` por endereço de origem.
+
+Campo opcional `allowSharedEmail: true` (D-96): libera, para a loja nova, um e-mail de login já usado em outra.
+
+#### 3.1.1 Exclusão de loja: `POST /platform/stores/delete` (D-95)
+
+Mesmos cabeçalhos. Corpo: `{ "action": "delete-store", "clientId": 42, "operator": "master.3" }`. `action` é obrigatório
+porque a assinatura não cobre o endereço.
+- `200 {"storeId": 7, "filesRemoved": true}`: loja apagada do banco e do disco. Evento `store_deleted`, sem loja.
+- `200 {"storeId": 7, "filesRemoved": false}`: apagada do banco, mas algum arquivo ficou. Repetir com `"storeId": 7` refaz
+  só a limpeza, e só se a loja não existir mais.
+- `200 {"storeId": null, "filesRemoved": null}`: nenhuma loja ligada a este cliente (já excluída).
+- `401`, `422` e `429` como no cadastro. Qualquer outra resposta: nada foi apagado do banco.
+
+#### 3.1.2 Liberar e-mail de outra loja: `POST /platform/stores/release-email` (D-96)
+
+Corpo: `{ "action": "release-email", "clientId": 42, "email": "dono@exemplo.com", "operator": "master.3" }`.
+`200 {"released": true}` (repetir não muda nada), `404` se a loja não existe, `401`, `422` e `429` como acima. Evento
+`login_email_released`, sem o e-mail.
 
 ### 3.2 Rotas públicas que o Master consulta
 

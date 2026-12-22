@@ -20,6 +20,7 @@ Papéis da v1 (G-18a): `admin` (administrador/proprietário), `attendant` (atend
 - Um usuário pode ter um ou mais papéis em `user_roles`. As permissões efetivas são a **união** dos papéis.
 - Restrições de visibilidade (seção 5) valem só se nenhum papel do usuário concede a permissão mais ampla. Exemplo: técnico + atendente enxerga todas as OS e os valores, porque o atendente concede `service_order.view_all` e `service_order.view_values`.
 - Mudança de papel invalida as sessões do usuário (parecer, item 4) e gera evento em `security_events`.
+- O administrador tem todas as funções, inclusive ser o técnico responsável de uma OS (D-94).
 - Uma loja precisa ter ao menos um usuário `admin` ativo. A Action que remove ou desativa o último `admin` falha.
 - Apenas `admin` altera papéis. Ninguém altera o próprio papel (evita escalação).
 

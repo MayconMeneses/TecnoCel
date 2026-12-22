@@ -37,6 +37,8 @@ const ROTAS_QUE_MUDAM_ESTADO = [
     // Fase 3 (T-20, docs/PLATFORM_API.md 3.2): so antecipa a tarefa de licenca; sem sessao, limite de 5 por minuto.
     'POST api/webhooks/license-refresh',
     'POST csp-report',
+    // D-96: escolha da loja no login (senha ja conferida, CSRF, 10 por minuto).
+    'POST entrar/loja',
     'POST livewire/update',
     'POST livewire/upload-file',
     'POST login',
@@ -48,7 +50,7 @@ const ROTAS_QUE_MUDAM_ESTADO = [
     // D-72: o "x" do aviso de fiado (auth, report.view, CSRF).
     'POST painel/lembrete-fiado',
     // Fase 3 (T-20, docs/PLATFORM_API.md 3.1): cadastro pelo Master, com assinatura HMAC, nonce e limite de 10 por minuto.
-    'POST platform/stores',
+    'POST platform/stores', 'POST platform/stores/delete', 'POST platform/stores/release-email',
     'POST senha/trocar',
     // Fase 4 (D-81, T-21): entrada pelo link do Master (token do fragmento, 10 por minuto) e saida do suporte; CSRF do grupo web.
     'POST suporte/entrar',
@@ -71,7 +73,7 @@ it('fora do grupo web (sem sessao nem CSRF) ficam so saude, versao, webhooks, ca
 
     expect(array_values(array_diff($fora, $estaticos)))->toBe([
         'GET readyz', 'GET up', 'GET versao', 'GET version', 'GET webhooks/whatsapp',
-        'POST api/webhooks/license-refresh', 'POST platform/stores', 'POST webhooks/whatsapp',
+        'POST api/webhooks/license-refresh', 'POST platform/stores', 'POST platform/stores/delete', 'POST platform/stores/release-email', 'POST webhooks/whatsapp',
     ])
         ->and($fora)->not->toContain('GET storage/{path}', 'PUT storage/{path}');
 });
@@ -80,7 +82,7 @@ it('toda rota web que muda estado recusa requisicao sem token CSRF (419), menos 
     $this->app->bind(PreventRequestForgery::class, EnforcedRequestForgery::class);
     $user = A::usuario();
     $this->withSession(A::sessaoDe($user))->actingAs($user);
-    $foraDoWeb = ['POST api/webhooks/license-refresh', 'POST csp-report', 'POST platform/stores', 'POST webhooks/whatsapp'];
+    $foraDoWeb = ['POST api/webhooks/license-refresh', 'POST csp-report', 'POST platform/stores', 'POST platform/stores/delete', 'POST platform/stores/release-email', 'POST webhooks/whatsapp'];
     $web = array_filter(ROTAS_QUE_MUDAM_ESTADO, fn (string $l) => ! in_array($l, $foraDoWeb, true));
 
     $prefixo = collect(Route::getRoutes()->getRoutes())->map(fn (Rota $r) => $r->uri())

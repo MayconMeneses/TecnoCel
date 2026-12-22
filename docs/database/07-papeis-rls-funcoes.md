@@ -50,7 +50,9 @@ CREATE POLICY store_isolation ON customers
 - **FKs e RLS:** verificações de integridade referencial ignoram a RLS (PROVÁVEL); as FKs compostas fecham o vazamento por referência.
 - **Testes de dados:** `RefreshDatabase` envolve cada teste numa transação e mistura os contextos locais; os testes de RLS usam `DatabaseTruncation` ou conexão dedicada.
 
-## 4. Funções SECURITY DEFINER (exatamente três)
+## 4. Funções SECURITY DEFINER (cinco)
+
+**Desde 2026-12-22** há mais duas além das três abaixo: `delete_linked_store` (D-95, T-23; EXECUTE só do `tecnocel_platform`) e o gatilho `check_login_email` (D-96, T-24; sem EXECUTE para ninguém). `find_login_by_email` passou a devolver uma linha por loja ativa.
 
 **Desvio no lote 1.4 (T-06):** o papel `tecnocel_lookup` não foi criado. `find_login_by_email` roda como `tecnocel_owner`, com a política `lookup_read TO tecnocel_owner` em `users`, que lhe permite ler sob `FORCE ROW LEVEL SECURITY`. Valem como escritas as demais regras: `search_path` fixo, sem EXECUTE público, EXECUTE só ao `tecnocel_app`, retorno mínimo (`user_id` e `store_id`). Onde o texto abaixo cita `tecnocel_lookup` como dono ou destinatário de política e GRANT, leia `tecnocel_owner` para o que já existe. `resolve_store_by_phone_number_id` existe desde o lote 4.3 (migration `2026_11_17_100200`): dono `tecnocel_owner`, política `lookup_read` em `whatsapp_accounts` só para o dono e só SELECT, `search_path = pg_catalog, pg_temp`, EXECUTE só ao `tecnocel_app`, retorno `bigint` (store_id) e só de loja ativa. Com ela são as três funções do limite (`find_login_by_email`, `resolve_store_by_phone_number_id`, `list_active_store_ids`); qualquer outra exige decisão nova.
 
@@ -118,7 +120,7 @@ A RLS, os papéis e os testes de isolamento (seção 7) entram **antes** de qual
 4. `tecnocel_app` não é superusuário, não tem BYPASSRLS e não é dono (`pg_roles`, `pg_class`).
 5. O contexto não vaza entre requisições na mesma conexão (após commit, rollback e exceção).
 6. Job sem contexto falha; com a loja A nunca enxerga B.
-7. As três funções: `search_path` fixo, EXECUTE só ao app, retornam apenas o previsto; usuário inativo e loja suspensa não aparecem.
+7. As cinco funções: `search_path` fixo e EXECUTE mínimo (só as três de leitura ao app); as de leitura retornam apenas o previsto; usuário inativo e loja suspensa não aparecem.
 8. FKs compostas barram vínculo entre lojas (toda FK para tabela de loja é composta: consulta a `pg_constraint`).
 9. Consulta SQL crua sem filtro, rodando como app, continua devolvendo só a loja atual.
 10. Toda tabela P2 recusa UPDATE/DELETE/TRUNCATE pelo app **e** pelo gatilho.

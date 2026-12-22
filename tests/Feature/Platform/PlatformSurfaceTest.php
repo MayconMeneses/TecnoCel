@@ -1,30 +1,32 @@
 <?php
 
+use App\Http\Controllers\Platform\DeleteStoreController;
 use App\Http\Controllers\Platform\ProvisionStoreController;
+use App\Http\Controllers\Platform\ReleaseLoginEmailController;
 use App\Http\Middleware\VerifyPlatformSignature;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
-// D-13 / D-23: plataforma por artisan; D-07: comandos nao leem dado de cliente. A D-79 (fase 3, T-20) abre uma unica
-// porta HTTP, o cadastro assinado pelo Master (POST platform/stores); o resto continua so por artisan.
+// D-13 / D-23: plataforma por artisan; D-07: comandos nao leem dado de cliente. A D-79 (fase 3, T-20) abriu a
+// porta HTTP do cadastro assinado pelo Master e a D-95 a da exclusao; o resto continua so por artisan.
 it('os quatro comandos de plataforma estao registrados', function () {
     expect(array_keys(Artisan::all()))->toContain('platform:store-create', 'platform:store-suspend', 'platform:store-reactivate', 'platform:store-list');
 });
 
-it('so o cadastro assinado (D-79) expoe a plataforma por HTTP; nada de admin de lojas nem acao de Stores/Console', function () {
+it('so cadastro (D-79), exclusao (D-95) e liberacao de e-mail (D-96), assinados, expoem a plataforma por HTTP; nada de admin de lojas nem acao de Stores/Console', function () {
     $plataforma = [];
     foreach (Route::getRoutes()->getRoutes() as $rota) {
         $acao = $rota->getActionName();
         expect($rota->uri())->not->toMatch('/store-(create|suspend|reactivate|list)/i')
             ->and($acao)->not->toContain('App\\Domain\\Stores')->not->toContain('App\\Console');
         if (preg_match('/platform/i', $rota->uri()) === 1) {
-            $plataforma[] = implode('|', array_diff($rota->methods(), ['HEAD'])).' '.$rota->uri();
-            expect($acao)->toStartWith(ProvisionStoreController::class)
-                ->and($rota->gatherMiddleware())->toContain(VerifyPlatformSignature::class)->not->toContain('web');
+            $plataforma[implode('|', array_diff($rota->methods(), ['HEAD'])).' '.$rota->uri()] = explode('@', $acao)[0];
+            expect($rota->gatherMiddleware())->toContain(VerifyPlatformSignature::class)->not->toContain('web');
         }
     }
 
-    expect($plataforma)->toBe(['POST platform/stores']);
+    expect($plataforma)->toBe(['POST platform/stores' => ProvisionStoreController::class, 'POST platform/stores/delete' => DeleteStoreController::class,
+        'POST platform/stores/release-email' => ReleaseLoginEmailController::class]);
 });
 
 /**
@@ -42,7 +44,9 @@ const EXCECAO_D26 = 'app/Console/Commands/Platform/UserResetMfa.php';
 const EXCECAO_D79 = 'app/Domain/Stores/Actions/ProvisionStore.php';
 
 /** Tabelas de plataforma que nao sao de cliente (T-20); o codigo de licenca e do nonce so toca estas e stores. */
-const TABELAS_DE_PLATAFORMA = ['stores', 'security_events', 'platform_store_links', 'store_licenses', 'platform_request_nonces'];
+const TABELAS_DE_PLATAFORMA = ['stores', 'security_events', 'platform_store_links', 'store_licenses', 'platform_request_nonces',
+    // D-96: liberacao de e-mail de login gravada pelo Master; o tecnocel_app nem a le.
+    'login_email_releases'];
 
 /** @return list<string> achados de um arquivo de codigo de plataforma; $relativo e o caminho relativo a raiz. */
 function achadosNoCustomerData(string $relativo, string $codigo): array
