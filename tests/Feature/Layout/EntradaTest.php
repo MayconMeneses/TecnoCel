@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Identity\Listeners\MarkLoginOpening;
+use App\Domain\Identity\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Tests\Support\AuthFixture as A;
 
@@ -12,7 +13,7 @@ beforeEach(function () {
 });
 
 /** @return array<string, mixed> */
-function aguardandoCodigo(App\Domain\Identity\Models\User $user): array
+function aguardandoCodigo(User $user): array
 {
     return ['login.id' => $user->id, 'login.remember' => false, 'tenancy.store_id' => $user->store_id];
 }

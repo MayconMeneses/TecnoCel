@@ -15,7 +15,7 @@ final class UserPolicy
 
     public function view(User $ator, User $alvo): bool
     {
-        return $ator->hasPermission(Permission::UsersView) && $ator->store_id === $alvo->store_id && ! $alvo->isSupport();
+        return $ator->hasPermission(Permission::UsersView) && $ator->store_id === $alvo->store_id && $alvo->status !== 'deleted' && ! $alvo->isSupport();
     }
 
     public function create(User $ator): bool
@@ -25,6 +25,6 @@ final class UserPolicy
 
     public function update(User $ator, User $alvo): bool
     {
-        return $ator->hasPermission(Permission::UsersManage) && $ator->store_id === $alvo->store_id && ! $alvo->isSupport();
+        return $ator->hasPermission(Permission::UsersManage) && $ator->store_id === $alvo->store_id && $alvo->status !== 'deleted' && ! $alvo->isSupport();
     }
 }

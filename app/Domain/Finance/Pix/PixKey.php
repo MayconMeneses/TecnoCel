@@ -67,6 +67,7 @@ final class PixKey
         if (strlen($numeros) >= 12 && str_starts_with($numeros, '55')) {
             $numeros = substr($numeros, 2);
         }
+
         // DDD de 11 a 99 e numero de 8 digitos (fixo) ou 9 comecando por 9 (celular).
         return preg_match('/^[1-9][0-9](9[0-9]{8}|[2-8][0-9]{7})$/', $numeros) === 1 ? '+55'.$numeros : null;
     }

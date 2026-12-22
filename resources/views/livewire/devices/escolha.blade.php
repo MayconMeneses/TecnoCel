@@ -14,7 +14,7 @@
         <input id="{{ $prefixo }}-pesquisa" type="search" wire:model.live.debounce.300ms="deviceSearch" autocomplete="off" maxlength="60" placeholder="Ex.: A15, iPhone 13, G54">
     </p>
     @if ($picker['results'] !== [])
-        <ul class="aparelho-resultados" aria-label="Modelos encontrados">
+        <ul class="aparelho-resultados lista-sugestoes" aria-label="Modelos encontrados">
             @foreach ($picker['results'] as $r)
                 @php($chave = \App\Livewire\Devices\PicksDevice::deviceKey($r['brand'], $r['model']))
                 <li wire:key="{{ $prefixo }}-r-{{ $chave }}">

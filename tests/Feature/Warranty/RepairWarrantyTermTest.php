@@ -67,6 +67,6 @@ it('o quadro de garantia da OS mostra o botao do termo so para quem ve os valore
 
     F::em(F::LOJA_A, function () use ($admin, $os): void {
         $this->actingAs($admin);
-        Livewire::test(WarrantyPanel::class, ['orderId' => $os->id])->assertSeeHtml('data-termo-conserto')->assertSee('Baixar termo de garantia (PDF)');
+        Livewire::test(WarrantyPanel::class, ['orderId' => $os->id])->assertSeeHtml('data-termo-conserto')->assertSeeHtml('aria-label="Imprimir termo de garantia"');
     });
 });

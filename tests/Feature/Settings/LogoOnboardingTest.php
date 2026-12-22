@@ -47,13 +47,15 @@ it('primeiro acesso: o painel leva o administrador a "Logo da sua loja", que mos
         ->assertSee('Agora não')->assertSee('Sem logo da loja, o termo sai com a logo do sistema.');
 });
 
-it('na instalacao de apresentacao (tecnocel.logo_prompt desligado) o painel abre direto, sem a tela da logo', function () {
+it('a loja de apresentacao (logo_prompt_skip_stores, D-91) abre o painel direto; a loja de um cliente no mesmo sistema ve a tela', function () {
     semLogo();
-    config(['tecnocel.logo_prompt' => false]);
-    C::como(adminNovo());
+    semLogo(F::LOJA_B);
+    config(['tecnocel.logo_prompt_skip_stores' => [F::LOJA_A]]);
 
+    C::como(adminNovo());
     $this->get('/painel')->assertOk();
-    config(['tecnocel.logo_prompt' => true]);
+
+    C::como(adminNovo(F::LOJA_B));
     $this->get('/painel')->assertRedirect(route('loja.primeira-logo'));
 });
 

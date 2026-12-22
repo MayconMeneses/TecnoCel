@@ -51,12 +51,15 @@
                 @error('salePrice') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
         </div>
+        {{-- D-89: o suporte nao poe foto (o envio tambem e recusado no servidor). --}}
+        @unless (auth()->user()?->isSupport())
         <p>
             <label for="item-photo">Foto do item (opcional)</label>
             <input id="item-photo" type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp">
             @error('photo') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
         <p class="dica">JPEG, PNG ou WebP de até {{ \App\Domain\Stock\StockPhoto::MAX_LABEL }}. No celular, dá para tirar a foto na hora ou escolher da galeria. Com foto, o item aparece com a imagem na busca do estoque e na venda.</p>
+        @endunless
         <p class="dica">Não lance esta compra também em Despesas: o custo do item entra no lucro quando ele for vendido.</p>
         <p class="acoes">
             <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="photo,save"><x-icone nome="mais" />Cadastrar item</button>

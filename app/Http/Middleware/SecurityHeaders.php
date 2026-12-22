@@ -16,9 +16,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class SecurityHeaders
 {
-    public static function policy(string $nonce): string
+    /** D-93: so o PDF do termo de garantia pode abrir num quadro do proprio sistema, para ir direto a impressora. */
+    private const FRAMED_PDFS = ['vendas.termo', 'ordens.termo'];
+
+    public static function policy(string $nonce, string $quadro = "'none'"): string
     {
-        return "default-src 'self'; script-src 'self' 'nonce-{$nonce}' 'wasm-unsafe-eval'; style-src 'self' 'nonce-{$nonce}'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report";
+        return "default-src 'self'; script-src 'self' 'nonce-{$nonce}' 'wasm-unsafe-eval'; style-src 'self' 'nonce-{$nonce}'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors {$quadro}; report-uri /csp-report";
     }
 
     public function handle(Request $request, Closure $next): Response
@@ -28,14 +31,15 @@ final class SecurityHeaders
 
         $response = $next($request);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('X-Frame-Options', 'DENY');
+        $noQuadro = $request->routeIs(...self::FRAMED_PDFS) && $response->headers->get('Content-Type') === 'application/pdf';
+        $response->headers->set('X-Frame-Options', $noQuadro ? 'SAMEORIGIN' : 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
         // Isolamento de origem (ZAP 90004): tudo e servido pelo proprio sistema, sem recurso de outra origem.
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $response->headers->set('Cross-Origin-Embedder-Policy', 'require-corp');
         $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
-        $response->headers->set('Content-Security-Policy', self::policy($nonce));
+        $response->headers->set('Content-Security-Policy', self::policy($nonce, $noQuadro ? "'self'" : "'none'"));
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }

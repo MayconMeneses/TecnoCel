@@ -8,15 +8,15 @@
     @if ($customers->isEmpty())
         <p class="aviso" role="status">{{ $search === '' ? 'Nenhum cliente cadastrado ainda.' : 'Nenhum cliente encontrado para essa pesquisa.' }}</p>
     @endif
-    <ul class="lista">
-        @foreach ($customers as $c)
-            <li class="cartao" wire:key="customer-{{ $c->id }}">
-                <h2>{{ $c->name }}</h2>
-                <p>Telefone: {{ $c->phone }}</p>
-                <p><a class="botao principal" href="{{ route('ordens.abrir', ['customer' => $c->public_id]) }}"><x-icone nome="mais" />Abrir ordem para {{ $c->name }}</a></p>
-            </li>
-        @endforeach
-    </ul>
+    @if ($customers->isNotEmpty())
+        <ul class="lista-sugestoes" aria-label="Clientes">
+            @foreach ($customers as $c)
+                <li wire:key="customer-{{ $c->id }}">
+                    <a href="{{ route('ordens.abrir', ['customer' => $c->public_id]) }}" aria-label="Abrir ordem para {{ $c->name }}, {{ $c->phone }}">{{ $c->name }} · {{ $c->phone }}</a>
+                </li>
+            @endforeach
+        </ul>
+    @endif
     @if ($customers->currentPage() > 1 || $customers->hasMorePages())
         <nav class="acoes" aria-label="Páginas">
             @if ($customers->currentPage() > 1)

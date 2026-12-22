@@ -7,7 +7,7 @@ use App\Domain\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
-/** Usuarios da loja do ator (escopo global e RLS) com seus papeis. */
+/** Usuarios da loja do ator (escopo global e RLS) com seus papeis; os excluidos (D-92) ficam fora. */
 class ListUsers
 {
     /** @return list<array{id: int, name: string, email: string, active: bool, mfa: bool, self: bool, roles: list<Role>}> */
@@ -22,7 +22,7 @@ class ListUsers
             }
         }
         $lista = [];
-        foreach (User::query()->where('kind', 'staff')->orderBy('name')->get() as $u) {
+        foreach (User::query()->where('kind', 'staff')->where('status', '!=', 'deleted')->orderBy('name')->get() as $u) {
             $lista[] = [
                 'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'active' => $u->status === 'active',
                 'mfa' => $u->hasConfirmedTwoFactor(), 'self' => $u->id === $ator->id, 'roles' => $porUsuario[$u->id] ?? [],

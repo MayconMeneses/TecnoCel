@@ -11,6 +11,7 @@ use App\Domain\Settings\Actions\UpdateStoreSettings;
 use App\Domain\Settings\Models\StoreSettings;
 use App\Livewire\Finance\Cart;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\Support\AuthFixture as A;
@@ -85,7 +86,7 @@ it('tela: venda de aparelho pede o cliente; com cliente, o link do termo aparece
             ->set('deviceCondition', 'used')->set('unitPrice', '1.500,00')->call('addItem')->call('checkout')->assertHasErrors('customer');
         $tela->set('buyerSearch', $cliente->name)   // nome unico: o banco de teste guarda clientes de outras rodadas
             ->assertSee($cliente->name)->call('pickBuyer', $cliente->public_id)
-            ->call('checkout')->assertHasNoErrors()->assertSee('Baixar termo de garantia (PDF)');
+            ->call('checkout')->assertHasNoErrors()->assertSeeHtml('aria-label="Imprimir termo de garantia"');
         expect($tela->get('termUrls')[0] ?? '')->toContain('/termo-garantia');
     });
     expect(fn () => vendaDeAparelho($atd, 'new', $deB->public_id))->toThrow(ValidationException::class, 'cadastro desta loja');
@@ -118,4 +119,17 @@ it('D-67: o comprovante do termo mostra as parcelas e o total passado no cartao'
         ->not->toContain('taxa estimada');
     C::como($admin);
     $this->get(route('vendas.termo', ['sale' => $venda->public_id]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+});
+
+it('D-93: so o PDF do termo pode abrir num quadro do proprio sistema (impressao direta); erro e outras telas seguem bloqueados', function () {
+    $admin = X::admin();
+    $venda = vendaDeAparelho($admin, 'new', C::criar(F::LOJA_A, 'Comprador '.bin2hex(random_bytes(3)))->public_id);
+    C::como($admin);
+
+    $pdf = $this->get(route('vendas.termo', ['sale' => $venda->public_id]))->assertOk()->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+    expect((string) $pdf->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'self'");
+    foreach ([route('vendas.termo', ['sale' => (string) Str::uuid()]), route('vendas.index')] as $url) {
+        $r = $this->get($url)->assertHeader('X-Frame-Options', 'DENY');
+        expect((string) $r->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'none'");
+    }
 });

@@ -31,6 +31,7 @@ function maquininhaDaTela(): string
 
 it('venda no credito: atendente ve as parcelas e o total a passar, sem a taxa; a venda grava as parcelas', function () {
     $maq = maquininhaDaTela();
+    maquininhaDaTela(); // com uma so, a tela ja a deixa escolhida de novo depois da venda
     $atd = S::atendente();
     F::em(F::LOJA_A, function () use ($atd, $maq): void {
         $this->actingAs($atd);

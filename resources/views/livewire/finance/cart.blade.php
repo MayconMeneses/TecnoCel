@@ -16,7 +16,7 @@
     @if ($cartFeedback !== '')
         <p class="aviso sucesso" role="status">{{ $cartFeedback }}</p>
         @foreach ($termUrls as $i => $url)
-            <p><a class="botao principal" href="{{ $url }}" target="_blank" rel="noopener" data-termo><x-icone nome="baixar" />Baixar termo de garantia (PDF){{ count($termUrls) > 1 ? ' '.($i + 1) : '' }}</a></p>
+            <x-imprimir-termo :url="$url" :numero="count($termUrls) > 1 ? $i + 1 : null" data-termo />
         @endforeach
         @if ($termUrls !== [])
             @include('livewire.finance.partials.aviso-logo')

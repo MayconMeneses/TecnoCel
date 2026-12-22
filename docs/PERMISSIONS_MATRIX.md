@@ -91,7 +91,7 @@ O valor da primeira coluna é o valor do caso do enum `Permission`. O teste lê 
 Notas por permissão:
 
 - **store.settings.manage:** dados da loja, `store_settings`, consentimentos e textos configuráveis. Configurações nunca reduzem a garantia legal (§15).
-- **users.manage:** criar, desativar, redefinir senha e MFA, atribuir papéis. REAUTH obrigatório.
+- **users.manage:** criar, desativar, excluir (D-92), redefinir senha e MFA, atribuir papéis. REAUTH obrigatório.
 - **service_order.view_assigned:** ver as OS cujo técnico atribuído é o próprio usuário. `view_all` amplia para todas as OS da loja.
 - **service_order.view_values:** ver qualquer valor monetário da OS (orçado, aprovado, cobrado, pago, saldo). Sem ela, o servidor omite os campos de valor nas consultas, não só na tela.
 - **parts.record_usage:** o técnico informa peça, quantidade e descrição (§9). O **custo em dinheiro** da peça é lançado por quem tem `cost.record`. ASSUMIDO: técnico não vê nem digita valores (G-17). Na v1 a permissão fica sem tela nem Action: o administrador lança peças e custos (D-28).

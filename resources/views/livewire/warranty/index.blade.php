@@ -26,7 +26,7 @@
                 <p>Aparelho: {{ $o->device_brand }} {{ $o->device_model }}</p>
                 <p>Entregue em {{ $r['deliveredAt']?->format('d/m/Y') ?? 'não registrada' }} · Garantia até {{ $r['endsOn']?->format('d/m/Y') ?? 'a definir' }}</p>
                 @if ($canDownloadTerm)
-                    <p><a class="botao suave" href="{{ route('ordens.termo', ['order' => $o->public_id]) }}" target="_blank" rel="noopener"><x-icone nome="baixar" />Baixar termo de garantia (PDF)</a></p>
+                    <x-imprimir-termo :url="route('ordens.termo', ['order' => $o->public_id])" />
                 @endif
             </li>
         @endforeach

@@ -3,6 +3,7 @@
 namespace App\Livewire\Identity\Users;
 
 use App\Domain\Identity\Actions\DeactivateUser;
+use App\Domain\Identity\Actions\DeleteUser;
 use App\Domain\Identity\Actions\ListUsers;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
@@ -36,6 +37,20 @@ final class Index extends Component
         try {
             $action->handle($this->actor(), $alvo);
             $this->message = 'Usuário desativado. As sessões dele foram encerradas.';
+        } catch (RecentPasswordRequiredException) {
+            $this->askPassword(route('usuarios.index'));
+        }
+    }
+
+    public function delete(int $id, DeleteUser $action): void
+    {
+        $this->message = '';
+        $this->resetErrorBag();
+        $alvo = User::query()->findOrFail($id);
+        Gate::authorize('update', $alvo);
+        try {
+            $action->handle($this->actor(), $alvo);
+            $this->message = 'Usuário excluído. O nome dele continua só no histórico do que já fez.';
         } catch (RecentPasswordRequiredException) {
             $this->askPassword(route('usuarios.index'));
         }

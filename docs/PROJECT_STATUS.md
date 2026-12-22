@@ -2,6 +2,7 @@
 
 ## Situação atual — 17/12/2026
 
+- 2026-12-22: Logo pedida no primeiro acesso por loja, com exceção só da loja de apresentação (D-91); administrador exclui usuário (D-92); termo de garantia vai direto para a impressora e sugestões de pesquisa em lista (D-93). EV-D91 a EV-D93.
 - 2026-12-20: Docker Desktop de volta; testes de navegador rodaram pela primeira vez desde dezembro. Corrigidos: limite do botão de pagar a mensalidade (dividia contagem com os relatos de CSP), banco descartável dos testes sem o papel da plataforma e testes desatualizados pelas D-67, D-87 e D-90.
 - 2026-12-20: Pix com tipo da chave (celular vira +55, CPF/CNPJ conferidos, e-mail e aleatória), abertura mais leve e logo não pedida só na instalação de apresentação (D-67, D-87, D-90; EV-D67b e EV-D90b).
 
@@ -94,7 +95,7 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
 - **D-57 (2026-11-24, EV-D57):** logotipo da loja em "Dados da loja" (recodificado, bordas cortadas, 600 px) e no canto direito do cabeçalho do termo de garantia.
 - **D-56 (2026-11-24, EV-D56):** venda de aparelho com o cliente do cadastro e termo de garantia em PDF (novo 1 ano, seminovo 6 meses, usado 3 meses), com dompdf 3.1.6.
 - **Fila do dono (G-32), concluída em 2026-11-21:** D-51 despesas fixas com reajuste anual; D-52 serviços realizados por OS no relatório; D-53 carrinho (a câmera já foi feita); D-54 excluir cliente (apagar sem OS, anonimizar com OS, só administrador).
-- **Próximo:** o que depende do dono: chave pública do backup e uma sessão de mesa ao vivo do ensaio de incidente (opcional). Antes de 2027-11: decidir como eliminar os eventos de segurança com 12 meses.
+- **Próximo:** o que depende do dono: confirmar uma cópia do backup fora da VPS (a cópia diária cifrada roda na VPS desde dezembro) e uma sessão de mesa ao vivo do ensaio de incidente (opcional). Antes de 2027-11: decidir como eliminar os eventos de segurança com 12 meses.
 
 - **Fase 0 (análise e planejamento): concluída em documentação**, com ressalvas da seção 6 (pesquisa externa incompleta).
 - **Código: lotes 1.1, 1.2a, 1.2b, 1.3 e 1.4.** Projeto Laravel 13 com Docker compose, classe Money, tenancy e RLS, lojas, auditoria (`security_events`), comandos artisan de plataforma e autenticação (Fortify v1.42.0: login, logout, TOTP e confirmação de senha; tabela `users` com RLS; busca de login por função SECURITY DEFINER; cabeçalhos de segurança com CSP Report-Only). Suíte reconferida pelo coordenador: 257 passed, 2 skipped; Pint 125 arquivos, Larastan 0 erros, composer audit sem advisories.

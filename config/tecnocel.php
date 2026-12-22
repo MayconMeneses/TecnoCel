@@ -12,9 +12,9 @@ return [
     // Texto alternativo da logomarca da barra (D-36); o arquivo fica em public/brand/logo.{svg,png,webp}.
     'logo_alt' => 'MM System Creator',
 
-    // Tela "Logo da sua loja" no primeiro acesso (D-87). Desligada so na instalacao de apresentacao e treinamento do
-    // dono (tecnocel.mmsystem.tech, D-87 adendo de 2026-12-20); nos sistemas dos clientes fica ligada.
-    'logo_prompt' => (bool) env('TECNOCEL_LOGO_PROMPT', true),
+    // Tela "Logo da sua loja" no primeiro acesso (D-87): vale para toda loja, menos as desta lista (ids separados por
+    // virgula). Na lista fica so a loja de apresentacao do dono, que divide o sistema com os clientes (D-91).
+    'logo_prompt_skip_stores' => array_values(array_filter(array_map(intval(...), explode(',', (string) env('TECNOCEL_LOGO_PROMPT_SKIP_STORES', ''))))),
 
     // Limite do endpoint de versao por IP e por minuto (D-24; 300 desde D-33, resolve G-30: lojas com varios
     // computadores atras do mesmo IP). O ambiente de teste de navegador, com todo o trafego de um IP so, usa 600.

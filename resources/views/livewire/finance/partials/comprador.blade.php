@@ -11,7 +11,7 @@
             @error('customer') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
         @if ($buyerOptions->isNotEmpty())
-            <ul class="lancamentos">
+            <ul class="lista-sugestoes" aria-label="Clientes encontrados">
                 @foreach ($buyerOptions as $c)
                     <li wire:key="{{ $buyerId }}-{{ $c->public_id }}">
                         <button type="button" wire:click="pickBuyer('{{ $c->public_id }}')">{{ $c->name }} · {{ $c->phone }}</button>

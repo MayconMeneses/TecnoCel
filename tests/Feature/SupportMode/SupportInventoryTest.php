@@ -15,7 +15,7 @@ const SUPORTE_RECUSADAS = [
     'finance.adjustments' => ['save'], 'finance.cart' => ['remove', 'abandon', 'checkout', 'addItem'],
     'finance.costs' => ['record', 'void'], 'finance.expenses' => ['record', 'void'], 'finance.payments' => ['record', 'startRefund', 'refund'],
     'finance.recurring-expenses' => ['create', 'adjust', 'end'], 'finance.sales' => ['vendaDoCarrinho', 'void'],
-    'identity.users.form' => ['save', 'resetPassword', 'resetMfa'], 'identity.users' => ['deactivate'],
+    'identity.users.form' => ['save', 'resetPassword', 'resetMfa'], 'identity.users' => ['deactivate', 'delete'],
     'quotes.decision' => ['approve', 'refuse'], 'quotes.editor' => ['createDraft', 'addItem', 'removeItem', 'save', 'send', 'revise'],
     'service-orders.attachments' => ['save', 'remove', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'service-orders.delivery' => ['deliver'], 'service-orders.execution' => ['run'], 'service-orders.form' => ['save'],
@@ -26,6 +26,7 @@ const SUPORTE_RECUSADAS = [
     // D-87: a tela da primeira logo grava "ja viu" no proprio usuario; o suporte nunca e levado a ela.
     'settings.logo-onboarding' => ['logoAlterado', 'continuar'],
     // D-89: a foto do item fica fora da lista de escrita do suporte (D-85: so cadastro e ajuste).
+    'stock.create' => ['_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'stock.photo-form' => ['save', 'remove', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'settings.store-settings-form' => ['save'], 'settings.warranty-terms-form' => ['save'],
     'stock.show' => ['entry', 'archive'], 'support-mode.release' => ['release', 'revoke'], 'warranty.claim-panel' => ['decide', 'startRepair'], 'warranty.open-return' => ['open'],

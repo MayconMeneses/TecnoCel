@@ -12,7 +12,7 @@ final class AuditLabels
         'mfa_confirmed' => 'Verificação em duas etapas confirmada', 'mfa_disabled' => 'Verificação em duas etapas desativada',
         'mfa_recovery_code_used' => 'Código de recuperação usado', 'mfa_recovery_codes_generated' => 'Códigos de recuperação gerados',
         'password_changed' => 'Senha trocada', 'role_granted' => 'Papel concedido', 'role_revoked' => 'Papel retirado', 'user_created' => 'Usuário criado',
-        'user_deactivated' => 'Usuário desativado', 'user_mfa_reset' => 'Verificação em duas etapas redefinida', 'user_mfa_reset_by_operator' => 'Verificação redefinida pela plataforma',
+        'user_deactivated' => 'Usuário desativado', 'user_deleted' => 'Usuário excluído', 'user_mfa_reset' => 'Verificação em duas etapas redefinida', 'user_mfa_reset_by_operator' => 'Verificação redefinida pela plataforma',
         'user_password_reset' => 'Senha redefinida', 'store_admin_created' => 'Administrador da loja criado', 'store_created' => 'Loja criada',
         'store_suspended' => 'Loja suspensa', 'store_reactivated' => 'Loja reativada', 'store_listed' => 'Lojas listadas pela plataforma',
         'store_warranty_terms_changed' => 'Termo de garantia alterado', 'store_after_sales_toggled' => 'Pós-venda ligado ou desligado',

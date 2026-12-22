@@ -75,7 +75,7 @@ it('a tela mostra situacao, datas e o termo; texto com codigo nao vira HTML', fu
         $this->actingAs($admin);
         Livewire::test(Index::class)->set('search', $os->protocol())
             ->assertSee('Ordem '.$os->protocol())->assertSee('Garantia até')->assertSeeHtml('data-tom="pronto"')
-            ->assertSee('Baixar termo de garantia (PDF)')->assertDontSeeHtml('<b>Cliente</b>')
+            ->assertSeeHtml('aria-label="Imprimir termo de garantia"')->assertDontSeeHtml('<b>Cliente</b>')
             ->set('search', 'zzzz-nada')->assertSee('Nenhuma garantia encontrada');
     });
     C::como($admin);

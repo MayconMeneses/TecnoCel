@@ -1,10 +1,12 @@
 <?php
 
+use Livewire\Livewire;
 use Tests\Support\AuthFixture as A;
 
 // REQ-D05, QA-D05, SECURITY_BASELINE 7a: endpoint publico de versao.
 beforeEach(function () {
     A::isolarCache();
+    Livewire::flushState(); // um teste de tela anterior deixa ligada a marca estatica que proibe cache na resposta seguinte
     config(['tecnocel.version' => '2026.11.14-a1']);
 });
 

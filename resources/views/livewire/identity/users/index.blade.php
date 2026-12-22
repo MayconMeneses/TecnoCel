@@ -3,6 +3,7 @@
     @if ($message !== '')
         <p class="aviso" role="status">{{ $message }}</p>
     @endif
+    @error('user') <p class="erro" role="alert">{{ $message }}</p> @enderror
     @if ($canManage)
         <p><a class="botao principal" href="{{ route('usuarios.novo') }}"><x-icone nome="mais" />Criar usuário</a></p>
     @endif
@@ -22,6 +23,7 @@
                         @if ($u['active'])
                             <button type="button" class="perigo" wire:click="deactivate({{ $u['id'] }})" wire:confirm="Desativar {{ $u['name'] }}? O usuário perde o acesso agora."><x-icone nome="bloquear" />Desativar</button>
                         @endif
+                        <button type="button" class="perigo" wire:click="delete({{ $u['id'] }})" wire:confirm="Excluir {{ $u['name'] }}? Não dá para desfazer. O acesso acaba agora e o e-mail fica livre para outro cadastro. O que essa pessoa já fez continua no histórico."><x-icone nome="lixeira" />Excluir</button>
                     </div>
                 @endif
             </li>

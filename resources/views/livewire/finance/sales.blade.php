@@ -32,7 +32,7 @@
                             <p class="dica" data-pagamento-resumo>{{ $resumo }}@if ($showFee && ($taxa = \App\Domain\Finance\Card\PaymentSummary::fee($s))) · {{ $taxa }}@endif</p>
                         @endif
                         @if ($s->hasWarrantyTerm() && ! $s->voided_at)
-                            <p><a href="{{ route('vendas.termo', ['sale' => $s->public_id]) }}" target="_blank" rel="noopener">Termo de garantia (PDF)</a></p>
+                            <x-imprimir-termo :url="route('vendas.termo', ['sale' => $s->public_id])" />
                         @endif
                         @if ($s->voided_at)
                             <p class="dica">Anulada: {{ $s->voided_reason }}</p>

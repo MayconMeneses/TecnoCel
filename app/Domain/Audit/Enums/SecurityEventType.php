@@ -27,6 +27,7 @@ enum SecurityEventType: string
     case RoleRevoked = 'role_revoked';
     case UserCreated = 'user_created';
     case UserDeactivated = 'user_deactivated';
+    case UserDeleted = 'user_deleted';
     case UserMfaReset = 'user_mfa_reset';
     case UserMfaResetByOperator = 'user_mfa_reset_by_operator';
     case UserPasswordReset = 'user_password_reset';

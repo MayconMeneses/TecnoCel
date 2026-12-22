@@ -5,3 +5,4 @@ import './aviso-entrega';
 import './suporte-entrar';
 import './suporte-admin';
 import './entrada';
+import './imprimir';

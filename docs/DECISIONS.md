@@ -100,6 +100,9 @@ Convenções:
 | D-88 | Valor da mensalidade no próprio cadastro da loja no Master | DECIDIDO |
 | D-89 | Foto opcional nos itens do estoque | DECIDIDO |
 | D-90 | Marca do Tecnocel nas telas de entrada e abertura ao entrar | DECIDIDO |
+| D-91 | Um Tecnocel só para todos os clientes, no endereço atual | DECIDIDO |
+| D-92 | Excluir usuário da loja | DECIDIDO |
+| D-93 | Impressora direta no termo de garantia e sugestões de pesquisa em lista | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -925,3 +928,25 @@ Modelo para nova entrada:
 - **Abertura mais leve (2026-12-20):** o dono notou "uma pequena travada" ao abrir. As quatro barras e o nome com brilho animado (filtro de sombra em cada peça) viraram uma imagem só com o brilho já desenhado (`abertura/marca-acesa.webp`, 65 KB), que entra só com opacidade e escala; a imagem é pré-carregada no `<head>`, a abertura é o primeiro elemento da página (a tela já nasce escura) e, ao confirmar o código, a tela de entrada escurece antes de trocar de página. Mesmo visual; as imagens antigas das barras e do nome saíram.
 - **Fora desta decisão:** a logo padrão do termo de garantia (`resources/brand/logo-termo.jpg`, D-62) continua a antiga até o dono decidir.
 - **Adendo, 2026-12-21 (dono: no celular instalado a abertura "está passando como um corte seco"; no computador ok):** em 375 px a abertura funciona quando a logo já está carregada; no aparelho não foi possível reproduzir. Duas causas prováveis, as duas tratadas: (1) a logo chegando depois da página pela rede do celular, e a abertura passava só com o fundo escuro: agora ela espera parada até a imagem carregar, no máximo 3 s (classe `esperando`, `entrada.js`); (2) o celular com "remover animações" ou economia de bateria (`prefers-reduced-motion`), em que a logo ficava 1 s: agora acende e apaga só por opacidade e fica cerca de 2,5 s.
+
+## D-91 — Um Tecnocel só para todos os clientes, no endereço atual
+
+- **Status / data:** DECIDIDO, 2026-12-22. Ligação com o Master ainda não configurada na VPS (precisa do sim do dono).
+- **Pedido do dono:** "é só deixar o próprio TecnoCel, cada empresa, cada cliente meu vai entrar com o seu login, sua senha ... ele vai ser um sistema que vai ser único, mas com acessos diferentes, com informações diferentes, de acordo com o login da pessoa."
+- **Decisão:** as lojas dos clientes usam a mesma instalação e o mesmo endereço (tecnocel.mmsystem.tech), isoladas por `store_id` e RLS (D-01, D-08, D-80). A loja de apresentação do dono continua nela, sem cobrança. Alternativa descartada: endereço separado para os clientes.
+- **Muda:** a VPS deixa de ser só apresentação quando o primeiro cliente entrar; daí em diante é produção (backup antes de publicar, sem teste em cima de dado de cliente).
+- **Falta:** `SAAS_CORE_URL`, `TECNOCEL_PROVISION_SECRET` e `SUPPORT_SESSION_SECRET` no Tecnocel; endereço do Tecnocel e o mesmo segredo no Master; a tela da logo no primeiro acesso (D-87) passou a valer por loja: `TECNOCEL_LOGO_PROMPT_SKIP_STORES` lista as que pulam (só a de apresentação) e substitui `TECNOCEL_LOGO_PROMPT`.
+
+## D-92 — Excluir usuário da loja
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "quero poder excluir um usuario não tenho essa permissão, como admin e master quero poder ter esse poder").
+- **Decisão:** o administrador da loja (`users.manage`, com senha recente) exclui um usuário na tela Usuários, sem volta. Ele sai da lista, perde papéis, senha e segundo fator, as sessões caem e o e-mail fica livre. "Desativar" continua para afastar por um tempo.
+- **O que fica:** a linha e o nome, porque OS, vendas e auditoria apontam para quem fez; situação `deleted` e e-mail `excluido-<id>@excluido.invalid`. A exclusão entra na Auditoria (`user_deleted`).
+- **Limites:** ninguém exclui a si mesmo; a loja nunca fica sem administrador ativo; usuário de outra loja não existe para o administrador; o suporte (D-81) continua sem mexer em usuários.
+
+## D-93 — Impressora direta no termo de garantia e sugestões de pesquisa em lista
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "em vez de ter a opção de baixar e depois imprimir. coloque a imagem pequena da impressora que é so clicar e imprimir" e "quando for pesquisar e sugerir as opções em vez de aparecer como botão aparecer como lista").
+- **Termo de garantia:** no carrinho, na venda, na OS e na aba Garantias, o "Baixar" vira um ícone de impressora. No computador abre direto a janela de impressão (quadro escondido); no celular, o menu de compartilhar do aparelho, que tem "Imprimir". Se nada disso funcionar, o PDF abre como antes.
+- **Segurança:** só a resposta em PDF das duas rotas do termo passa a aceitar quadro do próprio sistema (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`); todo o resto continua `DENY`.
+- **Sugestões em lista:** modelos de aparelho, cliente da venda e cliente ao abrir a OS aparecem numa caixa só, uma linha por opção.
