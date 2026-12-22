@@ -75,8 +75,8 @@ Respostas:
 O Master grava a chave nova do lado dele só depois de `200` ou `201`, para os dois lados nunca ficarem com chaves
 diferentes. Segredo: `TECNOCEL_PROVISION_SECRET` no Tecnocel e no Master, com 32 caracteres ou mais.
 
-Limite de 10 pedidos por minuto. A assinatura é a única barreira: em 2026-12-22 o servidor web da VPS não restringia
-`/platform/*` por endereço de origem.
+Limite de 10 pedidos por minuto. Duas barreiras: a assinatura e, desde 2026-12-22, o servidor web da VPS, que responde
+`404` a `/platform/*` (e `/index.php/platform/*`) para quem não vem da rede do Master. Ver `docs/DEPLOYMENT.md`, seção 6a.
 
 Campo opcional `allowSharedEmail: true` (D-96): libera, para a loja nova, um e-mail de login já usado em outra.
 
