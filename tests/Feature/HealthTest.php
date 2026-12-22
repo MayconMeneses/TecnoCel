@@ -18,6 +18,14 @@ it('usa o nome do produto vindo da configuracao central', function () {
         ->and(config('app.name'))->toBe('Tecnocel');
 });
 
-it('exibe a pagina inicial com o nome do produto', function () {
-    $this->get('/')->assertOk()->assertSee('Tecnocel');
+it('o endereco inicial leva o visitante ao login, com o nome do produto uma vez no titulo', function () {
+    $this->get('/')->assertRedirect(route('login'));
+    $this->get('/login')->assertOk()->assertSee('<title>Entrar · Tecnocel</title>', false);
+});
+
+it('endereco inexistente mostra o 404 em portugues com a marca', function () {
+    $this->get('/endereco-que-nao-existe')->assertNotFound()
+        ->assertSee('<title>Página não encontrada · Tecnocel</title>', false)
+        ->assertSee('Voltar ao início')
+        ->assertDontSee('Not Found');
 });
