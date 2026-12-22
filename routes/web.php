@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\WebManifestController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('inicio'));
+// Endereco inicial: quem ja entrou vai ao painel; os demais, ao login.
+Route::get('/', fn () => redirect()->route(Auth::check() ? 'painel' : 'login'));
 // D-69: manifesto do aplicativo para instalar pelo navegador (publico, sem dado de loja).
 Route::get('/manifest.webmanifest', WebManifestController::class)->name('manifesto');
 

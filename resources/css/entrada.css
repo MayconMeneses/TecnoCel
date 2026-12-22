@@ -56,6 +56,7 @@
     .tela-entrada .conteudo label { color: #c9d5f2; }
     .tela-entrada .conteudo form > p { margin: 0 0 0.875rem; }
     .tela-entrada .conteudo form > p:last-child { margin: 1.25rem 0 0; }
+    .tela-entrada .conteudo > p:has(> .botao) { margin: 1.25rem 0 0; }
     .tela-entrada .conteudo input { color: #fff; background: #0b1530; border-color: #2a3a66; }
     .tela-entrada .conteudo [role='alert'] { color: #ffb4a8; }
     /* Ao confirmar, o cartao se fecha em linha e some (entrada.js poe a classe no envio). */

@@ -65,7 +65,7 @@ it('administrador da loja bloqueada: so mensalidade e OS em consulta; o resto vo
     $this->get('/ordens')->assertOk()->assertDontSee('href="'.route('painel').'"', false);
     $this->get('/conta/seguranca')->assertOk();
     $this->get('/manifest.webmanifest')->assertOk();
-    $this->get('/')->assertOk();
+    $this->get('/')->assertRedirect(route('painel'));
     $this->post('/painel/lembrete-fiado')->assertForbidden();
     $this->getJson('/clientes')->assertForbidden();
 
