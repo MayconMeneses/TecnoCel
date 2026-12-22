@@ -106,6 +106,7 @@ Convenções:
 | D-94 | Todo administrador tem todas as funções da loja | DECIDIDO |
 | D-95 | Excluir uma loja de vez, pelo Master | DECIDIDO |
 | D-96 | Mesmo e-mail de login em mais de uma loja só com liberação do Master | DECIDIDO |
+| D-97 | Código do aplicativo obrigatório no login do Master | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -974,3 +975,9 @@ Modelo para nova entrada:
 - **Regra:** o e-mail continua recusado em outra loja. Uma conta owner do Master libera um e-mail para uma loja: no cadastro da loja, no reenvio ou no detalhe dela.
 - **Como fica:** um usuário por loja, com senha, verificação em duas etapas, papéis e dados próprios. Se a mesma senha servir em mais de uma loja, o login pergunta em qual entrar, depois da senha e antes da verificação.
 - **Limite:** não há troca de loja com a sessão aberta; é sair e entrar. Detalhe técnico em T-24.
+
+## D-97 — Código do aplicativo obrigatório no login do Master
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "exigir também a senha de 2 fatores para ter mais segurança"). Completa a D-83 e encerra o risco aceito nela.
+- **Regra:** o login do Master pede a senha, a pergunta com os 4 números (quando cadastrada) e o código do aplicativo no celular. Sem o aplicativo cadastrado, a conta entra e só abre a tela Segurança.
+- **Recuperação:** 10 códigos de uso único mostrados no cadastro; se tudo se perder, há um comando no servidor.

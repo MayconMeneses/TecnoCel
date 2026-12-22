@@ -3,6 +3,7 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Livewire\Livewire;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -15,6 +16,10 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Em producao cada requisicao e um processo limpo; aqui o estado estatico do Livewire ("ja desenhou um componente")
+        // passava de um teste para o seguinte e injetava <style> em telas sem componente, como o login.
+        Livewire::flushState();
 
         $this->beforeApplicationDestroyed(function (): void {
             $db = $this->app->make('db');
