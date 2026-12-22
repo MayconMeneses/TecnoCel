@@ -107,6 +107,7 @@ Convenções:
 | D-95 | Excluir uma loja de vez, pelo Master | DECIDIDO |
 | D-96 | Mesmo e-mail de login em mais de uma loja só com liberação do Master | DECIDIDO |
 | D-97 | Código do aplicativo obrigatório no login do Master | DECIDIDO |
+| D-98 | Até 4 fotos do aparelho recebido na abertura da OS | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -981,3 +982,10 @@ Modelo para nova entrada:
 - **Status / data:** DECIDIDO, 2026-12-22 (dono: "exigir também a senha de 2 fatores para ter mais segurança"). Completa a D-83 e encerra o risco aceito nela.
 - **Regra:** o login do Master pede a senha, a pergunta com os 4 números (quando cadastrada) e o código do aplicativo no celular. Sem o aplicativo cadastrado, a conta entra e só abre a tela Segurança.
 - **Recuperação:** 10 códigos de uso único mostrados no cadastro; se tudo se perder, há um comando no servidor.
+
+## D-98 — Até 4 fotos do aparelho recebido na abertura da OS
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "na OS tem que ter a opção de colocar a foto do aparelho recebido (opcional) podendo colocar até 4 fotos"). Completa a D-40.
+- **Regra:** o formulário de abertura aceita de 0 a 4 fotos, uma por vez, com miniatura e botão de retirar. Quem pode anexar foto na OS pode anexar aqui.
+- **Onde ficam:** em "Fotos do aparelho" da ordem, como fotos de recebimento, com a mesma proteção, limite de 25 MB e prazo das outras. Contam no limite de 12 por ordem; depois da abertura, novas fotos continuam entrando pela tela da ordem.
+- **Se uma foto for recusada:** a ordem abre assim mesmo, com as fotos boas, e o aviso diz qual não foi salva.

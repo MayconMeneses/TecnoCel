@@ -28,6 +28,8 @@
             @error('unlockCode') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
 
+        @includeWhen($canAddPhotos, 'livewire.service-orders.partials.intake-photos')
+
         {{-- D-77: entrega combinada a vista; com hora, o aviso aparece 60 minutos antes em todas as telas. --}}
         <fieldset data-entrega-combinada>
             <legend>Entrega combinada (opcional)</legend>
@@ -78,7 +80,7 @@
         @error('creationKey') <p class="erro" role="alert">{{ $message }}</p> @enderror
         @error('customer') <p class="erro" role="alert">{{ $message }}</p> @enderror
         <div class="acoes">
-            <button type="submit" class="principal"><x-icone nome="mais" />Abrir ordem de serviço</button>
+            <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="photo,save"><x-icone nome="mais" />Abrir ordem de serviço</button>
             <a class="botao" href="{{ route('ordens.nova') }}">Escolher outro cliente</a>
         </div>
     </form>

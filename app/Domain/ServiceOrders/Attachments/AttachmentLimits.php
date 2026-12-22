@@ -7,6 +7,9 @@ final class AttachmentLimits
 {
     public const MAX_PER_ORDER = 12;
 
+    /** Fotos do aparelho recebido, na abertura da OS (D-98); contam no limite da ordem. */
+    public const MAX_AT_INTAKE = 4;
+
     /** 25 MB (D-40): fotos de celular atuais (50 MP e 108 MP) passam de 10 MB. */
     public const MAX_BYTES = 26214400;
 

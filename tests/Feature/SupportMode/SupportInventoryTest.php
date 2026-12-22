@@ -18,7 +18,7 @@ const SUPORTE_RECUSADAS = [
     'identity.users.form' => ['save', 'resetPassword', 'resetMfa'], 'identity.users' => ['deactivate', 'delete'],
     'quotes.decision' => ['approve', 'refuse'], 'quotes.editor' => ['createDraft', 'addItem', 'removeItem', 'save', 'send', 'revise'],
     'service-orders.attachments' => ['save', 'remove', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
-    'service-orders.delivery' => ['deliver'], 'service-orders.execution' => ['run'], 'service-orders.form' => ['save'],
+    'service-orders.delivery' => ['deliver'], 'service-orders.execution' => ['run'], 'service-orders.form' => ['save', 'removePhoto', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'service-orders.schedule' => ['save'], 'service-orders.show' => ['assign', 'startDiagnosis', 'saveDiagnosis'],
     'service-orders.unlock-secret-panel' => ['reveal'], 'settings.after-sales-toggle' => ['toggle'], 'settings.card-machines' => ['save'],
     'settings.pix-form' => ['save', 'saveImage', 'removeImage', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],

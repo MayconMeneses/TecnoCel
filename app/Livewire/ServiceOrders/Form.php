@@ -22,12 +22,14 @@ use Livewire\Component;
 /**
  * Recebimento do aparelho para o cliente da rota. Nao ha campo de senha, PIN ou padrao (D-06). D-39: os campos opcionais
  * ficam recolhidos e o orcamento (mao de obra e peca com o valor cobrado) pode entrar ja na abertura.
+ * D-98: ate 4 fotos do aparelho recebido (IntakePhotos).
  * D-61: tipo, marca, modelo e armazenamento pela mesma escolha da venda e do estoque.
  */
 #[Layout('layouts.app')]
 #[Title('Abrir ordem de serviço')]
 final class Form extends Component
 {
+    use IntakePhotos;
     use PicksDevice;
 
     #[Locked]
@@ -104,7 +106,7 @@ final class Form extends Component
         $senha = $this->lockStatus === LockAccessStatus::InformedByCustomer->value ? $this->unlockCode : '';
         $os = $abrir->handle($ator, $this->customerId, $dados, $this->creationKey, $orcamento, $senha);
         $this->unlockCode = '';
-        session()->flash('status', 'Ordem de serviço '.$os->protocol().' aberta.');
+        session()->flash('status', 'Ordem de serviço '.$os->protocol().' aberta.'.$this->storePhotos($ator, $os));
         $this->redirectRoute('ordens.show', ['order' => $os->public_id]);
     }
 
@@ -145,6 +147,7 @@ final class Form extends Component
             'lockOptions' => LockAccessStatus::cases(),
             'technicians' => $this->quote->enabled ? app(ListAssignableTechnicians::class)->handle() : collect(),
             'picker' => $this->devicePicker(),
+            'canAddPhotos' => auth()->user() instanceof User && $this->canAddPhotos(auth()->user()),
         ]);
     }
 }
