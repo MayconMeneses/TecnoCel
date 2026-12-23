@@ -31,9 +31,11 @@ for (const largura of LARGURAS) {
             await abrir(page, tela);
             await expect(page.locator('h1')).toBeVisible();
             expect(await semRolagemHorizontal(page), 'rolagem horizontal').toBe(true);
-            // D-35: o menu fica sempre visivel, em todas as larguras, sem botao de abrir e fechar.
+            // D-35 e D-102: do tablet para cima o menu fica sempre visivel; no celular ele abre pelo botao Menu.
+            if (largura < 640) await page.locator('[data-menu-toggle]').click();
+            else await expect(page.locator('[data-menu-toggle]')).toBeHidden();
             await expect(page.locator('#menu-principal')).toBeVisible();
-            await expect(page.locator('[data-menu-toggle]')).toHaveCount(0);
+            expect(await semRolagemHorizontal(page), 'rolagem horizontal com o menu aberto').toBe(true);
             expect(await alvosPequenos(page), 'alvos de toque pequenos').toEqual([]);
         });
     }
@@ -45,6 +47,10 @@ for (const [largura, lateral] of [[375, false], [768, false], [1024, true], [136
     test(`/painel em ${largura}px: menu ${lateral ? 'lateral' : 'no topo'} e conteudo na largura da tela`, async ({ page }) => {
         await page.setViewportSize({ width: largura, height: 900 });
         await abrir(page, '/painel');
+        if (largura < 640) {
+            expect((await page.locator('#conteudo').boundingBox()).y, 'conteudo logo no alto com o menu recolhido').toBeLessThanOrEqual(80);
+            await page.locator('[data-menu-toggle]').click();
+        }
         const menu = await page.locator('#menu-principal').boundingBox();
         const conteudo = await page.locator('#conteudo').boundingBox();
         if (lateral) {
@@ -54,7 +60,8 @@ for (const [largura, lateral] of [[375, false], [768, false], [1024, true], [136
         } else {
             expect(conteudo.y, 'conteudo abaixo do menu').toBeGreaterThanOrEqual(menu.y + menu.height);
             expect(conteudo.width, 'conteudo na largura toda').toBeGreaterThanOrEqual(largura - 2);
-            expect(menu.height, 'menu compacto').toBeLessThanOrEqual(largura < 600 ? 200 : 140);
+            // No celular o menu so ocupa a tela enquanto aberto (D-102): ate 4 linhas de icones.
+            expect(menu.height, 'menu compacto').toBeLessThanOrEqual(largura < 600 ? 260 : 140);
         }
     });
 }

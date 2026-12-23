@@ -36,7 +36,7 @@ for (const largura of [375, 1280]) {
         await expect(linha).toContainText('preço de venda: R$ 40,00 → R$ 45,00');
         await conferir(page, 'auditoria');
 
-        await page.getByRole('link', { name: 'Estoque', exact: true }).click();
+        await page.locator('main').getByRole('link', { name: 'Estoque', exact: true }).click();
         await expect(page.getByRole('heading', { name: 'Estoque', exact: true })).toBeVisible();
         await expect(page.locator('[data-audit-rows] li').filter({ hasText: nome }).first()).toContainText('Entrada: +1');
         await conferir(page, 'auditoria do estoque');

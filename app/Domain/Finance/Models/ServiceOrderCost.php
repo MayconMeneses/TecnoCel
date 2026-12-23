@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property CostKind $kind
  * @property string $description
  * @property int $quantity
+ * @property ?int $stock_item_id item do estoque usado no conserto (D-100)
  * @property Money $amount
  * @property Carbon $incurred_at
  * @property int $recorded_by_user_id

@@ -136,3 +136,33 @@ Modelos e capacidades que a loja acrescentou ao catálogo de aparelhos (a lista 
 
 - UNIQUE (store_id, id); UNIQUE INDEX (store_id, type, lower(brand), lower(model)).
 - `tecnocel_app`: SELECT e INSERT; UPDATE só de `storages`; sem DELETE nem TRUNCATE.
+
+## service_order_tracking_links (D-99)
+
+Link de acompanhamento do cliente. O endereço é assinado com a chave da aplicação e não é guardado; a linha só diz se o link vale.
+
+| Coluna | Tipo | Nulo | Observação |
+|---|---|---|---|
+| id / store_id | bigint | não | PK; FK → stores; RLS ENABLE + FORCE |
+| service_order_id | bigint | não | FK composta |
+| created_by_user_id / created_at | bigint / timestamptz | não | quem criou e quando |
+| revoked_at / revoked_by_user_id | timestamptz / bigint | sim | os dois juntos (CHECK) |
+
+- UNIQUE INDEX (store_id, service_order_id) WHERE revoked_at IS NULL: um link ativo por OS.
+- `tecnocel_app`: SELECT, INSERT e UPDATE só de `revoked_*`; sem DELETE nem TRUNCATE.
+
+## service_order_signatures (D-101)
+
+Assinatura do cliente no comprovante de entrada, uma por OS.
+
+| Coluna | Tipo | Nulo | Observação |
+|---|---|---|---|
+| id / store_id | bigint | não | PK; FK → stores; RLS ENABLE + FORCE |
+| service_order_id | bigint | não | FK composta; UNIQUE por loja |
+| signer_name / signature_sealed | varchar(120) / text | sim | imagem criptografada; nulos só depois da retenção |
+| signature_sha256 | char(64) | não | resumo da imagem |
+| recorded_by_user_id / signed_at | bigint / timestamptz | não | quem colheu e quando |
+| purged_at | timestamptz | sim | preenchido pela retenção |
+
+- Gatilho `tg_service_order_signature_immutable`: a única mudança aceita é a retenção apagar nome e imagem.
+- `tecnocel_app`: SELECT, INSERT e UPDATE de `signer_name`, `signature_sealed` e `purged_at`; sem DELETE nem TRUNCATE.

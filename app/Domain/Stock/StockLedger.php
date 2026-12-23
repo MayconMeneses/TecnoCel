@@ -45,7 +45,7 @@ final class StockLedger
     }
 
     /** Grava o movimento no item ja travado por lock(). */
-    public function record(StockItem $item, MovementType $tipo, int $delta, User $ator, ?Money $custo = null, ?string $motivo = null, ?int $vendaId = null, string $campo = 'quantity'): StockMovement
+    public function record(StockItem $item, MovementType $tipo, int $delta, User $ator, ?Money $custo = null, ?string $motivo = null, ?int $vendaId = null, string $campo = 'quantity', ?int $custoDaOsId = null): StockMovement
     {
         if ($delta < 0) {
             $this->assertAvailable($item, -$delta, $campo);
@@ -61,6 +61,7 @@ final class StockLedger
             'unit_cost' => $custo,
             'reason' => $motivo,
             'store_sale_id' => $vendaId,
+            'service_order_cost_id' => $custoDaOsId,
             'recorded_by_user_id' => $ator->id,
             // Modo Suporte (D-85): o livro mostra o e-mail de quem do suporte fez o movimento.
             'support_session_id' => $ator->isSupport() ? app(SupportAccess::class)->sessionId() : null,

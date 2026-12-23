@@ -16,6 +16,7 @@ use App\Domain\Identity\RecentPasswordConfirmation;
 use App\Domain\Identity\RecentPasswordRequiredException;
 use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\ServiceOrders\Models\ServiceOrderSignature;
 use App\Domain\WhatsApp\Models\WhatsAppMessage;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
@@ -26,7 +27,7 @@ use Illuminate\Validation\ValidationException;
  * Exclui um cliente (D-54), so administrador (customers.delete), com senha recente e motivo. Sempre anonimiza primeiro:
  * nome vira "Cliente removido", telefone, WhatsApp e observacoes saem. Sem OS, mensagem nem consentimento ligados, o
  * cliente e apagado de vez (o banco so aceita apagar cliente ja anonimizado); com historico, fica anonimizado e as OS e
- * os lancamentos continuam, sem identificar a pessoa (LGPD art. 16). Fica na auditoria so com o motivo.
+ * os lancamentos continuam, sem identificar a pessoa (LGPD art. 16); a assinatura do comprovante de entrada (D-101) sai. Fica na auditoria so com o motivo.
  *
  * @return 'deleted'|'anonymized'
  */
@@ -74,6 +75,9 @@ class DeleteCustomer
                 'address' => null,
                 'anonymized_at' => Carbon::now(),
             ])->save();
+            $ordens = ServiceOrder::query()->where('customer_id', $c->id)->select('id');
+            ServiceOrderSignature::query()->whereNull('purged_at')->whereIn('service_order_id', $ordens)
+                ->update(['signer_name' => null, 'signature_sealed' => null, 'purged_at' => Carbon::now()->format('Y-m-d H:i:sP')]);
             if ($temHistorico) {
                 $this->auditoria->handle($ator, AuditAction::CustomerAnonymized, $c->id, $c->public_id, null, [], ['reason' => $motivo]);
 

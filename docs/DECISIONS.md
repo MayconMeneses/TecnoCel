@@ -108,6 +108,10 @@ Convenções:
 | D-96 | Mesmo e-mail de login em mais de uma loja só com liberação do Master | DECIDIDO |
 | D-97 | Código do aplicativo obrigatório no login do Master | DECIDIDO |
 | D-98 | Até 4 fotos do aparelho recebido na abertura da OS | DECIDIDO |
+| D-99 | Link para o cliente acompanhar a ordem de serviço | DECIDIDO |
+| D-100 | Peça usada no conserto sai do estoque | DECIDIDO |
+| D-101 | Comprovante de entrada com assinatura na tela | DECIDIDO |
+| D-102 | Menu recolhido no celular, "Estoque" no menu e logo livre | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -989,3 +993,32 @@ Modelo para nova entrada:
 - **Regra:** o formulário de abertura aceita de 0 a 4 fotos, uma por vez, com miniatura e botão de retirar. Quem pode anexar foto na OS pode anexar aqui.
 - **Onde ficam:** em "Fotos do aparelho" da ordem, como fotos de recebimento, com a mesma proteção, limite de 25 MB e prazo das outras. Contam no limite de 12 por ordem; depois da abertura, novas fotos continuam entrando pela tela da ordem.
 - **Se uma foto for recusada:** a ordem abre assim mesmo, com as fotos boas, e o aviso diz qual não foi salva.
+
+## D-99 — Link para o cliente acompanhar a ordem de serviço
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "Link do cliente"). A D-05 continua: o cliente não aprova o orçamento pelo link.
+- **Regra:** na tela da OS, quem atende cria o link, copia ou envia pelo WhatsApp. O cliente abre sem senha e vê loja, número da OS, aparelho, etapa, datas e o orçamento enviado.
+- **Nunca aparece:** nome, telefone, IMEI, defeito, diagnóstico, observações, fotos, custos nem nome de funcionário.
+- **Validade:** enquanto a OS anda e por 30 dias depois da entrega ou do cancelamento. Pode ser cancelado antes; um novo link tem outro endereço. Link inválido, vencido ou cancelado responde a mesma página 404.
+- **Um link por OS por vez.** O endereço não fica guardado no banco, só o registro de quem criou e de quem cancelou.
+
+## D-100 — Peça usada no conserto sai do estoque
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "Peça da OS baixar do estoque"). Altera o "fora" da D-50; a D-28 continua (quem lança é o administrador).
+- **Regra:** ao lançar um custo na OS, o administrador pode escolher uma peça do estoque. A quantidade sai do estoque na hora; anular o custo devolve. Sem peça escolhida, o custo funciona como antes.
+- **Valor:** em branco, usa o custo cadastrado na peça vezes a quantidade.
+- **Recusas:** aparelho, item arquivado e quantidade maior que o saldo.
+- **Histórico:** o item mostra "Usado em conserto", com o link da ordem.
+
+## D-101 — Comprovante de entrada com assinatura na tela
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "Comprovante de entrada com assinatura na tela").
+- **Regra:** a OS ganha um comprovante em PDF com aparelho, defeito, condições, acessórios e forma de desbloqueio (nunca a senha). O cliente pode assinar na tela com o dedo, caneta ou mouse, ou no papel impresso.
+- **Assinatura:** uma por OS, não muda depois de salva, guardada criptografada no banco. A retenção apaga o nome e a imagem no prazo das fotos; excluir o cliente (D-54) apaga na hora.
+- **Limite:** é registro da entrega do aparelho na loja, não assinatura digital com certificado.
+
+## D-102 — Menu recolhido no celular, "Estoque" no menu e logo livre
+
+- **Status / data:** DECIDIDO, 2026-12-22 (dono: "o botão da lua cobre o L da logo no computador, o menu do celular pode ser recolhido e Estoque merece um lugar no menu"). Altera a D-35 só no celular.
+- **Regra:** abaixo de 640 px o menu abre e fecha pelo botão "Menu" e volta recolhido a cada tela. Do tablet para cima continua sempre visível.
+- **Estoque** é item próprio do menu, depois de Vendas. A logo se ajusta ao espaço e não fica sob o botão de tema.

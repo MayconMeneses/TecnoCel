@@ -92,7 +92,7 @@ final class Show extends Component
         return view('livewire.stock.show', [
             'item' => $item,
             'balance' => $item->balance(),
-            'movements' => StockMovement::query()->with(['recordedBy', 'supportSession', 'sale'])->where('stock_item_id', $item->id)
+            'movements' => StockMovement::query()->with(['recordedBy', 'supportSession', 'sale', 'orderCost.order'])->where('stock_item_id', $item->id)
                 ->orderByDesc('occurred_at')->orderByDesc('id')->limit(100)->get(),
             'canRecord' => $podeRegistrar = Gate::allows('record', $item),
             'canAdjust' => Gate::allows('adjust', $item),

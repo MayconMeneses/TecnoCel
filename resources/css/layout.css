@@ -1,5 +1,5 @@
 /* Estrutura das telas: barra da marca, menu e area de conteudo, do celular ao monitor largo.
-   D-35 continua valendo: o menu fica sempre visivel, sem botao de abrir e fechar.
+   D-102: no celular (ate 40rem) o menu comeca recolhido e abre pelo botao Menu; do tablet para cima fica sempre a vista (D-35).
    - Celular e tablet: barra no topo e o menu em grade de atalhos (icone sobre o nome), todos a vista.
    - A partir de 64rem (1024 px): menu lateral fixo de 15rem e conteudo fluido ate 92rem, sem a coluna estreita.
    A barra e escura nos dois temas; a linha ciano e o ponto da marca sao o unico sinal luminoso da tela. */
@@ -12,10 +12,11 @@
     .topo-marca::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.5rem; vertical-align: middle; border-radius: 999px; background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
     .topo-loja { font-size: 0.875rem; color: var(--barra-suave); }
     /* Logomarca (D-36): ao lado do nome no celular, abaixo dele no menu lateral; so aparece quando existe. */
-    .topo-identidade { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-width: 0; }
-    .topo-logo { display: block; height: 2rem; width: auto; max-width: 9rem; object-fit: contain; }
+    .topo-identidade { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; flex: 1; min-width: 0; }
+    .topo-logo { display: block; height: 2rem; width: auto; max-width: min(9rem, 100%); object-fit: contain; object-position: left center; }
     /* Tema: so o icone (lua no claro, sol no escuro); o nome acessivel diz a acao. */
     .tema-alternar { flex: none; width: var(--spacing-toque); padding: 0; border-radius: 999px; }
+    .menu-alternar { display: none; flex: none; gap: 0.5rem; padding: 0 0.875rem; }
     .icone-lua { display: var(--icone-lua); }
     .icone-sol { display: var(--icone-sol); }
     .topo button { background: transparent; border-color: rgb(255 255 255 / 0.55); box-shadow: none; }
@@ -48,6 +49,13 @@
     .com-menu .conteudo > h1:first-of-type { font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem); margin: 0.25rem 0 1rem; }
 }
 
+/* Celular: menu recolhido ate tocar em Menu. */
+@media (max-width: 39.99rem) {
+    .topo .menu-alternar { display: inline-flex; align-items: center; }
+    .topo .menu-alternar[aria-expanded='true'] { background: rgb(255 255 255 / 0.16); border-color: #fff; }
+    .menu-recolhivel:not([data-aberto]) { display: none; }
+}
+
 /* Tablet: o menu cabe em uma ou duas linhas e a barra fica mais baixa. */
 @media (min-width: 40rem) {
     .menu-principal ul { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
@@ -61,7 +69,7 @@
     .com-menu .conteudo { grid-area: conteudo; }
     .com-menu .topo-faixa { align-items: flex-start; padding: 1.25rem 1rem 1rem; }
     .com-menu .topo-identidade { flex-direction: column; align-items: flex-start; }
-    .com-menu .topo-logo { height: 2.5rem; max-width: 11rem; }
+    .com-menu .topo-logo { height: 2.5rem; max-width: 100%; }
     .com-menu .menu-principal { display: flex; flex: 1; flex-direction: column; padding: 0 0.75rem 1rem; }
     .com-menu .menu-principal ul { display: flex; flex: 1; flex-direction: column; gap: 0.25rem; }
     .com-menu .menu-principal a, .com-menu .menu-principal button { flex-direction: row; justify-content: flex-start; gap: 0.875rem; min-height: 3rem; padding: 0 0.875rem; font-size: 0.9375rem; text-align: left; border-radius: 0.875rem; }

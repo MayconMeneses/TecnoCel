@@ -80,6 +80,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Dinheiro sempre `NUMERIC(1
 
 - **Privilégios:** SELECT, INSERT e `UPDATE (voided_at, voided_by_user_id, voided_reason)`; sem DELETE. Sem TRUNCATE. Gatilho `tg_service_order_cost_immutable` (lote 3.1, no lugar do `tg_cost_void_once` previsto): recusa DELETE, mudança fora das colunas de anulação e mudança em linha já anulada, até para o dono; outro gatilho recusa TRUNCATE.
 - **Índices:** (store_id, service_order_id); (store_id, incurred_at) WHERE voided_at IS NULL.
+- **Peça do estoque (D-100):** `stock_item_id` opcional (FK composta para `stock_items`, só com `kind='part'`, imutável). Ao lançar, `stock_movements` recebe `order_use`; ao anular, `order_return`, os dois com `service_order_cost_id` e no máximo um de cada por custo.
 - **Custo de garantia (D-03/D-17):** não há coluna própria; é a soma dos custos das OS `warranty_return` com cobertura `covered` (ver view).
 - **Visibilidade:** técnico lê/grava custos de peça mas não vê valores cobrados (G-17, permissão de aplicação).
 - **RLS:** P1. **Requisitos:** FIN-003, OS-005.

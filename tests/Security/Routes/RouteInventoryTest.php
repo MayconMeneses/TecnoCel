@@ -71,8 +71,9 @@ it('fora do grupo web (sem sessao nem CSRF) ficam so saude, versao, webhooks, ca
     $fora = inventarioDeRotas(fn (Rota $r) => ! in_array('web', $r->gatherMiddleware(), true));
     $estaticos = array_filter($fora, fn (string $l) => preg_match('#^GET livewire/(css|js)/|^GET livewire/livewire\.(csp\.)?min\.js(\.map)?$#', $l) === 1);
 
+    // D-99: a pagina do cliente (codigo assinado, 60 por minuto, so leitura) nao usa sessao.
     expect(array_values(array_diff($fora, $estaticos)))->toBe([
-        'GET readyz', 'GET up', 'GET versao', 'GET version', 'GET webhooks/whatsapp',
+        'GET acompanhar/{token}', 'GET readyz', 'GET up', 'GET versao', 'GET version', 'GET webhooks/whatsapp',
         'POST api/webhooks/license-refresh', 'POST platform/stores', 'POST platform/stores/delete', 'POST platform/stores/release-email', 'POST webhooks/whatsapp',
     ])
         ->and($fora)->not->toContain('GET storage/{path}', 'PUT storage/{path}');

@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class EnforceBillingBlock
 {
-    private const TELAS = ['mensalidade', 'ordens.index', 'ordens.show', 'ordens.entregas', 'ordens.termo', 'anexos.baixar',
+    private const TELAS = ['mensalidade', 'ordens.index', 'ordens.show', 'ordens.entregas', 'ordens.termo', 'ordens.comprovante', 'anexos.baixar',
         'conta.seguranca', 'password.confirm', 'suporte.encerrado', 'manifesto', 'loja.logo'];
 
     private const ESCRITAS = ['mensalidade.pagar', 'logout', 'suporte.sair', 'csp.report'];

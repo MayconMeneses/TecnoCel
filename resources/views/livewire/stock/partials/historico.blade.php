@@ -17,6 +17,9 @@
                 @if ($m->sale)
                     <p class="dica">Venda de {{ $m->sale->amount->format() }}</p>
                 @endif
+                @if ($m->orderCost?->order)
+                    <p class="dica">Ordem de serviço <a href="{{ route('ordens.show', $m->orderCost->order->public_id) }}">{{ $m->orderCost->order->protocol() }}</a></p>
+                @endif
             </li>
         @endforeach
     </ul>

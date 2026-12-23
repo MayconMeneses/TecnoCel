@@ -16,7 +16,7 @@ final class PurgeExpiredDataCommand extends Command
 {
     protected $signature = 'retention:purge {--dry-run : So conta o que seria eliminado, sem apagar nada}';
 
-    protected $description = 'Elimina os dados vencidos pela politica da D-44 (fotos e senhas de desbloqueio das OS e conteudo das mensagens), por loja ativa.';
+    protected $description = 'Elimina os dados vencidos pela politica da D-44 (fotos, senhas de desbloqueio e assinaturas das OS e conteudo das mensagens), por loja ativa.';
 
     public function handle(ActiveStores $lojas, PurgeExpiredData $purga): int
     {
@@ -24,7 +24,7 @@ final class PurgeExpiredDataCommand extends Command
         $agora = CarbonImmutable::now();
         foreach ($lojas->ids() as $id) {
             $c = $purga->handle($id, $agora, $simulacao);
-            $this->line(sprintf('loja %d: %d foto(s) vencida(s), %d arquivo(s), %d mensagem(ns), %d senha(s) de desbloqueio%s', $id, $c['photos'], $c['files'], $c['messages'], $c['unlocks'], $simulacao ? ' (simulacao, nada apagado)' : ''));
+            $this->line(sprintf('loja %d: %d foto(s) vencida(s), %d arquivo(s), %d mensagem(ns), %d senha(s) de desbloqueio, %d assinatura(s)%s', $id, $c['photos'], $c['files'], $c['messages'], $c['unlocks'], $c['signatures'], $simulacao ? ' (simulacao, nada apagado)' : ''));
         }
 
         return self::SUCCESS;

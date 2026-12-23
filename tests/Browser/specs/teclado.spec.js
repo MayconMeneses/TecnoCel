@@ -15,13 +15,13 @@ test('teclado no painel (1280 px): ordem do Tab, foco visivel e link de pular', 
     await page.setViewportSize({ width: 1280, height: 800 });
     await abrir(page, '/painel');
     const percorridos = [];
-    for (let i = 0; i < 17; i++) {
+    for (let i = 0; i < 18; i++) {
         await page.keyboard.press('Tab');
         const f = await focoVisivel(page);
         expect(f.ok, `foco invisivel em "${f.nome}"`).toBe(true);
         percorridos.push(f.nome);
     }
-    expect(percorridos).toEqual(['Pular para o conteúdo', 'Ativar modo escuro', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Garantias', 'Vendas', 'Fiado', 'Despesas', 'Relatórios', 'Auditoria', 'Dados da loja', 'Pagamentos', 'Sua mensalidade', 'Segurança da conta', 'Sair']);
+    expect(percorridos).toEqual(['Pular para o conteúdo', 'Ativar modo escuro', 'Painel', 'Usuários', 'Clientes', 'Ordens de serviço', 'Garantias', 'Vendas', 'Estoque', 'Fiado', 'Despesas', 'Relatórios', 'Auditoria', 'Dados da loja', 'Pagamentos', 'Sua mensalidade', 'Segurança da conta', 'Sair']);
 
     // Volta ate antes do primeiro item (o tamanho da lista acompanha o menu) e entra pelo link de pular.
     for (let i = 0; i < percorridos.length; i++) {
@@ -32,17 +32,29 @@ test('teclado no painel (1280 px): ordem do Tab, foco visivel e link de pular', 
     expect(await page.evaluate(() => document.activeElement.id)).toBe('conteudo');
 });
 
-test('menu no celular (375 px) fica sempre visivel e o teclado chega nos links depois de navegar (D-35)', async ({ page }) => {
+test('menu no celular (375 px) comeca recolhido, abre e fecha pelo teclado e volta recolhido depois de navegar (D-102)', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await abrir(page, '/painel');
-    await expect(page.locator('[data-menu-toggle]')).toHaveCount(0);
-    await page.getByRole('link', { name: 'Clientes', exact: true }).click();
-    await expect(page.locator('#menu-principal')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Ordens de serviço', exact: true })).toBeVisible();
+    const botao = page.getByRole('button', { name: 'Menu', exact: true });
+    const menu = page.locator('#menu-principal');
+    await expect(botao).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeHidden();
+    await botao.click();
+    await expect(botao).toHaveAttribute('aria-expanded', 'true');
+    await menu.getByRole('link', { name: 'Clientes', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
+    await expect(menu).toBeHidden();
+    await page.waitForLoadState(); // os botoes so respondem depois de os scripts da pagina carregarem
+    await botao.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(botao).toBeFocused();
+    await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'Painel' })).toBeFocused();
+    await expect(menu.getByRole('link', { name: 'Painel' })).toBeFocused();
     expect((await focoVisivel(page)).ok).toBe(true);
 });
 

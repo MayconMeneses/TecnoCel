@@ -85,6 +85,10 @@
                     <img @class(['topo-logo', 'topo-logo-loja' => $logoDaLoja]) src="{{ $logo }}" alt="{{ $logoAlt }}" height="40" @unless ($logoDaLoja) width="175" @endunless data-logo @if ($logoDaLoja) data-logo-loja @endif>
                 @endif
             </div>
+            {{-- D-102: no celular o menu comeca recolhido; este botao abre e fecha (menu.js). No resto ele nao aparece. --}}
+            @if ($usuarioDoLayout && ! $usuarioDoLayout->password_must_change)
+                <button type="button" class="menu-alternar" data-menu-toggle aria-controls="menu-principal" aria-expanded="false"><x-icone nome="menu" />Menu</button>
+            @endif
             @php($rotuloTema = $tema === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro')
             <button type="button" id="tema-alternar" class="tema-alternar" data-tema-alternar aria-pressed="{{ $tema === 'escuro' ? 'true' : 'false' }}" aria-label="{{ $rotuloTema }}" title="{{ $rotuloTema }}">
                 <svg class="icone-lua" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -92,7 +96,7 @@
             </button>
         </div>
         @if ($usuarioDoLayout)
-            <nav id="menu-principal" class="menu-principal" aria-label="Principal">
+            <nav id="menu-principal" @class(['menu-principal', 'menu-recolhivel' => ! $usuarioDoLayout->password_must_change]) aria-label="Principal">
                 <ul>
                     @if (! $usuarioDoLayout->password_must_change)
                         @unless ($cobrancaDoLayout['bloqueada'] ?? false)
@@ -111,7 +115,10 @@
                             <li><a href="{{ route('garantias.index') }}" @if (request()->routeIs('garantias.*')) aria-current="page" @endif><x-icone nome="garantia" />Garantias</a></li>
                         @endcan
                         @can('sale.record')
-                            <li><a href="{{ route('vendas.index') }}" @if (request()->routeIs('vendas.*', 'estoque.*')) aria-current="page" @endif><x-icone nome="vendas" />Vendas</a></li>
+                            <li><a href="{{ route('vendas.index') }}" @if (request()->routeIs('vendas.*')) aria-current="page" @endif><x-icone nome="vendas" />Vendas</a></li>
+                        @endcan
+                        @can('stock.view')
+                            <li><a href="{{ route('estoque.index') }}" @if (request()->routeIs('estoque.*')) aria-current="page" @endif><x-icone nome="estoque" />Estoque</a></li>
                         @endcan
                         @can('payment.record')
                             <li><a href="{{ route('fiado.index') }}" @if (request()->routeIs('fiado.*')) aria-current="page" @endif><x-icone nome="fiado" />Fiado</a></li>

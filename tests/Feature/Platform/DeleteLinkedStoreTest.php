@@ -2,6 +2,10 @@
 
 use App\Domain\Audit\Actions\RecordSecurityEvent;
 use App\Domain\Audit\Enums\SecurityEventType;
+use App\Domain\Finance\Actions\RecordServiceOrderCost;
+use App\Domain\Finance\Actions\VoidServiceOrderCost;
+use App\Domain\ServiceOrders\Actions\CreateTrackingLink;
+use App\Domain\ServiceOrders\Actions\RevokeTrackingLink;
 use App\Domain\Settings\StoreLogo;
 use App\Domain\Stock\StockPhoto;
 use App\Domain\Stores\ProvisionConnection;
@@ -72,6 +76,16 @@ function lojaCheia(): array
     D::estornar($admin, $pagamento, '5,00');
     D::ajustar($admin, $os, 'discount', '1,00');
     D::entregue($admin, $loja);
+    // D-99 a D-101: link cancelado e link ativo, assinatura e peca do estoque lancada e anulada na OS.
+    F::em($loja, function () use ($admin, $os, $item): void {
+        app(CreateTrackingLink::class)->handle($admin, $os->id);
+        app(RevokeTrackingLink::class)->handle($admin, $os->id);
+        app(CreateTrackingLink::class)->handle($admin, $os->id);
+        DB::table('service_order_signatures')->insert(['store_id' => $os->store_id, 'service_order_id' => $os->id, 'signer_name' => 'Maria',
+            'signature_sealed' => 'x', 'signature_sha256' => str_repeat('0', 64), 'recorded_by_user_id' => $admin->id]);
+        $custo = app(RecordServiceOrderCost::class)->handle($admin, $os->id, '', '', '1', '10,00', $item->public_id);
+        app(VoidServiceOrderCost::class)->handle($admin, $custo->id, 'Peça errada');
+    });
     F::em($loja, fn () => app(RecordSecurityEvent::class)->handle(DB::connection(), SecurityEventType::UserCreated, $loja, ['target_id' => $admin->id], userId: $admin->id));
     Storage::disk(StockPhoto::DISK)->put(StockPhoto::path($item), 'x');
     Storage::disk(StoreLogo::DISK)->put(StoreLogo::path($loja), 'x');
@@ -107,7 +121,8 @@ it('apaga a loja inteira, com arquivos e sessoes, e nao toca em nenhuma outra', 
     $antes = linhasDaLoja($vizinha['loja']);
     $fixaAntes = linhasDaLoja(F::LOJA_A);
     $sessoes = DB::table('sessions')->count();
-    expect(array_filter(linhasDaLoja($alvo['loja'])))->toHaveKeys(['customers', 'service_orders', 'payments', 'warranties', 'stock_movements', 'users', 'security_events']);
+    expect(array_filter(linhasDaLoja($alvo['loja'])))->toHaveKeys(['customers', 'service_orders', 'payments', 'warranties', 'stock_movements', 'users', 'security_events',
+        'service_order_tracking_links', 'service_order_signatures', 'service_order_costs']);
 
     pedirExclusao(['action' => 'delete-store', 'clientId' => $alvo['cliente'], 'operator' => 'master.7'])
         ->assertOk()->assertExactJson(['storeId' => $alvo['loja'], 'filesRemoved' => true]);

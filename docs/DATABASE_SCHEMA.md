@@ -54,9 +54,11 @@ Detalhes de papéis, funções e gatilhos: [07-papeis-rls-funcoes.md](database/0
 | service_orders | P1 | Núcleo (§11). Um aparelho por OS; sem tabela devices (dados do aparelho moram na OS, pois não há ciclo de vida próprio nem reuso pedido). | OS-002..006, OS-M01 |
 | service_order_events | P2 | Histórico de status e fatos (§12). | OS-010, DB-008 |
 | service_order_attachments | P1 | Fotos opcionais (§11). Só metadados; arquivo em disco privado. | OS-007 |
+| service_order_tracking_links | P1 (só cancelamento) | Link de acompanhamento do cliente; um ativo por OS, sem guardar o endereço. | D-99 |
+| service_order_signatures | P1 + gatilho | Assinatura do comprovante de entrada, criptografada; uma por OS. | D-101 |
 | service_order_quote_versions | P1 + gatilho | Orçamento versionado (§13), congelado após envio. | OS-012..015, DB-009 |
 | service_order_quote_items | P1 + gatilho | **Escolha:** esta tabela substitui `service_order_items` do §19. Itens só existem dentro de uma versão; uma tabela "service_order_items" separada duplicaria o conteúdo da versão aprovada. | OS-012 |
-| service_order_costs | P1 (só anulação) | Custos diretos e peças usadas (§11, §14). | FIN-003 |
+| service_order_costs | P1 (só anulação) | Custos diretos e peças usadas (§11, §14); peça do estoque opcional, com baixa no livro. | FIN-003, D-100 |
 | payments | P2 | Livro de pagamentos e estornos (D-04). | FIN-008, FIN-009 |
 | financial_adjustments | P2 | Ajustes assinados do valor cobrado. | FIN-001, FIN-009 |
 | warranty_legal_parameters | P3 | Prazo legal e marco inicial definidos após parecer jurídico, fora do alcance da loja (§15). | OS-017, OS-019 |

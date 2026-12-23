@@ -1,0 +1,25 @@
+/* D-99: pagina do cliente para acompanhar a OS. Uma coluna, pensada para o celular, com as cores e os temas do sistema. */
+@layer components {
+    .acompanhar main { max-width: 34rem; margin: 0 auto; padding: 1rem; }
+    .acompanhar-loja { display: flex; align-items: center; gap: 0.75rem; margin: 0.25rem 0 1rem; font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
+    .acompanhar-loja img { max-width: 5rem; max-height: 3.5rem; border-radius: var(--radius-controle); }
+    .acompanhar-loja p, .acompanhar-situacao > p { margin: 0; }
+    .acompanhar-situacao h1 { margin: 0.25rem 0 0.375rem; }
+    .acompanhar-etapas { list-style: none; margin: 1.25rem 0; padding: 0; }
+    .acompanhar-etapas li { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; color: var(--texto-suave); }
+    .acompanhar-etapas li:not(:last-child)::after { content: ''; position: absolute; left: 0.75rem; top: 2.125rem; height: 1.25rem; border-left: 2px solid var(--borda-forte); }
+    .acompanhar-etapas .marcador { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border: 2px solid var(--borda-forte); border-radius: 999px; }
+    .acompanhar-etapas .marcador .icone { width: 0.875rem; height: 0.875rem; margin: 0; }
+    .acompanhar-etapas [data-estado='done'] { color: var(--texto); }
+    .acompanhar-etapas [data-estado='done'] .marcador { border-color: var(--ok); color: var(--ok); }
+    .acompanhar-etapas [data-estado='current'] { color: var(--texto); font-weight: 700; }
+    .acompanhar-etapas [data-estado='current'] .marcador { border: 7px solid var(--marca); }
+    .acompanhar-datas { margin: 0; }
+    .acompanhar-datas div, .acompanhar-itens li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid var(--borda); }
+    .acompanhar-datas dd { margin: 0; font-weight: 600; text-align: right; }
+    .acompanhar-itens { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+    .acompanhar-itens li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+    .acompanhar-itens li > :last-child { flex: none; font-variant-numeric: tabular-nums; }
+    .acompanhar-itens .total { font-weight: 700; font-size: 1.125rem; }
+    .acompanhar-contato { width: 100%; }
+}

@@ -101,6 +101,7 @@ RETURNS SETOF bigint LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_c
 | `tg_block_mutation` | todas as P2 + warranty_legal_parameters | BEFORE UPDATE OR DELETE → `RAISE EXCEPTION`; também BEFORE TRUNCATE (statement) |
 | `tg_quote_frozen` | quote_versions, quote_items | congela versão enviada; ver [04](04-orcamentos-financeiro.md) |
 | `tg_cost_void_once` | service_order_costs | só permite anular uma vez |
+| `tg_service_order_signature_immutable` | service_order_signatures | assinatura não muda; só a retenção apaga (D-101) |
 | `tg_money_guard` | payments, financial_adjustments | trava a OS (`FOR UPDATE`) e valida aprovação, teto, estorno e garantia coberta |
 | `tg_service_order_delivered_frozen` | service_orders | OS `entregue` aceita só campos autorizados (opcional; PROVÁVEL, decidir na Fase 2) |
 

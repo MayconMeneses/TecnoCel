@@ -5,13 +5,16 @@ namespace App\Livewire\Finance;
 use App\Domain\Finance\Actions\RecordServiceOrderCost;
 use App\Domain\Finance\Actions\VoidServiceOrderCost;
 use App\Domain\Finance\Enums\CostKind;
+use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\ServiceOrderCost;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordRequiredException;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\Stock\Models\StockItem;
 use App\Support\Money\Money;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -33,6 +36,9 @@ final class Costs extends Component
 
     public string $amount = '';
 
+    /** public_id do item do estoque usado no conserto (D-100); vazio = custo sem estoque. */
+    public string $stockItem = '';
+
     /** @var array<int, string> motivo da anulacao por id do custo */
     public array $voidReasons = [];
 
@@ -48,10 +54,10 @@ final class Costs extends Component
     {
         $this->feedback = '';
         $this->resetErrorBag();
-        $lancar->handle($this->ator(), $this->ordem()->id, $this->kind, $this->description, $this->quantity, $this->amount);
-        $this->reset('kind', 'description', 'amount');
+        $lancar->handle($this->ator(), $this->ordem()->id, $this->kind, $this->description, $this->quantity, $this->amount, $this->stockItem);
+        $this->feedback = $this->stockItem === '' ? 'Custo lançado.' : 'Custo lançado. A peça saiu do estoque.';
+        $this->reset('kind', 'description', 'amount', 'stockItem');
         $this->quantity = '1';
-        $this->feedback = 'Custo lançado.';
     }
 
     public function void(int $costId, VoidServiceOrderCost $anular): void
@@ -68,7 +74,7 @@ final class Costs extends Component
             return;
         }
         unset($this->voidReasons[$costId]);
-        $this->feedback = 'Custo anulado.';
+        $this->feedback = $custo->stock_item_id === null ? 'Custo anulado.' : 'Custo anulado. A peça voltou ao estoque.';
     }
 
     public function render(): View
@@ -81,9 +87,21 @@ final class Costs extends Component
         return view('livewire.finance.costs', [
             'costs' => $base->with(['recordedBy', 'voidedBy'])->orderBy('incurred_at')->orderBy('id')->get(),
             'total' => Money::fromDecimalString(is_string($soma) ? $soma : '0.00'),
+            'stockOptions' => $this->pecas(),
             'kinds' => CostKind::cases(),
             'canVoid' => $this->ator()->hasPermission(Permission::CostVoid),
         ]);
+    }
+
+    /** @return Collection<int, StockItem> pecas e acessorios com saldo */
+    private function pecas(): Collection
+    {
+        if (! $this->ator()->hasPermission(Permission::StockView)) {
+            return collect();
+        }
+
+        return StockItem::query()->where('kind', '!=', SaleKind::Device)->whereNull('archived_at')->withSum('movements', 'quantity_delta')
+            ->orderBy('name')->limit(300)->get()->filter(fn (StockItem $i): bool => $i->balance() > 0)->values();
     }
 
     private function ator(): User

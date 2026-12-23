@@ -16,8 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class SecurityHeaders
 {
-    /** D-93: so o PDF do termo de garantia pode abrir num quadro do proprio sistema, para ir direto a impressora. */
-    private const FRAMED_PDFS = ['vendas.termo', 'ordens.termo'];
+    /** D-93: so o PDF do termo de garantia e o do comprovante de entrada (D-101) podem abrir num quadro do proprio sistema, para ir direto a impressora. */
+    private const FRAMED_PDFS = ['vendas.termo', 'ordens.termo', 'ordens.comprovante'];
 
     public static function policy(string $nonce, string $quadro = "'none'"): string
     {
@@ -33,7 +33,8 @@ final class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $noQuadro = $request->routeIs(...self::FRAMED_PDFS) && $response->headers->get('Content-Type') === 'application/pdf';
         $response->headers->set('X-Frame-Options', $noQuadro ? 'SAMEORIGIN' : 'DENY');
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        // D-99: o endereco do acompanhamento e a propria chave de acesso; nao vai para outro site.
+        $response->headers->set('Referrer-Policy', $request->routeIs('acompanhar') ? 'no-referrer' : 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
         // Isolamento de origem (ZAP 90004): tudo e servido pelo proprio sistema, sem recurso de outra origem.
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');

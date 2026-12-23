@@ -100,7 +100,8 @@ Notas por permissão:
 - **payment.backdate:** pagamento com data retroativa, com motivo e auditoria. Na v1 a recomendação é não expor a opção em tela (parecer, item 7).
 - **payment.refund:** estorno é um lançamento novo do tipo `refund`, limitado ao saldo estornável, com motivo.
 - **financial_adjustment.record:** desconto pós-aprovação ou acréscimo, assinado, com motivo. Só inserção.
-- **cost.record / cost.void:** custo direto da OS. Anulação por par `voided_at/by/reason`, nunca `DELETE`.
+- **cost.record / cost.void:** custo direto da OS. Anulação por par `voided_at/by/reason`, nunca `DELETE`. Com peça do estoque escolhida, lançar baixa e anular devolve (D-100).
+- **Link do cliente e comprovante de entrada (D-99, D-101):** sem permissão nova; valem para quem tem `service_order.create` e `service_order.view_all` (administrador e atendente). O técnico não cria link nem colhe assinatura.
 - **expense.record / expense.void (D-42):** despesas gerais da loja (aluguel, energia, salários…), só administrador; a data é escolhida e nunca no futuro; anular pede senha recente e motivo.
 - **sale.record / sale.void (D-42, D-50):** venda no balcão de peça, acessório ou aparelho celular, sem nota fiscal; pode sair do estoque (baixa automática); administrador e atendente lançam (data do servidor); só o administrador anula, com senha recente e motivo (a anulação devolve ao estoque).
 - **customers.delete (D-54):** só o administrador, com MFA, senha recente e motivo. Cliente sem OS, mensagem nem consentimento é apagado; com histórico, é anonimizado ("Cliente removido") e as OS e os lançamentos ficam.

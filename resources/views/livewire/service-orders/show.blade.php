@@ -32,6 +32,9 @@
         <p>Técnico: <span data-technician>{{ $order->technician?->name ?? 'Nenhum técnico atribuído.' }}</span></p>
     </section>
     <livewire:service-orders.schedule :order-id="$order->id" :key="'marcar-entrega-'.$order->id.'-'.$order->version" />
+    <livewire:service-orders.intake-receipt :order-id="$order->id" :key="'comprovante-'.$order->id.'-'.$order->version" />
+    <livewire:service-orders.tracking-link :order-id="$order->id" :key="'acompanhar-'.$order->id.'-'.$order->version" />
+
     @if ($canAssign && $order->technician === null)
         <section class="cartao" wire:key="acao-tecnico" aria-labelledby="titulo-tecnico">
             <h2 id="titulo-tecnico">Técnico responsável</h2>

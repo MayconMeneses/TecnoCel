@@ -38,6 +38,7 @@ test('venda fiada em parte, pesquisa na aba Fiado e recebimento de uma parte', a
     await page.getByRole('button', { name: 'Finalizar venda' }).click();
     await expect(page.getByText('Ficou no fiado: R$ 100,00.')).toBeVisible();
 
+    await page.getByRole('button', { name: 'Menu', exact: true }).click(); // D-102: no celular o menu comeca recolhido
     await page.getByRole('link', { name: 'Fiado', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Fiado' })).toBeVisible();
     await page.getByLabel('Pesquisar pelo nome').fill(nome);

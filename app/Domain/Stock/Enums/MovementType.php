@@ -9,6 +9,8 @@ enum MovementType: string
     case Sale = 'sale';
     case SaleVoid = 'sale_void';
     case Adjustment = 'adjustment';
+    case OrderUse = 'order_use';
+    case OrderReturn = 'order_return';
 
     public function label(): string
     {
@@ -17,6 +19,8 @@ enum MovementType: string
             self::Sale => 'Venda',
             self::SaleVoid => 'Venda anulada (volta ao estoque)',
             self::Adjustment => 'Ajuste',
+            self::OrderUse => 'Usado em conserto',
+            self::OrderReturn => 'Custo da OS anulado (volta ao estoque)',
         };
     }
 }

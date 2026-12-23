@@ -46,7 +46,7 @@ function fotoNoBanco(ServiceOrderAttachment $foto): object
     return F::em($foto->store_id, fn () => DB::table('service_order_attachments')->where('id', $foto->id)->first());
 }
 
-/** @return array{photos: int, files: int, messages: int, unlocks: int} */
+/** @return array{photos: int, files: int, messages: int, unlocks: int, signatures: int} */
 function purgar(int $loja, CarbonImmutable $agora, bool $simulacao = false): array
 {
     return app(PurgeExpiredData::class)->handle($loja, $agora, $simulacao);
@@ -130,5 +130,5 @@ it('a execucao real grava um evento retention_purged so com as contagens', funct
     $c = purgar(F::LOJA_A, $ate->addMinute());
     $evento = F::em(F::LOJA_A, fn () => DB::table('security_events')->where('type', 'retention_purged')->orderByDesc('id')->first());
     expect($c['photos'])->toBeGreaterThanOrEqual(1)->and($evento)->not->toBeNull()
-        ->and(array_keys(json_decode($evento->context, true)))->toEqualCanonicalizing(['photos', 'files', 'messages', 'unlocks']);
+        ->and(array_keys(json_decode($evento->context, true)))->toEqualCanonicalizing(['photos', 'files', 'messages', 'unlocks', 'signatures']);
 });

@@ -2,6 +2,7 @@
 
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Http\Controllers\AttachmentDownloadController;
+use App\Http\Controllers\IntakeReceiptController;
 use App\Http\Controllers\RepairWarrantyTermController;
 use App\Http\Controllers\UpcomingDeliveriesController;
 use App\Http\Middleware\ReadOnlySession;
@@ -22,6 +23,8 @@ Route::middleware(['auth', 'password.change'])->group(function () {
     Route::livewire('/ordens/{order}', ServiceOrderShow::class)->whereUuid('order')->middleware('can:viewAny,'.ServiceOrder::class)->name('ordens.show');
     // D-66: termo de garantia do conserto (PDF) e a aba Garantias com a pesquisa.
     Route::get('/ordens/{order}/termo-garantia', RepairWarrantyTermController::class)->whereUuid('order')->middleware('throttle:60,1')->name('ordens.termo');
+    // D-101: comprovante de entrada em PDF.
+    Route::get('/ordens/{order}/comprovante-entrada', IntakeReceiptController::class)->whereUuid('order')->middleware('throttle:60,1')->name('ordens.comprovante');
     Route::livewire('/garantias', WarrantyIndex::class)->middleware('can:warranty.view')->name('garantias.index');
 });
 

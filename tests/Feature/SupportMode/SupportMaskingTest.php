@@ -67,6 +67,26 @@ it('com "Dados dos clientes" liberado o suporte ve o cliente; desfeita a liberac
     $this->get('/clientes')->assertForbidden();
 });
 
+it('o suporte nao ve o link do cliente nem o comprovante assinado, mesmo com os clientes liberados', function () {
+    ['loja' => $loja, 'admin' => $admin, 'os' => $publico] = lojaComCliente();
+    RlsFixture::em($loja['store'], function () use ($loja, $admin, $publico): void {
+        $id = (int) DB::table('service_orders')->where('public_id', $publico)->value('id');
+        DB::table('service_order_tracking_links')->insert(['store_id' => $loja['store'], 'service_order_id' => $id, 'created_by_user_id' => $admin->id]);
+        DB::table('service_order_signatures')->insert(['store_id' => $loja['store'], 'service_order_id' => $id, 'signer_name' => 'Joaquim Assinante',
+            'signature_sealed' => 'x', 'signature_sha256' => str_repeat('0', 64), 'recorded_by_user_id' => $admin->id]);
+    });
+    $this->post('/suporte/entrar', ['token' => S::TOKEN, 'cliente' => $loja['client']])->assertRedirect();
+    $fechado = function () use ($publico): void {
+        $this->get('/ordens/'.$publico)->assertOk()->assertDontSee('Joaquim')->assertDontSee('data-comprovante', false)
+            ->assertDontSee('/acompanhar/', false)->assertDontSee('wa.me', false);
+        $this->get('/ordens/'.$publico.'/comprovante-entrada')->assertForbidden();
+    };
+    $fechado();
+    RlsFixture::em($loja['store'], fn () => DB::table('support_grants')->insert(['store_id' => $loja['store'], 'support_session_id' => (int) DB::table('support_sessions')->value('id'),
+        'area' => 'customers', 'granted_by_user_id' => $admin->id, 'granted_at' => now()]));
+    $fechado();
+});
+
 it('quem e da loja nunca ve mascara', function () {
     ['loja' => $loja, 'os' => $os] = lojaComCliente();
     $atendente = RoleFixture::usuario([Role::Attendant], $loja['store']);

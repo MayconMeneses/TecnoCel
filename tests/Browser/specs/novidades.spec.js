@@ -11,7 +11,7 @@ test('painel: saudacao, cartoes e atalhos abrem as telas certas; menu marca a te
     await expect(atual).toHaveText('Painel');
     expect(await atual.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('linear-gradient');
 
-    for (const [nome, caminho, menu] of [['Nova venda', '/vendas', 'Vendas'], ['Peças e aparelhos', '/estoque', 'Vendas'], ['Registrar despesa', '/despesas', 'Despesas']]) {
+    for (const [nome, caminho, menu] of [['Nova venda', '/vendas', 'Vendas'], ['Peças e aparelhos', '/estoque', 'Estoque'], ['Registrar despesa', '/despesas', 'Despesas']]) {
         await abrir(page, '/painel');
         await page.locator('.atalhos a, .acoes-principais a').filter({ hasText: nome }).click();
         await expect(page).toHaveURL(new RegExp(`${caminho}$`));

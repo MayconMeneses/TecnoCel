@@ -1,0 +1,4 @@
+/* D-101: quadro da assinatura. Sempre papel branco com tinta escura, nos dois temas, como sai no comprovante. */
+@layer components {
+    .assinatura canvas { display: block; width: 100%; max-width: 40rem; height: auto; aspect-ratio: 8 / 3; background: #fff; border: 1px solid var(--borda); border-radius: var(--radius-controle); touch-action: none; cursor: crosshair; }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Stock\Models;
 
+use App\Domain\Finance\Models\ServiceOrderCost;
 use App\Domain\Finance\Models\StoreSale;
 use App\Domain\Identity\Models\User;
 use App\Domain\Stock\Enums\MovementType;
@@ -25,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property ?Money $unit_cost
  * @property ?string $reason
  * @property ?int $store_sale_id
+ * @property ?int $service_order_cost_id
  * @property int $recorded_by_user_id
  * @property ?int $support_session_id
  * @property Carbon $occurred_at
@@ -51,6 +53,12 @@ final class StockMovement extends Model
     public function sale(): BelongsTo
     {
         return $this->belongsTo(StoreSale::class, 'store_sale_id');
+    }
+
+    /** @return BelongsTo<ServiceOrderCost, $this> custo da OS que usou a peca (D-100) */
+    public function orderCost(): BelongsTo
+    {
+        return $this->belongsTo(ServiceOrderCost::class, 'service_order_cost_id');
     }
 
     /** @return BelongsTo<User, $this> */

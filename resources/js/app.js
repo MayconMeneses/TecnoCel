@@ -1,4 +1,5 @@
 import './tema';
+import './menu';
 import './version-check';
 import './leitor-camera';
 import './aviso-entrega';
@@ -6,3 +7,5 @@ import './suporte-entrar';
 import './suporte-admin';
 import './entrada';
 import './imprimir';
+import './copiar';
+import './assinatura';

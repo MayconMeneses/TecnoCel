@@ -11,6 +11,7 @@ use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\ServiceOrders\Models\ServiceOrderAttachment;
 use App\Domain\ServiceOrders\Models\ServiceOrderEvent;
+use App\Domain\ServiceOrders\Models\ServiceOrderSignature;
 use App\Support\Tenancy\StoreContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -26,9 +27,10 @@ use Illuminate\Support\Facades\Storage;
  * Com $dryRun so conta. Grava um evento retention_purged por loja e execucao, so com as contagens (LGPD art. 37).
  *
  * 3. apaga a senha de desbloqueio guardada (D-70) das OS entregues com o prazo vencido, o mesmo das fotos (decisao do
- *    dono de 2026-11-29: senha e fotos ate o fim da garantia).
+ *    dono de 2026-11-29: senha e fotos ate o fim da garantia);
+ * 4. apaga o nome e a imagem da assinatura do comprovante de entrada (D-101), no mesmo prazo das fotos.
  *
- * @phpstan-type Contagem array{photos: int, files: int, messages: int, unlocks: int}
+ * @phpstan-type Contagem array{photos: int, files: int, messages: int, unlocks: int, signatures: int}
  */
 final class PurgeExpiredData
 {
@@ -48,7 +50,8 @@ final class PurgeExpiredData
         [$fotos, $mensagens] = $this->contexto->run($storeId, fn (): array => [$this->fotos($agora, $dryRun), $this->mensagens($agora, $dryRun)]);
         $arquivos = $this->contexto->run($storeId, fn (): int => $this->arquivos($agora, $dryRun));
         $senhas = $this->contexto->run($storeId, fn (): int => $this->senhas($agora, $dryRun));
-        $contagem = ['photos' => $fotos, 'files' => $arquivos, 'messages' => $mensagens, 'unlocks' => $senhas];
+        $assinaturas = $this->contexto->run($storeId, fn (): int => $this->assinaturas($agora, $dryRun));
+        $contagem = ['photos' => $fotos, 'files' => $arquivos, 'messages' => $mensagens, 'unlocks' => $senhas, 'signatures' => $assinaturas];
         if (! $dryRun && array_sum($contagem) > 0) {
             $this->contexto->run($storeId, fn () => $this->eventos->handle(DB::connection(), SecurityEventType::RetentionPurged, $storeId, $contagem));
         }
@@ -69,6 +72,25 @@ final class PurgeExpiredData
             $total++;
             if (! $dryRun) {
                 DB::table('service_order_unlock_secrets')->where('store_id', $os->store_id)->where('service_order_id', $os->id)->delete();
+            }
+        }
+
+        return $total;
+    }
+
+    private function assinaturas(CarbonImmutable $agora, bool $dryRun): int
+    {
+        $total = 0;
+        $guardadas = ServiceOrderSignature::query()->select('service_order_id')->whereNull('purged_at');
+        foreach (ServiceOrder::query()->whereIn('status', [ServiceOrderStatus::Delivered->value, ServiceOrderStatus::Cancelled->value])->whereIn('id', $guardadas)->get() as $os) {
+            $ate = PhotoRetention::keepUntil($os);
+            if ($ate === null || $agora->lessThanOrEqualTo($ate)) {
+                continue;
+            }
+            $total++;
+            if (! $dryRun) {
+                ServiceOrderSignature::query()->where('service_order_id', $os->id)->whereNull('purged_at')
+                    ->update(['signer_name' => null, 'signature_sealed' => null, 'purged_at' => $agora->format('Y-m-d H:i:sP')]);
             }
         }
 

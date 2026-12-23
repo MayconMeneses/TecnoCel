@@ -49,6 +49,18 @@ final class ServiceOrderPolicy
         return $this->view($ator, $alvo) && $ator->hasPermission(Permission::ServiceOrderCreate);
     }
 
+    /** Criar ou cancelar o link do cliente (D-99): quem atende no balcao e ve esta OS e o telefone do cliente. */
+    public function shareTracking(User $ator, ServiceOrder $alvo): bool
+    {
+        return $this->view($ator, $alvo) && $ator->hasPermission(Permission::ServiceOrderCreate) && $ator->hasPermission(Permission::ServiceOrderViewAll);
+    }
+
+    /** Imprimir o comprovante de entrada e colher a assinatura (D-101): mesma regra do link, traz nome e telefone. */
+    public function intakeReceipt(User $ator, ServiceOrder $alvo): bool
+    {
+        return $this->shareTracking($ator, $alvo);
+    }
+
     /** Registrar diagnostico: diagnosis.record e, sem view_all, ser o tecnico atribuido a esta OS (TEC*). */
     public function recordDiagnosis(User $ator, ServiceOrder $alvo): bool
     {

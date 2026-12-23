@@ -3,11 +3,11 @@
 // PDF de um quadro, entao abre o menu de compartilhar do aparelho, que tem "Imprimir". Se nada disso der, o PDF abre.
 const abrir = (url) => window.open(url, '_blank', 'noopener');
 
-function imprimirNoQuadro(url) {
+function imprimirNoQuadro(url, nome) {
     document.querySelector('iframe[data-impressao]')?.remove();
     const quadro = document.createElement('iframe');
     quadro.className = 'quadro-impressao';
-    quadro.title = 'Impressão do termo de garantia';
+    quadro.title = `Impressão: ${nome}`;
     quadro.dataset.impressao = '';
     quadro.tabIndex = -1;
     quadro.addEventListener('load', () => {
@@ -24,13 +24,13 @@ function imprimirNoQuadro(url) {
     document.body.append(quadro);
 }
 
-async function imprimirNoCelular(url) {
+async function imprimirNoCelular(url, nome, nomeDoArquivo) {
     try {
         const resposta = await fetch(url, { credentials: 'same-origin' });
         if (!resposta.ok || !resposta.headers.get('Content-Type')?.startsWith('application/pdf')) throw new Error('sem PDF');
-        const arquivo = new File([await resposta.blob()], 'termo-de-garantia.pdf', { type: 'application/pdf' });
+        const arquivo = new File([await resposta.blob()], nomeDoArquivo, { type: 'application/pdf' });
         if (!navigator.canShare?.({ files: [arquivo] })) throw new Error('sem compartilhar');
-        await navigator.share({ files: [arquivo], title: 'Termo de garantia' });
+        await navigator.share({ files: [arquivo], title: nome });
     } catch (erro) {
         if (erro?.name !== 'AbortError') window.location.assign(url);
     }
@@ -42,6 +42,7 @@ document.addEventListener('click', (evento) => {
     const toque = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     if (!toque && navigator.pdfViewerEnabled === false) return;
     evento.preventDefault();
-    if (toque) imprimirNoCelular(link.href);
-    else imprimirNoQuadro(link.href);
+    const { nome, arquivo } = link.dataset;
+    if (toque) imprimirNoCelular(link.href, nome, arquivo);
+    else imprimirNoQuadro(link.href, nome);
 });

@@ -9,6 +9,8 @@
 @import './cobranca.css';
 @import './logo.css';
 @import './entrada.css';
+@import './acompanhar.css';
+@import './assinatura.css';
 
 @source '../../storage/framework/views/*.php';
 
