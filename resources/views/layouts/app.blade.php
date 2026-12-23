@@ -24,6 +24,10 @@
 <body @class(['com-menu' => $usuarioDoLayout && ! $entrada, 'tela-entrada' => $entrada])>
     @if ($aberturaDoLayout ?? false)
         @include('layouts.partes.abertura')
+    @elseif ($usuarioDoLayout && ! $entrada && ! $usuarioDoLayout->isSupport())
+        {{-- D-103: aplicativo instalado aberto com a sessao ativa; abertura-app.js decide se mostra. --}}
+        <template id="molde-abertura">@include('layouts.partes.abertura', ['molde' => true])</template>
+        <script src="{{ asset('js/abertura-app.js') }}?v={{ $versao }}"></script>
     @endif
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     @if ($suporteDoLayout)

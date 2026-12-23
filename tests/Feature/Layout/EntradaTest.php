@@ -90,3 +90,15 @@ it('navegar sem ter acabado de entrar nunca mostra a abertura', function () {
 
     $this->get('/painel')->assertOk()->assertDontSeeHtml('data-abertura');
 });
+
+it('D-103: ja logado, a pagina leva o molde da abertura do aplicativo; login e primeira tela nao', function () {
+    $this->get('/login')->assertOk()->assertDontSeeHtml('abertura-app.js');
+
+    $user = A::usuario();
+    $this->actingAs($user)->withSession(A::sessaoDe($user));
+    $this->get('/painel')->assertOk()->assertSeeHtml('<template id="molde-abertura">')
+        ->assertSeeHtml('js/abertura-app.js?v=')->assertDontSeeHtml('data-abertura');
+
+    $this->withSession([MarkLoginOpening::SESSION_KEY => true])->get('/painel')->assertOk()
+        ->assertSeeHtml('data-abertura')->assertDontSeeHtml('abertura-app.js');
+});

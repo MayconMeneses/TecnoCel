@@ -1022,3 +1022,11 @@ Modelo para nova entrada:
 - **Status / data:** DECIDIDO, 2026-12-22 (dono: "o botão da lua cobre o L da logo no computador, o menu do celular pode ser recolhido e Estoque merece um lugar no menu"). Altera a D-35 só no celular.
 - **Regra:** abaixo de 640 px o menu abre e fecha pelo botão "Menu" e volta recolhido a cada tela. Do tablet para cima continua sempre visível.
 - **Estoque** é item próprio do menu, depois de Vendas. A logo se ajusta ao espaço e não fica sob o botão de tema.
+
+## D-103 — Abertura da marca também ao abrir o aplicativo instalado
+
+- **Status / data:** DECIDIDO, 2026-12-23 (dono: a abertura "tem que funcionar em todas as versões além do web"). Amplia a D-90.
+- **Causa:** a abertura só aparecia depois do login. O aplicativo instalado abre direto no painel enquanto a sessão está ativa, sem login, e por isso não a mostrava.
+- **Regra:** no aplicativo instalado (celular ou computador), abrir pelo ícone já logado mostra a mesma abertura, com as mesmas regras (toque ou tecla pula, "reduzir movimento" respeitado). Navegar e atualizar dentro dele não repetem. Depois do login, segue a D-90. No navegador comum nada muda. O usuário Suporte não vê.
+- **Limite:** se o celular só traz de volta o aplicativo que ficou aberto em segundo plano, a página não é carregada de novo e a abertura não aparece.
+- **Como:** `public/js/abertura-app.js`, carregado no começo do body, usa um molde já presente na página.
