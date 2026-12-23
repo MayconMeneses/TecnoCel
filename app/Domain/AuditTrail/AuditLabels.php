@@ -16,6 +16,7 @@ final class AuditLabels
         'user_password_reset' => 'Senha redefinida', 'store_admin_created' => 'Administrador da loja criado', 'store_created' => 'Loja criada',
         'store_suspended' => 'Loja suspensa', 'store_reactivated' => 'Loja reativada', 'store_listed' => 'Lojas listadas pela plataforma',
         'store_warranty_terms_changed' => 'Termo de garantia alterado', 'store_after_sales_toggled' => 'Pós-venda ligado ou desligado',
+        'store_order_labels_changed' => 'Etiqueta com QR Code alterada',
         'attachment_downloaded' => 'Foto baixada', 'export_generated' => 'Relatório exportado', 'webhook_invalid' => 'Aviso do WhatsApp recusado',
         'csp_violation' => 'Bloqueio de conteúdo na página', 'security_alert_raised' => 'Alerta de segurança', 'retention_purged' => 'Dados vencidos eliminados',
         'unlock_secret_viewed' => 'Senha de desbloqueio vista', 'store_provisioned' => 'Loja cadastrada pelo Master',

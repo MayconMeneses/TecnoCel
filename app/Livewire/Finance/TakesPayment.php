@@ -7,6 +7,7 @@ use App\Domain\Finance\Card\InstallmentPlan;
 use App\Domain\Finance\Card\InstallmentQuote;
 use App\Domain\Finance\Card\Models\CardMachine;
 use App\Domain\Finance\Card\PaymentChoice;
+use App\Domain\Finance\Data\OrderBalance;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
@@ -51,6 +52,12 @@ trait TakesPayment
     protected function resetPayment(): void
     {
         $this->reset('payMachine', 'payInstallments', 'payPayer', 'payTendered', 'payCredit', 'payPaidNow', 'payDueOn');
+    }
+
+    /** D-105: o que falta receber, no formato digitado (virgula decimal); vazio quando a OS nao recebe nada. */
+    protected function amountDue(OrderBalance $saldo): string
+    {
+        return $saldo->acceptsMoney && $saldo->limit->isPositive() ? str_replace('.', ',', $saldo->limit->toDecimalString()) : '';
     }
 
     /** @return array<string, mixed> dados do partial livewire.finance.partials.pagamento */

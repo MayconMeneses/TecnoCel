@@ -47,6 +47,7 @@ for (const largura of [375, 1280]) {
         await expect(page.locator('input[type=password]')).toHaveCount(0);
 
         // IMEI invalido: erro junto do campo, nada gravado.
+        await page.getByRole('button', { name: 'Digitar marca e modelo' }).click();
         await page.getByLabel('Marca', { exact: true }).fill('Samsung');
         await page.getByLabel('Modelo', { exact: true }).fill(`Galaxy <b>${marca}</b>`);
         // D-39: o IMEI fica em "Mais detalhes (opcional)", recolhido.

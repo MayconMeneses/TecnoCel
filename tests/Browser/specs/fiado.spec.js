@@ -94,6 +94,7 @@ test('OS entregue com o saldo no fiado aparece na aba Fiado com o link para rece
     await expect(page.getByText('Status: Pronto para retirada')).toBeVisible();
 
     await page.getByLabel('Quem retirou o aparelho').fill('Maria da Silva');
+    await page.getByLabel('Entregar sem receber agora').check();
     await page.locator('[data-entrega-fiado]').check();
     await page.getByRole('button', { name: 'Registrar entrega' }).click();
     await expect(page.getByText('O saldo ficou no fiado.')).toBeVisible();

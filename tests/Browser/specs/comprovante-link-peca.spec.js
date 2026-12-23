@@ -37,6 +37,7 @@ for (const largura of [375, 1280]) {
         await page.getByLabel('Telefone com DDD').fill(`(85) 9${String(largura).padEnd(4, '4')}-${String(Date.now()).slice(-4)}`);
         await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
         await page.getByRole('link', { name: 'Abrir ordem de serviço' }).click();
+        await page.getByRole('button', { name: 'Digitar marca e modelo' }).click();
         await page.getByLabel('Marca', { exact: true }).fill('Samsung');
         await page.getByLabel('Modelo', { exact: true }).fill('A15');
         await page.getByLabel('Defeito informado pelo cliente').fill('Defeito reservado');
@@ -161,6 +162,7 @@ test.describe('no celular, com o dedo', () => {
         await page.getByLabel('Telefone com DDD').fill(`(85) 96666-${String(Date.now()).slice(-4)}`);
         await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
         await page.getByRole('link', { name: 'Abrir ordem de serviço' }).click();
+        await page.getByRole('button', { name: 'Digitar marca e modelo' }).click();
         await page.getByLabel('Marca', { exact: true }).fill('Samsung');
         await page.getByLabel('Modelo', { exact: true }).fill('A15');
         await page.getByLabel('Defeito informado pelo cliente').fill('Tela');
@@ -176,6 +178,11 @@ test.describe('no celular, com o dedo', () => {
         await toque('touchStart', c.x + c.width * 0.2, c.y + c.height * 0.9);
         // Traco quase vertical: e o gesto que rolaria a pagina se o quadro nao segurasse o toque.
         for (let i = 1; i <= 12; i++) await toque('touchMove', c.x + c.width * (0.2 + i * 0.05), c.y + c.height * (0.9 - i * 0.065));
+        // A mao para antes de soltar. Solto em plena velocidade, o toque seguinte nao gera o clique do botao;
+        // provavelmente o Chromium o trata como "parar a rolagem". O traco e as conferencias sao os mesmos.
+        await page.waitForTimeout(400);
+        await toque('touchMove', c.x + c.width * 0.8, c.y + c.height * 0.12);
+        await page.waitForTimeout(400);
         await toque('touchEnd');
         expect(await page.evaluate(() => window.scrollY), 'a pagina nao rola').toBe(antes);
         const tinta = await quadro.evaluate((t) => t.getContext('2d').getImageData(0, 0, t.width, t.height).data.filter((v, i) => i % 4 === 3 && v > 0).length);

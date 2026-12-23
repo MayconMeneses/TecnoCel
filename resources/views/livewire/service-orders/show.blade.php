@@ -98,7 +98,6 @@
         <p>Acessórios recebidos: {{ $order->accessories ?? 'nenhum informado' }}</p>
         <p>Desbloqueio: {{ $order->lock_access_status->label() }}</p>
         <p>Entrada em {{ $order->received_at->timezone('America/Fortaleza')->format('d/m/Y H:i') }} (horário de Fortaleza)</p>
-        <p>Entrega combinada: {{ $order->expected_at === null ? 'não marcada' : \App\Domain\ServiceOrders\DeliverySlot::label($order->expected_at) }}</p>
         <p>Recebido por: {{ $order->receivedBy->name }}</p>
         @unless ($canRecordDiagnosis)
             <p>Diagnóstico: {{ $order->diagnosis ?? 'ainda não registrado' }}</p>

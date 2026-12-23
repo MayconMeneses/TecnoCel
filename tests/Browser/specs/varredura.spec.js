@@ -65,6 +65,7 @@ test('prepara um usuario, um cliente com OS e um item do estoque', async ({ page
     await page.getByLabel('Telefone com DDD').fill(`(85) 96${fim.slice(0, 3)}-${fim.slice(2, 6)}`);
     await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
     await page.getByRole('link', { name: 'Abrir ordem de serviço' }).click();
+    await page.getByRole('button', { name: 'Digitar marca e modelo' }).click();
     await page.getByLabel('Marca', { exact: true }).fill('Samsung');
     await page.getByLabel('Modelo', { exact: true }).fill('Galaxy A15');
     await page.getByLabel('Defeito informado pelo cliente').fill('Não liga');

@@ -50,6 +50,10 @@
         </form>
     @endif
     @if ($canRecord && $balance->acceptsMoney && $balance->limit->isPositive())
+        @if ($deliveryReceives)
+            <details class="mais-detalhes" wire:ignore.self wire:key="receber-antes" data-receber-antes>
+                <summary>Receber sem entregar agora</summary>
+        @endif
         <form wire:submit="record" data-payment-form>
             <p>Pode receber até {{ $balance->limit->format() }}.</p>
             <p>
@@ -70,6 +74,9 @@
             @include('livewire.finance.partials.pagamento')
             <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="record"><x-icone nome="check" />Registrar pagamento</button>
         </form>
+        @if ($deliveryReceives)
+            </details>
+        @endif
     @elseif (! $balance->acceptsMoney)
         <p class="aviso" role="status">Esta ordem não recebe pagamento: é preciso orçamento aprovado e a ordem não pode estar sem conserto nem ser retorno coberto pela garantia.</p>
     @endif

@@ -16,13 +16,14 @@ const SUPORTE_RECUSADAS = [
     'finance.costs' => ['record', 'void'], 'finance.expenses' => ['record', 'void'], 'finance.payments' => ['record', 'startRefund', 'refund'],
     'finance.recurring-expenses' => ['create', 'adjust', 'end'], 'finance.sales' => ['vendaDoCarrinho', 'void'],
     'identity.users.form' => ['save', 'resetPassword', 'resetMfa'], 'identity.users' => ['deactivate', 'delete'],
-    'quotes.decision' => ['approve', 'refuse'], 'quotes.editor' => ['createDraft', 'addItem', 'removeItem', 'save', 'send', 'revise'],
+    'quotes.decision' => ['approve', 'refuse'], 'quotes.editor' => ['addItem', 'removeItem', 'save', 'send', 'revise'],
     'service-orders.attachments' => ['save', 'remove', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
-    'service-orders.delivery' => ['deliver'], 'service-orders.execution' => ['run'], 'service-orders.form' => ['save', 'removePhoto', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
+    'service-orders.delivery' => ['deliver', 'refreshAmount'], 'service-orders.execution' => ['run', 'choose'], 'service-orders.choose-customer' => ['startCustomer', 'createCustomer'],
+    'service-orders.form' => ['save', 'typeDevice', 'removePhoto', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'service-orders.schedule' => ['save'], 'service-orders.show' => ['assign', 'startDiagnosis', 'saveDiagnosis'],
     'service-orders.intake-receipt' => ['sign'], // D-101
     'service-orders.tracking-link' => ['createLink', 'revokeLink'], // D-99
-    'service-orders.unlock-secret-panel' => ['reveal'], 'settings.after-sales-toggle' => ['toggle'], 'settings.card-machines' => ['save'],
+    'service-orders.unlock-secret-panel' => ['reveal'], 'settings.after-sales-toggle' => ['toggle'], 'settings.order-label-form' => ['save'], 'settings.card-machines' => ['save'],
     'settings.pix-form' => ['save', 'saveImage', 'removeImage', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'settings.store-logo-form' => ['save', 'remove', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     // D-87: a tela da primeira logo grava "ja viu" no proprio usuario; o suporte nunca e levado a ela.

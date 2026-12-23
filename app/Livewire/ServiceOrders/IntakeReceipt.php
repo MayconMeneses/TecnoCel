@@ -7,6 +7,7 @@ use App\Domain\ServiceOrders\Actions\SignIntakeReceipt;
 use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Domain\ServiceOrders\Models\ServiceOrderSignature;
+use App\Domain\Settings\Models\StoreSettings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
@@ -49,11 +50,14 @@ final class IntakeReceipt extends Component
         $os = $this->ordem();
         $assinatura = ServiceOrderSignature::query()->select(['id', 'service_order_id', 'signer_name', 'signed_at', 'purged_at'])->where('service_order_id', $os->id)->first();
 
+        $aberta = ! in_array($os->status, [ServiceOrderStatus::Delivered, ServiceOrderStatus::Cancelled], true);
+
         return view('livewire.service-orders.intake-receipt', [
             'can' => Gate::allows('intakeReceipt', $os),
             'url' => route('ordens.comprovante', ['order' => $os->public_id]),
+            'labelUrl' => $aberta && StoreSettings::query()->first()?->order_label_size !== null ? route('ordens.etiqueta', ['order' => $os->public_id]) : null,
             'signed' => $assinatura,
-            'canSign' => $assinatura === null && ! in_array($os->status, [ServiceOrderStatus::Delivered, ServiceOrderStatus::Cancelled], true),
+            'canSign' => $assinatura === null && $aberta,
         ]);
     }
 

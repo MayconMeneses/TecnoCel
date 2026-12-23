@@ -7,6 +7,7 @@
             'campos' => ['brand' => 'brand', 'model' => 'model', 'storage' => 'storage'],
             'ids' => ['brand' => 'brand', 'model' => 'model', 'storage' => 'storage'],
             'prefixo' => 'os-aparelho',
+            'digitar' => $typedDevice,
         ])
         <p>
             <label for="reportedDefect">Defeito informado pelo cliente</label>
@@ -28,28 +29,28 @@
             @error('unlockCode') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
 
-        @includeWhen($canAddPhotos, 'livewire.service-orders.partials.intake-photos')
+        {{-- D-105: o opcional fica recolhido. A chave muda quando ha algo preenchido ou erro aqui dentro: o bloco nasce aberto. --}}
+        @php($detalhesAbertos = $photos !== [] || trim($imei.$color.$physicalCondition.$accessories.$expectedDate.$expectedTime) !== '' || $errors->hasAny(['photo', 'photos', 'imei', 'color', 'physicalCondition', 'accessories', 'expectedDate', 'expectedTime']))
+        <details class="mais-detalhes" @if ($detalhesAbertos) open @endif wire:ignore.self wire:key="mais-detalhes-{{ $detalhesAbertos ? 'aberto' : 'recolhido' }}" data-mais-detalhes>
+            <summary>Mais detalhes (opcional): fotos, entrega combinada, IMEI, cor, condições e acessórios</summary>
+            @includeWhen($canAddPhotos, 'livewire.service-orders.partials.intake-photos')
 
-        {{-- D-77: entrega combinada a vista; com hora, o aviso aparece 60 minutos antes em todas as telas. --}}
-        <fieldset data-entrega-combinada>
-            <legend>Entrega combinada (opcional)</legend>
-            <div class="entrega-campos">
-                <p>
-                    <label for="expectedDate">Dia da entrega</label>
-                    <input id="expectedDate" type="date" wire:model="expectedDate">
-                </p>
-                <p>
-                    <label for="expectedTime">Hora da entrega</label>
-                    <input id="expectedTime" type="time" wire:model="expectedTime" aria-describedby="expected-dica">
-                </p>
-            </div>
-            @error('expectedDate') <span class="erro" role="alert">{{ $message }}</span> @enderror
-            <span class="dica" id="expected-dica">Com hora, o sistema avisa 60 minutos antes.</span>
-        </fieldset>
-
-        @php($detalhesComErro = $errors->hasAny(['imei', 'color', 'physicalCondition', 'accessories']))
-        <details class="mais-detalhes" @if ($detalhesComErro) open @endif>
-            <summary>Mais detalhes (opcional): IMEI, cor, condições e acessórios</summary>
+            {{-- D-77/D-105: entrega combinada; com hora, o aviso aparece 60 minutos antes em todas as telas. --}}
+            <fieldset data-entrega-combinada>
+                <legend>Entrega combinada (opcional)</legend>
+                <div class="entrega-campos">
+                    <p>
+                        <label for="expectedDate">Dia da entrega</label>
+                        <input id="expectedDate" type="date" wire:model="expectedDate">
+                    </p>
+                    <p>
+                        <label for="expectedTime">Hora da entrega</label>
+                        <input id="expectedTime" type="time" wire:model="expectedTime" aria-describedby="expected-dica">
+                    </p>
+                </div>
+                @error('expectedDate') <span class="erro" role="alert">{{ $message }}</span> @enderror
+                <span class="dica" id="expected-dica">Com hora, o sistema avisa 60 minutos antes.</span>
+            </fieldset>
             @if ($picker['type']->hasImei())
                 <p>
                     <label for="imei">IMEI (15 dígitos)</label>

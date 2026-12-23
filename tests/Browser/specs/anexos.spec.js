@@ -53,6 +53,7 @@ for (const largura of [375, 1280]) {
         await page.getByLabel('Telefone com DDD').fill(`(85) 9${String(largura).padEnd(4, '2')}-${fim}`);
         await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
         await page.getByRole('link', { name: 'Abrir ordem de serviço' }).click();
+        await page.getByRole('button', { name: 'Digitar marca e modelo' }).click();
         await page.getByLabel('Marca', { exact: true }).fill('Motorola');
         await page.getByLabel('Modelo', { exact: true }).fill('G54');
         await page.getByLabel('Defeito informado pelo cliente').fill('Nao liga');

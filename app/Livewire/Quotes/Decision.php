@@ -48,6 +48,9 @@ final class Decision extends Component
         $this->requestKey = bin2hex(random_bytes(16));
         Gate::authorize('decide', $this->versao());
         $this->loadedVersion = $this->ordem()->version;
+        // D-105: na maioria das vezes quem aprova e o proprio cliente e a peca esta na loja; os dois podem ser trocados.
+        $this->approvedByName = $this->ordem()->customer->name;
+        $this->part = ApprovalPart::Available->value;
     }
 
     public function approve(ApproveQuote $aprovar): void

@@ -27,9 +27,8 @@ it('fluxo da tela: criar rascunho, preencher, ver total do servidor (EX-05), env
     F::em(F::LOJA_A, function () use ($ator, $os): void {
         $this->actingAs($ator);
         $tela = Livewire::test(Editor::class, ['order' => $os])
-            ->assertSee('Criar rascunho de orçamento')
-            ->call('createDraft')
-            ->call('addItem')->call('addItem')
+            ->assertSee('Novo orçamento')
+            ->call('addItem')
             ->set('items.0.description', 'Troca de tela')->set('items.0.unitPrice', '400,00')
             ->set('items.1.kind', 'part')->set('items.1.description', 'Bateria')->set('items.1.unitPrice', '150,00')
             ->set('discountMode', 'percent')->set('discountValue', '10')

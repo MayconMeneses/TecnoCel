@@ -15,6 +15,7 @@ test('pagamento, entrega e relatorio do mes: cada indicador muda so no fato regi
     await expect(page.getByText('Status: Pronto para retirada')).toBeVisible();
 
     const pagamentos = page.locator('[data-payments]');
+    await pagamentos.getByText('Receber sem entregar agora').click();
     await pagamentos.getByLabel('Forma de pagamento').selectOption('pix');
     await pagamentos.getByLabel('Valor recebido (R$)').fill('150,00');
     await pagamentos.getByRole('button', { name: 'Registrar pagamento' }).click();

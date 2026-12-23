@@ -137,7 +137,7 @@ it('tela: mostra o valor do servidor, nao aceita valor do navegador, registra e 
         $this->actingAs($atd);
         $tela = Livewire::test(Delivery::class, ['orderId' => $os->id])->assertSee('Valor cobrado')->assertSee('R$ 550,00')->assertSee('saldo pendente');
         expect(fn () => $tela->set('chargedBaseAmount', '0,01'))->toThrow(Exception::class, 'not found');
-        $tela->call('deliver')->assertHasErrors(['deliveredToName']);
+        $tela->set('receive', 'later')->set('deliveredToName', '')->call('deliver')->assertHasErrors(['deliveredToName']);
         $tela->set('deliveredToName', 'Maria da Silva')->call('deliver')->assertHasNoErrors()->assertRedirect(route('ordens.show', ['order' => $os->public_id]));
     });
     expect(X::recarregar($os)->charged_base_amount)->toBe('550.00');

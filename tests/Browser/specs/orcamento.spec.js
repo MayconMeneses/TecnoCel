@@ -41,6 +41,7 @@ async function osComOrcamentoEnviado(page, marca) {
     await page.getByLabel('Telefone com DDD').fill(`(85) 9${marca.replace(/\D/g, '').slice(-4).padStart(4, '3')}-${fim}`);
     await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
     await page.getByRole('link', { name: 'Abrir ordem de serviço' }).click();
+    await page.getByRole('button', { name: 'Digitar marca e modelo' }).click();
     await page.getByLabel('Marca', { exact: true }).fill('Motorola');
     await page.getByLabel('Modelo', { exact: true }).fill('G54');
     await page.getByLabel('Defeito informado pelo cliente').fill('Nao liga');
@@ -60,8 +61,7 @@ async function osComOrcamentoEnviado(page, marca) {
     await expect(page.getByText('Status: Em diagnóstico')).toBeVisible();
 
     await page.getByRole('link', { name: 'Orçamento', exact: true }).click();
-    await page.getByRole('button', { name: 'Criar rascunho de orçamento' }).click();
-    await page.getByRole('button', { name: 'Adicionar item' }).click();
+    await expect(page.getByRole('heading', { name: 'Novo orçamento' })).toBeVisible();
     await page.getByLabel('Descrição').fill('Troca de tela');
     await page.getByLabel('Preço unitário (R$)').fill('400,00');
     await page.getByRole('button', { name: 'Enviar orçamento' }).click();
@@ -75,7 +75,9 @@ for (const largura of [375, 1280]) {
         await osComOrcamentoEnviado(page, `Ap${largura}x${Date.now()}`);
         await conferir(page, 'orcamento enviado com decisao');
 
-        // Sem preencher nada: erros junto dos campos e nada decidido.
+        // D-105: quem aprovou e a peca ja vem preenchidos; o canal nao, e sem ele nada e decidido.
+        await expect(page.getByLabel('Quem aprovou (nome do cliente)')).toHaveValue(/^Cliente Ap/);
+        await expect(page.getByLabel('Situação da peça')).toHaveValue('available');
         await page.getByRole('button', { name: 'Aprovar orçamento' }).click();
         await expect(page.getByText('Escolha o canal da aprovação.')).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Versão 1 · Enviado' })).toBeVisible();

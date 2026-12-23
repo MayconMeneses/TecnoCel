@@ -36,6 +36,7 @@ enum SecurityEventType: string
     case AttachmentDownloaded = 'attachment_downloaded';
     case StoreWarrantyTermsChanged = 'store_warranty_terms_changed';
     case StoreAfterSalesToggled = 'store_after_sales_toggled';
+    case StoreOrderLabelsChanged = 'store_order_labels_changed';
     case ExportGenerated = 'export_generated';
     case SecurityAlertRaised = 'security_alert_raised';
     case RetentionPurged = 'retention_purged';

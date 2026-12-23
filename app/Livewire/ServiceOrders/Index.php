@@ -8,6 +8,7 @@ use App\Domain\ServiceOrders\Actions\BuildServiceOrderBoard;
 use App\Domain\ServiceOrders\Actions\SearchServiceOrders;
 use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
+use App\Domain\Settings\Models\StoreSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -77,6 +78,7 @@ final class Index extends Component
             'statuses' => ServiceOrderStatus::cases(),
             'canCreate' => $ator->hasPermission(Permission::ServiceOrderCreate),
             'canAssign' => $podeAtribuir,
+            'labels' => StoreSettings::query()->first()?->order_label_size !== null,
         ]);
     }
 }

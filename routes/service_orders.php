@@ -3,6 +3,7 @@
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Http\Controllers\AttachmentDownloadController;
 use App\Http\Controllers\IntakeReceiptController;
+use App\Http\Controllers\OrderLabelController;
 use App\Http\Controllers\RepairWarrantyTermController;
 use App\Http\Controllers\UpcomingDeliveriesController;
 use App\Http\Middleware\ReadOnlySession;
@@ -25,6 +26,8 @@ Route::middleware(['auth', 'password.change'])->group(function () {
     Route::get('/ordens/{order}/termo-garantia', RepairWarrantyTermController::class)->whereUuid('order')->middleware('throttle:60,1')->name('ordens.termo');
     // D-101: comprovante de entrada em PDF.
     Route::get('/ordens/{order}/comprovante-entrada', IntakeReceiptController::class)->whereUuid('order')->middleware('throttle:60,1')->name('ordens.comprovante');
+    // D-104: etiqueta com QR Code, se a loja ligou.
+    Route::get('/ordens/{order}/etiqueta', OrderLabelController::class)->whereUuid('order')->middleware('throttle:60,1')->name('ordens.etiqueta');
     Route::livewire('/garantias', WarrantyIndex::class)->middleware('can:warranty.view')->name('garantias.index');
 });
 

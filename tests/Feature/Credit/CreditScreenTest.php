@@ -83,7 +83,7 @@ it('OS entregue no fiado: guarda so a data combinada e aparece na aba com o sald
     $data = now('America/Fortaleza')->addDays(5)->format('Y-m-d');
     F::em(F::LOJA_A, function () use ($admin, $os, $data): void {
         $this->actingAs($admin);
-        Livewire::test(Delivery::class, ['orderId' => $os->id])->set('deliveredToName', 'Maria da Silva')->set('credit', true)
+        Livewire::test(Delivery::class, ['orderId' => $os->id])->set('receive', 'later')->set('deliveredToName', 'Maria da Silva')->set('credit', true)
             ->set('creditDueOn', $data)->call('deliver')->assertHasNoErrors();
     });
     $termo = F::em(F::LOJA_A, fn () => DB::table('service_order_credit_terms')->where('service_order_id', $os->id)->first());

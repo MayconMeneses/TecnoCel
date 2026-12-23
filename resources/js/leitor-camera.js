@@ -3,6 +3,8 @@
 // formulario (a mesma busca do Enter do leitor USB). A imagem e processada so no aparelho, pelo zxing-wasm servido pelo
 // proprio sistema: nada de imagem vai ao servidor e nada e guardado. Uma leitura fecha a camera, entao um produto
 // parado na frente dela nao e somado varias vezes. Sem codigo inline (CSP, T-12).
+import { enderecoDaOrdem } from './etiqueta.js';
+
 const FORMATOS = ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128'];
 // Modo IMEI (data-camera-tipo="imei", so em celular e tablet): a caixa tem varios codigos (EAN do produto, serie, IMEI 1
 // e 2). Le varios por quadro e aceita so 15 digitos com o digito verificador (Luhn) certo; o resto e ignorado.
@@ -90,7 +92,7 @@ function montarDialogo() {
     video.muted = true;
     document.body.append(dialogo);
 
-    return { dialogo, video, status, lanterna, trocar, fechar };
+    return { dialogo, video, status, lanterna, trocar, fechar, dica };
 }
 
 function mensagemDeErro(erro) {
@@ -158,15 +160,16 @@ async function lerQuadros(s) {
                 tela.width = Math.round(lx * escala);
                 tela.height = Math.round(ly * escala);
                 ctx.drawImage(v, (v.videoWidth - lx) / 2, (v.videoHeight - ly) / 2, lx, ly, 0, 0, tela.width, tela.height);
-                const opcoes = s.imei ? { formats: FORMATOS_IMEI, maxNumberOfSymbols: MAX_SIMBOLOS_IMEI } : { formats: FORMATOS, maxNumberOfSymbols: 1 };
+                const opcoes = s.imei ? { formats: FORMATOS_IMEI, maxNumberOfSymbols: MAX_SIMBOLOS_IMEI } : { formats: s.etiqueta ? ['QRCode'] : FORMATOS, maxNumberOfSymbols: 1 };
                 const achados = await leitor.readBarcodes(ctx.getImageData(0, 0, tela.width, tela.height), { ...opcoes, tryHarder: true });
                 const validos = achados.filter((r) => r.isValid && r.text).map((r) => r.text);
-                const texto = s.imei ? escolherImei(validos) : (validos[0] ?? null);
+                const texto = s.imei ? escolherImei(validos) : (s.etiqueta ? enderecoDaOrdem(validos[0] ?? '') : validos[0] ?? null);
                 if (texto && !s.parar) {
                     navigator.vibrate?.(60);
-                    const { campo, enviar } = s;
+                    const { campo, enviar, etiqueta } = s;
                     encerrar();
-                    preencher(campo, texto, enviar);
+                    if (etiqueta) location.assign(texto);
+                    else preencher(campo, texto, enviar);
 
                     return;
                 }
@@ -212,9 +215,11 @@ async function configurarControles(s) {
 
 async function abrir(botao) {
     const campo = document.getElementById(botao.dataset.cameraPara ?? '');
-    if (!campo || sessao) return;
+    const etiqueta = botao.dataset.cameraTipo === 'etiqueta';
+    if ((!campo && !etiqueta) || sessao) return;
     const ui = montarDialogo();
-    sessao = { ui, botao, campo, enviar: botao.hasAttribute('data-camera-enviar'), imei: botao.dataset.cameraTipo === 'imei', parar: false, fluxo: null };
+    if (etiqueta) ui.dica.textContent = 'Aponte para o QR Code da etiqueta colada no aparelho.';
+    sessao = { ui, botao, campo, enviar: botao.hasAttribute('data-camera-enviar'), imei: botao.dataset.cameraTipo === 'imei', etiqueta, parar: false, fluxo: null };
     const s = sessao;
     ui.fechar.onclick = encerrar;
     ui.dialogo.addEventListener('close', encerrar);

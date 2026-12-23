@@ -9,9 +9,10 @@
     @endif
     @error('quote') <p class="erro" role="alert">{{ $message }}</p> @enderror
 
-    @if ($draftId !== null && $canDraft)
+    {{-- D-105: sem rascunho ainda, o formulario ja aparece; ele so e gravado ao salvar ou enviar. --}}
+    @if ($editing && $canDraft)
         <section class="cartao" aria-labelledby="titulo-rascunho">
-            <h2 id="titulo-rascunho">Rascunho</h2>
+            <h2 id="titulo-rascunho">{{ $draftId === null ? 'Novo orçamento' : 'Rascunho' }}</h2>
             <form wire:submit="save">
                 @foreach ($items as $i => $item)
                     <fieldset wire:key="item-{{ $i }}">
@@ -75,8 +76,6 @@
                 </div>
             </form>
         </section>
-    @elseif (! $hasOpen && $canDraft && $order->status === \App\Domain\ServiceOrders\Enums\ServiceOrderStatus::InDiagnosis)
-        <p><button type="button" class="principal" wire:click="createDraft"><x-icone nome="mais" />Criar rascunho de orçamento</button></p>
     @endif
 
     <section class="cartao" aria-labelledby="titulo-versoes">

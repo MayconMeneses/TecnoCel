@@ -35,5 +35,6 @@
     </form>
     <livewire:settings.store-logo-form />
     <livewire:settings.warranty-terms-form />
+    <livewire:settings.order-label-form />
     <livewire:settings.after-sales-toggle />
 </div>

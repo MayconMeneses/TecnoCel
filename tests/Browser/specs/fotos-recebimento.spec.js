@@ -41,10 +41,12 @@ for (const largura of [375, 1280]) {
         await page.getByLabel('Telefone com DDD').fill(`(85) 9${String(largura).padEnd(4, '3')}-${String(Date.now()).slice(-4)}`);
         await page.getByRole('button', { name: 'Cadastrar cliente' }).click();
         await page.getByRole('link', { name: 'Abrir ordem de serviço' }).click();
+        await page.getByRole('button', { name: 'Digitar marca e modelo' }).click();
         await page.getByLabel('Marca', { exact: true }).fill('Motorola');
         await page.getByLabel('Modelo', { exact: true }).fill('G54');
         await page.getByLabel('Defeito informado pelo cliente').fill('Tela trincada');
 
+        await page.getByText('Mais detalhes (opcional)').click();
         const campo = page.locator('[data-fotos-recebimento]');
         const miniaturas = campo.locator('img.miniatura');
         await expect(campo.getByLabel(/Adicionar foto \(0 de 4\)/)).toBeVisible();

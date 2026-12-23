@@ -39,6 +39,9 @@ final class Form extends Component
     #[Locked]
     public string $creationKey = '';
 
+    /** D-105: marca e modelo so aparecem quando a pessoa pede ou quando o aparelho nao esta na lista. */
+    public bool $typedDevice = false;
+
     public string $brand = '';
 
     public string $model = '';
@@ -110,6 +113,22 @@ final class Form extends Component
         $this->redirectRoute('ordens.show', ['order' => $os->public_id]);
     }
 
+    public function typeDevice(): void
+    {
+        $this->typedDevice = true;
+    }
+
+    /** Quem comecou a escrever continua vendo os campos, mesmo se limpar a pesquisa. */
+    public function updatedBrand(): void
+    {
+        $this->typedDevice = true;
+    }
+
+    public function updatedModel(): void
+    {
+        $this->typedDevice = true;
+    }
+
     /** Mudou para "nao informado" ou "desbloqueado": a senha digitada sai da tela na hora. */
     public function updatedLockStatus(): void
     {
@@ -137,15 +156,19 @@ final class Form extends Component
         return ['brand' => 'brand', 'model' => 'model', 'storage' => 'storage', 'imei' => 'imei'];
     }
 
-    public function render(): View
+    public function render(ListAssignableTechnicians $tecnicos): View
     {
         $c = Customer::query()->findOrFail($this->customerId);
         Gate::authorize('view', $c);
+        $lista = $this->quote->enabled ? $tecnicos->handle() : collect();
+        if ($lista->count() === 1) {
+            $this->quote->technicianId = (string) $lista->first()?->id;   // D-105: um tecnico so ja vem escolhido
+        }
 
         return view('livewire.service-orders.form', [
             'customer' => $c,
             'lockOptions' => LockAccessStatus::cases(),
-            'technicians' => $this->quote->enabled ? app(ListAssignableTechnicians::class)->handle() : collect(),
+            'technicians' => $lista,
             'picker' => $this->devicePicker(),
             'canAddPhotos' => auth()->user() instanceof User && $this->canAddPhotos(auth()->user()),
         ]);

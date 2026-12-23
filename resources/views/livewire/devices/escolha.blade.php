@@ -1,6 +1,10 @@
 {{-- D-61: escolha do aparelho. Tipo, pesquisa, marca e modelo (com listas para escolher ou digitar) e as capacidades
      do modelo escolhido. Parametros: $picker (PicksDevice::devicePicker), $campos (propriedades da tela), $ids (ids dos
-     campos de texto) e $prefixo (ids da escolha). --}}
+     campos de texto) e $prefixo (ids da escolha). $digitar (D-105, so na abertura da OS): falso esconde marca e modelo
+     ate a pessoa pedir; sem o parametro, os campos ficam sempre a vista. --}}
+@php($semModelo = $picker['searching'] && $picker['results'] === [] && $picker['suggestion'] === null)
+@php($mostrarCampos = ($digitar ?? true) || $semModelo || $errors->hasAny([$campos['brand'], $campos['model'], $campos['storage']]))
+@php($escolhido = trim($this->{$campos['brand']}.' '.$this->{$campos['model']}))
 <div class="escolha-aparelho" data-escolha-aparelho>
     <fieldset class="opcoes-grandes opcoes-linha">
         <legend>Tipo do aparelho</legend>
@@ -30,6 +34,7 @@
     @elseif ($picker['searching'])
         <p class="dica" role="status">Nenhum modelo na lista. Escreva a marca e o modelo abaixo: ele fica guardado para a próxima vez.</p>
     @endif
+    @if ($mostrarCampos)
     <div class="campos-linha">
         <p>
             <label for="{{ $ids['brand'] }}">Marca</label>
@@ -42,6 +47,12 @@
             @error($campos['model']) <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
     </div>
+    @else
+        @if ($escolhido !== '')
+            <p class="aviso sucesso" role="status" data-aparelho-escolhido>Aparelho: <strong>{{ $escolhido }}</strong></p>
+        @endif
+        <p><button type="button" class="suave" wire:click="typeDevice">{{ $escolhido === '' ? 'Digitar marca e modelo' : 'Corrigir marca e modelo' }}</button></p>
+    @endif
     <datalist id="{{ $prefixo }}-marcas">
         @foreach ($picker['brands'] as $marca)
             <option value="{{ $marca }}"></option>
@@ -60,7 +71,7 @@
             @endforeach
         </fieldset>
     @endif
-    @if ($picker['type']->value !== 'audio')
+    @if ($picker['type']->value !== 'audio' && ($mostrarCampos || $escolhido !== ''))
         <p>
             <label for="{{ $ids['storage'] }}">Armazenamento (opcional)</label>
             <input id="{{ $ids['storage'] }}" type="text" wire:model.live.debounce.400ms="{{ $campos['storage'] }}" autocomplete="off" maxlength="20" placeholder="{{ $picker['storages'] !== [] ? 'Outro, se não estiver acima' : 'Ex.: 128 GB' }}">

@@ -9,6 +9,9 @@
         @else
             <a class="botao" href="{{ route('ordens.index') }}"><x-icone nome="painel" />Ver em quadro</a>
         @endif
+        @if ($labels)
+            <button type="button" class="botao-camera" data-camera-para data-camera-tipo="etiqueta"><x-icone nome="camera" />Ler etiqueta</button>
+        @endif
     </div>
 
     {{-- D-77: preferencia guardada neste aparelho (aviso-entrega.js). --}}

@@ -25,6 +25,7 @@ test('abrir OS no celular com orcamento aprovado no balcao', async ({ page }) =>
 
     // So o essencial aparece; os opcionais ficam recolhidos.
     await expect(page.getByLabel('IMEI (15 dígitos)')).toBeHidden();
+    await page.getByRole('button', { name: 'Digitar marca e modelo' }).click();
     await page.getByLabel('Marca', { exact: true }).fill('Samsung');
     await page.getByLabel('Modelo', { exact: true }).fill('A54');
     await page.getByLabel('Defeito informado pelo cliente').fill('Tela trincada');

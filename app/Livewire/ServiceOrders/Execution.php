@@ -33,11 +33,21 @@ final class Execution extends Component
 
     public string $reason = '';
 
+    /** D-105: acao que pede motivo e foi tocada; o campo do motivo so aparece para ela. */
+    public string $chosen = '';
+
     public function mount(int $orderId): void
     {
         $this->orderId = $orderId;
         $this->loadedVersion = $this->ordem()->version;
         $this->requestKey = bin2hex(random_bytes(16));
+    }
+
+    public function choose(string $action): void
+    {
+        $this->resetErrorBag();
+        $this->reason = '';
+        $this->chosen = $action;
     }
 
     public function run(string $action, RecordExecutionStep $passo): void
@@ -50,6 +60,7 @@ final class Execution extends Component
             return;
         }
         $this->ordem();
+        $this->chosen = ServiceOrderTransitions::for($acao)->reasonRequired ? $acao->value : '';
         try {
             $os = $passo->handle($this->ator(), $this->orderId, $acao, $this->reason, $this->loadedVersion, $this->requestKey);
         } catch (StaleServiceOrderException) {

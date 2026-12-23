@@ -27,5 +27,33 @@
             @endif
         </nav>
     @endif
-    <p><a class="botao" href="{{ route('clientes.novo') }}"><x-icone nome="mais" />Cadastrar novo cliente</a></p>
+    @if ($canCreate && ! $adding)
+        <p><button type="button" wire:click="startCustomer"><x-icone nome="mais" />Cliente novo</button></p>
+    @elseif ($canCreate)
+        {{-- D-105: so o necessario para abrir a ordem; endereco, WhatsApp e observacoes ficam no cadastro do cliente. --}}
+        <form wire:submit="createCustomer" class="cartao" data-cliente-novo>
+            <h2>Cliente novo</h2>
+            <p>
+                <label for="novo-nome">Nome</label>
+                <input id="novo-nome" type="text" wire:model="name" autocomplete="off" required maxlength="120">
+                @error('name') <span class="erro" role="alert">{{ $message }}</span> @enderror
+            </p>
+            <p>
+                <label for="novo-telefone">Telefone com DDD</label>
+                <input id="novo-telefone" type="tel" wire:model.live.debounce.500ms="phone" autocomplete="off" required maxlength="20">
+                @error('phone') <span class="erro" role="alert">{{ $message }}</span> @enderror
+            </p>
+            @if ($duplicates->isNotEmpty())
+                <div class="aviso" role="status">
+                    <p>Já existe cadastro com este telefone. Toque para abrir a ordem para esse cliente, ou continue mesmo assim.</p>
+                    <ul>
+                        @foreach ($duplicates as $d)
+                            <li wire:key="dup-{{ $d->id }}"><a href="{{ route('ordens.abrir', ['customer' => $d->public_id]) }}">{{ $d->name }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+            <button type="submit" class="principal" wire:loading.attr="disabled" wire:target="createCustomer"><x-icone nome="seta-dir" />Continuar para o aparelho</button>
+        </form>
+    @endif
 </div>

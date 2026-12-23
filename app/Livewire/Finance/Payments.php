@@ -10,6 +10,9 @@ use App\Domain\Finance\OrderBalanceCalculator;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\RecentPasswordRequiredException;
+use App\Domain\ServiceOrders\AvailableTransitions;
+use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
+use App\Domain\ServiceOrders\Enums\ServiceOrderTransition;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Support\Money\MoneyParser;
 use Illuminate\Contracts\View\View;
@@ -48,6 +51,7 @@ final class Payments extends Component
         $this->orderId = $orderId;
         $this->requestKey = bin2hex(random_bytes(16));
         Gate::authorize('viewAny', [Payment::class, $this->ordem()]);
+        $this->suggestAmount();
     }
 
     public function record(RecordPayment $receber): void
@@ -92,6 +96,9 @@ final class Payments extends Component
             'payments' => Payment::query()->with('recordedBy')->where('service_order_id', $os->id)->orderBy('occurred_at')->orderBy('id')->get(),
             'methods' => PaymentMethod::cases(),
             'canRecord' => Gate::allows('create', [Payment::class, $os]),
+            // D-105: com o aparelho pronto, o recebimento fica no quadro da entrega; aqui, so para receber antes.
+            'deliveryReceives' => $os->status === ServiceOrderStatus::ReadyForPickup
+                && AvailableTransitions::among($this->ator(), $os, [ServiceOrderTransition::RegisterDelivery]) !== [],
             // So para exibir o botao; a Action reautoriza pela Policy sobre o pagamento real.
             'canRefund' => $this->ator()->hasPermission(Permission::PaymentRefund),
         ]);
@@ -107,6 +114,15 @@ final class Payments extends Component
     {
         $this->requestKey = bin2hex(random_bytes(16));
         $this->feedback = $mensagem;
+        $this->suggestAmount();
+        $this->dispatch('payment-changed');
+    }
+
+    /** D-105: o valor ja vem com o que falta receber; a forma fica em branco, entao nada e registrado sem escolher. */
+    private function suggestAmount(): void
+    {
+        $os = $this->ordem();
+        $this->amount = Gate::allows('create', [Payment::class, $os]) ? $this->amountDue(OrderBalanceCalculator::for($os)) : '';
     }
 
     private function ator(): User

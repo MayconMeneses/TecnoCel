@@ -39,6 +39,7 @@ Parte do [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md). Padrões P1 a P4 e conven�
 | warranty_terms_version | integer | não | 1; sobe a cada edição do texto |
 | whatsapp_after_sales_enabled | boolean | não | **false** (D-09: só liga após confirmar custo) |
 | updated_at / updated_by_user_id | timestamptz / bigint | não / sim | now() / FK composta users |
+| order_label_size | varchar(8) | sim | D-104: tamanho da etiqueta da OS; nulo = desligada. CHECK em '40x25', '50x30', '60x40' |
 
 - **Chaves:** PK (store_id); UNIQUE (store_id, id) não se aplica (1:1).
 - **Numeração da OS:** `UPDATE store_settings SET next_service_order_number = next_service_order_number + 1 WHERE store_id = ctx RETURNING next_service_order_number - 1`, dentro da transação de criação da OS. A trava de linha serializa criações concorrentes e um rollback devolve o número (sem lacunas). OS-M01. PROVÁVEL. **Implementado (D-58):** colunas `last_service_order_number` e `service_order_number_year`; a primeira OS de cada ano recebe 1 e a reserva roda com `SELECT ... FOR UPDATE` na linha da loja.

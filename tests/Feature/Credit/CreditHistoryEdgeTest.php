@@ -40,7 +40,7 @@ it('OS no fiado quitada na propria OS sai de Em aberto e aparece em Pagos com a 
     $os = X::agir($admin, M::aprovada($admin), T::CompleteService);
     F::em(F::LOJA_A, function () use ($admin, $os): void {
         $this->actingAs($admin);
-        Livewire::test(Delivery::class, ['orderId' => $os->id])->set('deliveredToName', 'Maria da Silva')->set('credit', true)
+        Livewire::test(Delivery::class, ['orderId' => $os->id])->set('receive', 'later')->set('deliveredToName', 'Maria da Silva')->set('credit', true)
             ->call('deliver')->assertHasNoErrors();
     });
     F::em(F::LOJA_A, fn () => app(RecordPayment::class)->handle($admin, $os->id, 'pix', '550,00', bin2hex(random_bytes(16))));
@@ -60,7 +60,7 @@ it('abatimento na OS do fiado aparece no historico com o motivo; OS quitada so p
         $os = X::agir($admin, M::aprovada($admin), T::CompleteService);
         F::em(F::LOJA_A, function () use ($admin, $os): void {
             $this->actingAs($admin);
-            Livewire::test(Delivery::class, ['orderId' => $os->id])->set('deliveredToName', 'Maria da Silva')->set('credit', true)
+            Livewire::test(Delivery::class, ['orderId' => $os->id])->set('receive', 'later')->set('deliveredToName', 'Maria da Silva')->set('credit', true)
                 ->call('deliver')->assertHasNoErrors();
         });
 
@@ -89,7 +89,7 @@ it('abatimento na OS do fiado aparece no historico com o motivo; OS quitada so p
     $antes = X::agir($admin, $antes, T::CompleteService);
     F::em(F::LOJA_A, function () use ($admin, $antes): void {
         $this->actingAs($admin);
-        Livewire::test(Delivery::class, ['orderId' => $antes->id])->set('deliveredToName', 'Maria da Silva')->set('credit', true)
+        Livewire::test(Delivery::class, ['orderId' => $antes->id])->set('receive', 'later')->set('deliveredToName', 'Maria da Silva')->set('credit', true)
             ->call('deliver')->assertHasNoErrors();
     });
     $eventosAntes = $historico($linha($antes, CreditLedger::OPEN));

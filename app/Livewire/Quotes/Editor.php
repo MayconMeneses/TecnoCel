@@ -3,15 +3,15 @@
 namespace App\Livewire\Quotes;
 
 use App\Domain\Identity\Models\User;
-use App\Domain\Quotes\Actions\CreateQuoteDraft;
 use App\Domain\Quotes\Actions\ReviseQuote;
-use App\Domain\Quotes\Actions\SubmitQuote;
-use App\Domain\Quotes\Actions\UpdateQuoteDraft;
+use App\Domain\Quotes\Actions\SaveAndSubmitQuote;
+use App\Domain\Quotes\Actions\SaveQuoteDraft;
 use App\Domain\Quotes\Data\QuoteDraftData;
 use App\Domain\Quotes\Data\QuoteTotals;
 use App\Domain\Quotes\Enums\QuoteStatus;
 use App\Domain\Quotes\Models\QuoteVersion;
 use App\Domain\Quotes\QuoteCalculator;
+use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
 use App\Domain\ServiceOrders\Exceptions\StaleServiceOrderException;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
 use App\Support\Money\Money;
@@ -62,11 +62,6 @@ final class Editor extends Component
         $this->carregarRascunho();
     }
 
-    public function createDraft(CreateQuoteDraft $criar): void
-    {
-        $this->executar(fn (User $u) => $criar->handle($u, $this->orderId), 'Rascunho criado.');
-    }
-
     public function addItem(): void
     {
         if (count($this->items) < QuoteDraftData::MAX_ITEMS) {
@@ -80,16 +75,15 @@ final class Editor extends Component
         $this->items = array_values($this->items);
     }
 
-    public function save(UpdateQuoteDraft $salvar): void
+    public function save(SaveQuoteDraft $salvar): void
     {
-        $this->executar(fn (User $u) => $salvar->handle($u, $this->rascunhoId(), $this->dados()), 'Rascunho salvo.');
+        $this->executar(fn (User $u) => $salvar->handle($u, $this->orderId, $this->draftId, $this->dados()), 'Rascunho salvo.');
     }
 
-    public function send(UpdateQuoteDraft $salvar, SubmitQuote $enviar): void
+    public function send(SaveAndSubmitQuote $enviar): void
     {
-        $this->executar(function (User $u) use ($salvar, $enviar): void {
-            $salvar->handle($u, $this->rascunhoId(), $this->dados());
-            $enviar->handle($u, $this->rascunhoId(), $this->loadedVersion, $this->requestKey);
+        $this->executar(function (User $u) use ($enviar): void {
+            $enviar->handle($u, $this->orderId, $this->draftId, $this->dados(), $this->loadedVersion, $this->requestKey);
             $this->loadedVersion = $this->ordem()->version;
         }, 'Orçamento enviado.');
     }
@@ -108,16 +102,17 @@ final class Editor extends Component
         Gate::authorize('view', $os);
         $versoes = QuoteVersion::query()->with(['items', 'sentBy', 'decidedBy'])->where('service_order_id', $os->id)->orderByDesc('number')->get();
         $ator = auth()->user();
+        $editando = $this->draftId !== null || $this->podeComecar($os);
 
         return view('livewire.quotes.editor', [
             'order' => $os,
             'versions' => $versoes,
-            'preview' => $this->draftId === null ? null : $this->previa(),
+            'preview' => $editando ? $this->previa() : null,
+            'editing' => $editando,
             'canDraft' => $ator instanceof User && $ator->can('quote.draft'),
             'canSend' => $ator instanceof User && $ator->can('quote.send'),
             'canRevise' => $ator instanceof User && $ator->can('quote.revise'),
             'canDecide' => $ator instanceof User && $ator->can('quote.record_decision'),
-            'hasOpen' => $versoes->contains(fn (QuoteVersion $v): bool => in_array($v->status, [QuoteStatus::Draft, QuoteStatus::Sent], true)),
         ]);
     }
 
@@ -126,9 +121,25 @@ final class Editor extends Component
         return ServiceOrder::query()->findOrFail($this->orderId);
     }
 
-    private function rascunhoId(): int
+    /** D-105: a tela ja abre pronta para preencher; nada e gravado ate salvar ou enviar. */
+    private function podeComecar(ServiceOrder $os): bool
     {
-        return $this->draftId ?? throw ValidationException::withMessages(['quote' => 'Crie o rascunho do orçamento primeiro.']);
+        $ator = auth()->user();
+
+        return $ator instanceof User && $ator->can('quote.draft') && $os->status === ServiceOrderStatus::InDiagnosis
+            && ! QuoteVersion::query()->where('service_order_id', $os->id)->whereIn('status', [QuoteStatus::Draft->value, QuoteStatus::Sent->value])->exists();
+    }
+
+    /** Primeiro orcamento da OS: o item ja vem com o "Serviço a realizar" do diagnostico, em uma linha. */
+    private function sugerirItem(): void
+    {
+        $os = $this->ordem();
+        if ($this->draftId !== null || ! $this->podeComecar($os)) {
+            return;
+        }
+        $primeiro = ! QuoteVersion::query()->where('service_order_id', $os->id)->exists();
+        $servico = $primeiro ? mb_substr(trim((string) preg_replace('/\s+/u', ' ', $os->planned_service ?? '')), 0, 200) : '';
+        $this->items = [['kind' => 'service', 'description' => $servico, 'quantity' => '1', 'unitPrice' => '']];
     }
 
     private function dados(): QuoteDraftData
@@ -151,6 +162,7 @@ final class Editor extends Component
     {
         $ator = auth()->user();
         abort_unless($ator instanceof User, 403);
+        $this->resetErrorBag();
         try {
             $acao($ator);
         } catch (StaleServiceOrderException) {
@@ -179,6 +191,7 @@ final class Editor extends Component
             default => ['none', ''],
         };
         $this->notes = $rascunho->notes ?? '';
+        $this->sugerirItem();
     }
 
     /** Valor no formato digitado pelo usuario (pt-BR, virgula decimal), o mesmo que o parser aceita de volta. */

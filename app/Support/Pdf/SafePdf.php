@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\File;
  */
 final class SafePdf
 {
-    public static function render(string $html): string
+    /** @param  string|array<int, int|float>  $papel  nome do papel ou [0, 0, largura, altura] em pontos (etiqueta, D-104) */
+    public static function render(string $html, string|array $papel = 'A4'): string
     {
         $pasta = storage_path('app/dompdf');
         File::ensureDirectoryExists($pasta);
@@ -27,7 +28,7 @@ final class SafePdf
         $opcoes->setDefaultFont('DejaVu Sans');
         $pdf = new Dompdf($opcoes);
         $pdf->loadHtml($html, 'UTF-8');
-        $pdf->setPaper('A4');
+        $pdf->setPaper($papel);
         $pdf->render();
 
         return (string) $pdf->output();

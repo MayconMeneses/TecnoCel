@@ -78,7 +78,9 @@ Marcas: CONFIRMADO = evidência direta. PROVÁVEL = sem fonte consultada na data
   - D-90 (2026-12-20): marca nova do Tecnocel no login, no código de 2 fatores e na troca de senha (imagem em tela inteira e cartão), abertura "circuito ligando" na primeira tela depois de entrar, favicon e topo sem logo com o símbolo novo. Testado localmente; sem commit.
   - Entrada e 404 (2026-12-22): o endereço inicial leva ao login (ou ao painel, para quem já entrou), o nome do produto aparece uma vez só no título e endereço inexistente mostra página 404 em português com a marca.
   - D-99 a D-102 (2026-12-22): link para o cliente acompanhar a OS, peça do estoque no custo da OS, comprovante de entrada com assinatura na tela, menu recolhido no celular, "Estoque" no menu e logo livre do botão de tema. Implementado, testado e publicado na versão 6d81dd6 em 2026-12-23 (EV-D99). Três migrations novas.
-  - D-103 (2026-12-23): abertura da marca também ao abrir o aplicativo instalado com a sessão ativa. Implementado e testado (EV-D103).
+  - D-103 (2026-12-23): abertura da marca também ao abrir o aplicativo instalado com a sessão ativa. Implementado, testado e publicado na versão 3e0c181 (EV-D103).
+  - D-104 (2026-12-23): etiqueta com QR Code para o aparelho, desligada por padrão. Implementado; não publicado.
+  - D-105 (2026-12-23): OS com menos campos à vista e menos passos. Implementado; não publicado.
   - D-98 (2026-12-22): até 4 fotos opcionais do aparelho recebido já na abertura da OS; implementado, testado e publicado na versão d6aed1f (EV-D98).
   - D-77 (2026-12-10): entrega com dia e hora na OS e aviso no topo das telas 60 minutos antes, com opção de som.
   - D-78 (2026-12-10): estorno de recebimento de fiado e os dez itens médios da auditoria (EV-AUDITORIA-G2).

@@ -112,6 +112,9 @@ Convenções:
 | D-100 | Peça usada no conserto sai do estoque | DECIDIDO |
 | D-101 | Comprovante de entrada com assinatura na tela | DECIDIDO |
 | D-102 | Menu recolhido no celular, "Estoque" no menu e logo livre | DECIDIDO |
+| D-103 | Abertura da marca também ao abrir o aplicativo instalado | DECIDIDO |
+| D-104 | Etiqueta com QR Code para o aparelho, opcional | DECIDIDO |
+| D-105 | OS com menos campos à vista e menos passos | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -1030,3 +1033,21 @@ Modelo para nova entrada:
 - **Regra:** no aplicativo instalado (celular ou computador), abrir pelo ícone já logado mostra a mesma abertura, com as mesmas regras (toque ou tecla pula, "reduzir movimento" respeitado). Navegar e atualizar dentro dele não repetem. Depois do login, segue a D-90. No navegador comum nada muda. O usuário Suporte não vê.
 - **Limite:** se o celular só traz de volta o aplicativo que ficou aberto em segundo plano, a página não é carregada de novo e a abertura não aparece.
 - **Como:** `public/js/abertura-app.js`, carregado no começo do body, usa um molde já presente na página.
+
+## D-104 — Etiqueta com QR Code para o aparelho, opcional
+
+- **Status / data:** DECIDIDO, 2026-12-23 (dono: "pode colocar no sistema e colocar como opcional"). Altera a D-50, que deixava etiquetas de fora, só para a etiqueta da OS.
+- **Regra:** começa desligada. O administrador liga em "Dados da loja" e escolhe o tamanho (40 × 25, 50 × 30 ou 60 × 40 mm), confirmando a senha. Ligada, a OS ainda não entregue mostra "Etiqueta do aparelho" para imprimir.
+- **Conteúdo:** número da ordem, aparelho e QR. Sem nome, telefone nem defeito, porque a etiqueta fica à vista. O QR leva à tela da OS, que exige login na mesma loja.
+- **Leitura:** em Ordens de serviço, "Ler etiqueta" abre a câmera e vai para a ordem. Só aceita endereço do próprio sistema.
+- **Quem imprime:** a mesma regra do comprovante de entrada (D-101).
+
+## D-105 — OS com menos campos à vista e menos passos
+
+- **Status / data:** DECIDIDO, 2026-12-23 (dono: "acho que tem muita coisa para ser escrita para iniciar um reparo" e, sobre a lista proposta, "pode fazer 1, 2 e 3"). Altera a D-39 (abertura), a D-61 (marca e modelo, só na abertura da OS), a D-77 e a D-98 (entrega combinada e fotos passam a ficar recolhidas) e a D-72 (fiado no mesmo quadro).
+- **Já vem preenchido, e pode ser trocado:** valor do pagamento com o que falta receber; quem retirou e quem aprovou com o nome do cliente; peça disponível na aprovação; técnico, quando a loja só tem um; primeiro item do orçamento com o "Serviço a realizar".
+- **Continua sem sugestão:** a forma de pagamento e o canal da aprovação. Sem escolher, nada é gravado.
+- **Aparece quando precisa:** marca e modelo (pela pesquisa, ou ao tocar em "Digitar marca e modelo"); fotos e entrega combinada, em "Mais detalhes"; motivo, só na ação que exige motivo. A senha de desbloqueio segue à vista (D-76).
+- **Menos passos:** cliente novo com nome e telefone na própria abertura; orçamento já aberto para preencher, gravado só ao salvar ou enviar; pagamento e entrega no mesmo quadro.
+- **Receber e entregar:** gravados juntos ou nenhum dos dois. Entregar sem receber é escolha explícita. Receber antes da entrega continua possível.
+- **Não muda:** permissões, estados da OS, obrigatoriedade no servidor e regras de dinheiro.

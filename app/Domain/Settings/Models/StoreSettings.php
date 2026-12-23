@@ -2,6 +2,7 @@
 
 namespace App\Domain\Settings\Models;
 
+use App\Domain\ServiceOrders\Labels\LabelSize;
 use App\Support\Tenancy\BelongsToStore;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $warranty_terms_text
  * @property int $warranty_terms_version
  * @property bool $whatsapp_after_sales_enabled
+ * @property ?LabelSize $order_label_size
  * @property ?string $pix_key
  * @property ?string $pix_merchant_name
  * @property ?string $pix_merchant_city
@@ -43,6 +45,6 @@ final class StoreSettings extends Model
     /** @return array<string, mixed> */
     protected function casts(): array
     {
-        return ['whatsapp_after_sales_enabled' => 'boolean'];
+        return ['whatsapp_after_sales_enabled' => 'boolean', 'order_label_size' => LabelSize::class];
     }
 }

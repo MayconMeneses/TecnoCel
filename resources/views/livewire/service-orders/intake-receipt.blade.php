@@ -11,6 +11,9 @@
                 <p data-assinado>Assinado por <strong>{{ $signed->signer_name }}</strong> em {{ $signed->signed_at->timezone('America/Fortaleza')->format('d/m/Y H:i') }}.</p>
             @endif
             <x-imprimir-termo :url="$url" nome="Comprovante de entrada" arquivo="comprovante-de-entrada.pdf" data-comprovante-imprimir />
+            @if ($labelUrl !== null)
+                <x-imprimir-termo :url="$labelUrl" nome="Etiqueta do aparelho" arquivo="etiqueta.pdf" data-etiqueta-imprimir />
+            @endif
             @if ($canSign)
                 <details class="mais-detalhes" wire:ignore.self>
                     <summary>Colher a assinatura do cliente na tela</summary>
