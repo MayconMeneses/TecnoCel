@@ -12,6 +12,7 @@ use App\Support\Tenancy\StoreContext;
 use App\Support\Tenancy\StoreStatusGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -19,13 +20,16 @@ use Illuminate\Support\Facades\Gate;
  * o e-mail do administrador e a volta para /mensalidade) e manda o navegador para ele. A rota fica fora da transacao
  * da loja (chamada HTTP nunca dentro dela): usuario, permissao, MFA e troca de senha sao conferidos aqui, num contexto
  * curto, antes da chamada. So segue para endereco https do Mercado Pago.
+ *
+ * A ida e por uma pagina curta, e nao por redirecionamento: a CSP (form-action 'self') vale tambem para o destino do
+ * redirecionamento de um formulario, e o navegador barrava a saida sem avisar.
  */
 final class BillingCheckoutController
 {
     private const FALHA = 'Não foi possível abrir o pagamento agora. Tente de novo em alguns minutos.';
 
     public function __invoke(Request $request, StoreContext $contexto, StoreStatusGuard $lojas, BillingStatus $cobranca,
-        SupportLinkLookup $ligacoes, MasterApiGateway $master): RedirectResponse
+        SupportLinkLookup $ligacoes, MasterApiGateway $master): RedirectResponse|Response
     {
         $loja = $request->session()->get(SetStoreContext::SESSION_KEY);
         if (! is_int($loja) || $loja < 1 || ! $lojas->isActive($loja)) {
@@ -58,7 +62,7 @@ final class BillingCheckoutController
         ]);
         $link = $resposta->ok() ? ($resposta->data['checkoutUrl'] ?? null) : null;
         if (is_string($link) && self::doMercadoPago($link)) {
-            return redirect()->away($link);
+            return response()->view('billing.abrindo', ['link' => $link])->header('Cache-Control', 'no-store, private');
         }
         if ($resposta->ok() && ($resposta->data['applied'] ?? null) === true) {
             return redirect()->route('mensalidade')->with('status', 'A mensalidade já está em dia: não há nada para pagar agora.');

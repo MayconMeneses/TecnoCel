@@ -3,6 +3,8 @@
 use App\Domain\Identity\Enums\Role;
 use App\Domain\Identity\Models\User;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\AuthFixture as A;
 use Tests\Support\BillingFixture as B;
 use Tests\Support\RoleFixture;
@@ -48,6 +50,15 @@ it('faixa de atraso so para quem paga; faixa de bloqueio para todos', function (
     $this->get('/ordens')->assertOk()->assertSee('Loja bloqueada por falta de pagamento')->assertDontSee('Ver sua mensalidade');
 });
 
+/** O navegador barra o redirecionamento de formulario para outro site (CSP form-action): a ida tem de ser por uma pagina 200. */
+/** @param TestResponse<Response> $resposta */
+function abreOMercadoPago(TestResponse $resposta, string $link): void
+{
+    $resposta->assertOk()->assertHeaderMissing('Location')
+        ->assertSee('<meta http-equiv="refresh" content="0;url='.e($link).'">', false)->assertSee('href="'.e($link).'" data-abrir-pagamento', false);
+    expect((string) $resposta->headers->get('Content-Security-Policy'))->toContain("form-action 'self';");
+}
+
 it('pagar: pede o link ao Master com plano, e-mail e volta, fora de transacao, e segue para o Mercado Pago', function () {
     [$loja, $admin] = lojaDaMensalidade();
     B::bloquear($loja['store']);
@@ -55,7 +66,7 @@ it('pagar: pede o link ao Master com plano, e-mail e volta, fora de transacao, e
     S::master(['billing.changePlan' => fn () => ['checkoutUrl' => 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=x']], $chamadas);
     config(['app.url' => 'https://tecnocel.teste.local']);
 
-    $this->post('/mensalidade/pagar')->assertRedirect('https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=x');
+    abreOMercadoPago($this->post('/mensalidade/pagar'), 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=x');
 
     expect($chamadas)->toHaveCount(1)->and($chamadas[0][0])->toBe('billing.changePlan')
         ->and($chamadas[0][1])->toBe(['planKey' => 'tecnocel_mensal', 'payerEmail' => $admin->email, 'backUrl' => 'https://tecnocel.teste.local/mensalidade'])
@@ -71,7 +82,7 @@ it('pagar: o limite de tentativas e so do botao; relatos de CSP do mesmo IP nao 
     for ($i = 0; $i < 7; $i++) {
         $this->postJson('/csp-report', ['csp-report' => ['violated-directive' => 'style-src-elem']]);
     }
-    $this->post('/mensalidade/pagar')->assertRedirect('https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=y');
+    abreOMercadoPago($this->post('/mensalidade/pagar'), 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=y');
     expect($chamadas)->toHaveCount(1);
 });
 

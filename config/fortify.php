@@ -117,6 +117,8 @@ return [
     'limiters' => [
         'login' => 'login',
         'two-factor' => 'two-factor',
+        // Contagem propria: sem o nome no fim, o limite seria dividido com outros envios (ex.: relatos de CSP).
+        'confirm-password' => '6,1,confirmar-senha',
     ],
 
     /*

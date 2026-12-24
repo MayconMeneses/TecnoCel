@@ -67,11 +67,11 @@ composer audit e npm audit sem advisories na mesma data.
 | GHSA-6rv8-qj5v-p8ch, GHSA-v5ch-g375-82r6 | URL assinada temporária | — | 13.41.0 | PROVÁVEL (E6; a API não os listou) |
 | PKSA-nbbk-znnv-3y2b (CVE-2026-142611) | média: validação contornada com chave de array vazia (2026-12-03) | <12.73.0, >=13.0.0 <13.43.0 | 13.43.0 | CONFIRMADO (`composer audit`) |
 
-**Versão mínima segura: laravel/framework >= 13.43.0**; atual 13.46.0 (T-19, 2026-12-10, com o Guzzle 8.6.5).
+**Versão mínima segura: laravel/framework >= 13.43.0**; atual 13.46.0 (T-19, 2026-12-10); Guzzle 8.8.1 desde 2026-12-23 (T-25).
 
 ### Dependências de passkey (laravel/passkeys)
 
-Avisos de 2026-12-04 e 05 (`composer audit`, CONFIRMADO): `spomky-labs/pki-framework` <1.6.4 (13 avisos), `spomky-labs/cbor-php` <3.4.3 (1) e `web-auth/webauthn-lib` >=5.3.14 <5.3.18 (1). Atual: 1.6.4, 3.5.0 e 5.3.18 (T-17, 2026-12-07). Passkeys desligadas no Fortify (T-06).
+Avisos de 2026-12-04 e 05 (`composer audit`, CONFIRMADO): `spomky-labs/pki-framework` <1.6.4 (13 avisos), `spomky-labs/cbor-php` <3.4.3 (1) e `web-auth/webauthn-lib` >=5.3.14 <5.3.18 (1). Atual: 1.6.5, 3.5.0 e 5.3.18 (T-17; o primeiro subiu em 2026-12-23, T-25). Passkeys desligadas no Fortify (T-06).
 
 ### nesbot/carbon
 
@@ -89,7 +89,11 @@ Avisos de 2026-12-10 (`composer audit`, CONFIRMADO): CVE-2026-141398 e CVE-2026-
 Todos CONFIRMADOS. **Versão mínima segura: livewire/livewire >= 4.4.8.** O histórico mostra falhas frequentes: manter atualizado e rodar composer audit no CI.
 
 ### laravel/fortify
-Só GHSA-6w4v-qr4m-97gg (alta, 2022), afeta <1.11.1. Mínima: >= 1.42.0. CONFIRMADO.
+Só GHSA-6w4v-qr4m-97gg (alta, 2022), afeta <1.11.1. CONFIRMADO.
+Avisos vistos em 2026-12-23 (`composer audit`, CONFIRMADO): PKSA-xnd2-hds3-4npr (média, <1.44.0) e PKSA-z1cq-bhzt-f8td (baixa, <1.45.0). **Mínima segura: 1.45.0**, em uso (T-25).
+
+### Symfony, Guzzle, commonmark e phpdotenv
+Avisos vistos em 2026-12-23: mínimas seguras na linha usada são Symfony 8.1.15, Guzzle 8.8.1, commonmark 2.11.1 e phpdotenv 5.8.1. Em uso (T-25); `composer audit` sem avisos na mesma data.
 
 ### alpinejs (npm)
 Nenhum advisory retornado. CONFIRMADO na consulta; ausência na base não prova ausência de falhas.

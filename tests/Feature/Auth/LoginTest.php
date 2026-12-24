@@ -131,3 +131,16 @@ it('nao existe cadastro publico nem redefinicao de senha por e-mail', function (
     $this->get('/forgot-password')->assertNotFound();
     $this->get('/email/verify')->assertNotFound();
 });
+
+it('confirmar a senha: 6 tentativas por minuto, sem dividir a contagem com outros envios', function () {
+    $user = A::usuario();
+    $this->withSession(A::sessaoDe($user))->actingAs(A::recarregar($user));
+    for ($i = 0; $i < 8; $i++) {
+        $this->postJson('/csp-report', ['csp-report' => ['violated-directive' => 'img-src']]);
+    }
+
+    for ($i = 0; $i < 6; $i++) {
+        $this->post('/user/confirm-password', ['password' => 'senha-errada-xyz'])->assertSessionHasErrors('password');
+    }
+    $this->post('/user/confirm-password', ['password' => A::SENHA])->assertStatus(429);
+});

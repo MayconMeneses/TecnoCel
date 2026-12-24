@@ -28,6 +28,7 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 | T-22 | Mensalidade: bloqueio da loja por lista fechada, leitura pela conexão da plataforma e pagamento fora da transação (fase 5) | DECIDIDO |
 | T-23 | Exclusão de loja: função única no banco para o papel da plataforma | DECIDIDO |
 | T-24 | E-mail de login liberado: gatilho no banco e escolha da loja no servidor | DECIDIDO |
+| T-25 | Avisos de segurança de dezembro: 14 bibliotecas, Symfony 8.1.15 e Fortify 1.45.0 | DECIDIDO |
 
 ## T-01 — Dinheiro: classe Money em centavos
 
@@ -296,3 +297,13 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Decisão:** `login_email_releases` (loja, e-mail) é gravada só pelo `tecnocel_platform`. O gatilho `app_private.check_login_email` (`SECURITY DEFINER`, sem EXECUTE para ninguém) substitui a unicidade global: recusa e-mail que exista em outra loja sem liberação, com trava por e-mail contra dois cadastros ao mesmo tempo. O erro mantém o nome `users_email_unique`.
 - **Login:** `find_login_by_email` devolve uma linha por loja ativa; a senha é conferida em cada uma, no contexto dela. As opções ficam na sessão por 5 minutos, valem uma vez e só contêm lojas em que a senha conferiu.
 - **Funções `SECURITY DEFINER`:** passam de três para cinco, listadas por nome em `RlsCatalogTest`.
+
+## T-25 — Avisos de segurança de dezembro: 14 bibliotecas, Symfony 8.1.15 e Fortify 1.45.0
+
+- **Motivo:** o `composer audit` de 2026-12-23 reprovou 12 bibliotecas, com vários avisos de nível alto. Pedido do dono no mesmo dia.
+- **O que mudou no `composer.lock`:** `guzzlehttp/guzzle` 8.8.1, `guzzlehttp/psr7` 3.6.2, `laravel/fortify` 1.45.0, `laravel/passkeys` 0.3.1, `league/commonmark` 2.11.2, `spomky-labs/pki-framework` 1.6.5, `vlucas/phpdotenv` 5.8.1 e, em 8.1.15, `error-handler`, `http-foundation`, `http-kernel`, `mailer`, `mime`, `routing` e `serializer` do Symfony. `psr7` e `passkeys` subiram só por exigência do Guzzle e do Fortify. Nenhum pacote entrou ou saiu. A linha 8.2 do Symfony foi evitada: a 8.1.15 já corrige.
+- **O que atinge o Tecnocel, lendo o uso no código (PROVÁVEL; nenhum ataque foi reproduzido):** envio de arquivo (`FileBag`, CVE-2026-149603), porque o sistema recebe fotos; IP informado pelo proxy (CVE-2026-149602 e 149622), usado nos limites de tentativa; tempo de resposta e limite do login no Fortify, já cobertos em parte pelo hash falso e pelos limites próprios.
+- **O que não é usado:** cache HTTP e assinatura de endereço do Symfony, Serializer, sessão em PDO ou Sodium do Symfony, envio de e-mail (`MAIL_MAILER=log`), Markdown e passkeys. O Guzzle só chama o Master e o WhatsApp.
+- **Mudanças de comportamento do Fortify:** login recusado leva pelo menos 0,2 s; o código de duas etapas não vale de novo, nem um anterior a ele; confirmar a senha passa a ter limite de 6 tentativas por minuto. Em `config/fortify.php` esse limite ganhou contagem própria, para não ser dividido com outros envios.
+- **Rollback:** voltar `composer.lock` e `config/fortify.php` do commit anterior e rodar `composer install`. Sem migração.
+- **Na publicação:** conferir a saída inteira do `composer install`. No ambiente local ele parou no meio, porque uma pasta de `vendor` pertencia ao root.
