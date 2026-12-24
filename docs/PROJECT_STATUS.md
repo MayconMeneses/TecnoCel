@@ -2,6 +2,7 @@
 
 ## Situação atual — 17/12/2026
 
+- 2026-12-23: **PUBLICADO na VPS** (versão 7a81041): 14 bibliotecas atualizadas pelos avisos de segurança (T-25), auditoria sem avisos; botão "Pagar no Mercado Pago" corrigido (o navegador barrava a ida ao pagamento). Nenhuma loja estava ligada à cobrança, então nenhum cliente foi afetado.
 - 2026-12-22: Administrador pode ser o técnico responsável (D-94); exclusão definitiva de loja pelo Master (D-95); mesmo e-mail em mais de uma loja só com liberação do Master, com escolha da loja no login (D-96). EV-D94 a EV-D96.
 - 2026-12-22: Logo pedida no primeiro acesso por loja, com exceção só da loja de apresentação (D-91); administrador exclui usuário (D-92); termo de garantia vai direto para a impressora e sugestões de pesquisa em lista (D-93). EV-D91 a EV-D93.
 - 2026-12-20: Docker Desktop de volta; testes de navegador rodaram pela primeira vez desde dezembro. Corrigidos: limite do botão de pagar a mensalidade (dividia contagem com os relatos de CSP), banco descartável dos testes sem o papel da plataforma e testes desatualizados pelas D-67, D-87 e D-90.
