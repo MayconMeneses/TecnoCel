@@ -21,7 +21,7 @@ sincronizar() {
     mkdir -p "$WORK"
     rsync -a --delete --exclude=/.git --exclude=/vendor --exclude=/node_modules --exclude=/storage/logs \
         --exclude=/storage/framework --exclude=/storage/app/dompdf --exclude=/bootstrap/cache --exclude=/tests/Browser/node_modules --exclude=/tests/Browser/out \
-        --exclude=/public/build \
+        --exclude=/public/build --exclude=/.*/worktrees \
         "$RAIZ/" "$WORK/"
     cd "$WORK"
     sed -i 's/\r$//' .env .env.db .env.owner

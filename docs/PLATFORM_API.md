@@ -18,7 +18,7 @@ que é novo. Mudança neste contrato exige atualizar os dois projetos e os teste
 
 - Query: `GET {SAAS_CORE_URL}/api/trpc/<procedure>?input=<JSON url-encoded>`. Mutation: `POST`, corpo é o JSON do input.
 - Sucesso: `{"result":{"data":...}}`. Erro: `{"error":{"message","code","data"}}` com HTTP 400, 401, 403, 404, 409 ou 429.
-- Tempo limite de 5 s, sem seguir redirecionamento, e **nunca dentro de transação do banco** (AGENTS.md §7).
+- Tempo limite de 5 s (20 s só em `billing.changePlan`, que espera o Mercado Pago), sem seguir redirecionamento, e **nunca dentro de transação do banco** (AGENTS.md §7).
 
 | Procedure | Quando | Uso no Tecnocel |
 | --- | --- | --- |
@@ -79,6 +79,14 @@ Limite de 10 pedidos por minuto. Duas barreiras: a assinatura e, desde 2026-12-2
 `404` a `/platform/*` (e `/index.php/platform/*`) para quem não vem da rede do Master. Ver `docs/DEPLOYMENT.md`, seção 6a.
 
 Campo opcional `allowSharedEmail: true` (D-96): libera, para a loja nova, um e-mail de login já usado em outra.
+
+Campo opcional `activation: true` (D-109): em vez de senha temporária, a resposta traz `activationToken` (43 caracteres), e
+`temporaryPassword` vem `null`. O Master monta `<TECNOCEL_URL>/ativar#token=<código>`, que vale 72 horas e uma vez. No reenvio,
+sai um código novo e o anterior deixa de valer; se o administrador já criou a senha pelo link, `activationToken` vem `null` e
+nada muda no acesso dele.
+
+Toda resposta `200` ou `201` traz `accessCreatedAt` (milissegundos): a criação real do acesso, igual em qualquer reenvio. O teste
+de 168 horas conta daí (D-106). O Master aceita a falta dos dois campos novos.
 
 #### 3.1.1 Exclusão de loja: `POST /platform/stores/delete` (D-95)
 

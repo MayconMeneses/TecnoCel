@@ -2,6 +2,7 @@
 
 namespace App\Support\Ui;
 
+use App\Domain\Finance\PeriodResultCalculator;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Listeners\MarkLoginOpening;
 use App\Domain\Identity\Models\User;
@@ -63,7 +64,7 @@ final class LayoutComposer
         return $pedido->attributes->get(MarkLoginOpening::SESSION_KEY) === true;
     }
 
-    /** @return array{bloqueada: bool, prazo: ?string, paga: bool}|null */
+    /** @return array{bloqueada: bool, cancelada: bool, prazo: ?string, paga: bool}|null */
     private static function cobranca(User $usuario): ?array
     {
         $r = app(BillingStatus::class)->summary($usuario->store_id);
@@ -72,12 +73,12 @@ final class LayoutComposer
         }
         $paga = $usuario->can(Permission::BillingView->value);
         $prazo = $r->billing_status === 'past_due' && is_string($r->grace_ends_at)
-            ? Carbon::parse($r->grace_ends_at)->setTimezone((string) config('app.timezone'))->format('d/m/Y') : null;
+            ? Carbon::parse($r->grace_ends_at)->setTimezone(PeriodResultCalculator::TIMEZONE)->format('d/m/Y') : null;
         if ($r->billing_blocked !== true && ($prazo === null || ! $paga)) {
             return null;
         }
 
-        return ['bloqueada' => $r->billing_blocked === true, 'prazo' => $prazo, 'paga' => $paga];
+        return ['bloqueada' => $r->billing_blocked === true, 'cancelada' => $r->billing_status === 'canceled', 'prazo' => $prazo, 'paga' => $paga];
     }
 
     /** Logomarca do produto (D-36): o primeiro de public/brand/logo.{svg,png,webp} que existir; sem arquivo, nada. */

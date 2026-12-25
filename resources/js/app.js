@@ -5,6 +5,7 @@ import './leitor-camera';
 import './aviso-entrega';
 import './suporte-entrar';
 import './suporte-admin';
+import './ativar';
 import './entrada';
 import './imprimir';
 import './copiar';

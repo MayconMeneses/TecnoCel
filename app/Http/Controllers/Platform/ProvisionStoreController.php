@@ -30,7 +30,8 @@ final class ProvisionStoreController extends Controller
         }
 
         return response()->json(
-            ['storeId' => $resultado->storeId, 'temporaryPassword' => $resultado->temporaryPassword],
+            ['storeId' => $resultado->storeId, 'temporaryPassword' => $resultado->temporaryPassword,
+                'activationToken' => $resultado->activationToken, 'accessCreatedAt' => $resultado->accessCreatedAt],
             $resultado->created ? 201 : 200,
             ['Cache-Control' => 'no-store'],
         );

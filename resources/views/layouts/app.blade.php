@@ -53,7 +53,7 @@
         <div class="faixa-cobranca {{ $cobrancaDoLayout['bloqueada'] ? 'faixa-cobranca-bloqueada' : '' }}" role="{{ $cobrancaDoLayout['bloqueada'] ? 'alert' : 'status' }}" data-faixa-cobranca>
             <p>
                 @if ($cobrancaDoLayout['bloqueada'])
-                    <strong>Loja bloqueada por falta de pagamento.</strong>
+                    <strong>{{ $cobrancaDoLayout['cancelada'] ? 'Mensalidade cancelada: loja bloqueada.' : 'Loja bloqueada por falta de pagamento.' }}</strong>
                     {{ $cobrancaDoLayout['paga'] ? 'As ordens de serviço continuam abertas só para consulta.' : 'As ordens de serviço continuam abertas só para consulta. Fale com o administrador da loja.' }}
                 @else
                     <strong>Mensalidade em atraso.</strong> Pague até {{ $cobrancaDoLayout['prazo'] }} para a loja não ser bloqueada.

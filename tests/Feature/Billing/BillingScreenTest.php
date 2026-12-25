@@ -2,6 +2,8 @@
 
 use App\Domain\Identity\Enums\Role;
 use App\Domain\Identity\Models\User;
+use App\Domain\Licensing\Gateways\MasterApiGateway;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,6 +37,26 @@ it('mostra valor, plano, vencimento e situacao do ultimo resumo; sem resumo, avi
 
     B::resumo($loja['store'], ['billing_status' => 'active', 'auto_billing' => true]);
     $this->get('/mensalidade')->assertOk()->assertSee('Em dia')->assertSee('Próxima cobrança')->assertDontSee('data-pagar', false);
+});
+
+it('no teste: diz que a primeira cobranca so vem no fim dele, na data de Fortaleza e nao na de Londres', function () {
+    [$loja] = lojaDaMensalidade();
+    // 23h30 do dia 30 em Fortaleza ja e dia 31 em UTC.
+    B::resumo($loja['store'], ['billing_status' => 'trial', 'billing_period_end' => '2026-12-31 02:30:00+00:00', 'billing_fetched_at' => '2026-12-24 01:15:00+00:00']);
+
+    $this->get('/mensalidade')->assertOk()->assertSee('A primeira cobrança só acontece no fim do teste, em 30/12/2026.')
+        ->assertSee('23/12/2026 22:15')->assertDontSee('31/12/2026')->assertDontSee('liberada em até 5 minutos');
+});
+
+it('cancelada com o mes pago: aberta ate o fim do periodo e sem cobranca antes; depois diz que foi cancelada (D-110)', function () {
+    [$loja] = lojaDaMensalidade();
+    B::resumo($loja['store'], ['billing_status' => 'cancel_at_period_end', 'billing_blocked' => false, 'auto_billing' => false, 'billing_period_end' => '2027-01-22 15:00:00+00:00']);
+    $this->get('/mensalidade')->assertOk()->assertSee('Cancela no fim do período')->assertSee('continua funcionando até 22/01/2027')
+        ->assertSee('Funciona até')->assertSee('no fim do período já pago, em 22/01/2027')->assertSee('data-pagar', false)->assertDontSee('bloqueada');
+
+    B::resumo($loja['store'], ['billing_status' => 'canceled', 'billing_blocked' => true, 'auto_billing' => false]);
+    $this->get('/mensalidade')->assertOk()->assertSee('A mensalidade foi cancelada')->assertSee('Mensalidade cancelada: loja bloqueada.')
+        ->assertSee('data-pagar', false)->assertDontSee('por falta de pagamento');
 });
 
 it('faixa de atraso so para quem paga; faixa de bloqueio para todos', function () {
@@ -71,6 +93,21 @@ it('pagar: pede o link ao Master com plano, e-mail e volta, fora de transacao, e
     expect($chamadas)->toHaveCount(1)->and($chamadas[0][0])->toBe('billing.changePlan')
         ->and($chamadas[0][1])->toBe(['planKey' => 'tecnocel_mensal', 'payerEmail' => $admin->email, 'backUrl' => 'https://tecnocel.teste.local/mensalidade'])
         ->and($chamadas[0][2])->toBe('Bearer '.$loja['key']);
+});
+
+it('pagar: espera ate 20 s pelo Mercado Pago; as outras chamadas ao Master seguem com 5 s', function () {
+    config(['tecnocel.master.url' => S::MASTER]);
+    $limites = [];
+    Http::fake(function (Request $req, array $opcoes) use (&$limites) {
+        $limites[] = [$opcoes['timeout'], $opcoes['connect_timeout']];
+
+        return Http::response(['result' => ['data' => ['applied' => true]]]);
+    });
+    $master = app(MasterApiGateway::class);
+    $master->mutation('chave', 'billing.changePlan', []);
+    $master->mutation('chave', 'support.end', []);
+
+    expect($limites)->toBe([[20, 5], [5, 5]]);
 });
 
 it('pagar: o limite de tentativas e so do botao; relatos de CSP do mesmo IP nao gastam (achado do teste de navegador)', function () {

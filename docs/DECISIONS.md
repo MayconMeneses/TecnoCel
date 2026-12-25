@@ -115,6 +115,8 @@ Convenções:
 | D-103 | Abertura da marca também ao abrir o aplicativo instalado | DECIDIDO |
 | D-104 | Etiqueta com QR Code para o aparelho, opcional | DECIDIDO |
 | D-105 | OS com menos campos à vista e menos passos | DECIDIDO |
+| D-106 | Site comercial, preço único e teste de 7 dias contado da criação do acesso | DECIDIDO |
+| D-107 | Interessados do site: chave só do dono, abandono em 2 h e guarda de 6 meses | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -1051,3 +1053,47 @@ Modelo para nova entrada:
 - **Menos passos:** cliente novo com nome e telefone na própria abertura; orçamento já aberto para preencher, gravado só ao salvar ou enviar; pagamento e entrega no mesmo quadro.
 - **Receber e entregar:** gravados juntos ou nenhum dos dois. Entregar sem receber é escolha explícita. Receber antes da entrega continua possível.
 - **Não muda:** permissões, estados da OS, obrigatoriedade no servidor e regras de dinheiro.
+
+## D-106 — Site comercial, preço único e teste contado da criação do acesso
+
+- **Status / data:** DECIDIDO, 2026-12-23 (prompt do dono "Site comercial do Tecnocel"). Em andamento: nada publicado.
+- **Escopo novo:** site de venda do Tecnocel, cadastro de interessados e painel só do dono. O site e os interessados ficam no Master; o Tecnocel não ganha cobrança, robô nem cadastro público.
+- **Preço:** um plano só, R$ 89,90 por mês, sem cupom nem desconto. Vale para as lojas vindas do site; o valor por loja (D-84, D-88) continua existindo.
+- **Teste:** 7 dias exatos (168 horas) a partir da criação do acesso do cliente. **Altera a D-86**, que contava do registro no Master. Reenviar, editar ou reiniciar não recomeça a contagem.
+- **Primeira cobrança:** nunca antes do fim do teste, mesmo que o cliente autorize o pagamento no primeiro dia. Atraso, bloqueio e mensalidade zero seguem como na D-86 e na D-88.
+- **Endereço e contato (dono, 2026-12-23):** mmsystem.tech/tecnocelComercial; e-mail, Instagram e LinkedIn do dono à vista no site. O cliente é avisado antes de mudança de preço.
+- **Interessados:** deixar os dados no site não cria loja. O dono aprova e converte à mão. Os dados são cifrados no navegador e só abrem no aparelho do dono; o servidor e o Telegram recebem apenas número aleatório, situação e hora.
+- **Limite declarado:** depois da conversão, os dados mínimos passam a existir no Master e na loja, como os de qualquer cliente.
+
+## D-107 — Interessados do site: chave só do dono e prazos
+
+- **Status / data:** DECIDIDO, 2026-12-23 (o dono pediu "da melhor forma como outros sites comerciais de lojas assim fazem"). Fica no Master e no site; nada publicado.
+- **Prazos:** 2 horas sem mudança viram abandono; 6 meses sem novidade apagam os dados; 7 dias quando a pessoa não deixou contato. Os três são configuráveis no servidor.
+- **Salvamento aos poucos:** avisado antes do primeiro campo. A autorização de contato é separada, opcional e vem desmarcada. O visitante apaga tudo pelo próprio formulário.
+- **Chave:** criada no aparelho do dono e protegida por uma frase. Só a parte pública vai ao servidor, e só depois de a cópia de segurança ser aberta com sucesso. Uma conta apenas abre a área, com sessão do Master e código do aplicativo.
+- **Risco aceito:** sem a frase ou sem uma cópia do arquivo, os interessados se perdem; não existe recuperação pelo servidor. Quem controlar o servidor pode trocar o código da página; a cifra protege o banco e as cópias, não substitui a segurança do servidor.
+
+## D-108 — Interessado vira cliente: aviso no Telegram, loja criada à mão e primeira cobrança depois do teste
+
+- **Status / data:** DECIDIDO, 2026-12-23 (prompt do dono "Site comercial do Tecnocel", itens 10 a 13). Fica no Master; nada publicado.
+- **Aviso:** usa o robô que o Master já tem. A mensagem leva só tipo, referência, situação e hora; nome, telefone, e-mail e loja nunca vão. Se o Telegram cair, o aviso espera numa fila e o cadastro não é afetado.
+- **Robô:** responde só ao dono, em conversa privada. Entrega um link de 10 minutos e uso único, que ainda exige login do Master, código do aplicativo e a frase da chave.
+- **Loja:** só depois de marcar "Contratou" e confirmar. Repetir não cria loja em dobro. Nada é enviado sozinho ao cliente: o dono copia o link e manda.
+- **Cobrança:** o cliente precisa autorizar o cartão; o Master não agenda cobrança sozinho. Autorizou durante o teste: a primeira cobrança fica para o fim das 168 horas. Autorizou depois: cobra na hora.
+- **Atraso:** cobrança recusada e depois aprovada numa nova tentativa tira a loja do atraso. Antes o pagamento era registrado e o atraso continuava. Corrigido só para o Tecnocel; o Comandiva não mudou.
+
+## D-109 — Link para o administrador criar a senha
+
+- **Status / data:** DECIDIDO, 2026-12-23 (mesmo prompt: "Não envie senha inicial em texto aberto pelo Telegram"). Vale para a loja que nasce de um interessado; o cadastro direto no Master segue com senha temporária.
+- **Regra:** vale 72 horas e uma vez. Gerar outro invalida o anterior. Depois de usado, um reenvio não troca a senha do cliente. O banco guarda só o resumo (hash) do código.
+- **Endereço:** `/ativar#token=...`. O código vai depois do "#", que não chega ao servidor nem aos registros, e sai da barra ao abrir.
+- **Depois da senha:** o login e as duas etapas do administrador continuam obrigatórios.
+- **Pagamento (correção):** o botão "Pagar no Mercado Pago" abre uma página curta que leva ao pagamento. O redirecionamento direto era barrado pelo navegador (CSP `form-action`), sem aviso. As datas da mensalidade passam a usar o horário de Fortaleza.
+
+## D-110 — Quem cancela com o mês pago usa até o fim do mês pago
+
+- **Status / data:** DECIDIDO pelo dono, 2026-12-25 ("Pode corrigir"). Ajusta a D-86, que bloqueava na hora toda assinatura cancelada.
+- **Regra:** se a loja em dia cancela direto no Mercado Pago, segue aberta até o fim do período já pago e só então é bloqueada, igual ao cancelamento registrado pelo Master. Vale só para o Tecnocel; o Comandiva não muda.
+- **Sem mês grátis:** só conta pagamento aprovado e não devolvido. Se o período virou sem pagamento novo, vale um mês (30 dias) depois do último pagamento. Sem pagamento que cubra o dia, ou em atraso, a mensalidade encerra na hora, como antes.
+- **Voltar a assinar antes do fim:** não bloqueia enquanto o cartão não é autorizado, e a nova cobrança só acontece no fim do período já pago.
+- **Tela:** "Sua mensalidade" diz até quando a loja funciona. Depois do fim, a tela e a faixa do topo dizem que a mensalidade foi cancelada, e não "falta de pagamento".

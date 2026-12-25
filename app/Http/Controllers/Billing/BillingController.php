@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Billing;
 
+use App\Domain\Finance\PeriodResultCalculator;
 use App\Domain\Identity\Models\User;
 use App\Domain\Licensing\BillingStatus;
 use App\Support\Money\Money;
@@ -26,7 +27,7 @@ final class BillingController
         $user = $request->user();
         $r = $user instanceof User ? $cobranca->summary($user->store_id) : null;
         $semCobranca = $r !== null && self::semCobranca($r->billing_amount);
-        $data = fn (mixed $v): ?string => is_string($v) ? Carbon::parse($v)->setTimezone((string) config('app.timezone'))->format('d/m/Y') : null;
+        $data = fn (mixed $v): ?string => is_string($v) ? Carbon::parse($v)->setTimezone(PeriodResultCalculator::TIMEZONE)->format('d/m/Y') : null;
 
         return view('billing.show', ['resumo' => $r === null ? null : [
             'situacao' => $semCobranca ? 'Sem cobrança' : (self::SITUACOES[(string) $r->billing_status] ?? 'Situação desconhecida'),
@@ -38,7 +39,7 @@ final class BillingController
             'vencimento' => $data($r->billing_period_end),
             'prazo' => $data($r->grace_ends_at),
             'automatica' => $r->auto_billing === true,
-            'atualizado' => is_string($r->billing_fetched_at) ? Carbon::parse($r->billing_fetched_at)->setTimezone((string) config('app.timezone'))->format('d/m/Y H:i') : null,
+            'atualizado' => is_string($r->billing_fetched_at) ? Carbon::parse($r->billing_fetched_at)->setTimezone(PeriodResultCalculator::TIMEZONE)->format('d/m/Y H:i') : null,
             'falhou' => is_string($r->billing_failure_code),
             'pagar' => ! $semCobranca && ($r->billing_blocked === true || ! ($r->auto_billing === true && $r->billing_status === 'active')),
         ]]);

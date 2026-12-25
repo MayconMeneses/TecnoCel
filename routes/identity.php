@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\CspReportController;
+use App\Http\Controllers\Auth\LoginActivationController;
 use App\Http\Controllers\Auth\LoginStoreChoiceController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\DismissCreditReminderController;
 use App\Http\Controllers\DismissMonthCloseReminderController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\StoreLogoImageController;
+use App\Http\Middleware\EnsureMfaForAdmins;
 use App\Livewire\Customers\Form as CustomerForm;
 use App\Livewire\Customers\Index as CustomerIndex;
 use App\Livewire\Customers\Show as CustomerShow;
@@ -16,12 +18,19 @@ use App\Livewire\Identity\Users\Index as UserIndex;
 use App\Livewire\Settings\LogoOnboarding;
 use App\Livewire\Settings\Payments;
 use App\Livewire\Settings\StoreSettingsForm;
+use App\Support\Tenancy\SetStoreContext;
 use Illuminate\Support\Facades\Route;
 
 // D-96: escolha da loja, so com a senha ja conferida em mais de uma (a pendencia fica na sessao).
 Route::middleware('guest')->group(function () {
     Route::get('/entrar/loja', [LoginStoreChoiceController::class, 'create'])->name('login.store-choice');
     Route::post('/entrar/loja', [LoginStoreChoiceController::class, 'store'])->middleware('throttle:10,1');
+});
+
+// D-109: o administrador da loja nova cria a senha pelo link que recebeu. Sem contexto de loja: a loja vem do codigo.
+Route::withoutMiddleware([SetStoreContext::class, EnsureMfaForAdmins::class])->group(function (): void {
+    Route::get('/ativar', [LoginActivationController::class, 'create'])->name('login.activate');
+    Route::post('/ativar', [LoginActivationController::class, 'store'])->middleware('throttle:10,1,ativar-senha');
 });
 
 // Rotas de login, logout, TOTP e senha recente vem do Fortify (config/fortify.php). Aqui ficam as telas proprias.

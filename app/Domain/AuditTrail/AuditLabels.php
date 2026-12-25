@@ -19,7 +19,7 @@ final class AuditLabels
         'store_order_labels_changed' => 'Etiqueta com QR Code alterada',
         'attachment_downloaded' => 'Foto baixada', 'export_generated' => 'Relatório exportado', 'webhook_invalid' => 'Aviso do WhatsApp recusado',
         'csp_violation' => 'Bloqueio de conteúdo na página', 'security_alert_raised' => 'Alerta de segurança', 'retention_purged' => 'Dados vencidos eliminados',
-        'unlock_secret_viewed' => 'Senha de desbloqueio vista', 'store_provisioned' => 'Loja cadastrada pelo Master',
+        'unlock_secret_viewed' => 'Senha de desbloqueio vista', 'store_provisioned' => 'Loja cadastrada pelo Master', 'login_activated' => 'Administrador criou a senha pelo link',
         'store_provision_resent' => 'Cadastro reenviado pelo Master', 'store_deleted' => 'Loja excluída pelo Master', 'login_email_released' => 'E-mail de outra loja liberado pelo Master',
         'platform_request_rejected' => 'Pedido do Master recusado',
         'support_session_started' => 'Suporte entrou na loja', 'support_session_ended' => 'Suporte saiu da loja',

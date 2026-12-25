@@ -137,3 +137,8 @@ Tabelas de plataforma sem relação de loja: warranty_legal_parameters, sessions
 - **`users.kind`:** `staff` ou `support`, com um único usuário Suporte por loja. O login (`find_login_by_email`) só acha `staff`.
 - **`audit_entries.support_session_id` e `stock_movements.support_session_id`:** opcionais, com FK composta pela loja. Marcam o que o suporte fez.
 - **Migrations:** `2026_12_19_100000`, `2026_12_19_100100` e `2026_12_19_100200`, todas aditivas.
+
+## 8. Link de ativação (D-109)
+
+- **`login_activations`:** um código por administrador de loja nova. Guarda só o hash SHA-256, o prazo (72 h) e o uso. FK composta pela loja e RLS por loja. Só o `tecnocel_platform` lê e grava; o `tecnocel_app` não tem acesso.
+- **Migration:** `2026_12_25_100000`, aditiva.

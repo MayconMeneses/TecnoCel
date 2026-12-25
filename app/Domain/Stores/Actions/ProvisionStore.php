@@ -4,12 +4,14 @@ namespace App\Domain\Stores\Actions;
 
 use App\Domain\Audit\Actions\RecordSecurityEvent;
 use App\Domain\Audit\Enums\SecurityEventType;
+use App\Domain\Identity\Activation\ActivationLink;
 use App\Domain\Identity\Enums\Role;
 use App\Domain\Identity\TemporaryPassword;
 use App\Domain\Stores\Data\ProvisionRequest;
 use App\Domain\Stores\Data\ProvisionResult;
 use App\Domain\Stores\ProvisionConflictException;
 use App\Domain\Stores\ProvisionConnection;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
@@ -45,7 +47,7 @@ final class ProvisionStore
 
         return $conn->transaction(function () use ($conn, $pedido, $senha): ProvisionResult {
             $loja = (int) $conn->table('stores')->insertGetId(['name' => $pedido->storeName]);
-            ProvisionConnection::context()->run($loja, function () use ($conn, $pedido, $senha, $loja): void {
+            $codigo = ProvisionConnection::context()->run($loja, function () use ($conn, $pedido, $senha, $loja): ?string {
                 if ($pedido->allowSharedEmail) {
                     $this->liberar->release($loja, $pedido->clientId, $pedido->adminEmail, $pedido->operator);
                 }
@@ -61,9 +63,12 @@ final class ProvisionStore
                 $this->audit->handle($conn, SecurityEventType::StoreProvisioned, $loja, [
                     'operator' => $pedido->operator, 'store_id' => $loja, 'client_id' => $pedido->clientId, 'target_id' => $usuario,
                 ]);
+
+                return $pedido->activation ? ActivationLink::issue($loja, $usuario) : null;
             });
 
-            return new ProvisionResult($loja, true, $senha);
+            // Com o link, a senha gerada nao e entregue a ninguem: so serve para a conta nascer fechada.
+            return new ProvisionResult($loja, true, $pedido->activation ? null : $senha, $codigo, $this->criadoEm($pedido->clientId));
         });
     }
 
@@ -81,18 +86,33 @@ final class ProvisionStore
             $conn->table('platform_store_links')->where('store_id', $loja)
                 ->update(['api_key_encrypted' => Crypt::encryptString($pedido->apiKey), 'updated_at' => $agora]);
             $senha = null;
+            $codigo = null;
             $admin = $ligacao->admin_user_id === null ? null
                 : $conn->table('users')->where('id', (int) $ligacao->admin_user_id)->first(['id', 'last_login_at']);
-            if ($admin !== null && $admin->last_login_at === null) {
-                $senha = TemporaryPassword::generate();
-                $conn->table('users')->where('id', (int) $admin->id)
-                    ->update(['password' => Hash::make($senha), 'password_must_change' => true, 'updated_at' => $agora]);
+            if ($admin !== null && $admin->last_login_at === null && ! ActivationLink::wasUsed($loja, (int) $admin->id)) {
+                if ($pedido->activation) {
+                    $codigo = ActivationLink::issue($loja, (int) $admin->id);
+                } else {
+                    // A senha temporaria nova substitui qualquer link que tenha ficado em aberto.
+                    ActivationLink::revoke($loja, (int) $admin->id);
+                    $senha = TemporaryPassword::generate();
+                    $conn->table('users')->where('id', (int) $admin->id)
+                        ->update(['password' => Hash::make($senha), 'password_must_change' => true, 'updated_at' => $agora]);
+                }
             }
             $this->audit->handle($conn, SecurityEventType::StoreProvisionResent, $loja, [
-                'operator' => $pedido->operator, 'store_id' => $loja, 'client_id' => $pedido->clientId, 'admin_reset' => $senha !== null,
+                'operator' => $pedido->operator, 'store_id' => $loja, 'client_id' => $pedido->clientId, 'admin_reset' => $senha !== null || $codigo !== null,
             ]);
 
-            return new ProvisionResult($loja, false, $senha);
+            return new ProvisionResult($loja, false, $senha, $codigo, $this->criadoEm($pedido->clientId));
         });
+    }
+
+    /** Hora em que a ligacao (e o login do administrador) nasceu, na mesma transacao da loja. Nunca muda. */
+    private function criadoEm(int $cliente): int
+    {
+        $criado = ProvisionConnection::get()->table('platform_store_links')->where('client_id', $cliente)->value('created_at');
+
+        return (int) CarbonImmutable::parse((string) $criado)->getTimestampMs();
     }
 }

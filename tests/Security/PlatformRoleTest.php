@@ -56,13 +56,13 @@ it('so tem os privilegios do cadastro, e o tecnocel_app nada nas tabelas novas',
         SQL))->pluck('g')->all();
 
     expect($grants)->toEqualCanonicalizing([
-        'login_email_releases:INSERT', 'login_email_releases:SELECT',
+        'login_activations:DELETE', 'login_activations:INSERT', 'login_activations:SELECT', 'login_email_releases:INSERT', 'login_email_releases:SELECT',
         'platform_request_nonces:DELETE', 'platform_request_nonces:INSERT', 'platform_request_nonces:SELECT',
         'platform_store_links:INSERT', 'platform_store_links:SELECT', 'platform_store_links:UPDATE',
         'security_events:INSERT', 'store_licenses:INSERT', 'store_licenses:SELECT', 'store_licenses:UPDATE',
         'stores:INSERT', 'stores:SELECT', 'user_roles:INSERT', 'user_roles:SELECT', 'users:INSERT', 'users:SELECT',
     ]);
-    foreach (['login_email_releases', 'platform_store_links', 'store_licenses', 'platform_request_nonces'] as $t) {
+    foreach (['login_activations', 'login_email_releases', 'platform_store_links', 'store_licenses', 'platform_request_nonces'] as $t) {
         foreach (['SELECT', 'INSERT', 'UPDATE', 'DELETE'] as $p) {
             expect(DB::selectOne('select has_table_privilege(?, ?, ?) as ok', ['tecnocel_app', $t, $p])->ok)->toBeFalse("{$t} {$p}");
         }

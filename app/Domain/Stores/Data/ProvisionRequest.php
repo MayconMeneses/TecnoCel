@@ -19,6 +19,8 @@ final readonly class ProvisionRequest
         public string $operator,
         /** D-96: o Master liberou para esta loja um e-mail de login ja usado em outra. */
         public bool $allowSharedEmail = false,
+        /** D-109: em vez de senha temporaria, o Master pede o codigo do link em que o cliente cria a senha. */
+        public bool $activation = false,
     ) {}
 
     /**
@@ -52,7 +54,7 @@ final readonly class ProvisionRequest
         }
 
         /** @var int $cliente */
-        return [new self($cliente, (string) $loja, $admin, $email, $chave, (string) $operador, ($dados['allowSharedEmail'] ?? false) === true), []];
+        return [new self($cliente, (string) $loja, $admin, $email, $chave, (string) $operador, ($dados['allowSharedEmail'] ?? false) === true, ($dados['activation'] ?? false) === true), []];
     }
 
     private static function texto(mixed $valor): string

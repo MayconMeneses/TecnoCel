@@ -36,6 +36,8 @@ const ROTAS_QUE_MUDAM_ESTADO = [
     'DELETE user/two-factor-authentication',
     // Fase 3 (T-20, docs/PLATFORM_API.md 3.2): so antecipa a tarefa de licenca; sem sessao, limite de 5 por minuto.
     'POST api/webhooks/license-refresh',
+    // D-109: criacao da senha pelo link de ativacao (codigo de uso unico, CSRF, 10 por minuto).
+    'POST ativar',
     'POST csp-report',
     // D-96: escolha da loja no login (senha ja conferida, CSRF, 10 por minuto).
     'POST entrar/loja',

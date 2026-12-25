@@ -75,9 +75,10 @@ final class MasterApiGateway
         if ($base === null || (preg_match('/^support\.[a-zA-Z]{1,30}$/', $procedure) !== 1 && $procedure !== 'billing.changePlan')) {
             return new MasterReply(0);
         }
-        $limite = (int) config('tecnocel.master.timeout_seconds', 5);
+        $conexao = (int) config('tecnocel.master.timeout_seconds', 5);
+        $limite = $procedure === 'billing.changePlan' ? (int) config('tecnocel.master.checkout_timeout_seconds', 20) : $conexao;
         try {
-            $resposta = Http::withToken($apiKey)->acceptJson()->asJson()->timeout($limite)->connectTimeout($limite)
+            $resposta = Http::withToken($apiKey)->acceptJson()->asJson()->timeout($limite)->connectTimeout($conexao)
                 ->withoutRedirecting()->post($base.'/api/trpc/'.$procedure, $input);
         } catch (Throwable) {
             return new MasterReply(0);

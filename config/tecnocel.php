@@ -34,6 +34,9 @@ return [
     'master' => [
         'url' => (string) env('SAAS_CORE_URL', ''),
         'timeout_seconds' => 5,
+        // Abrir o pagamento espera o Master falar com o Mercado Pago (cancela a autorizacao antiga e cria a nova): medido
+        // 5,3 s com a conta de teste. Desistir antes deixaria a autorizacao criada e a loja vendo um erro.
+        'checkout_timeout_seconds' => 20,
         'allow_http' => (bool) env('SAAS_CORE_ALLOW_HTTP', false),
         'refresh_rate_per_minute' => 5,
     ],
