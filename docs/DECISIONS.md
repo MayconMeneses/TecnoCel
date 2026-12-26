@@ -121,6 +121,7 @@ Convenções:
 | D-109 | Link para o administrador criar a senha (ampliado pela D-111) | DECIDIDO |
 | D-110 | Quem cancela com o mês pago usa até o fim do mês pago | DECIDIDO |
 | D-111 | Pedido do site chega completo no robô próprio do Tecnocel; sai a tela de interessados | DECIDIDO |
+| D-112 | Atlas visual da arquitetura como referência do desenvolvimento, refeito a cada commit | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -1111,3 +1112,11 @@ Modelo para nova entrada:
 - **Loja nova:** criada à mão em "Nova loja" no Master, que agora entrega o link da D-109 em vez de senha temporária.
 - **Guarda:** no servidor os dados ficam cifrados com chave do próprio servidor e saem um dia depois da entrega. A mensagem é apagada em 6 meses ou quando a pessoa apaga pelo formulário; passadas 48 horas o Telegram não deixa apagar, e o texto é trocado por um aviso sem dados.
 - **Risco aceito:** os dados ficam legíveis na conversa do Telegram, empresa de fora do Brasil. Quem controlar o servidor também consegue abri-los até a cópia sair. A política de privacidade do site diz isso.
+
+## D-112 — Atlas visual da arquitetura
+
+Pedido do dono em 2026-12-26: ter o desenho da arquitetura guardado no projeto, usado em todo o desenvolvimento e sempre de acordo com o que entra no GitHub.
+
+- **Onde:** `docs/arquitetura/atlas-tecnocel.html`, um arquivo só, que abre sem internet.
+- **Atualização:** o gancho `.githooks/pre-commit` refaz o atlas com o código do próprio commit. O GitHub só confere (`.github/workflows/arquitetura.yml`), sem permissão para gravar: assim não surgem commits automáticos no histórico.
+- **Conteúdo:** só nomes de arquivos, quantidade de linhas e ligações entre classes. Nenhum dado de loja ou de cliente.

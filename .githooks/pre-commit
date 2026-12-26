@@ -1,0 +1,5 @@
+#!/bin/sh
+# Refaz o atlas da arquitetura com o que vai entrar no commit e o inclui junto.
+set -e
+node scripts/arquitetura/gerar.mjs
+git add docs/arquitetura/atlas-tecnocel.html

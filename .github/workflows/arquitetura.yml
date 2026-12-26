@@ -1,0 +1,19 @@
+# D-112: avisa quando o atlas da arquitetura nao corresponde ao codigo enviado. So le; nao grava nada no repositorio.
+name: Arquitetura
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions: {}
+jobs:
+  atlas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Baixar o projeto
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - name: Conferir o atlas
+        run: node scripts/arquitetura/gerar.mjs --conferir
