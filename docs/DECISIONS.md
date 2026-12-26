@@ -116,7 +116,11 @@ Convenções:
 | D-104 | Etiqueta com QR Code para o aparelho, opcional | DECIDIDO |
 | D-105 | OS com menos campos à vista e menos passos | DECIDIDO |
 | D-106 | Site comercial, preço único e teste de 7 dias contado da criação do acesso | DECIDIDO |
-| D-107 | Interessados do site: chave só do dono, abandono em 2 h e guarda de 6 meses | DECIDIDO |
+| D-107 | Interessados do site: prazos e salvamento aos poucos (a parte da chave foi trocada pela D-111) | DECIDIDO |
+| D-108 | Aviso no Telegram, loja criada à mão e primeira cobrança depois do teste (robô e tela trocados pela D-111) | DECIDIDO |
+| D-109 | Link para o administrador criar a senha (ampliado pela D-111) | DECIDIDO |
+| D-110 | Quem cancela com o mês pago usa até o fim do mês pago | DECIDIDO |
+| D-111 | Pedido do site chega completo no robô próprio do Tecnocel; sai a tela de interessados | DECIDIDO |
 
 ## D-01 — Multiempresa com dados isolados por loja
 
@@ -1097,3 +1101,13 @@ Modelo para nova entrada:
 - **Sem mês grátis:** só conta pagamento aprovado e não devolvido. Se o período virou sem pagamento novo, vale um mês (30 dias) depois do último pagamento. Sem pagamento que cubra o dia, ou em atraso, a mensalidade encerra na hora, como antes.
 - **Voltar a assinar antes do fim:** não bloqueia enquanto o cartão não é autorizado, e a nova cobrança só acontece no fim do período já pago.
 - **Tela:** "Sua mensalidade" diz até quando a loja funciona. Depois do fim, a tela e a faixa do topo dizem que a mensalidade foi cancelada, e não "falta de pagamento".
+
+## D-111 — Pedido do site chega no robô próprio do Tecnocel
+
+- **Status / data:** DECIDIDO pelo dono, 2026-12-25: sem tela de interessados, com os dados chegando em um robô do Telegram só do Tecnocel, separado do Comandiva. Fica no Master e no site; publicado no mesmo dia.
+- **Troca:** substitui a chave e a frase da D-107 e, na D-108, o aviso sem dados pessoais, a tela, o link de 10 minutos e a conversão pelo cadastro. Os prazos, o salvamento aos poucos e a regra da primeira cobrança continuam.
+- **Mensagem:** nome, loja, WhatsApp e e-mail, com botão para chamar no WhatsApp. Quem parou no meio só gera mensagem se aceitou o contato. Se o Telegram cair, o pedido espera na fila, sem limite de tentativas.
+- **Separação:** pedidos do site e avisos de mensalidade das lojas do Tecnocel vão para o robô novo; Comandiva e alertas gerais do Master ficam no antigo.
+- **Loja nova:** criada à mão em "Nova loja" no Master, que agora entrega o link da D-109 em vez de senha temporária.
+- **Guarda:** no servidor os dados ficam cifrados com chave do próprio servidor e saem um dia depois da entrega. A mensagem é apagada em 6 meses ou quando a pessoa apaga pelo formulário; passadas 48 horas o Telegram não deixa apagar, e o texto é trocado por um aviso sem dados.
+- **Risco aceito:** os dados ficam legíveis na conversa do Telegram, empresa de fora do Brasil. Quem controlar o servidor também consegue abri-los até a cópia sair. A política de privacidade do site diz isso.
