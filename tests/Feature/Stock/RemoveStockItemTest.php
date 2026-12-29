@@ -1,6 +1,10 @@
 <?php
 
+use App\Domain\Finance\Actions\RecordServiceOrderCost;
+use App\Domain\Finance\Actions\VoidServiceOrderCost;
+use App\Domain\Finance\Actions\VoidStoreEntry;
 use App\Domain\Finance\Models\StoreSale;
+use App\Domain\Stock\Actions\ArchiveStockItem;
 use App\Domain\Stock\Actions\CreateStockItem;
 use App\Domain\Stock\Actions\RecordStockEntry;
 use App\Domain\Stock\Actions\RemoveStockItem;
@@ -103,5 +107,45 @@ it('corrige o nome sem mudar saldo, preco, codigo nem a venda antiga; aparelho n
         expect(StoreSale::query()->where('stock_item_id', $i->id)->firstOrFail()->description)->toBe($descricao);
         Livewire::test(Show::class, ['item' => $d])->assertDontSee('Nome do item')->set('editName', 'Outro nome')->call('update')->assertHasNoErrors();
         expect(StockItem::query()->findOrFail($d->id)->name)->toBe($d->name);
+    });
+});
+
+it('venda anulada depois de apagar: o produto volta ao estoque e a venda, com um de saldo e sem o codigo', function () {
+    $nome = 'Fone volta '.uniqid();
+    $codigo = K::ean13();
+    $i = produtoParaApagar($nome, $codigo);
+    $admin = X::admin();
+    F::em(F::LOJA_A, function () use ($i, $admin): void {
+        $this->actingAs($admin);
+        Livewire::test(Cart::class)->call('abandon')->call('putOne', $i->public_id)->call('checkout')->assertHasNoErrors();
+        app(RemoveStockItem::class)->handle($admin, $i->id);
+    });
+    $novo = produtoParaApagar('Outro '.$nome, $codigo);
+    F::em(F::LOJA_A, function () use ($i, $novo, $nome, $codigo, $admin): void {
+        $venda = StoreSale::query()->where('stock_item_id', $i->id)->firstOrFail();
+        app(VoidStoreEntry::class)->handle($admin, StoreSale::class, $venda->id, 'Cliente devolveu');
+        $volta = StockItem::query()->withSum('movements', 'quantity_delta')->findOrFail($i->id);
+        expect($volta->removed_at)->toBeNull()->and($volta->archived_at)->toBeNull()->and($volta->balance())->toBe(1)
+            ->and($volta->name)->toBe($nome)->and($volta->sale_price?->toDecimalString())->toBe('35.00')->and($volta->barcode)->toBeNull();
+        expect(StockItem::query()->findOrFail($novo->id)->barcode)->toBe($codigo);
+        expect(app(SaleShelf::class)->handle(SaleShelf::TODOS, $nome)['items']->pluck('id'))->toContain($i->id);
+        Livewire::test(Index::class)->set('search', $nome)->assertSee('href="'.route('estoque.show', ['item' => $i->public_id]), false);
+    });
+});
+
+it('custo da OS anulado depois de apagar a peca: ela volta ao estoque; item so arquivado continua arquivado', function () {
+    $admin = X::admin();
+    $os = X::os(F::LOJA_A, X::tecnico());
+    [$peca, $arquivada] = [K::item($admin, 3, 'part'), K::item($admin, 1, 'part')];
+    F::em(F::LOJA_A, function () use ($os, $peca, $arquivada, $admin): void {
+        $lancar = fn (StockItem $p) => app(RecordServiceOrderCost::class)->handle($admin, $os->id, '', '', '1', '', $p->public_id);
+        [$a, $b] = [$lancar($peca), $lancar($arquivada)];
+        app(RemoveStockItem::class)->handle($admin, $peca->id);
+        app(ArchiveStockItem::class)->handle($admin, $arquivada->id);
+        app(VoidServiceOrderCost::class)->handle($admin, $a->id, 'Peça não usada');
+        app(VoidServiceOrderCost::class)->handle($admin, $b->id, 'Peça não usada');
+        $volta = StockItem::query()->withSum('movements', 'quantity_delta')->findOrFail($peca->id);
+        expect($volta->removed_at)->toBeNull()->and($volta->archived_at)->toBeNull()->and($volta->balance())->toBe(1);
+        expect(StockItem::query()->findOrFail($arquivada->id)->archived_at)->not->toBeNull();
     });
 });

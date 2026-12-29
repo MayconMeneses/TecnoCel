@@ -1149,4 +1149,4 @@ Pedido do dono em 2026-12-26: ter o desenho da arquitetura guardado no projeto, 
 - **Pedido do dono (2026-12-29):** ter a opção de apagar um produto.
 - **Regra:** só o administrador, com a senha recente e confirmação. O que restava sai por ajuste, o código de barras fica livre e o item some do estoque, da venda e das sugestões. As vendas, as ordens e o histórico continuam. O suporte nunca apaga.
 - **Aparelho:** se o mesmo IMEI voltar à loja, a entrada traz o item de volta.
-- **Venda anulada depois:** a unidade volta para o item apagado, que continua fora das telas.
+- **Venda anulada depois (dono, 2026-12-29):** a unidade volta e o produto reaparece no estoque e na venda, com o mesmo nome, preço e foto. Vale também para a peça de um custo de OS anulado. O código de barras não volta, porque pode já estar em outro produto: a loja lê o código de novo na tela do item.

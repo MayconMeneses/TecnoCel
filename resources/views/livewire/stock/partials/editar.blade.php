@@ -44,7 +44,7 @@
         @can('remove', $item)
             <details class="mais-detalhes" wire:ignore.self data-apagar-produto>
                 <summary>Apagar produto</summary>
-                <p class="dica">O produto some do estoque e da venda, e o código de barras fica livre. @if ($balance > 0) As {{ $balance }} unidades que restam saem do estoque. @endif As vendas já feitas continuam nos relatórios. Se for só falta de estoque, não apague: dê entrada quando chegar mais.</p>
+                <p class="dica">O produto some do estoque e da venda, e o código de barras fica livre. @if ($balance > 0) As {{ $balance }} unidades que restam saem do estoque. @endif As vendas já feitas continuam nos relatórios; se uma delas for anulada, o produto volta ao estoque. Se for só falta de estoque, não apague: dê entrada quando chegar mais.</p>
                 <p class="acoes"><button class="perigo" type="button" wire:click="remove" wire:loading.attr="disabled" wire:target="remove" wire:confirm="Apagar {{ $item->name }} do estoque?"><x-icone nome="lixeira" />Apagar produto</button></p>
             </details>
         @endcan

@@ -39,7 +39,6 @@ class RecordStockEntry
             }
             if ($item->archived_at !== null) {
                 $mudancas['archived_at'] = null;
-                $mudancas['removed_at'] = null;
             }
             if ($mudancas !== []) {
                 $item->forceFill($mudancas)->save();

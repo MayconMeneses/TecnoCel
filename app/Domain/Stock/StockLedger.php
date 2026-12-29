@@ -68,6 +68,10 @@ final class StockLedger
             'occurred_at' => Carbon::now(),
         ]);
         $mov->save();
+        // D-118: unidade que volta (venda ou custo da OS anulado, nova entrada) traz de volta o produto apagado.
+        if ($delta > 0 && $item->removed_at !== null) {
+            $item->forceFill(['archived_at' => null, 'removed_at' => null])->save();
+        }
 
         return $mov;
     }
