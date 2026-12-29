@@ -7,6 +7,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Stock\Actions\CreateStockItem;
 use App\Domain\Stock\Actions\UpdateStockPhoto;
 use App\Domain\Stock\Enums\DeviceCondition;
+use App\Domain\Stock\KnownStockItems;
 use App\Domain\Stock\Models\StockItem;
 use App\Domain\Stock\StockPhoto;
 use App\Livewire\Finance\SaleDeviceFields;
@@ -48,14 +49,30 @@ final class Create extends Component
 
     public ?TemporaryUploadedFile $photo = null;
 
+    /** D-116: ja existe item com este nome; a tela pergunta antes de gravar outro. */
+    public bool $askSame = false;
+
     public function mount(): void
     {
         Gate::authorize('create', StockItem::class);
     }
 
-    public function save(CreateStockItem $cadastrar, UpdateStockPhoto $foto): void
+    public function updated(string $campo): void
+    {
+        if (in_array($campo, ['kind', 'name'], true)) {
+            $this->askSame = false;
+        }
+    }
+
+    /** @param bool $outro a pessoa ja respondeu que nao e o mesmo produto */
+    public function save(CreateStockItem $cadastrar, UpdateStockPhoto $foto, KnownStockItems $conhecidos, bool $outro = false): void
     {
         $this->resetErrorBag();
+        Gate::authorize('create', StockItem::class);
+        $this->askSame = ! $outro && $conhecidos->sameName($this->kind, $this->name);
+        if ($this->askSame) {
+            return;
+        }
         $this->validate(['photo' => ['nullable', 'file', 'max:'.intdiv(StockPhoto::MAX_BYTES, 1024)]], [
             'photo.max' => 'A foto deve ter até '.StockPhoto::MAX_LABEL.'.',
             'photo.file' => 'Envie a foto em JPEG, PNG ou WebP.',
@@ -79,6 +96,7 @@ final class Create extends Component
             'kinds' => SaleKind::cases(),
             'conditions' => DeviceCondition::cases(),
             'picker' => $this->devicePicker(),
+            'known' => app(KnownStockItems::class)->handle($this->kind, $this->name, $this->barcode, $this->deviceImei),
         ]);
     }
 

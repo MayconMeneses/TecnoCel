@@ -61,7 +61,9 @@ it('o gatilho barra alteracao, segunda anulacao, DELETE e TRUNCATE ate para o do
 
     expect($como("update service_order_costs set amount = 1.00 where id = {$c->id}"))->toThrow(QueryException::class, 'somente insercao');
     expect($como("delete from service_order_costs where id = {$c->id}"))->toThrow(QueryException::class, 'nao pode ser apagado');
-    expect($como('truncate service_order_costs'))->toThrow(QueryException::class, 'em massa');
+    // Sozinha, a chave estrangeira do estoque ja recusa; com CASCADE, quem barra e o gatilho.
+    expect($como('truncate service_order_costs'))->toThrow(QueryException::class)
+        ->and($como('truncate service_order_costs cascade'))->toThrow(QueryException::class, 'em massa');
     $como("update service_order_costs set voided_at = now(), voided_by_user_id = {$c->recorded_by_user_id}, voided_reason = 'Duplicado' where id = {$c->id}")();
     expect($como("update service_order_costs set voided_reason = 'Outro' where id = {$c->id}"))->toThrow(QueryException::class, 'ja anulado');
 });

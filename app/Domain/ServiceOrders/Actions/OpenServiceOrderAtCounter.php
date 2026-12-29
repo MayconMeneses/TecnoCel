@@ -3,6 +3,7 @@
 namespace App\Domain\ServiceOrders\Actions;
 
 use App\Domain\Identity\Models\User;
+use App\Domain\Printing\Actions\PrintOrderTicket;
 use App\Domain\Quotes\Actions\ApproveQuote;
 use App\Domain\Quotes\Actions\CreateQuoteDraft;
 use App\Domain\Quotes\Actions\SubmitQuote;
@@ -33,9 +34,20 @@ final class OpenServiceOrderAtCounter
         private readonly SubmitQuote $enviar,
         private readonly ApproveQuote $aprovar,
         private readonly UnlockSecretVault $cofre,
+        private readonly PrintOrderTicket $cupom,
     ) {}
 
     public function handle(User $ator, int $customerId, IntakeData $dados, string $creationKey, ?CounterQuoteData $orcamento, string $unlockCode = ''): ServiceOrder
+    {
+        return DB::transaction(function () use ($ator, $customerId, $dados, $creationKey, $orcamento, $unlockCode): ServiceOrder {
+            $os = $this->open($ator, $customerId, $dados, $creationKey, $orcamento, $unlockCode)->refresh();
+            $this->cupom->onOpening($ator, $os);   // D-114
+
+            return $os;
+        });
+    }
+
+    private function open(User $ator, int $customerId, IntakeData $dados, string $creationKey, ?CounterQuoteData $orcamento, string $unlockCode): ServiceOrder
     {
         if ($orcamento === null) {
             return DB::transaction(function () use ($ator, $customerId, $dados, $creationKey, $unlockCode): ServiceOrder {

@@ -36,5 +36,11 @@
     <livewire:settings.store-logo-form />
     <livewire:settings.warranty-terms-form />
     <livewire:settings.order-label-form />
+    @can('printer.configure')
+        <section aria-labelledby="titulo-cupom">
+            <h2 id="titulo-cupom">Impressora de cupom</h2>
+            <p class="acoes"><a class="botao suave" href="{{ route('impressoras.index') }}"><x-icone nome="imprimir" />Abrir impressora de cupom</a></p>
+        </section>
+    @endcan
     <livewire:settings.after-sales-toggle />
 </div>

@@ -73,7 +73,7 @@ it('a assinatura fica criptografada no banco e aparece no comprovante com nome e
 
     $cru = (string) F::em(F::LOJA_A, fn () => DB::table('service_order_signatures')->where('id', $s->id)->value('signature_sealed'));
     expect($s->signer_name)->toBe('José Assinante')->and($s->recorded_by_user_id)->toBe($ator->id)
-        ->and($cru)->toStartWith(AttachmentCipher::HEADER)->not->toContain('PNG')
+        ->and($cru)->toStartWith(AttachmentCipher::HEADER)->not->toContain("\x89PNG")->not->toContain('iVBORw0KGgo')
         ->and(hash('sha256', AttachmentCipher::open($cru)))->toBe($s->signature_sha256)
         ->and($s->toArray())->not->toHaveKey('signature_sealed')
         ->and(comprovanteHtml($os))->toContain('alt="Assinatura do cliente"')->toContain('José Assinante')->toContain('Assinado na tela em');

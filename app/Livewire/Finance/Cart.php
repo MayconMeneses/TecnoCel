@@ -3,7 +3,7 @@
 namespace App\Livewire\Finance;
 
 use App\Domain\Devices\Enums\DeviceType;
-use App\Domain\Finance\Actions\CheckoutCart;
+use App\Domain\Finance\Actions\CloseSale;
 use App\Domain\Finance\Enums\PaymentMethod;
 use App\Domain\Finance\Enums\SaleKind;
 use App\Domain\Finance\Models\StoreSale;
@@ -94,7 +94,7 @@ final class Cart extends Component
         $this->cartFeedback = 'Venda desistida: o carrinho foi esvaziado.';
     }
 
-    public function checkout(CheckoutCart $fechar): void
+    public function checkout(CloseSale $fechar): void
     {
         $this->normalizeLines();
         $this->resetErrorBag();
@@ -142,7 +142,7 @@ final class Cart extends Component
             'total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($ator), 'buyerId' => 'cart-buyer',
             'storeHasLogo' => StoreLogo::exists($ator->store_id), 'usesStock' => $usaEstoque,
             'chosenPhoto' => $fotoEscolhida, 'linePhotos' => $fotosDasLinhas,
-            'kinds' => SaleKind::cases(), 'conditions' => DeviceCondition::cases(), 'picker' => $this->devicePicker(), 'stockOptions' => $this->stockOptions(),
+            'kinds' => SaleKind::cases(), 'conditions' => DeviceCondition::cases(), 'picker' => $this->devicePicker(), 'stockOptions' => $this->stockOptions(), 'chosenItem' => $this->chosenStockItem(),
         ]);
     }
 

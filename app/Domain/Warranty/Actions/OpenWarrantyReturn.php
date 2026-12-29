@@ -5,6 +5,7 @@ namespace App\Domain\Warranty\Actions;
 use App\Domain\Devices\Enums\DeviceType;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\User;
+use App\Domain\Printing\Actions\PrintOrderTicket;
 use App\Domain\Quotes\Enums\QuoteStatus;
 use App\Domain\Quotes\Models\QuoteItem;
 use App\Domain\Quotes\Models\QuoteVersion;
@@ -29,7 +30,7 @@ use Illuminate\Validation\ValidationException;
  */
 class OpenWarrantyReturn
 {
-    public function __construct(private readonly OpenServiceOrder $abrir) {}
+    public function __construct(private readonly OpenServiceOrder $abrir, private readonly PrintOrderTicket $cupom) {}
 
     public function handle(User $ator, int $originalId, string $reportedDefect, string $physicalCondition, string $accessories, ?int $claimedItemId, string $defectNoticedDate, string $creationKey): ServiceOrder
     {
@@ -66,6 +67,7 @@ class OpenWarrantyReturn
                 'defect_noticed_at' => $constatado?->format('Y-m-d H:i:sP'),
                 'opened_by_user_id' => $ator->id,
             ] + ClaimTermEvaluator::evaluate($original, $item, $constatado ?? $agora))->save();
+            $this->cupom->onOpening($ator, $retorno->refresh());   // D-114
 
             return $retorno;
         });

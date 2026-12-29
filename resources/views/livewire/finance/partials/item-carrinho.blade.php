@@ -9,16 +9,31 @@
         @error('kind') <span class="erro" role="alert">{{ $message }}</span> @enderror
     </fieldset>
     @if ($usesStock)
-        <p>
-            <label for="sale-stock">Do estoque (opcional)</label>
-            <select id="sale-stock" wire:model.live="stockItem">
-                <option value="">Item fora do estoque</option>
-                @foreach ($stockOptions as $i)
-                    <option value="{{ $i->public_id }}">{{ $i->name }}{{ $i->device_imei ? ' · IMEI '.$i->device_imei : '' }} · {{ $i->balance() }} em estoque</option>
-                @endforeach
-            </select>
+        {{-- D-115: pesquisa com sugestoes no lugar da lista fechada. --}}
+        <div data-pesquisa-estoque>
+            @if ($chosenItem !== null)
+                <p class="lancamento-linha" data-item-escolhido><span><strong>Do estoque:</strong> {{ $chosenItem->name }}{{ $chosenItem->device_imei ? ' · IMEI '.$chosenItem->device_imei : '' }} · {{ $chosenItem->balance() }} em estoque</span>
+                    <button type="button" wire:click="clearStockItem">Trocar item</button>
+                </p>
+            @else
+                <p>
+                    <label for="sale-stock">Pesquisar no estoque</label>
+                    <input id="sale-stock" type="search" wire:model.live.debounce.250ms="stockSearch" wire:keydown.enter.prevent="pickFirstStockItem" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Escreva o nome, o código ou o IMEI">
+                </p>
+                @if ($stockOptions->isNotEmpty())
+                    <ul class="lista-sugestoes" aria-label="Itens encontrados no estoque">
+                        @foreach ($stockOptions as $i)
+                            <li wire:key="venda-item-{{ $i->public_id }}">
+                                <button type="button" wire:click="pickStockItem('{{ $i->public_id }}')">{{ $i->name }}{{ $i->device_imei ? ' · IMEI '.$i->device_imei : '' }}{{ $i->sale_price !== null ? ' · '.$i->sale_price->format() : '' }} · {{ $i->balance() }} em estoque</button>
+                            </li>
+                        @endforeach
+                    </ul>
+                @elseif (trim($stockSearch) !== '')
+                    <p class="dica" role="status" data-sem-resultado>Nada encontrado com saldo neste tipo. Confira o tipo acima ou preencha abaixo para vender fora do estoque.</p>
+                @endif
+            @endif
             @error('stockItem') <span class="erro" role="alert">{{ $message }}</span> @enderror
-        </p>
+        </div>
         {{-- D-89: foto do item escolhido. --}}
         @if ($chosenPhoto)
             <p><img class="estoque-foto venda-foto" src="{{ $chosenPhoto }}" alt="Foto do item escolhido" width="160" height="160" data-foto-escolhida></p>

@@ -2,7 +2,7 @@
 <div>
     <x-titulo icone="vendas">Vendas no balcão</x-titulo>
     @include('livewire.finance.partials.abas-vendas')
-    <p class="dica">Peças, acessórios e aparelhos vendidos fora de ordem de serviço, um ou vários de uma vez. Do estoque, a quantidade sai sozinha. Não é nota fiscal.</p>
+    <p class="dica">Peças, acessórios e aparelhos vendidos fora de ordem de serviço, um ou vários de uma vez. Do estoque, a quantidade sai sozinha. Não é nota fiscal. @can('printer.configure')<a href="{{ route('impressoras.index') }}">Impressora de cupom</a>@endcan</p>
     @if ($feedback !== '')
         <p class="aviso sucesso" role="status">{{ $feedback }}</p>
     @endif

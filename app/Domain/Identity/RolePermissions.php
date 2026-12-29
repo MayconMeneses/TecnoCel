@@ -59,6 +59,7 @@ final class RolePermissions
                 Permission::SecurityEventView,
                 Permission::SupportRelease,
                 Permission::BillingView,
+                Permission::PrinterConfigure,
             ],
             Role::Attendant => [
                 Permission::CustomersView,
@@ -82,6 +83,7 @@ final class RolePermissions
                 Permission::WarrantyView,
                 Permission::WarrantyReturnOpen,
                 Permission::WhatsappSendManual,
+                Permission::PrinterConfigure,
             ],
             Role::Technician => [
                 Permission::ServiceOrderViewAssigned,

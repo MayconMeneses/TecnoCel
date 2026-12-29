@@ -11,6 +11,7 @@
 @import './entrada.css';
 @import './acompanhar.css';
 @import './assinatura.css';
+@import './impressao.css';
 
 @source '../../storage/framework/views/*.php';
 

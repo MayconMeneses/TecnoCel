@@ -3,6 +3,8 @@
 namespace App\Livewire\ServiceOrders;
 
 use App\Domain\Identity\Models\User;
+use App\Domain\Printing\Actions\PrintOrderTicket;
+use App\Domain\Printing\Models\PrintDevice;
 use App\Domain\ServiceOrders\Actions\SignIntakeReceipt;
 use App\Domain\ServiceOrders\Enums\ServiceOrderStatus;
 use App\Domain\ServiceOrders\Models\ServiceOrder;
@@ -45,6 +47,16 @@ final class IntakeReceipt extends Component
         $this->feedback = 'Assinatura guardada no comprovante.';
     }
 
+    /** D-114: cupom de 58 mm de novo; a primeira via sai sozinha ao abrir a ordem. */
+    public function printTicket(PrintOrderTicket $imprimir): void
+    {
+        $this->feedback = '';
+        $this->resetErrorBag();
+        $this->ordem();
+        $imprimir->again($this->ator(), $this->orderId);
+        $this->feedback = 'Cupom na fila. Ele sai no aparelho ligado à impressora.';
+    }
+
     public function render(): View
     {
         $os = $this->ordem();
@@ -56,6 +68,7 @@ final class IntakeReceipt extends Component
             'can' => Gate::allows('intakeReceipt', $os),
             'url' => route('ordens.comprovante', ['order' => $os->public_id]),
             'labelUrl' => $aberta && StoreSettings::query()->first()?->order_label_size !== null ? route('ordens.etiqueta', ['order' => $os->public_id]) : null,
+            'ticket' => $aberta && PrintDevice::query()->whereNull('archived_at')->exists(),
             'signed' => $assinatura,
             'canSign' => $assinatura === null && $aberta,
         ]);

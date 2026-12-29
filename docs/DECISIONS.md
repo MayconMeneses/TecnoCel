@@ -1120,3 +1120,21 @@ Pedido do dono em 2026-12-26: ter o desenho da arquitetura guardado no projeto, 
 - **Onde:** `docs/arquitetura/atlas-tecnocel.html`, um arquivo só, que abre sem internet.
 - **Atualização:** o gancho `.githooks/pre-commit` refaz o atlas com o código do próprio commit. O GitHub só confere (`.github/workflows/arquitetura.yml`), sem permissão para gravar: assim não surgem commits automáticos no histórico.
 - **Conteúdo:** só nomes de arquivos, quantidade de linhas e ligações entre classes. Nenhum dado de loja ou de cliente.
+
+## D-114 — Cupom da ordem de serviço em 58 mm
+- **Decisão do dono (2026-12-29):** a loja imprime um cupom para o cliente ao abrir a OS, só depois de a ordem estar gravada.
+- **Conteúdo:** nome da loja em destaque, número da OS, cliente, aparelho, valor inicial (ou "a definir"), entrega combinada, etapas e o QR do acompanhamento (D-99). Nunca traz senha, IMEI nem observação interna.
+- **Regra:** a primeira via sai uma vez por ordem; as outras são pedidas na tela da OS e saem marcadas. Impressora desligada não impede de abrir a OS. Vale também para o retorno em garantia.
+- **Vendas:** a venda no balcão imprime um comprovante com o aviso de que não é documento fiscal. Cada impressora escolhe se imprime ordens e vendas.
+- **Ligação:** a impressora fica ligada a um computador com Chrome ou Edge; o iPhone abre a ordem e o papel sai no balcão. O modelo real ainda não foi testado.
+- **Não muda:** etiqueta (D-104), comprovante de entrada em A4 (D-101) e termo de garantia (D-93).
+
+## D-115 — Pesquisa do estoque na venda
+- **Pedido do dono (2026-12-29):** na venda, em peças, acessórios e aparelhos, escrever e ver sugestões do estoque.
+- **Regra:** um campo de pesquisa substitui a lista fechada de até 300 itens. Procura no nome, no código e no IMEI, em qualquer ordem e sem acento; mostra até oito itens com saldo do tipo escolhido.
+
+## D-116 — Produto já cadastrado: perguntar e repor
+- **Pedido do dono (2026-12-29):** o produto cadastrado uma vez fica salvo; ao cadastrar o mesmo de novo, o sistema mostra e pergunta se é o mesmo, porque o estoque pode estar zerado e receber reposição.
+- **Regra:** no cadastro, o nome ou o código de barras digitado traz até cinco itens do mesmo tipo, com o saldo, inclusive zerados e arquivados. Tocar no item abre a entrada de estoque dele; o arquivado volta com a entrada. Nome igual faz a tela perguntar antes de gravar; a pessoa ainda pode dizer que é outro produto.
+- **Aparelho:** só o IMEI identifica, porque cada aparelho é único.
+- **Financeiro:** a venda guarda o custo do dia; repor com custo novo não muda o lucro das vendas antigas. A entrada não lança despesa sozinha.

@@ -1,0 +1,40 @@
+import { abrir, abrirVendas } from '../helpers/app.js';
+import { expect, test } from '../helpers/fixtures.js';
+
+// D-115: pesquisa com sugestoes na venda. Cadastra pela tela, acha escrevendo sem acento, escolhe e vende.
+for (const [largura, altura] of [[320, 640], [390, 844], [768, 1024], [1366, 768], [1920, 1080]]) {
+    test(`pesquisa do estoque na venda em ${largura} px`, async ({ page }) => {
+        await page.setViewportSize({ width: largura, height: altura });
+        const marca = `${largura}x${String(Date.now()).slice(-6)}`;
+        await abrir(page, '/estoque/novo');
+        await page.getByLabel('Acessório', { exact: true }).check();
+        await page.getByLabel(/^Nome/).fill(`Película câmera ${marca} para celular com nome bem comprido`);
+        await page.getByLabel(/^Quantidade/).first().fill('4');
+        await page.getByLabel(/^Custo/).fill('10,00');
+        await page.getByLabel(/^Preço/).fill('35,00');
+        await page.getByRole('button', { name: /Cadastrar|Salvar/ }).first().click();
+        await expect(page).toHaveURL(/estoque\/[0-9a-f-]{36}/);
+
+        await abrirVendas(page);
+        await page.getByLabel('Acessório', { exact: true }).check();
+        const campo = page.getByLabel('Pesquisar no estoque');
+        await campo.pressSequentially(`pelicula ${marca}`, { delay: 25 });
+        const sugestao = page.getByRole('list', { name: 'Itens encontrados no estoque' }).getByRole('button');
+        await expect(sugestao).toHaveCount(1);
+        expect((await sugestao.boundingBox()).height).toBeGreaterThanOrEqual(43.5);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+        if ([320, 1366].includes(largura)) await page.locator('[data-item-carrinho]').screenshot({ path: `out/venda-pesquisa-${largura}.png` });
+        await campo.press('Enter');
+        await expect(page.locator('[data-item-escolhido]')).toContainText('4 em estoque');
+        await expect(page.getByLabel('Preço de venda, cada (R$)')).toHaveValue('35,00');
+        await page.getByRole('button', { name: 'Trocar item' }).click();
+        await campo.fill('nada com este nome');
+        await expect(page.locator('[data-sem-resultado]')).toBeVisible();
+        await campo.fill(marca);
+        await sugestao.click();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+        await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+        await expect(page.locator('[data-cart-lines] li')).toContainText(marca);
+        await page.locator('[data-cart-lines] li').getByRole('button', { name: /Tirar/ }).click();
+    });
+}

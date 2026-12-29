@@ -4,6 +4,8 @@ use App\Domain\Audit\Actions\RecordSecurityEvent;
 use App\Domain\Audit\Enums\SecurityEventType;
 use App\Domain\Finance\Actions\RecordServiceOrderCost;
 use App\Domain\Finance\Actions\VoidServiceOrderCost;
+use App\Domain\Printing\Actions\PrintOrderTicket;
+use App\Domain\Printing\Actions\SaveDevice;
 use App\Domain\ServiceOrders\Actions\CreateTrackingLink;
 use App\Domain\ServiceOrders\Actions\RevokeTrackingLink;
 use App\Domain\Settings\StoreLogo;
@@ -85,6 +87,10 @@ function lojaCheia(): array
             'signature_sealed' => 'x', 'signature_sha256' => str_repeat('0', 64), 'recorded_by_user_id' => $admin->id]);
         $custo = app(RecordServiceOrderCost::class)->handle($admin, $os->id, '', '', '1', '10,00', $item->public_id);
         app(VoidServiceOrderCost::class)->handle($admin, $custo->id, 'Peça errada');
+        // D-114: impressora com cupom da ordem na fila.
+        app(SaveDevice::class)->handle($admin, null, 'Balcão', 'serial', 'plain', false, false);
+        app(PrintOrderTicket::class)->again($admin, $os->id);
+        expect(DB::table('print_jobs')->where('service_order_id', $os->id)->count())->toBe(1);
     });
     F::em($loja, fn () => app(RecordSecurityEvent::class)->handle(DB::connection(), SecurityEventType::UserCreated, $loja, ['target_id' => $admin->id], userId: $admin->id));
     Storage::disk(StockPhoto::DISK)->put(StockPhoto::path($item), 'x');

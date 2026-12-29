@@ -41,6 +41,8 @@ const ROTAS_QUE_MUDAM_ESTADO = [
     'POST csp-report',
     // D-96: escolha da loja no login (senha ja conferida, CSRF, 10 por minuto).
     'POST entrar/loja',
+    // D-114: impressora termica (printer.configure, CSRF; so pega e responde cupom da propria loja).
+    'POST impressao/cupons/{job}/resultado', 'POST impressao/postos/{device}/proximo',
     'POST livewire/update',
     'POST livewire/upload-file',
     'POST login',
@@ -94,7 +96,7 @@ it('toda rota web que muda estado recusa requisicao sem token CSRF (419), menos 
     foreach ($web as $linha) {
         [$metodo, $uri] = explode(' ', $linha, 2);
         $uri = preg_replace('/^livewire\//', dirname((string) $prefixo).'/', $uri);
-        $respostas[$linha] = $this->call($metodo, '/'.$uri)->getStatusCode();
+        $respostas[$linha] = $this->call($metodo, '/'.preg_replace('/\{\w+\}/', '00000000-0000-4000-8000-000000000000', $uri))->getStatusCode();
     }
 
     expect($respostas)->toBe(array_fill_keys($web, 419));

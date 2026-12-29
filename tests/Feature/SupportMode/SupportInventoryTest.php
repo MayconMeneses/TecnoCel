@@ -21,7 +21,7 @@ const SUPORTE_RECUSADAS = [
     'service-orders.delivery' => ['deliver', 'refreshAmount'], 'service-orders.execution' => ['run', 'choose'], 'service-orders.choose-customer' => ['startCustomer', 'createCustomer'],
     'service-orders.form' => ['save', 'typeDevice', 'removePhoto', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'service-orders.schedule' => ['save'], 'service-orders.show' => ['assign', 'startDiagnosis', 'saveDiagnosis'],
-    'service-orders.intake-receipt' => ['sign'], // D-101
+    'service-orders.intake-receipt' => ['sign', 'printTicket'], 'printing.printers' => ['edit', 'save', 'test'], // D-101 e D-114
     'service-orders.tracking-link' => ['createLink', 'revokeLink'], // D-99
     'service-orders.unlock-secret-panel' => ['reveal'], 'settings.after-sales-toggle' => ['toggle'], 'settings.order-label-form' => ['save'], 'settings.card-machines' => ['save'],
     'settings.pix-form' => ['save', 'saveImage', 'removeImage', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],

@@ -45,9 +45,11 @@ it('o suporte ve a OS com o cliente mascarado, sem endereco nem observacao', fun
     ['loja' => $loja, 'os' => $os] = lojaComCliente();
     $this->post('/suporte/entrar', ['token' => S::TOKEN, 'cliente' => $loja['client']])->assertRedirect();
 
-    $this->get('/ordens/'.$os)->assertOk()
+    $resposta = $this->get('/ordens/'.$os)->assertOk()
         ->assertSee('Ma*** A*** S***')->assertSee('(85) *****-**12')
-        ->assertDontSee('Maria')->assertDontSee('99876')->assertDontSee('5412')->assertDontSee('Mora perto');
+        ->assertDontSee('Maria')->assertDontSee('99876')->assertDontSee('-5412')->assertDontSee('Mora perto');
+    // O final do telefone nao aparece solto; dentro de um codigo aleatorio da pagina (uuid, chave) os mesmos digitos sao acaso.
+    expect((string) $resposta->getContent())->not->toMatch('/(?<![0-9A-Za-z-])5412(?![0-9A-Za-z-])/');
     $this->get('/ordens')->assertOk()->assertSee('Ma*** A*** S***')->assertDontSee('Aparecida');
 });
 

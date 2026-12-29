@@ -1,0 +1,8 @@
+/* D-114: faixa do computador que imprime os cupons e estado de cada cupom. */
+@layer components {
+    .etiqueta[data-tom='ok'] { color: var(--ok); }
+    .etiqueta[data-tom='erro'] { color: var(--erro); }
+    .etiqueta[data-tom='atencao'] { color: var(--atencao); }
+    .posto-impressao { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-block-end: 1px solid var(--borda); font-size: 0.9375rem; }
+    .posto-impressao[hidden] { display: none; }
+}

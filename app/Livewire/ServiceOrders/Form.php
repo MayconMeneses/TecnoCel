@@ -4,6 +4,7 @@ namespace App\Livewire\ServiceOrders;
 
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Identity\Models\User;
+use App\Domain\Printing\QueuePrint;
 use App\Domain\ServiceOrders\Actions\ListAssignableTechnicians;
 use App\Domain\ServiceOrders\Actions\OpenServiceOrderAtCounter;
 use App\Domain\ServiceOrders\Data\IntakeData;
@@ -109,7 +110,7 @@ final class Form extends Component
         $senha = $this->lockStatus === LockAccessStatus::InformedByCustomer->value ? $this->unlockCode : '';
         $os = $abrir->handle($ator, $this->customerId, $dados, $this->creationKey, $orcamento, $senha);
         $this->unlockCode = '';
-        session()->flash('status', 'Ordem de serviço '.$os->protocol().' aberta.'.$this->storePhotos($ator, $os));
+        session()->flash('status', 'Ordem de serviço '.$os->protocol().' aberta.'.(QueuePrint::orderAlreadyQueued($os) ? ' O cupom do cliente sai na impressora do balcão.' : '').$this->storePhotos($ator, $os));
         $this->redirectRoute('ordens.show', ['order' => $os->public_id]);
     }
 

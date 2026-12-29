@@ -5,11 +5,9 @@ namespace App\Livewire\Finance;
 use App\Domain\Devices\Enums\DeviceType;
 use App\Domain\Finance\Data\LooseSaleLine;
 use App\Domain\Finance\Enums\SaleKind;
-use App\Domain\Identity\Enums\Permission;
 use App\Domain\Stock\Models\StockItem;
 use App\Domain\Stock\StockLedger;
 use App\Domain\Stock\StockPhoto;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -19,6 +17,7 @@ use Illuminate\Support\Str;
  */
 trait CartItemForm
 {
+    use PicksStockItem;
     use SaleDeviceFields;
 
     public string $kind = 'accessory';
@@ -30,9 +29,6 @@ trait CartItemForm
     public string $unitPrice = '';
 
     public string $unitCost = '';
-
-    /** public_id do item do estoque escolhido; vazio = avulso. */
-    public string $stockItem = '';
 
     public function addItem(StockLedger $livro): void
     {
@@ -52,17 +48,6 @@ trait CartItemForm
         $this->clearItemForm();
     }
 
-    public function updatedStockItem(): void
-    {
-        $item = ! Str::isUuid($this->stockItem) ? null : StockItem::query()->where('public_id', $this->stockItem)->first();
-        if ($item !== null) {
-            $this->kind = $item->kind->value;
-            $this->quantity = '1';
-            $this->unitPrice = $item->sale_price === null ? '' : str_replace('.', ',', $item->sale_price->toDecimalString());
-            $this->unitCost = '';
-        }
-    }
-
     public function updatedKind(): void
     {
         $this->stockItem = '';
@@ -71,7 +56,7 @@ trait CartItemForm
     /** Item da lista do estoque: a mesma linha da leitura do codigo (soma a quantidade se ja estiver no carrinho). */
     private function addStockItem(): void
     {
-        $item = Str::isUuid($this->stockItem) ? StockItem::query()->where('public_id', $this->stockItem)->whereNull('archived_at')->first() : null;
+        $item = $this->chosenStockItem();
         if ($item === null) {
             $this->addError('stockItem', 'Escolha um item do estoque desta loja.');
 
@@ -91,7 +76,7 @@ trait CartItemForm
 
     private function clearItemForm(): void
     {
-        $this->reset('description', 'unitPrice', 'unitCost', 'stockItem');
+        $this->reset('description', 'unitPrice', 'unitCost', 'stockItem', 'stockSearch');
         $this->resetDevice();
         $this->quantity = '1';
     }
@@ -124,16 +109,5 @@ trait CartItemForm
         }
 
         return [$urls[$this->stockItem] ?? null, $urls];
-    }
-
-    /** @return Collection<int, StockItem> itens do tipo escolhido com saldo */
-    private function stockOptions(): Collection
-    {
-        if (! $this->ator()->hasPermission(Permission::StockView)) {
-            return collect();
-        }
-
-        return StockItem::query()->where('kind', $this->kind)->whereNull('archived_at')->withSum('movements', 'quantity_delta')
-            ->orderBy('name')->limit(300)->get()->filter(fn (StockItem $i): bool => $i->balance() > 0)->values();
     }
 }

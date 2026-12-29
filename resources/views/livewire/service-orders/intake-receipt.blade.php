@@ -14,6 +14,10 @@
             @if ($labelUrl !== null)
                 <x-imprimir-termo :url="$labelUrl" nome="Etiqueta do aparelho" arquivo="etiqueta.pdf" data-etiqueta-imprimir />
             @endif
+            @if ($ticket)
+                <p class="acoes"><button type="button" wire:click="printTicket" wire:loading.attr="disabled" wire:target="printTicket" data-cupom-os><x-icone nome="imprimir" />Imprimir cupom do cliente</button></p>
+                @error('ticket') <p class="erro" role="alert">{{ $message }}</p> @enderror
+            @endif
             @if ($canSign)
                 <details class="mais-detalhes" wire:ignore.self>
                     <summary>Colher a assinatura do cliente na tela</summary>

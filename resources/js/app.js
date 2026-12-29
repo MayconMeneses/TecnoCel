@@ -10,3 +10,4 @@ import './entrada';
 import './imprimir';
 import './copiar';
 import './assinatura';
+import './termica/posto';

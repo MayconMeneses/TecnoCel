@@ -16,14 +16,14 @@
         @else
             <p>
                 <label for="item-name">Nome do item</label>
-                <input id="item-name" type="text" wire:model="name" autocomplete="off" maxlength="200" placeholder="Ex.: película 3D iPhone 13">
+                <input id="item-name" type="text" wire:model.live.debounce.300ms="name" autocomplete="off" maxlength="200" placeholder="Ex.: película 3D iPhone 13">
                 @error('name') <span class="erro" role="alert">{{ $message }}</span> @enderror
             </p>
             <div class="campos-linha">
                 <p>
                     <label for="item-barcode">Código de barras (opcional)</label>
                     {{-- O Enter do leitor so confirma o campo: nao envia o cadastro. --}}
-                    <input id="item-barcode" type="text" wire:model="barcode" wire:keydown.enter.prevent autocomplete="off" maxlength="60" placeholder="Leia com o leitor ou digite">
+                    <input id="item-barcode" type="text" wire:model.live.debounce.300ms="barcode" wire:keydown.enter.prevent autocomplete="off" maxlength="60" placeholder="Leia com o leitor ou digite">
                     <button type="button" class="botao-camera suave" data-camera-para="item-barcode"><x-icone nome="camera" />Ler pela câmera</button>
                     @error('barcode') <span class="erro" role="alert">{{ $message }}</span> @enderror
                 </p>
@@ -39,6 +39,7 @@
                 </p>
             </div>
         @endif
+        @include('livewire.stock.partials.ja-cadastrado')
         <div class="campos-linha">
             <p>
                 <label for="item-cost">Custo, cada (R$, opcional)</label>

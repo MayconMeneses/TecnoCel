@@ -158,6 +158,13 @@
         @endif
     </header>
     @endunless
+    @can('printer.configure')
+        <div class="posto-impressao" data-posto-impressao data-token="{{ csrf_token() }}" role="status" hidden>
+            <span data-posto-texto></span>
+            <button type="button" class="suave" data-posto-religar hidden>Ligar de novo</button>
+            <button type="button" class="suave" data-posto-esquecer>Não imprimir aqui</button>
+        </div>
+    @endcan
     <main id="conteudo" class="conteudo" tabindex="-1">
         @if ($entrada)
             <img class="entrada-marca" src="{{ asset('brand/marca-completa.webp') }}" alt="{{ $produto }}, sistema de gestão" width="490" height="272">
