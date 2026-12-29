@@ -23,10 +23,10 @@ class UpdateStockItem
 {
     public function __construct(private readonly StockLedger $livro, private readonly RecordAuditEntry $auditoria) {}
 
-    public function handle(User $ator, int $itemId, string $unitCost, string $salePrice, string $minQuantity, string $barcode): StockItem
+    public function handle(User $ator, int $itemId, string $unitCost, string $salePrice, string $minQuantity, string $barcode, ?string $nome = null): StockItem
     {
         try {
-            return DB::transaction(function () use ($ator, $itemId, $unitCost, $salePrice, $minQuantity, $barcode): StockItem {
+            return DB::transaction(function () use ($ator, $itemId, $unitCost, $salePrice, $minQuantity, $barcode, $nome): StockItem {
                 $item = $this->livro->lock($itemId);
                 Gate::forUser($ator)->authorize('record', $item);
                 $erros = [];
@@ -38,6 +38,13 @@ class UpdateStockItem
                     'min_quantity' => $aparelho ? null : StockInput::minimum($minQuantity, 'editMinimum', $erros),
                     'barcode' => $codigo,
                 ];
+                // D-117: corrige o nome de peca e acessorio; o de aparelho sai da marca e do modelo.
+                if ($nome !== null && ! $aparelho) {
+                    $dados['name'] = trim((string) preg_replace('/\s+/u', ' ', $nome));
+                    if (mb_strlen($dados['name']) < 2 || mb_strlen($dados['name']) > 200) {
+                        $erros['editName'] = 'Descreva o item com 2 a 200 caracteres.';
+                    }
+                }
                 if ($codigo !== null && StockItem::query()->where('barcode', $codigo)->whereKeyNot($item->id)->exists()) {
                     $erros['editBarcode'] = 'Este código de barras já está em outro item do estoque.';
                 }

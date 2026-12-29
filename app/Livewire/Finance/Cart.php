@@ -13,6 +13,7 @@ use App\Domain\Settings\StoreLogo;
 use App\Domain\Stock\Actions\FindStockItemByCode;
 use App\Domain\Stock\Enums\DeviceCondition;
 use App\Domain\Stock\Models\StockItem;
+use App\Domain\Stock\SaleShelf;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyParser;
 use Illuminate\Contracts\View\View;
@@ -33,6 +34,7 @@ final class Cart extends Component
 {
     use CartItemForm;
     use PicksBuyer;
+    use SellsFromShelf;
     use TakesPayment;
 
     /** @var list<string> links dos termos de garantia dos aparelhos da ultima venda (D-56) */
@@ -66,9 +68,15 @@ final class Cart extends Component
     {
         $this->resetErrorBag();
         $this->cartFeedback = '';
-        $item = $achar->handle($this->ator(), $this->code);
+        $lido = $this->code;
+        $item = $achar->handle($this->ator(), $lido);
         $this->code = '';
         if ($item === null || $item->archived_at !== null) {
+            if ($this->shelfFinds($lido)) {
+                $this->code = $lido;
+
+                return;
+            }
             $this->addError('code', 'Código não encontrado no estoque. Confira o código ou cadastre o item na aba Estoque.');
 
             return;
@@ -141,6 +149,7 @@ final class Cart extends Component
             ...$this->paymentPanel($ator, $this->cartMethod, $soma, 'cart-pay', true, $this->buyer),
             'total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($ator), 'buyerId' => 'cart-buyer',
             'storeHasLogo' => StoreLogo::exists($ator->store_id), 'usesStock' => $usaEstoque,
+            'shelf' => $usaEstoque ? app(SaleShelf::class)->handle($this->shelfTab, $this->code) : null, 'inCart' => $this->inCart(),
             'chosenPhoto' => $fotoEscolhida, 'linePhotos' => $fotosDasLinhas,
             'kinds' => SaleKind::cases(), 'conditions' => DeviceCondition::cases(), 'picker' => $this->devicePicker(), 'stockOptions' => $this->stockOptions(), 'chosenItem' => $this->chosenStockItem(),
         ]);

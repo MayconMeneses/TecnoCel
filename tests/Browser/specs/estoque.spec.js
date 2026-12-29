@@ -1,4 +1,4 @@
-import { abrir, abrirVendas } from '../helpers/app.js';
+import { abrir, abrirOutroItem, abrirVendas } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // D-50: estoque ao lado de Vendas. Cadastrar item com codigo de barras, vender lendo o codigo como o leitor faz
@@ -46,6 +46,8 @@ for (const largura of [375, 1280]) {
         await conferir(page, 'item do estoque');
 
         await page.locator('.abas-paginas').getByRole('link', { name: 'Vendas', exact: true }).click();
+        await page.locator('[data-outro-item]').waitFor();
+        await abrirOutroItem(page);
         await page.getByLabel('Código de barras ou IMEI').pressSequentially(codigo);
         await page.getByLabel('Código de barras ou IMEI').press('Enter');
         // D-53: o codigo lido vai para o carrinho; ler de novo soma 1; nada sai do estoque antes de finalizar.

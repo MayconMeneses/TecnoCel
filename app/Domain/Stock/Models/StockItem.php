@@ -35,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property ?Money $sale_price
  * @property ?int $min_quantity
  * @property ?Carbon $archived_at
+ * @property ?Carbon $removed_at apagado pela loja (D-118): some das telas; as vendas antigas continuam
  * @property ?string $photo_version
  * @property int $created_by_user_id
  * @property Carbon $created_at
@@ -92,6 +93,7 @@ final class StockItem extends Model
             'sale_price' => MoneyCast::class,
             'min_quantity' => 'integer',
             'archived_at' => 'datetime',
+            'removed_at' => 'datetime',
             'created_at' => 'datetime',
         ];
     }

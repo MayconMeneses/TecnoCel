@@ -28,7 +28,7 @@ final class KnownStockItems
         $busca = SuggestStockItems::normal(mb_substr($nome, 0, 200));
         $palavras = explode(' ', $busca);
         $codigo = trim($codigo);
-        $ids = StockItem::query()->where('kind', '<>', SaleKind::Device->value)->get(['id', 'kind', 'name', 'barcode'])
+        $ids = StockItem::query()->where('kind', '<>', SaleKind::Device->value)->whereNull('removed_at')->get(['id', 'kind', 'name', 'barcode'])
             ->filter(fn (StockItem $i): bool => ($codigo !== '' && $i->barcode === $codigo)
                 || ($i->kind->value === $tipo && mb_strlen($busca) >= self::MINIMO && Str::containsAll(SuggestStockItems::normal($i->name), $palavras)))
             ->sortBy(fn (StockItem $i): string => match (true) {
@@ -48,7 +48,7 @@ final class KnownStockItems
         $busca = SuggestStockItems::normal($nome);
 
         return $busca !== '' && $tipo !== SaleKind::Device->value
-            && StockItem::query()->where('kind', $tipo)->get(['id', 'name'])->contains(fn (StockItem $i): bool => SuggestStockItems::normal($i->name) === $busca);
+            && StockItem::query()->where('kind', $tipo)->whereNull('removed_at')->get(['id', 'name'])->contains(fn (StockItem $i): bool => SuggestStockItems::normal($i->name) === $busca);
     }
 
     /**

@@ -56,7 +56,7 @@
     @endif
 
     <details class="mais-detalhes" wire:ignore.self wire:key="extra-editar">
-        <summary>Ver e mudar preço, custo{{ $item->kind->value === 'device' ? '' : ', mínimo e código de barras' }}</summary>
+        <summary>{{ $item->kind->value === 'device' ? 'Ver e mudar preço e custo, ou apagar' : 'Ver e mudar nome, preço, custo, mínimo e código de barras, ou apagar' }}</summary>
         @include('livewire.stock.partials.editar')
     </details>
 

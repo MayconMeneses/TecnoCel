@@ -1,0 +1,31 @@
+/* D-117: venda rapida, lista com foto, abas por nome e total sempre a vista enquanto a lista esta na tela. */
+@layer components {
+    .prateleira { margin-block: 0.75rem 1rem; min-width: 0; }
+    .prateleira-abas { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.25rem 0.125rem 0.625rem; scrollbar-width: thin; }
+    .prateleira-abas button { flex: none; min-height: var(--spacing-toque); padding: 0 1rem; border-radius: 999px; background: var(--superficie); color: var(--marca); border: 1px solid var(--borda); box-shadow: none; }
+    .prateleira-abas button[aria-pressed='true'] { background: #0b4f9c; border-color: #0b4f9c; color: #fff; }
+    .prateleira-lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--borda); border-radius: var(--radius-controle); }
+    .prateleira-lista li { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr) auto; grid-template-areas: 'foto nome nome' 'foto preco toques'; align-items: center; column-gap: 0.75rem; row-gap: 0.25rem; margin: 0; padding: 0.625rem 0.75rem; border: 0; }
+    .prateleira-lista li + li { border-top: 1px solid var(--borda); }
+    .prateleira-lista li[data-na-venda] { box-shadow: inset 4px 0 0 var(--marca); }
+    .prateleira-lista :is(img, .prateleira-sem-foto) { grid-area: foto; width: 3.75rem; height: 3.75rem; border-radius: 0.5rem; }
+    .prateleira-lista img { object-fit: cover; background: #fff; }
+    .prateleira-sem-foto { display: grid; place-items: center; background: var(--fundo); border: 1px solid var(--borda); }
+    .prateleira-nome { grid-area: nome; min-width: 0; overflow-wrap: anywhere; }
+    .prateleira-nome small { display: block; }
+    .prateleira-preco { grid-area: preco; font-weight: 600; white-space: nowrap; }
+    @media (width < 24rem) {
+        .prateleira-lista li { grid-template-columns: 3.75rem minmax(0, 1fr); grid-template-areas: 'foto nome' 'foto preco' 'toques toques'; }
+    }
+    @media (width >= 48rem) {
+        .prateleira-lista li { grid-template-columns: 3.75rem minmax(0, 1fr) auto auto; grid-template-areas: 'foto nome preco toques'; }
+        .prateleira-toques { min-width: 8.75rem; justify-content: flex-end; }
+    }
+    .prateleira-toques { grid-area: toques; justify-self: end; display: flex; align-items: center; gap: 0.375rem; }
+    .prateleira-toques button { min-width: var(--spacing-toque); min-height: var(--spacing-toque); padding: 0; font-size: 1.25rem; line-height: 1; }
+    .prateleira-toques output { min-width: 1.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .barra-receber { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.625rem 0.75rem; background: #0a2a52; color: #fff; border-radius: var(--radius-controle); }
+    .barra-receber strong { display: block; font-size: 1.125rem; color: #fff; }
+    .barra-receber .botao { background: #fff; color: #0a2a52; border-color: #fff; }
+    .receber { scroll-margin-top: 5rem; }
+}

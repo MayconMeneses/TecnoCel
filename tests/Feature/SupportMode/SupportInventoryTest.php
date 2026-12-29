@@ -12,7 +12,7 @@ use Livewire\Component;
 const SUPORTE_RECUSADAS = [
     'credit' => ['receive', 'writeOff', 'reverse'],
     'customers.consents' => ['record'], 'customers.delete' => ['delete'], 'customers.form' => ['save'],
-    'finance.adjustments' => ['save'], 'finance.cart' => ['remove', 'abandon', 'checkout', 'addItem'],
+    'finance.adjustments' => ['save'], 'finance.cart' => ['remove', 'abandon', 'checkout', 'addItem', 'putOne', 'takeOne'],
     'finance.costs' => ['record', 'void'], 'finance.expenses' => ['record', 'void'], 'finance.payments' => ['record', 'startRefund', 'refund'],
     'finance.recurring-expenses' => ['create', 'adjust', 'end'], 'finance.sales' => ['vendaDoCarrinho', 'void'],
     'identity.users.form' => ['save', 'resetPassword', 'resetMfa'], 'identity.users' => ['deactivate', 'delete'],
@@ -32,7 +32,7 @@ const SUPORTE_RECUSADAS = [
     'stock.create' => ['_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'stock.photo-form' => ['save', 'remove', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'],
     'settings.store-settings-form' => ['save'], 'settings.warranty-terms-form' => ['save'],
-    'stock.show' => ['entry', 'archive'], 'support-mode.release' => ['release', 'revoke'], 'warranty.claim-panel' => ['decide', 'startRepair'], 'warranty.open-return' => ['open'],
+    'stock.show' => ['remove', 'entry', 'archive'], 'support-mode.release' => ['release', 'revoke'], 'warranty.claim-panel' => ['decide', 'startRepair'], 'warranty.open-return' => ['open'],
 ];
 
 /** @return array<string, list<string>> nome do componente => acoes publicas */

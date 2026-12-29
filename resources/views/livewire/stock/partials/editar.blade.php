@@ -1,5 +1,12 @@
 @if ($canRecord)
     <form wire:submit="update">
+        @if ($item->kind->value !== 'device')
+            <p>
+                <label for="edit-name">Nome do item</label>
+                <input id="edit-name" type="text" wire:model="editName" autocomplete="off" maxlength="200">
+                @error('editName') <span class="erro" role="alert">{{ $message }}</span> @enderror
+            </p>
+        @endif
         <div class="campos-linha">
             <p>
                 <label for="edit-cost">Custo, cada (R$)</label>
@@ -33,6 +40,15 @@
             @endif
         </p>
     </form>
+    @if ($item->removed_at === null)
+        @can('remove', $item)
+            <details class="mais-detalhes" wire:ignore.self data-apagar-produto>
+                <summary>Apagar produto</summary>
+                <p class="dica">O produto some do estoque e da venda, e o código de barras fica livre. @if ($balance > 0) As {{ $balance }} unidades que restam saem do estoque. @endif As vendas já feitas continuam nos relatórios. Se for só falta de estoque, não apague: dê entrada quando chegar mais.</p>
+                <p class="acoes"><button class="perigo" type="button" wire:click="remove" wire:loading.attr="disabled" wire:target="remove" wire:confirm="Apagar {{ $item->name }} do estoque?"><x-icone nome="lixeira" />Apagar produto</button></p>
+            </details>
+        @endcan
+    @endif
 @else
     <p>Sem permissão para mudar este item.</p>
 @endif

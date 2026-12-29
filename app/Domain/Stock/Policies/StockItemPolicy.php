@@ -29,6 +29,12 @@ final class StockItemPolicy
         return $ator->store_id === $item->store_id && $ator->hasPermission(Permission::StockRecord);
     }
 
+    /** D-118: apagar produto e do administrador; o suporte nunca apaga. */
+    public function remove(User $ator, StockItem $item): bool
+    {
+        return ! $ator->isSupport() && $this->adjust($ator, $item);
+    }
+
     public function adjust(User $ator, StockItem $item): bool
     {
         return $ator->store_id === $item->store_id && $ator->hasPermission(Permission::StockAdjust);

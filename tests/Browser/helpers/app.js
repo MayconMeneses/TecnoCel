@@ -23,6 +23,13 @@ export async function abrirVendas(page) {
         await desistir.click();
         await page.locator('[data-carrinho-vazio]').waitFor();
     }
+    await abrirOutroItem(page);
+}
+
+/** D-117: vender fora do estoque ou com outro preco fica recolhido abaixo da lista de produtos. */
+export async function abrirOutroItem(page) {
+    const outro = page.locator('[data-outro-item]');
+    if (await outro.count() && !(await outro.evaluate((d) => d.open))) await outro.locator('summary').click();
 }
 
 export async function semRolagemHorizontal(page) {
@@ -43,3 +50,16 @@ export async function alvosPequenos(page) {
         return pequenos;
     });
 }
+
+// Foto de verdade, desenhada no navegador, para as listas mostrarem ao lado do nome.
+export const fotoDeProduto = (page) => page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 400;
+    c.height = 300;
+    const x = c.getContext('2d');
+    x.fillStyle = '#d8e6f7';
+    x.fillRect(0, 0, 400, 300);
+    x.fillStyle = '#0b4f9c';
+    x.fillRect(150, 50, 100, 200);
+    return c.toDataURL('image/jpeg').split(',')[1];
+});

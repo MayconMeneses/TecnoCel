@@ -22,7 +22,7 @@ final class SupportWrites
         'credit' => ['startReceive', 'startWriteOff', 'startReversal', 'cancel', 'showAll'],
         'finance.expenses' => ['mountPicksMonth', 'mudarMes', 'irPara'],
         'finance.sales' => ['mountPicksMonth', 'mudarMes', 'irPara'],
-        'finance.cart' => ['scan', 'pickDevice', 'useDeviceSuggestion', 'pickBuyer', 'clearBuyer', 'pickStockItem', 'pickFirstStockItem', 'clearStockItem'],
+        'finance.cart' => ['scan', 'pickDevice', 'useDeviceSuggestion', 'pickBuyer', 'clearBuyer', 'pickStockItem', 'pickFirstStockItem', 'clearStockItem', 'showShelf'],
         'service-orders.counter-quote-form' => ['toData'],
         'service-orders.form' => ['pickDevice', 'useDeviceSuggestion'],
         'settings.card-machines' => ['create', 'edit', 'cancel'],

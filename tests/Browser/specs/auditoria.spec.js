@@ -24,7 +24,7 @@ for (const largura of [375, 1280]) {
         await page.getByLabel('Preço de venda (R$, opcional)').fill('40,00');
         await page.getByRole('button', { name: 'Cadastrar item' }).click();
         await expect(page.getByRole('heading', { name: nome })).toBeVisible();
-        await page.getByText('Ver e mudar preço').click();
+        await page.getByText('Ver e mudar nome, preço').click();
         await page.getByLabel('Preço de venda (R$)', { exact: true }).fill('45,00');
         await page.getByRole('button', { name: 'Salvar dados do item' }).click();
         await expect(page.getByText('Dados do item salvos.')).toBeVisible();

@@ -1138,3 +1138,15 @@ Pedido do dono em 2026-12-26: ter o desenho da arquitetura guardado no projeto, 
 - **Regra:** no cadastro, o nome ou o código de barras digitado traz até cinco itens do mesmo tipo, com o saldo, inclusive zerados e arquivados. Tocar no item abre a entrada de estoque dele; o arquivado volta com a entrada. Nome igual faz a tela perguntar antes de gravar; a pessoa ainda pode dizer que é outro produto.
 - **Aparelho:** só o IMEI identifica, porque cada aparelho é único.
 - **Financeiro:** a venda guarda o custo do dia; repor com custo novo não muda o lucro das vendas antigas. A entrada não lança despesa sozinha.
+
+## D-117 — Venda rápida com foto e abas
+- **Pedido do dono (2026-12-29):** ele trabalha só e precisa vender rápido: ver a lista com a foto ao lado do nome e grupos como carregador e fone, sem refazer o estoque.
+- **Regra:** Vendas abre com a lista dos itens com saldo. Um toque no + põe um no carrinho e no − tira um, sem passar do saldo. As abas saem da primeira palavra do nome, quando dois itens ou mais a repetem; "Mais vendidos" conta as vendas não anuladas de 90 dias. O campo do código também pesquisa pelo nome.
+- **Itens já cadastrados:** entram na lista e nas abas como estão. O nome de peça e acessório passa a poder ser corrigido na tela do item.
+- **Continua igual:** venda fora do estoque ou com outro preço, cliente obrigatório para aparelho com termo, pagamento e fechamento.
+
+## D-118 — Apagar produto do estoque
+- **Pedido do dono (2026-12-29):** ter a opção de apagar um produto.
+- **Regra:** só o administrador, com a senha recente e confirmação. O que restava sai por ajuste, o código de barras fica livre e o item some do estoque, da venda e das sugestões. As vendas, as ordens e o histórico continuam. O suporte nunca apaga.
+- **Aparelho:** se o mesmo IMEI voltar à loja, a entrada traz o item de volta.
+- **Venda anulada depois:** a unidade volta para o item apagado, que continua fora das telas.

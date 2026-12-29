@@ -1,18 +1,5 @@
-import { abrir, abrirVendas } from '../helpers/app.js';
+import { abrir, abrirVendas, fotoDeProduto } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
-
-// Foto de verdade, desenhada no navegador, para a sugestao mostrar ao lado do nome.
-const foto = (page) => page.evaluate(() => {
-    const c = document.createElement('canvas');
-    c.width = 400;
-    c.height = 300;
-    const x = c.getContext('2d');
-    x.fillStyle = '#d8e6f7';
-    x.fillRect(0, 0, 400, 300);
-    x.fillStyle = '#0b4f9c';
-    x.fillRect(150, 50, 100, 200);
-    return c.toDataURL('image/jpeg').split(',')[1];
-});
 
 // D-115: pesquisa com sugestoes na venda. Cadastra pela tela, acha escrevendo sem acento, escolhe e vende.
 for (const [largura, altura] of [[320, 640], [390, 844], [768, 1024], [1366, 768], [1920, 1080]]) {
@@ -26,7 +13,7 @@ for (const [largura, altura] of [[320, 640], [390, 844], [768, 1024], [1366, 768
         await page.getByLabel(/^Custo/).fill('10,00');
         await page.getByLabel(/^Preço/).fill('35,00');
         const enviada = page.waitForResponse((r) => r.url().includes('upload-file'));
-        await page.getByLabel(/^Foto do item/).setInputFiles({ name: 'produto.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await foto(page), 'base64') });
+        await page.getByLabel(/^Foto do item/).setInputFiles({ name: 'produto.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await fotoDeProduto(page), 'base64') });
         await enviada;
         await page.getByRole('button', { name: /Cadastrar|Salvar/ }).first().click();
         await expect(page).toHaveURL(/estoque\/[0-9a-f-]{36}/);

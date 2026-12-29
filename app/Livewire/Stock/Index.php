@@ -58,7 +58,7 @@ final class Index extends Component
         Gate::authorize('viewAny', StockItem::class);
         $tipo = SaleKind::tryFrom($this->kind);
         $busca = trim(mb_substr($this->search, 0, 80));
-        $itens = StockItem::query()
+        $itens = StockItem::query()->whereNull('removed_at')
             ->when($tipo !== null, fn ($q) => $q->where('kind', $tipo?->value))
             ->when(! $this->archived, fn ($q) => $q->whereNull('archived_at'))
             ->when($busca !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'ilike', '%'.addcslashes($busca, '%_\\').'%')

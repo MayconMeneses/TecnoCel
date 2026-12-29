@@ -7,6 +7,7 @@ use App\Domain\Identity\RecentPasswordRequiredException;
 use App\Domain\Stock\Actions\AdjustStock;
 use App\Domain\Stock\Actions\ArchiveStockItem;
 use App\Domain\Stock\Actions\RecordStockEntry;
+use App\Domain\Stock\Actions\RemoveStockItem;
 use App\Domain\Stock\Actions\UpdateStockItem;
 use App\Domain\Stock\Models\StockItem;
 use App\Domain\Stock\Models\StockMovement;
@@ -39,6 +40,8 @@ final class Show extends Component
 
     public string $editCost = '';
 
+    public string $editName = '';
+
     public string $editPrice = '';
 
     public string $editMinimum = '';
@@ -50,6 +53,8 @@ final class Show extends Component
     public function mount(StockItem $item): void
     {
         Gate::authorize('view', $item);
+        // D-118: apagado nao abre, menos o aparelho, que pode voltar pelo IMEI.
+        abort_if($item->removed_at !== null && $item->device_imei === null, 404);
         $this->itemId = $item->id;
         $this->feedback = (string) session('estoque', '');
         $this->preencher($item);
@@ -77,7 +82,22 @@ final class Show extends Component
 
     public function update(UpdateStockItem $acao): void
     {
-        $this->rodar(fn (User $u) => $acao->handle($u, $this->itemId, $this->editCost, $this->editPrice, $this->editMinimum, $this->editBarcode), 'Dados do item salvos.');
+        $this->rodar(fn (User $u) => $acao->handle($u, $this->itemId, $this->editCost, $this->editPrice, $this->editMinimum, $this->editBarcode, $this->editName), 'Dados do item salvos.');
+    }
+
+    /** D-118: apagar o produto; volta para a lista com o aviso. */
+    public function remove(RemoveStockItem $acao): void
+    {
+        try {
+            $item = $acao->handle($this->ator(), $this->itemId);
+        } catch (RecentPasswordRequiredException) {
+            session()->put('url.intended', route('estoque.show', ['item' => $this->item()->public_id]));
+            $this->redirectRoute('password.confirm');
+
+            return;
+        }
+        session()->flash('estoque', 'Produto apagado: '.$item->name.'. As vendas antigas continuam guardadas.');
+        $this->redirectRoute('estoque.index');
     }
 
     public function archive(ArchiveStockItem $acao): void
@@ -113,6 +133,7 @@ final class Show extends Component
     private function preencher(StockItem $item): void
     {
         $reais = fn ($m): string => $m === null ? '' : str_replace('.', ',', $m->toDecimalString());
+        $this->editName = $item->name;
         $this->editCost = $reais($item->unit_cost);
         $this->editPrice = $reais($item->sale_price);
         $this->editMinimum = $item->min_quantity === null ? '' : (string) $item->min_quantity;

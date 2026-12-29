@@ -12,6 +12,7 @@
 @import './acompanhar.css';
 @import './assinatura.css';
 @import './impressao.css';
+@import './prateleira.css';
 
 @source '../../storage/framework/views/*.php';
 

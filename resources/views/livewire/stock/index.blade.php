@@ -1,6 +1,9 @@
 <div>
     <x-titulo icone="estoque">Estoque</x-titulo>
     @include('livewire.finance.partials.abas-vendas')
+    @if (session('estoque'))
+        <p class="sucesso" role="status">{{ session('estoque') }}</p>
+    @endif
     <p class="dica">Peças, acessórios e aparelhos da loja. O saldo muda com as entradas, as vendas do estoque e os ajustes; tudo fica no histórico do item. Compra de mercadoria não é despesa: o custo entra no lucro quando o item é vendido.</p>
 
     {{-- O leitor USB ou Bluetooth funciona como teclado: le o codigo neste campo e manda Enter. --}}

@@ -15,6 +15,7 @@ enum AuditAction: string
     case CustomerAnonymized = 'customer_anonymized';
     case StockItemUpdated = 'stock_item_updated';
     case StockItemArchived = 'stock_item_archived';
+    case StockItemRemoved = 'stock_item_removed';
     case StockPhotoChanged = 'stock_photo_changed';
     case StoreSettingsUpdated = 'store_settings_updated';
     case StoreLogoChanged = 'store_logo_changed';
@@ -32,7 +33,7 @@ enum AuditAction: string
     {
         return match ($this) {
             self::CustomerCreated, self::CustomerUpdated, self::CustomerDeleted, self::CustomerAnonymized => 'customer',
-            self::StockItemUpdated, self::StockItemArchived, self::StockPhotoChanged => 'stock_item',
+            self::StockItemUpdated, self::StockItemArchived, self::StockItemRemoved, self::StockPhotoChanged => 'stock_item',
             self::StoreSettingsUpdated, self::StoreLogoChanged, self::CardMachineSaved, self::PixSettingsChanged => 'store_settings',
             self::RecurringExpenseCreated, self::RecurringExpenseAdjusted, self::RecurringExpenseEnded => 'recurring_expense',
             self::SupportStarted, self::SupportEnded, self::SupportAreaReleased, self::SupportAreaRevoked => 'support_session',
@@ -43,8 +44,9 @@ enum AuditAction: string
     public function valueFields(): array
     {
         return match ($this) {
-            self::StockItemUpdated => ['unit_cost', 'sale_price', 'min_quantity', 'barcode'],
+            self::StockItemUpdated => ['name', 'unit_cost', 'sale_price', 'min_quantity', 'barcode'],
             self::StockItemArchived => ['archived_at'],
+            self::StockItemRemoved => ['balance'],
             self::StockPhotoChanged => ['photo'],
             self::StoreSettingsUpdated => ['trade_name'],
             self::StoreLogoChanged => ['logo'],
@@ -78,6 +80,7 @@ enum AuditAction: string
             self::CustomerDeleted => 'Cliente excluído (sem histórico)',
             self::CustomerAnonymized => 'Cliente excluído e anonimizado (OS guardadas)',
             self::StockItemUpdated => 'Item do estoque alterado',
+            self::StockItemRemoved => 'Item do estoque apagado',
             self::StockItemArchived => 'Item do estoque arquivado',
             self::StockPhotoChanged => 'Foto do item do estoque alterada',
             self::StoreSettingsUpdated => 'Dados da loja alterados',
@@ -101,7 +104,7 @@ enum AuditAction: string
             'unit_cost' => 'custo', 'sale_price' => 'preço de venda', 'min_quantity' => 'estoque mínimo', 'barcode' => 'código de barras',
             'archived_at' => 'arquivado em', 'trade_name' => 'nome fantasia', 'legal_name' => 'razão social', 'tax_id' => 'CNPJ ou CPF',
             'address' => 'endereço', 'reason' => 'motivo', 'amount' => 'valor', 'due_day' => 'dia do vencimento', 'adjustment_month' => 'mês do reajuste',
-            'ended_at' => 'encerrada em', 'logo' => 'logotipo', 'photo' => 'foto', 'area' => 'área',
+            'ended_at' => 'encerrada em', 'logo' => 'logotipo', 'photo' => 'foto', 'balance' => 'quantidade que restava', 'area' => 'área',
             default => $campo,
         };
     }

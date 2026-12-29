@@ -22,15 +22,15 @@ it('catalogo: RLS forcada; app sem DELETE; livro so SELECT e INSERT; item com UP
         expect($privs)->toEqualCanonicalizing(['SELECT', 'INSERT']);
     }
     $colunas = collect(DB::select("select column_name from information_schema.column_privileges where table_name = 'stock_items' and grantee = 'tecnocel_app' and privilege_type = 'UPDATE'"))->pluck('column_name')->all();
-    expect($colunas)->toEqualCanonicalizing(['unit_cost', 'sale_price', 'min_quantity', 'barcode', 'archived_at', 'photo_version']);
+    expect($colunas)->toEqualCanonicalizing(['name', 'unit_cost', 'sale_price', 'min_quantity', 'barcode', 'archived_at', 'removed_at', 'photo_version']);
 });
 
-it('o app nao altera nem apaga movimento, nao muda tipo, nome ou IMEI do item e nao apaga item', function () {
+it('o app nao altera nem apaga movimento, nao muda tipo ou IMEI do item e nao apaga item', function () {
     $item = K::item(X::admin(), 2);
     $mov = F::em(F::LOJA_A, fn () => $item->movements()->firstOrFail());
 
     foreach (["update stock_movements set quantity_delta = 99 where id = {$mov->id}", "delete from stock_movements where id = {$mov->id}",
-        "update stock_items set name = 'Outro' where id = {$item->id}", "update stock_items set kind = 'device' where id = {$item->id}",
+        "update stock_items set device_imei = '490154203237518' where id = {$item->id}", "update stock_items set kind = 'device' where id = {$item->id}",
         "delete from stock_items where id = {$item->id}", 'truncate stock_movements'] as $sql) {
         expect(fn () => F::em(F::LOJA_A, fn () => DB::statement($sql)))->toThrow(QueryException::class, 'permission denied');
     }
