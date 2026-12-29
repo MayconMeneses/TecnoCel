@@ -24,7 +24,14 @@
                     <ul class="lista-sugestoes" aria-label="Itens encontrados no estoque">
                         @foreach ($stockOptions as $i)
                             <li wire:key="venda-item-{{ $i->public_id }}">
-                                <button type="button" wire:click="pickStockItem('{{ $i->public_id }}')">{{ $i->name }}{{ $i->device_imei ? ' · IMEI '.$i->device_imei : '' }}{{ $i->sale_price !== null ? ' · '.$i->sale_price->format() : '' }} · {{ $i->balance() }} em estoque</button>
+                                <button type="button" wire:click="pickStockItem('{{ $i->public_id }}')" class="sugestao-foto">
+                                    @if ($foto = \App\Domain\Stock\StockPhoto::url($i))
+                                        <img src="{{ $foto }}" alt="" width="56" height="56">
+                                    @else
+                                        <span class="sugestao-sem-foto" aria-hidden="true"><x-icone nome="estoque" /></span>
+                                    @endif
+                                    <span>{{ $i->name }}{{ $i->device_imei ? ' · IMEI '.$i->device_imei : '' }}{{ $i->sale_price !== null ? ' · '.$i->sale_price->format() : '' }} · {{ $i->balance() }} em estoque</span>
+                                </button>
                             </li>
                         @endforeach
                     </ul>

@@ -36,6 +36,11 @@
     .lista-sugestoes :is(button, a) { display: block; width: 100%; min-height: var(--spacing-toque); padding: 0.625rem 0.875rem; text-align: left; text-decoration: none; font-weight: 400; color: var(--texto); background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow-wrap: anywhere; }
     .lista-sugestoes :is(button, a):hover { background: var(--fundo); transform: none; box-shadow: none; }
     .lista-sugestoes :is(button, a):focus-visible { outline-offset: -3px; }
+    /* Sugestao da venda: foto do produto ao lado do nome; sem foto, o icone ocupa o mesmo lugar. */
+    .lista-sugestoes .sugestao-foto { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: center; gap: 0.75rem; overflow-wrap: anywhere; }
+    .sugestao-foto :is(img, .sugestao-sem-foto) { width: 3.5rem; height: 3.5rem; border-radius: 0.5rem; }
+    .sugestao-foto img { object-fit: cover; background: #fff; }
+    .sugestao-sem-foto { display: grid; place-items: center; background: var(--fundo); border: 1px solid var(--borda); }
     .lista-sugestoes .dica { display: inline; margin: 0; }
     /* Termo de garantia: o nome e o icone da impressora ao lado (D-93). */
     .imprimir-termo { display: flex; align-items: center; gap: 0.625rem; }
