@@ -46,6 +46,8 @@ mkdir -p storage/framework/cache storage/framework/sessions storage/framework/vi
 chown -R 33:33 storage bootstrap/cache
 sh scripts/db/ensure-platform-role.sh
 docker compose up -d --build --wait
+# O app recriado pode ganhar outro endereco na rede; o nginx guarda o antigo e responde 502 (achado de 2026-12-29).
+docker compose exec -T web nginx -s reload
 # D-56: o volume vendor so e preenchido na primeira subida (entrypoint); dependencia nova do composer.lock (ex.: dompdf)
 # precisa entrar a cada versao.
 docker compose exec -T app composer install --no-interaction --prefer-dist 2>&1 | tail -n 1
@@ -54,4 +56,11 @@ docker compose exec -T app composer install --no-interaction --prefer-dist 2>&1 
 docker compose exec -T app php artisan view:clear > /dev/null
 docker compose exec -T node sh -c 'npm ci --no-audit --no-fund --silent && npm run build' | tail -n 2
 docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+# So termina como instalado se o site responder por dentro, passando pelo nginx.
+i=0
+until curl -fsS -m 5 -o /dev/null http://127.0.0.1:8080/up; do
+    i=$((i + 1))
+    [ "$i" -lt 10 ] || { echo "FALHOU: o site nao responde depois da troca (versao $VERSAO)"; exit 1; }
+    sleep 2
+done
 echo "instalado: versao $VERSAO em $D"
