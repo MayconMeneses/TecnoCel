@@ -3,6 +3,7 @@
 ## Situação atual — 17/12/2026
 
 - 2026-12-23: Site comercial, interessados, avisos no Telegram, criação da loja, link de senha, teste de 168 horas e primeira cobrança (D-106 a D-109) prontos e testados no computador, **sem commit e sem publicação**. Há um ambiente local para o dono testar, com Telegram e Mercado Pago simulados. Falta: o teste do dono e a publicação.
+- 2026-12-29: **PUBLICADO na VPS** (versão 35fe193): correção de segurança do Livewire (4.4.14), com backup antes. Sem mudança de tela nem de banco.
 - 2026-12-25: **PUBLICADO na VPS** (versão b761ffe): link para o dono criar a senha, acesso até o fim do período pago e avisos da cobrança. No mesmo dia, o site comercial foi ligado em mmsystem.tech/tecnocelComercial (Master 85a73fe). Backup feito antes dos dois. Falta provar no servidor o cadastro do site com o aviso no Telegram e o aviso do Mercado Pago.
 - 2026-12-25: **D-111 PUBLICADA** (Master 2b4e5dc e site), com backup antes e um pedido fictício entregue no robô: o pedido do site chega completo no robô do Telegram próprio do Tecnocel, a tela de interessados e a frase saíram, e a loja nova recebe link para criar a senha.
 - 2026-12-25: Mensalidade testada com a conta de teste do Mercado Pago e corrigida: quem cancela com o mês pago usa até o fim do período (D-110). **Sem commit e sem publicação.** O aviso enviado pelo próprio Mercado Pago só se prova no servidor.
