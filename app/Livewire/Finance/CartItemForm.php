@@ -62,6 +62,8 @@ trait CartItemForm
 
             return;
         }
+        // D-120: o preco cadastrado vale; o campo so e lido quando o item nao tem preco.
+        $this->unitPrice = $item->sale_price === null ? $this->unitPrice : $this->priceText($item);
         $erros = [];
         $qtd = LooseSaleLine::quantity($item->kind, $this->quantity, $erros);
         LooseSaleLine::price($this->unitPrice, $erros);

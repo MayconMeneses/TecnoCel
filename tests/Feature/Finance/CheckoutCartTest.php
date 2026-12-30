@@ -29,7 +29,7 @@ function linha(string $publicId, string $qtd, string $preco): array
 it('fecha varios itens numa venda: uma linha por item, baixa de cada um e o total do servidor', function () {
     $atd = S::atendente();
     $a = K::item(X::admin(), 5, preco: '20,00', custo: '8,00');
-    $b = K::item(X::admin(), 3, preco: '50,00');
+    $b = K::item(X::admin(), 3, preco: '45,00');
     $chave = bin2hex(random_bytes(16));
 
     $f = F::em(F::LOJA_A, fn () => app(CheckoutCart::class)->handle($atd, [linha($a->public_id, '2', '20,00'), linha($b->public_id, '1', '45,00')], 'pix', $chave));
@@ -54,14 +54,14 @@ it('falta de estoque em um item: nada e gravado (tudo ou nada)', function () {
     $b = K::item(X::admin(), 1);
     $antes = F::em(F::LOJA_A, fn () => StoreCheckout::query()->count());
 
-    expect(fn () => F::em(F::LOJA_A, fn () => app(CheckoutCart::class)->handle($atd, [linha($a->public_id, '1', '20,00'), linha($b->public_id, '2', '20,00')], 'pix', bin2hex(random_bytes(16)))))
+    expect(fn () => F::em(F::LOJA_A, fn () => app(CheckoutCart::class)->handle($atd, [linha($a->public_id, '1', '50,00'), linha($b->public_id, '2', '50,00')], 'pix', bin2hex(random_bytes(16)))))
         ->toThrow(ValidationException::class, 'Estoque insuficiente');
     expect(K::saldo($a))->toBe(5)->and(K::saldo($b))->toBe(1)->and(F::em(F::LOJA_A, fn () => StoreCheckout::query()->count()))->toBe($antes);
 });
 
 it('linhas repetidas do mesmo item somam; aparelho so um; item de outra loja e chave invalida sao recusados', function () {
     $atd = S::atendente();
-    $a = K::item(X::admin(), 5);
+    $a = K::item(X::admin(), 5, preco: '10,00');
     $cel = K::aparelho(X::admin());
     $deB = K::item(X::admin(F::LOJA_B), 5);
     $fechar = fn (array $l, ?string $k = null) => F::em(F::LOJA_A, fn () => app(CheckoutCart::class)->handle($atd, $l, 'pix', $k ?? bin2hex(random_bytes(16))));

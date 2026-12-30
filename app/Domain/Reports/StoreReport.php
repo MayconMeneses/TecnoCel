@@ -8,7 +8,7 @@ use App\Support\Money\Money;
 
 /**
  * Todos os indicadores do catalogo (D-29) de um periodo da loja atual, numa estrutura so: a tela (REQ-029) e o CSV
- * (R-6) leem daqui, para os dois mostrarem os mesmos numeros. So contagens e valores; nenhum dado pessoal.
+ * (R-6) leem daqui, para os dois mostrarem os mesmos numeros. So contagens e valores; nenhum dado de cliente (o nome do vendedor aparece so na tela, nos descontos).
  */
 final readonly class StoreReport
 {
@@ -20,6 +20,7 @@ final readonly class StoreReport
      * @param  array<string, Money>  $receipts
      * @param  Money  $creditOpen  fiado de vendas em aberto no fim do periodo (D-72), fora do faturamento
      * @param  array{surcharge: Money, fee: Money}  $card  acrescimo e taxa do cartao (D-67), fora do faturamento
+     * @param  array{total: Money, sellers: list<array{name: string, amount: Money}>}  $discounts  descontos das vendas (D-120)
      */
     public function __construct(
         public array $counts,
@@ -34,6 +35,7 @@ final readonly class StoreReport
         public StoreOperations $operations,
         public array $card,
         public Money $creditOpen,
+        public array $discounts,
     ) {}
 
     public static function build(Period $p): self
@@ -57,6 +59,7 @@ final readonly class StoreReport
             $fin->operations($p, $resultado),
             $fin->cardTotals($p),
             $fin->creditOpenAtEnd($p),
+            app(SaleDiscounts::class)->inPeriod($p),
         );
     }
 }

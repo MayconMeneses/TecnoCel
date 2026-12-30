@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string $description
  * @property int $quantity
  * @property Money $unit_price
+ * @property Money $discount_amount parte do desconto da venda nesta linha (D-120); amount ja vem com ele
  * @property Money $amount
  * @property ?Money $unit_cost
  * @property ?Money $cost_amount
@@ -75,6 +76,7 @@ final class StoreSale extends Model
             'kind' => SaleKind::class,
             'quantity' => 'integer',
             'unit_price' => MoneyCast::class,
+            'discount_amount' => MoneyCast::class,
             'amount' => MoneyCast::class,
             'unit_cost' => MoneyCast::class,
             'cost_amount' => MoneyCast::class,

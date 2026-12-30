@@ -44,7 +44,7 @@ trait PicksStockItem
         if ($item !== null) {
             $this->kind = $item->kind->value;
             $this->quantity = '1';
-            $this->unitPrice = $item->sale_price === null ? '' : str_replace('.', ',', $item->sale_price->toDecimalString());
+            $this->unitPrice = $this->priceText($item);
             $this->unitCost = '';
         }
     }

@@ -12,7 +12,7 @@ use Livewire\Component;
 const SUPORTE_RECUSADAS = [
     'credit' => ['receive', 'writeOff', 'reverse'],
     'customers.consents' => ['record'], 'customers.delete' => ['delete'], 'customers.form' => ['save'],
-    'finance.adjustments' => ['save'], 'finance.cart' => ['remove', 'abandon', 'checkout', 'addItem', 'putOne', 'takeOne'],
+    'finance.adjustments' => ['save'], 'finance.cart' => ['remove', 'abandon', 'checkout', 'addItem', 'putOne', 'takeOne', 'openDiscount', 'clearDiscount'],
     'finance.costs' => ['record', 'void'], 'finance.expenses' => ['record', 'void'], 'finance.payments' => ['record', 'startRefund', 'refund'],
     'finance.recurring-expenses' => ['create', 'adjust', 'end'], 'finance.sales' => ['vendaDoCarrinho', 'void'],
     'identity.users.form' => ['save', 'resetPassword', 'resetMfa'], 'identity.users' => ['deactivate', 'delete'],

@@ -1,4 +1,4 @@
-import { abrir } from '../helpers/app.js';
+import { SENHA, abrir } from '../helpers/app.js';
 import { expect, test } from '../helpers/fixtures.js';
 
 // Componentes Livewire (Index e Form) funcionando de verdade sob a CSP: se o Alpine/Livewire dependesse de
@@ -31,6 +31,11 @@ test('criar usuario pela tela, ver na lista, gerar nova senha e desativar', asyn
     await page.getByRole('button', { name: 'Gerar nova senha temporária' }).click();
     await expect(page.locator('[data-senha-temporaria]')).toHaveText(/^\S{16}$/);
 
+    // Desativar pede senha confirmada ha menos de 10 minutos: na rodada longa o prazo vencia no meio deste teste.
+    await page.goto('/user/confirm-password');
+    await page.locator('#password').fill(SENHA);
+    await page.getByRole('button', { name: 'Confirmar senha' }).click();
+    await page.waitForURL((url) => url.pathname !== '/user/confirm-password');
     await abrir(page, '/usuarios');
     await page.locator('li.cartao', { hasText: email }).getByRole('button', { name: 'Desativar' }).click();
     await expect(page.getByText('Usuário desativado.')).toBeVisible();

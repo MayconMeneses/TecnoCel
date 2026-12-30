@@ -30,7 +30,7 @@ trait SellsFromShelf
 
             return;
         }
-        $this->putStockLine($item, 1, $item->sale_price === null ? '' : str_replace('.', ',', $item->sale_price->toDecimalString()));
+        $this->putStockLine($item, 1, $this->priceText($item));
     }
 
     public function takeOne(string $id): void

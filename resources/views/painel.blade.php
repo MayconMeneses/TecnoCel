@@ -112,20 +112,21 @@
 
     @if ($mes !== null)
         @php($r = $mes['relatorio'])
+        @php($abrir = fn (\App\Domain\Reports\SummaryTile $q): string => route('resumo.detalhe', ['quadro' => $q->value, 'mes' => $mes['mes']]))
         <section class="cartao painel-secao" aria-labelledby="titulo-mes" data-painel-mes>
             <h2 id="titulo-mes">Resumo de {{ $mes['titulo'] }}</h2>
-            <dl class="resumo">
-                <div><dt>Aparelhos recebidos</dt><dd data-mes="received">{{ $r->counts['received'] }}</dd></div>
-                <div><dt>Consertos concluídos</dt><dd data-mes="completed">{{ $r->counts['completed'] }}</dd></div>
-                <div><dt>Aparelhos entregues</dt><dd data-mes="delivered">{{ $r->counts['delivered'] }}</dd></div>
-                <div><dt>Faturamento (recebido)</dt><dd data-mes="revenue">{{ $r->result->revenue->format() }}</dd></div>
+            <dl class="resumo resumo-abre">
+                <div><dt><a href="{{ $abrir(\App\Domain\Reports\SummaryTile::Received) }}">Aparelhos recebidos</a></dt><dd data-mes="received">{{ $r->counts['received'] }}</dd></div>
+                <div><dt><a href="{{ $abrir(\App\Domain\Reports\SummaryTile::Completed) }}">Consertos concluídos</a></dt><dd data-mes="completed">{{ $r->counts['completed'] }}</dd></div>
+                <div><dt><a href="{{ $abrir(\App\Domain\Reports\SummaryTile::Delivered) }}">Aparelhos entregues</a></dt><dd data-mes="delivered">{{ $r->counts['delivered'] }}</dd></div>
+                <div><dt><a href="{{ $abrir(\App\Domain\Reports\SummaryTile::Revenue) }}">Faturamento (recebido)</a></dt><dd data-mes="revenue">{{ $r->result->revenue->format() }}</dd></div>
                 {{-- Vendas no balcao (D-42) e a soma com as OS, os mesmos numeros do relatorio do mes. --}}
-                <div><dt>Vendas no balcão (pago na hora)</dt><dd data-mes="sales">{{ $r->operations->sales->format() }}</dd></div>
-                <div><dt>Recebido de fiado</dt><dd data-mes="credit_received">{{ $r->operations->creditReceived->format() }}</dd></div>
-                <div><dt>Receita total (OS e vendas)</dt><dd data-mes="total_revenue">{{ $r->operations->totalRevenue->format() }}</dd></div>
-                <div><dt>A receber no fim do mês</dt><dd data-mes="receivable">{{ $r->receivable->format() }}</dd></div>
+                <div><dt><a href="{{ $abrir(\App\Domain\Reports\SummaryTile::Sales) }}">Vendas no balcão (pago na hora)</a></dt><dd data-mes="sales">{{ $r->operations->sales->format() }}</dd></div>
+                <div><dt><a href="{{ $abrir(\App\Domain\Reports\SummaryTile::CreditReceived) }}">Recebido de fiado</a></dt><dd data-mes="credit_received">{{ $r->operations->creditReceived->format() }}</dd></div>
+                <div><dt><a href="{{ $abrir(\App\Domain\Reports\SummaryTile::TotalRevenue) }}">Receita total (OS e vendas)</a></dt><dd data-mes="total_revenue">{{ $r->operations->totalRevenue->format() }}</dd></div>
+                <div><dt><a href="{{ $abrir(\App\Domain\Reports\SummaryTile::Receivable) }}">A receber no fim do mês</a></dt><dd data-mes="receivable">{{ $r->receivable->format() }}</dd></div>
             </dl>
-            <p class="dica">Faturamento é o que as ordens de serviço receberam de fato, menos estornos; as vendas no balcão entram na receita total. Detalhes em Relatórios.</p>
+            <p class="dica">Toque num quadro para ver o que forma o número. Faturamento é o que as ordens de serviço receberam de fato, menos estornos; as vendas no balcão entram na receita total. Detalhes em Relatórios.</p>
         </section>
     @endif
     {{-- D-69: como instalar no computador (o navegador oferece "Instalar" pelo manifesto). --}}

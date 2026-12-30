@@ -32,6 +32,7 @@ use Livewire\Component;
  */
 final class Cart extends Component
 {
+    use AppliesDiscount;
     use CartItemForm;
     use PicksBuyer;
     use SellsFromShelf;
@@ -81,13 +82,16 @@ final class Cart extends Component
 
             return;
         }
-        $this->putStockLine($item, 1, $item->sale_price === null ? '' : str_replace('.', ',', $item->sale_price->toDecimalString()));
+        $this->putStockLine($item, 1, $this->priceText($item));
     }
 
     public function remove(int $indice): void
     {
         unset($this->lines[$indice]);
         $this->lines = array_values($this->lines);
+        if ($this->lines === []) {
+            $this->clearDiscount();
+        }
     }
 
     /** Desistir da venda (D-75): esvazia o carrinho, o cliente e o pagamento; nada foi gravado, entao nada a desfazer. */
@@ -97,6 +101,7 @@ final class Cart extends Component
         $this->termUrls = [];
         $this->clearBuyer();
         $this->resetPayment();
+        $this->clearDiscount();
         $this->lines = [];
         $this->requestKey = bin2hex(random_bytes(16));
         $this->cartFeedback = 'Venda desistida: o carrinho foi esvaziado.';
@@ -121,13 +126,15 @@ final class Cart extends Component
             ? ['item' => $l['item'], 'quantity' => $l['quantity'], 'price' => $l['price']]
             : ['kind' => $l['kind'] ?? '', 'description' => $l['description'] ?? '', 'quantity' => $l['quantity'], 'price' => $l['price'], 'cost' => $l['cost'] ?? '', 'device' => $l['deviceData'] ?? []],
             $this->lines);
-        $fechamento = $fechar->handle($this->ator(), $linhas, $this->cartMethod, $this->requestKey, $this->buyer, $this->paymentChoice());
+        $fechamento = $fechar->handle($this->ator(), $linhas, $this->cartMethod, $this->requestKey, $this->buyer, $this->paymentChoice(), $this->discount());
         $this->termUrls = $fechamento->sales()->get()->filter(fn (StoreSale $v): bool => $v->hasWarrantyTerm())->map(fn (StoreSale $v): string => route('vendas.termo', ['sale' => $v->public_id]))->values()->all();
         $this->clearBuyer();
         $this->resetPayment();
+        $this->clearDiscount();
         $this->lines = [];
         $this->requestKey = bin2hex(random_bytes(16));
         $this->cartFeedback = 'Venda registrada: '.$fechamento->items.' '.($fechamento->items === 1 ? 'item' : 'itens').', '.$fechamento->total->format().'.'
+            .($fechamento->discount_amount->isPositive() ? ' Desconto: '.$fechamento->discount_amount->format().'.' : '')
             .($fechamento->credit_amount->isPositive() ? ' Ficou no fiado: '.$fechamento->credit_amount->format().'.' : '');
         $this->dispatch('venda-registrada');
     }
@@ -135,19 +142,22 @@ final class Cart extends Component
     public function render(): View
     {
         $this->normalizeLines();
+        $travados = $this->lockStockPrices();
         $soma = Money::zero();
         foreach ($this->lines as $l) {
             $preco = MoneyParser::tryParse($l['price']);
             $qtd = ctype_digit($l['quantity']) ? (int) $l['quantity'] : 0;
             $soma = $preco === null ? $soma : $soma->add($preco->multiply($qtd));
         }
+        $abate = $this->discountPreview($soma);
+        $total = $soma->subtract($abate['discount']);
         $ator = $this->ator();
         $usaEstoque = $ator->hasPermission(Permission::StockView);
         [$fotoEscolhida, $fotosDasLinhas] = $usaEstoque ? $this->stockPhotos() : [null, []];
 
         return view('livewire.finance.cart', [
-            ...$this->paymentPanel($ator, $this->cartMethod, $soma, 'cart-pay', true, $this->buyer),
-            'total' => $soma, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($ator), 'buyerId' => 'cart-buyer',
+            ...$this->paymentPanel($ator, $this->cartMethod, $total, 'cart-pay', true, $this->buyer),
+            ...$abate, 'gross' => $soma, 'total' => $total, 'lockedPrices' => $travados, 'methods' => PaymentMethod::cases(), 'buyerOptions' => $this->buyerOptions($ator), 'buyerId' => 'cart-buyer',
             'storeHasLogo' => StoreLogo::exists($ator->store_id), 'usesStock' => $usaEstoque,
             'shelf' => $usaEstoque ? app(SaleShelf::class)->handle($this->shelfTab, $this->code) : null, 'inCart' => $this->inCart(),
             'chosenPhoto' => $fotoEscolhida, 'linePhotos' => $fotosDasLinhas,

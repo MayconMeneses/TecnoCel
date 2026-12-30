@@ -1150,3 +1150,16 @@ Pedido do dono em 2026-12-26: ter o desenho da arquitetura guardado no projeto, 
 - **Regra:** só o administrador, com a senha recente e confirmação. O que restava sai por ajuste, o código de barras fica livre e o item some do estoque, da venda e das sugestões. As vendas, as ordens e o histórico continuam. O suporte nunca apaga.
 - **Aparelho:** se o mesmo IMEI voltar à loja, a entrada traz o item de volta.
 - **Venda anulada depois (dono, 2026-12-29):** a unidade volta e o produto reaparece no estoque e na venda, com o mesmo nome, preço e foto. Vale também para a peça de um custo de OS anulado. O código de barras não volta, porque pode já estar em outro produto: a loja lê o código de novo na tela do item.
+
+## D-119 — Resumo do mês clicável
+- **Pedido do dono (2026-12-30):** tocar num quadro do "Resumo do mês" do painel e ver o que forma o número.
+- **Regra:** os oito quadros abrem uma lista (`/resumo/{quadro}?mes=AAAA-MM`) com as mesmas contas do resumo, então a soma da lista é o número do quadro. Estorno e anulação aparecem com valor negativo, na data em que foram feitos. Cada linha leva à ordem, à venda ou ao fiado do cliente.
+- **Quem vê:** só quem já vê o resumo (`report.view`).
+- **A receber:** lista só as ordens entregues, como o quadro. O fiado das vendas continua na tela Fiado.
+
+## D-120 — Desconto na venda e preço travado
+- **Pedido do dono (2026-12-30):** a venda abaixo do preço precisa aparecer: valor, desconto e total. Opção escolhida: todo vendedor pode dar desconto, sem limite de porcentagem, com o nome registrado.
+- **Preço:** produto do estoque com preço cadastrado sai por esse preço; o servidor recusa outro. Item sem preço ou fora do estoque continua com o preço digitado. Se o preço mudar com o carrinho aberto, a tela mostra o novo e pede para finalizar de novo.
+- **Desconto:** vale para a venda inteira, em reais ou porcentagem, e é repartido entre os itens com soma exata. Precisa sobrar pelo menos um centavo por item; brinde não entra aqui.
+- **Contas:** vendas, lucro, fiado e taxa do cartão usam o valor com desconto. Relatórios mostram o total de descontos do período e por vendedor; a venda anulada devolve o desconto na data da anulação.
+- **Vendas antigas:** ficam iguais, com desconto zero.

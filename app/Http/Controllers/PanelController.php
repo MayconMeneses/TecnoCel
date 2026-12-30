@@ -34,7 +34,7 @@ final class PanelController extends Controller
         $mes = null;
         if ($ator->hasPermission(Permission::ReportView)) {
             $escolha = PeriodChoice::currentMonth();
-            $mes = ['titulo' => $escolha->label(), 'relatorio' => StoreReport::build($escolha->period)];
+            $mes = ['titulo' => $escolha->label(), 'mes' => $escolha->period->start->format('Y-m'), 'relatorio' => StoreReport::build($escolha->period)];
         }
 
         return view('painel', ['fluxo' => $fluxo, 'mes' => $mes, 'fechamento' => MonthCloseReminder::for($ator), 'fiado' => CreditReminder::for($ator)]);

@@ -20,11 +20,14 @@
         @else
             <ul class="lancamentos">
                 @foreach ($sales as $s)
-                    <li wire:key="venda-{{ $s->id }}" @if ($s->voided_at) class="anulado" @endif>
+                    <li wire:key="venda-{{ $s->id }}" id="venda-{{ $s->public_id }}" @if ($s->voided_at) class="anulado" @endif>
                         <div class="lancamento-linha">
                             <span>{{ $s->quantity }} × {{ $s->description }} <span class="dica">· {{ $s->kind->label() }}@if ($s->device_condition) ({{ $s->device_condition->label() }})@endif @if ($s->stock_item_id) · do estoque @endif · {{ $s->method?->label() ?? 'Fiado' }} · {{ $s->sold_at->timezone('America/Fortaleza')->format('d/m H:i') }}</span></span>
                             <strong>{{ $s->amount->format() }}</strong>
                         </div>
+                        @if ($s->discount_amount->isPositive())
+                            <p class="dica" data-venda-desconto>Valor {{ $s->amount->add($s->discount_amount)->format() }} · Desconto {{ $s->discount_amount->format() }} · dado por {{ $s->recordedBy?->name }}</p>
+                        @endif
                         @if ($s->device_imei)
                             <p class="dica">IMEI {{ $s->device_imei }}</p>
                         @endif

@@ -18,10 +18,14 @@ final class PlainTickets
         StoreHeader::put($t, $f->store_id)->center()->bold('COMPROVANTE DE VENDA')->left()
             ->line($f->created_at->copy()->setTimezone(DeliverySlot::FUSO)->format('d/m/Y H:i'))->rule();
         foreach ($f->sales()->orderBy('id')->get() as $v) {
-            $t->line($v->description)->pair('  '.$v->quantity.' x '.$v->unit_price->format(), $v->amount->format());
+            $t->line($v->description)->pair('  '.$v->quantity.' x '.$v->unit_price->format(), $v->amount->add($v->discount_amount)->format());
         }
 
-        $t->rule()->bold('TOTAL', $f->total->format());
+        $t->rule();
+        if ($f->discount_amount->isPositive()) {
+            $t->pair('Valor', $f->total->add($f->discount_amount)->format())->pair('Desconto', '-'.$f->discount_amount->format());
+        }
+        $t->bold('TOTAL', $f->total->format());
         $pago = $f->total->subtract($f->credit_amount);
         if ($f->method !== null && $pago->isPositive()) {
             $recebido = $f->method === PaymentMethod::Cash && $f->cash_tendered !== null && $f->cash_tendered->greaterThan($pago) ? $f->cash_tendered : $pago;

@@ -62,7 +62,7 @@ final class ListAuditTrail
                 fn (Payment $p): array => $this->linha($p->occurred_at, $p->recordedBy?->name, $p->type->label().' de '.$p->amount->format(), $p->method->label().($p->reason ? ' · Motivo: '.$p->reason : ''), null)),
             'fiado', 'fiado-estornos', 'fiado-abatimentos' => $this->fiado($fonte),
             'vendas' => $this->pagina(StoreSale::query()->with('recordedBy'), 'sold_at', 'recorded_by_user_id',
-                fn (StoreSale $v): array => $this->linha($v->sold_at, $v->recordedBy?->name, 'Venda: '.$v->quantity.' × '.$v->description, $v->amount->format().($v->voided_at ? ' · anulada: '.$v->voided_reason : ''), null)),
+                fn (StoreSale $v): array => $this->linha($v->sold_at, $v->recordedBy?->name, 'Venda: '.$v->quantity.' × '.$v->description, $v->amount->format().($v->discount_amount->isPositive() ? ' · desconto de '.$v->discount_amount->format() : '').($v->voided_at ? ' · anulada: '.$v->voided_reason : ''), null)),
             'despesas' => $this->pagina(StoreExpense::query()->with('recordedBy'), 'spent_at', 'recorded_by_user_id',
                 fn (StoreExpense $e): array => $this->linha($e->spent_at, $e->recordedBy?->name, 'Despesa: '.$e->description, $e->amount->format().($e->voided_at ? ' · anulada: '.$e->voided_reason : ''), null)),
             'estoque' => $this->pagina(StockMovement::query()->with(['recordedBy', 'supportSession', 'item']), 'occurred_at', 'recorded_by_user_id',

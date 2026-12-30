@@ -52,6 +52,7 @@ final class ReportCsv
             'Vendas no balcão (peças, acessórios e aparelhos)' => $r->operations->sales,
             'Recebido de fiado' => $r->operations->creditReceived,
             'Fiado de vendas em aberto no fim do período (fora do faturamento)' => $r->creditOpen,
+            'Descontos dados nas vendas (já fora do valor vendido)' => $r->discounts['total'],
             'Custo das vendas' => $r->operations->salesCost,
             'Despesas da loja' => $r->operations->expenses,
             'Receita total (faturamento mais vendas)' => $r->operations->totalRevenue,

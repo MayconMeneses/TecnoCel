@@ -177,6 +177,15 @@
     .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
     .resumo > div { padding: 0.625rem 0.75rem; border-radius: var(--radius-controle); background: var(--superficie-2); }
     .resumo dt { font-size: 0.8125rem; color: var(--texto-suave); }
+    /* D-119: o quadro inteiro e o link (o ::after cobre o cartao). */
+    .resumo-abre > div { position: relative; border: 1px solid var(--borda); transition: border-color 0.15s ease; }
+    .resumo-abre > div::before { content: ''; position: absolute; right: 0.75rem; top: 1rem; width: 0.5rem; height: 0.5rem; border: solid var(--marca); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+    .resumo-abre > div:hover, .resumo-abre > div:focus-within { border-color: var(--marca); }
+    .resumo-abre dt { padding-right: 1rem; }
+    .resumo-abre dt a { color: inherit; text-decoration: none; }
+    .resumo-abre dt a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+    .resumo-abre dt a:focus-visible { outline: none; }
+    .resumo-abre dt a:focus-visible::after { outline: 3px solid var(--marca); outline-offset: 2px; }
     .resumo dd { margin: 0; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .resumo > div[data-tom='ok'] dd { color: var(--ok); }
     .resumo > div[data-tom='atencao'] dd { color: var(--atencao); }
@@ -202,6 +211,7 @@
     .lancamentos { list-style: none; margin: 0; padding: 0; }
     .lancamentos li { padding: 0.75rem 0; border-bottom: 1px solid var(--borda); }
     .lancamentos li:last-child { border-bottom: 0; }
+    .lancamentos li:target { padding-inline: 0.75rem; border-radius: var(--radius-controle); background: var(--superficie-2); box-shadow: inset 3px 0 0 var(--marca); }
     .lancamento-linha { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
     .lancamento-linha strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .lancamentos li.anulado .lancamento-linha { color: var(--texto-suave); text-decoration: line-through; }

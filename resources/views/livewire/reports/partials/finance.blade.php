@@ -45,6 +45,10 @@
     </dl>
     <dl class="linhas">
         <div><dt>Vendas no balcão (pago na hora)</dt><dd data-ind="sales">{{ $r->operations->sales->format() }}</dd></div>
+        <div><dt>Descontos dados nas vendas (já fora do valor vendido)</dt><dd data-ind="discounts">{{ $r->discounts['total']->format() }}</dd></div>
+        @foreach ($r->discounts['sellers'] as $v)
+            <div data-desconto-vendedor><dt>· por {{ $v['name'] }}</dt><dd>{{ $v['amount']->format() }}</dd></div>
+        @endforeach
         <div><dt>Recebido de fiado</dt><dd data-ind="credit_received">{{ $r->operations->creditReceived->format() }}</dd></div>
         <div><dt>Fiado de vendas em aberto no fim do período (fora do faturamento)</dt><dd data-ind="credit_open">{{ $r->creditOpen->format() }}</dd></div>
         <div><dt>Custo das vendas</dt><dd data-ind="sales_cost">{{ $r->operations->salesCost->format() }}</dd></div>

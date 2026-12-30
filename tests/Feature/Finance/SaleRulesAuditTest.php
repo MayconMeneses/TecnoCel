@@ -26,7 +26,8 @@ beforeEach(function () {
 
 it('carrinho: o mesmo item em duas linhas com precos diferentes e recusado; com o mesmo preco, soma', function () {
     $atd = S::atendente();
-    $item = K::item(X::admin(), 10, preco: '20,00');
+    // D-120: so o item sem preco cadastrado aceita preco digitado, entao so ele pode chegar com dois precos.
+    $item = K::item(X::admin(), 10, preco: '');
     $linha = fn (string $q, string $p): array => ['item' => $item->public_id, 'quantity' => $q, 'price' => $p];
 
     expect(fn () => F::em(F::LOJA_A, fn () => app(CheckoutCart::class)->handle($atd, [$linha('2', '20,00'), $linha('1', '15,00')], 'pix', bin2hex(random_bytes(16)))))

@@ -33,11 +33,11 @@
                 <td>{{ $sale->quantity }}</td>
                 <td>{{ $aparelho }} ({{ $condition->label() }})@if ($sale->device_color), {{ $sale->device_color }}@endif<br>IMEI: {{ $sale->device_imei ?? 'não informado' }}</td>
                 <td class="num">{{ $sale->unit_price->format() }}</td>
-                <td class="num">{{ $sale->amount->format() }}</td>
+                <td class="num">{{ $sale->amount->add($sale->discount_amount)->format() }}</td>
             </tr>
         </tbody>
     </table>
-    <p class="faixa"><strong>Total:</strong> {{ $sale->amount->format() }} · <strong>Forma de pagamento:</strong> {{ $sale->method?->label() ?? 'Fiado' }}@if ($resumo = \App\Domain\Finance\Card\PaymentSummary::forSale($sale)) · {{ $resumo }}@endif</p>
+    <p class="faixa">@if ($sale->discount_amount->isPositive())<strong>Desconto:</strong> {{ $sale->discount_amount->format() }} · @endif<strong>Total:</strong> {{ $sale->amount->format() }} · <strong>Forma de pagamento:</strong> {{ $sale->method?->label() ?? 'Fiado' }}@if ($resumo = \App\Domain\Finance\Card\PaymentSummary::forSale($sale)) · {{ $resumo }}@endif</p>
     <p class="rodape">Este comprovante não é nota fiscal. O termo de garantia está na página seguinte.</p>
 
     {{-- Pagina 2: termo de garantia --}}

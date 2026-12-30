@@ -26,7 +26,7 @@
     @if ($shelf !== null)
         @include('livewire.finance.partials.prateleira')
         <details class="mais-detalhes" wire:ignore.self data-outro-item @if ($stockItem !== '') open @endif>
-            <summary>Vender de outro jeito: fora do estoque ou com outro preço</summary>
+            <summary>Vender de outro jeito: fora do estoque</summary>
             @include('livewire.finance.partials.item-carrinho')
         </details>
     @else
@@ -52,14 +52,14 @@
                             </p>
                             <p>
                                 <label for="cart-preco-{{ $i }}">Preço, cada (R$)</label>
-                                <input id="cart-preco-{{ $i }}" type="text" inputmode="decimal" wire:model.live.debounce.400ms="lines.{{ $i }}.price" maxlength="14" autocomplete="off">
+                                <input id="cart-preco-{{ $i }}" type="text" inputmode="decimal" wire:model.live.debounce.400ms="lines.{{ $i }}.price" maxlength="14" autocomplete="off" @readonly(isset($lockedPrices[$l['item']]))>
                                 @error('cartPrice.'.$i) <span class="erro" role="alert">{{ $message }}</span> @enderror
                             </p>
                         </div>
                     </li>
                 @endforeach
             </ul>
-            <p class="lancamento-linha"><span>Total</span><strong data-cart-total>{{ $total->format() }}</strong></p>
+            @include('livewire.finance.partials.desconto')
             @include('livewire.finance.partials.comprador')
             <fieldset class="opcoes-grandes opcoes-linha">
                 <legend>Forma de pagamento</legend>

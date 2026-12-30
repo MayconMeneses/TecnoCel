@@ -67,7 +67,8 @@
         @endif
         <p>
             <label for="sale-price">{{ $kind === 'device' ? 'Valor do aparelho (R$)' : 'Preço de venda, cada (R$)' }}</label>
-            <input id="sale-price" type="text" inputmode="decimal" wire:model.blur="unitPrice" placeholder="0,00" autocomplete="off" maxlength="14">
+            <input id="sale-price" type="text" inputmode="decimal" wire:model.blur="unitPrice" placeholder="0,00" autocomplete="off" maxlength="14" @readonly($chosenItem?->sale_price !== null)>
+            @if ($chosenItem?->sale_price !== null)<span class="dica">Preço do estoque. Para vender por menos, use Dar desconto no carrinho.</span>@endif
             @error('unitPrice') <span class="erro" role="alert">{{ $message }}</span> @enderror
         </p>
         @if ($stockItem === '')
