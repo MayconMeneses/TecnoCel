@@ -18,12 +18,30 @@ if [ -z "${TECNOCEL_INSTALADOR_DO_PACOTE:-}" ]; then
     tar -xzOf "$PACOTE" scripts/deploy/homolog-install.sh > "$novo" || { rm -f "$novo"; exit 1; }
     TECNOCEL_INSTALADOR_DO_PACOTE="$novo" exec sh "$novo" "$VERSAO"
 fi
-trap 'rm -f "$TECNOCEL_INSTALADOR_DO_PACOTE"' EXIT
+# Pasta de preparo, ao lado da instalacao: pacotes do PHP e telas da versao nova ficam prontos antes da troca.
+N="$D-preparo"
+CONGELADO=''
+# Pelo identificador: "docker compose unpause" pode sair com sucesso sem liberar (visto no ensaio de 2026-12-30).
+liberar_web() {
+    [ -n "$CONGELADO" ] || return 0
+    docker unpause "$CONGELADO" > /dev/null || true
+    [ "$(docker inspect -f '{{.State.Paused}}' "$CONGELADO")" = false ] || docker restart "$CONGELADO"
+    CONGELADO=''
+    echo "web liberado $(date -u +%T)"
+}
+limpar() {
+    saida=$?
+    trap - EXIT
+    liberar_web || true
+    rm -rf "$N" "$TECNOCEL_INSTALADOR_DO_PACOTE"
+    exit "$saida"
+}
+trap limpar EXIT
+trap 'exit 1' HUP INT TERM
 
 mkdir -p "$D"
 cd "$D"
-tar -xzf "$PACOTE"
-sh scripts/deploy/prune-release.sh "$D" "$PACOTE"
+[ -f compose.yaml ] || tar -xzf "$PACOTE"
 
 if [ ! -f .env ] && [ ! -f .env.db ]; then
     rnd() { head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32; }
@@ -39,24 +57,65 @@ if [ ! -f .env ] && [ ! -f .env.db ]; then
     echo "segredos gerados no servidor (nao exibidos)"
 fi
 chmod 600 .env .env.db .env.owner .env.backup
+
+# 1. Preparo, com o site no ar e sem tocar nele. Falha aqui deixa a versao atual intacta.
+rm -rf "$N"
+mkdir -p "$N"
+tar -xzf "$PACOTE" -C "$N"
+# O compose exige os arquivos de ambiente; no preparo ficam vazios, sem nenhuma senha.
+touch "$N/.env" "$N/.env.db" "$N/.env.owner" "$N/.env.backup"
+mkdir -p "$N/storage/framework/cache" "$N/storage/framework/sessions" "$N/storage/framework/views" "$N/storage/logs" "$N/bootstrap/cache"
+chown -R 33:33 "$N"
+(cd "$N" && docker compose build app db)
+docker run --rm -v "$N:/var/www/html" --entrypoint composer tecnocel-php:dev install --no-interaction --prefer-dist 2>&1 | tail -n 1
+docker run --rm -v "$N:/app" -w /app node:24-alpine sh -c 'npm ci --no-audit --no-fund --silent && npm run build' | tail -n 2
+[ -f "$N/vendor/autoload.php" ] && [ -f "$N/public/build/manifest.json" ] || { echo "PAROU: preparo incompleto; nada foi trocado"; exit 1; }
+docker compose run --rm --no-deps -T -v "$N/vendor:/novo:ro" --entrypoint sh app -c \
+    'rm -rf vendor/.novo vendor/.velho && cp -a /novo vendor/.novo'
+# O web com configuracao nova e refeito aqui, ainda com a versao antiga: refeito depois da troca, perderia a fila.
+if [ -n "$(docker compose ps -q --status running web)" ]; then
+    refazer=''
+    cmp -s "$N/docker/nginx/default.conf.template" docker/nginx/default.conf.template || refazer=--force-recreate
+    cp "$N/compose.yaml" compose.yaml
+    cp "$N/docker/nginx/default.conf.template" docker/nginx/default.conf.template
+    docker compose up -d --no-deps --wait $refazer web
+fi
+
+# 2. Troca. O web congelado guarda as visitas na fila: quem clicar espera a troca acabar em vez de receber erro.
+docker compose stop worker scheduler
+WEB=$(docker compose ps -q --status running web)
+if [ -n "$WEB" ]; then
+    CONGELADO="$WEB"
+    docker pause "$WEB" > /dev/null
+    echo "web congelado $(date -u +%T)"
+fi
+docker compose stop app
+tar -xzf "$PACOTE"
+sh scripts/deploy/prune-release.sh "$D" "$PACOTE"
 sed -i '/^APP_VERSION=/d' .env
 echo "APP_VERSION=$VERSAO" >> .env
-
 mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
+cp "$N"/bootstrap/cache/*.php bootstrap/cache/
 chown -R 33:33 storage bootstrap/cache
+rm -rf public/build
+mv "$N/public/build" public/build
+docker compose run --rm --no-deps -T --entrypoint sh app -c '
+    set -e
+    cd vendor
+    mkdir .velho
+    for f in $(ls -A); do case "$f" in .novo | .velho) ;; *) mv "$f" .velho/ ;; esac; done
+    for f in $(ls -A .novo); do mv ".novo/$f" .; done
+    rmdir .novo'
 sh scripts/db/ensure-platform-role.sh
-docker compose up -d --build --wait
-# O app recriado pode ganhar outro endereco na rede; o nginx guarda o antigo e responde 502 (achado de 2026-12-29).
-docker compose exec -T web nginx -s reload
-# D-56: o volume vendor so e preenchido na primeira subida (entrypoint); dependencia nova do composer.lock (ex.: dompdf)
-# precisa entrar a cada versao.
-docker compose exec -T app composer install --no-interaction --prefer-dist 2>&1 | tail -n 1
-# Telas compiladas sao conferidas pela data do arquivo; numa volta de versao os arquivos chegam mais antigos e o
-# Blade continuaria servindo a tela nova (achado do ensaio de rollback do 6.G). Limpar sempre.
+docker compose up -d --wait app worker scheduler
 docker compose exec -T app php artisan view:clear > /dev/null
-docker compose exec -T node sh -c 'npm ci --no-audit --no-fund --silent && npm run build' | tail -n 2
+liberar_web
+
+# 3. Na primeira instalacao sobe o web; nas outras ele ja esta no ar. Os pacotes antigos saem por ultimo.
+docker compose up -d --no-deps --wait web node
+docker compose exec -T app rm -rf vendor/.velho
 docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
-# So termina como instalado se o site responder por dentro, passando pelo nginx.
 i=0
 until curl -fsS -m 5 -o /dev/null http://127.0.0.1:8080/up; do
     i=$((i + 1))

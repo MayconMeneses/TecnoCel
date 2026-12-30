@@ -12,7 +12,7 @@ process.chdir(execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 
 
 // Caminho da requisicao: quem responde, titulo, explicacao e arquivo que comprova. Mudou o caminho, muda aqui.
 const PASSOS = [
-  ['servidor', 'Nginx', 'Recebe o pedido do navegador e repassa ao PHP.', 'docker/nginx/default.conf'],
+  ['servidor', 'Nginx', 'Recebe o pedido do navegador e repassa ao PHP.', 'docker/nginx/default.conf.template'],
   ['app', 'Rota', 'O endereço pedido é reconhecido e define as conferências que vêm a seguir.', 'routes/service_orders.php'],
   ['app', 'Sessão', 'Lê da sessão, no servidor, qual é a loja. Ela nunca vem do endereço.', 'app/Support/Tenancy/SetStoreContext.php'],
   ['app', 'Loja atual', 'Abre a transação e avisa ao banco qual é a loja (set_config). É o equivalente do withTenant.', 'app/Support/Tenancy/StoreContext.php'],
@@ -54,7 +54,7 @@ function modulo(arquivo) {
 /** Conteudo do indice do Git: e exatamente o que vai para o commit, sem mudanca solta da pasta. */
 function lerIndice() {
   const lista = execFileSync('git', ['ls-files', '-s', '-z', ...PASTAS], { maxBuffer: 1e8, encoding: 'utf8' })
-    .split('\0').filter(Boolean).map((l) => /^\d+ (\w+) \d+\t(.+)$/s.exec(l)).filter((m) => m && /\.(php|conf|sh)$/.test(m[2]));
+    .split('\0').filter(Boolean).map((l) => /^\d+ (\w+) \d+\t(.+)$/s.exec(l)).filter((m) => m && /\.(php|conf|conf\.template|sh)$/.test(m[2]));
   const saida = execFileSync('git', ['cat-file', '--batch'], { input: lista.map((m) => m[1]).join('\n') + '\n', maxBuffer: 5e8 });
   let pos = 0;
   return lista.map((m) => {

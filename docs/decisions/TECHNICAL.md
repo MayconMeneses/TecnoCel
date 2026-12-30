@@ -307,3 +307,10 @@ Origem: parecer de arquitetura (advisor) de 2026-11-13, aceito pelo coordenador 
 - **Mudanças de comportamento do Fortify:** login recusado leva pelo menos 0,2 s; o código de duas etapas não vale de novo, nem um anterior a ele; confirmar a senha passa a ter limite de 6 tentativas por minuto. Em `config/fortify.php` esse limite ganhou contagem própria, para não ser dividido com outros envios.
 - **Rollback:** voltar `composer.lock` e `config/fortify.php` do commit anterior e rodar `composer install`. Sem migração.
 - **Na publicação:** conferir a saída inteira do `composer install`. No ambiente local ele parou no meio, porque uma pasta de `vendor` pertencia ao root.
+
+## T-26 — Troca de versão com o preparo separado e o web congelado (2026-12-30)
+
+- **Motivo:** na publicação da 5ced048 o site respondeu 500 por cerca de 8 segundos. O `composer install` rodava dentro do `vendor` em uso, e um arquivo faltou no meio da cópia. Pedido do dono no mesmo dia.
+- **Decisão:** preparar `vendor` e `public/build` numa pasta ao lado e trocar tudo com o `web` congelado; os pedidos esperam na fila do sistema em vez de receber erro. O nginx passa a procurar o endereço do `app` a cada 2 segundos.
+- **Descartado:** duas pilhas completas lado a lado (mais memória numa VPS dividida e duas versões no mesmo banco) e mexer no Caddy, que atende os outros sites.
+- **Limite:** pedido que ainda estiver em andamento no instante da troca tem até 10 segundos para terminar. Mudança na configuração do `web` ainda refaz esse contêiner, com uma pausa curta.

@@ -4,6 +4,7 @@ server {
     root /var/www/html/public;
     index index.php;
     server_tokens off;
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=2s;
     client_max_body_size 28m;   # D-40: fotos da OS ate 25 MB
 
     # Cabecalhos so dos arquivos estaticos (lote 6.2, ZAP): as respostas do PHP ja trazem os seus (SecurityHeaders),
@@ -18,7 +19,9 @@ server {
     }
 
     location ~ \.php$ {
-        fastcgi_pass app:9000;
+        # Com variavel, o nginx procura o app de novo quando ele troca de endereco (T-26).
+        set $php app;
+        fastcgi_pass $php:9000;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
     }
